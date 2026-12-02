@@ -9,7 +9,7 @@ import { styleToFields } from "./hfStyle.ts";
 import { cropSides } from "./HfCanvas";
 import HfPanel from "./HfPanel";
 import { currentSelection, onSelection, sendGesture } from "./hfShared.ts";
-import { MOTION_ID, addAt, removeAt, retime, setAllEases, setAt, setEase, toGsap } from "./hfMotion.ts";
+import { MOTION_ID, addAt, removeAt, retime, setAllEases, setArc, setAt, setCurve, setEase, toGsap } from "./hfMotion.ts";
 import { sampleMotion, saveMotionPoint } from "./motionMath";
 import { timeStore } from "./timeStore";
 import type { MotionPoint } from "../types";
@@ -39,7 +39,8 @@ function onPicture(el: HTMLElement, dx: number, dy: number): { dx: number; dy: n
  *  second effect while there is one, would do nothing. */
 const tip = (names: string[]) => names.flatMap((n) => [`[aria-label${n}]`, `[title${n}]`]).join(",");    // its buttons are named by aria-label or tooltip
 const MOTION_HIDE = tip(['^="Remove Move"', '="Remove Scale"', '="Remove Rotate"', '="Remove Opacity"', '="Add another animated property to this effect"'])
-  + "{display:none!important}";
+  + "{display:none!important}"
+  + 'div:has(> [aria-label="Auto-rotate along path"]){display:none!important}';                // our elements keep their own turn along a curve
 const ADD_HIDE = tip(['="Add a new animation effect to this element"']) + "{display:none!important}";
 
 export default function HfDesign({ scene, index, el, fields, onChange, onAsk, seek }: {
@@ -107,6 +108,9 @@ export default function HfDesign({ scene, index, el, fields, onChange, onAsk, se
     onAddKeyframe: (id: string, pct: number, prop: string, value: number | string) => { if (ours(id)) motionTo(addAt(cur(), pct, prop, value, frame, pose(timeStore.t))); },
     onRemoveAllKeyframes: () => motionTo([]),
     onDeleteGsapAnimation: (id: string) => { if (ours(id)) motionTo([]); },
+    // its Arc motion: our points' bends (vt-keyframes.js draws them)
+    onSetArcPath: (id: string, config: { enabled: boolean; autoRotate?: boolean | number }) => { if (ours(id) && config.autoRotate === undefined) motionTo(setArc(cur(), config.enabled)); },
+    onUpdateArcSegment: (id: string, i: number, update: { curviness?: number }) => { if (ours(id)) motionTo(setCurve(cur(), i, update.curviness)); },
     onUpdateGsapMeta: (id: string, meta: { duration?: number; position?: number }) => { if (ours(id)) motionTo(retime(cur(), meta)); },
     // the tween's own values are where it ends: our last point
     onUpdateGsapProperty: (id: string, prop: string, value: number | string) => {

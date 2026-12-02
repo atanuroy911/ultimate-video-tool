@@ -114,3 +114,34 @@ def test_a_gsap_ease_from_the_animation_section_is_kept_and_played(tmp_path):
     linear, back = x_at("linear", 2.6), x_at("back.out", 2.6)
     assert abs(linear - (0.2 + 0.6 * 0.8)) < 0.03, linear
     assert back > 0.8 + 0.005, f"back.out overshoots its end on the way: {back}"
+
+
+def test_a_curved_way_from_arc_motion_is_kept_and_drawn_on_the_curve(tmp_path):
+    """HyperFrames' arc motion on our points: a point keeps a bend (0 to 3), and the export draws the element on the curve the editor samples
+    (motionMath.sampleMotion): half way along a 540 px way bent 2, it is 135 px to the left of the straight line, and on it at the ends."""
+    from vt.compose.composer import resolve_composition, write_composition
+    from vt.project import load_theme
+    from vt.render import hyperframes as H
+    from vt.schema import Beat, Beats, ScenesFile, Transcript, Word
+    from vt.visual_motion import validate_points
+
+    assert validate_points([{"time": 1}, {"time": 2, "curve": 2}])[1].curve == 2
+    with pytest.raises(ValueError):
+        validate_points([{"time": 1}, {"time": 2, "curve": 4}])
+    try:
+        H._browser()
+    except Exception as e:                                                      # noqa: BLE001
+        pytest.skip(f"HyperFrames has no browser here: {str(e)[:120]}")
+    words = [Word(id=f"w{i}", text=f"w{i}", start=0.3 + i * 0.4, end=0.6 + i * 0.4) for i in range(1, 9)]
+    beats = Beats(beats=[Beat(id="b1", word_ids=[w.id for w in words], start=0.3, end=4.0, text="x")])
+    theme = load_theme("paper")
+    el = {"type": "title", "text": "Hi", "at_word": "w1",
+          "keyframes": [{"time": 1, "x": 0.25, "y": 0.5, "ease": "linear"}, {"time": 3, "x": 0.75, "y": 0.5, "ease": "linear", "curve": 2}]}
+    sf = ScenesFile.model_validate({"planner": "claude", "scenes": [{"id": "s1", "beats": ["b1"], "layout": "stack", "elements": [el]}]})
+    data = resolve_composition(sf, Transcript(words=words), beats, theme, "9:16", 5.0, None, media={})
+    data["captions"] = []
+    comp = write_composition(tmp_path / "c", data, theme).parent
+    centre = "(() => { const r = document.querySelector('.el[data-el=\"0\"]').getBoundingClientRect(); return [(r.left + r.width / 2), (r.top + r.height / 2)]; })()"
+    start, mid, end = H.probe(comp, centre, 1.0), H.probe(comp, centre, 2.0), H.probe(comp, centre, 3.2)
+    assert abs(start[1] - 960) < 2 and abs(end[1] - 960) < 2, (start, end)
+    assert abs(mid[0] - 540) < 2 and abs(mid[1] - (960 - 135)) < 2, f"half way it is on the curve: {mid}"

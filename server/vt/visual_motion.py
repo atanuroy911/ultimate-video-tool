@@ -44,6 +44,7 @@ class MotionPoint(BaseModel):
     tilt_x: float = Field(default=0, ge=-80, le=80, description="Tilt toward or away from the viewer, degrees")
     tilt_y: float = Field(default=0, ge=-80, le=80, description="Turn left or right in 3D, degrees")
     blur: float = Field(default=0, ge=0, le=60, description="Blur, in pixels of the frame")
+    curve: float = Field(default=0, ge=0, le=3, description="How much the way to this point bends (0 straight; 1 a gentle arc, 3 a strong one), bowing to the left of the way travelled")
     ease: Ease | GsapEase = Field(default="smooth", description="How movement arrives at this point: linear, smooth, in, out, hold, or a GSAP ease such as back.out")
 
 

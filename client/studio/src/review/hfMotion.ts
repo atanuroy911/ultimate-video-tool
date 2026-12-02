@@ -59,7 +59,9 @@ export function toGsap(points: MotionPoint[], frame: [number, number], selector:
     ease: TO_GSAP[p.ease] ?? p.ease,
   }));
   const last = points[points.length - 1];
+  const bends = points.slice(1).map((p) => p.curve ?? 0);
   return [{
+    arcPath: { enabled: bends.some((c) => c > 0), autoRotate: false, segments: bends.map((c) => ({ curviness: c })) },
     id: MOTION_ID, targetSelector: selector, method: "to" as const, position: start, resolvedStart: start, duration: Math.max(duration, 0.001),
     properties: Object.fromEntries(SHOWN.map((k) => [k, shownValue(last, k, frame)])),
     keyframes: { format: "percentage" as const, keyframes },
@@ -92,9 +94,25 @@ export function setAt(points: MotionPoint[], time: number, prop: string, value: 
   const i = points.findIndex((p) => Math.abs(p.time - t) < 0.001);
   const patch = fromShown(prop as Shown, v, frame);
   if (i >= 0) return points.map((p, j) => (j === i ? { ...p, ...patch } : p));
-  const here = { ...sampleMotion(points, t, pose), ...patch, time: t };
-  return [...points, here].sort((a, b) => a.time - b.time).slice(0, 100);
+  const sampled = sampleMotion(points, t, pose, frame);
+  const nextIdx = points.findIndex((p) => p.time > t);
+  const bend = nextIdx > 0 ? points[nextIdx].curve ?? 0 : 0;               // inside a curved way: each half keeps half its bend (the same curve, near enough)
+  const here = { ...sampled, curve: bend / 2, ...patch, time: t };
+  const rest = bend > 0 ? points.map((p, j) => (j === nextIdx ? { ...p, curve: bend / 2 } : p)) : points;
+  return [...rest, here].sort((a, b) => a.time - b.time).slice(0, 100);
 }
+/** HyperFrames' arc motion: on, every straight way gets a gentle bend (1); off, all are straight. */
+export function setArc(points: MotionPoint[], enabled: boolean): MotionPoint[] {
+  return points.map((p, i) => (i === 0 ? p : { ...p, curve: enabled ? ((p.curve ?? 0) > 0 ? p.curve : 1) : 0 }));
+}
+/** One way's bend (its segment number counts from 0: the way to the second point). */
+export function setCurve(points: MotionPoint[], segment: number, curviness: number | undefined): MotionPoint[] {
+  const i = segment + 1;
+  if (i < 1 || i >= points.length) return points;
+  const c = curviness == null || !Number.isFinite(curviness) ? 1 : Math.min(3, Math.max(0, Math.round(curviness * 10) / 10));   // its Reset: the gentle default
+  return points.map((p, j) => (j === i ? { ...p, curve: c } : p));
+}
+
 /** The tween moved or made longer: every point keeps its place in it. */
 export function retime(points: MotionPoint[], meta: { duration?: number; position?: number }): MotionPoint[] {
   if (points.length < 2 && meta.position == null) return points;

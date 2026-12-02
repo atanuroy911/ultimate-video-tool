@@ -75,3 +75,27 @@ test('GSAP\'s ease curves: ours stay the same, and every family starts at 0 and 
   const between = sampleMotion([pt(0, { x: 0 }), pt(1, { x: 1, ease: 'expo.out' })], 0.5, pt(0));
   assert.ok(between.x > 0.9, 'sampling uses the curve');
 });
+
+test('arc motion: on gives every way a gentle bend, off makes them straight; one way\'s bend is kept in range', () => {
+  const three = [pt(0, { x: 0.2 }), pt(1, { x: 0.5 }), pt(2, { x: 0.8, curve: 2 })];
+  assert.deepEqual(M.setArc(three, true).map((p) => p.curve ?? 0), [0, 1, 2], 'a bend already set stays');
+  assert.deepEqual(M.setArc(three, false).map((p) => p.curve ?? 0), [0, 0, 0]);
+  assert.equal(M.setCurve(three, 0, 2.54)[1].curve, 2.5);
+  assert.equal(M.setCurve(three, 1, 9)[2].curve, 3);
+  assert.equal(M.setCurve(three, 1, undefined)[2].curve, 1, 'its Reset: the gentle default');
+  assert.deepEqual(M.setCurve(three, 5, 1), three, 'no such way: nothing changes');
+  const [a] = M.toGsap(three, frame, '#a');
+  assert.equal(a.arcPath.enabled, true);
+  assert.deepEqual(a.arcPath.segments.map((s) => s.curviness), [0, 2]);
+});
+
+test('a curved way is sampled where the runtime draws it, and a point added in it splits the bend', () => {
+  const way = [pt(0, { x: 0.25, y: 0.5, ease: 'linear' }), pt(2, { x: 0.75, y: 0.5, curve: 2, ease: 'linear' })];
+  const mid = sampleMotion(way, 1, pt(0), frame);
+  // straight way 540 px along x; control 2/4 of that to its left (up on screen, -y); at half way 2·0.25 of it: 135 px
+  assert.ok(Math.abs(mid.x - 0.5) < 1e-9);
+  assert.ok(Math.abs(mid.y * 1920 - (960 - 135)) < 0.01, `${mid.y * 1920}`);
+  const added = M.setAt(way, 1, 'opacity', 0.5, frame, pt(0));
+  assert.deepEqual(added.map((p) => p.curve ?? 0), [0, 1, 1]);
+  assert.ok(Math.abs(added[1].y * 1920 - 825) < 0.01, 'the new point sits on the curve');
+});

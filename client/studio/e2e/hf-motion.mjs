@@ -75,6 +75,20 @@ try {
   const p4 = await pointsOf();
   check("opacity shown in percent is kept as a fraction", Math.abs((p4[1]?.opacity ?? 0) - 0.6) < 0.001, JSON.stringify(p4.map((p) => p.opacity)));
 
+  // its Arc motion: the way to the second point bends (our points' curve; the runtime draws it on the curve)
+  const arc = panel.locator('[aria-label="Arc motion"]');
+  check("the Arc motion switch is offered, its auto-rotate is not", await arc.isVisible().catch(() => false)
+    && !(await panel.locator('[aria-label="Auto-rotate along path"]').isVisible().catch(() => false)));
+  await arc.click();
+  await page.waitForTimeout(2500);
+  const pa = await pointsOf();
+  check("Arc motion on bends the way gently", pa[0].curve === 0 && pa[1].curve === 1, JSON.stringify(pa.map((p) => p.curve)));
+  const sl = panel.locator('input[type="range"]').last();
+  if (await sl.isVisible().catch(() => false)) { await sl.focus(); for (let k = 0; k < 5; k++) await sl.press("ArrowRight"); await sl.press("Enter").catch(() => {}); await page.mouse.click(5, 5); }
+  await page.waitForTimeout(2500);
+  const pb = await pointsOf();
+  check("its curviness slider sets the bend", (pb[1].curve ?? 0) > 1, JSON.stringify(pb.map((p) => p.curve)));
+
   await card.getByRole("button", { name: "Motion", exact: true }).click();
   await page.waitForTimeout(600);
   const ours = await card.locator(".motion-editor").innerText().catch(() => "");

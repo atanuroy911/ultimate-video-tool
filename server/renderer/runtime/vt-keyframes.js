@@ -69,6 +69,17 @@
         for(const key of Object.keys(initial)) if(typeof initial[key]==="number") initial[key]+=(finish[key]-initial[key])*progress;
         const segmentEase=clipped ? u=>(ease(clipped+(1-clipped)*u)-progress)/(1-progress||1) : ease;
         tl.fromTo(target,initial,{...finish,duration:b.time-Math.max(0,a.time),ease:segmentEase,immediateRender:false},Math.max(0,a.time));
+        if(b.curve>0) {
+          // a curved way (HyperFrames' arc motion): a quadratic curve whose control point sits off the middle of the straight way, to its left, by
+          // curve/4 of its length. Its distance from the straight way is 2s(1-s)·(control - middle) at progress s; drawn on the box's own px
+          // translate (free: centring uses xPercent), so no callback is needed and seeking draws it (the editor samples the same: motionMath.js).
+          const ax=a.x*W, ay=a.y*H, dx=b.x*W-ax, dy=b.y*H-ay, len=Math.hypot(dx,dy);
+          if(len>0.5) {
+            const off=b.curve/4*len, cx=dy/len*off, cy=-dx/len*off;   // to the left on screen (y grows down)            // control - middle
+            const s=v=>progress+(1-progress)*segmentEase(v), bow=v=>{const k=s(v);return 4*k*(1-k);};   // the ease alone shapes it: x = (cx/2)·bow
+            tl.fromTo(target,{x:0,y:0},{x:cx/2,y:cy/2,duration:b.time-Math.max(0,a.time),ease:bow,immediateRender:false},Math.max(0,a.time));
+          }
+        }
       }
     }
   };

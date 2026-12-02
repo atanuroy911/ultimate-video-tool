@@ -58,7 +58,7 @@ export function easeAt(ease: string | undefined, t: number): number {
 }
 
 /** Same easing and absolute clock as the exported GSAP animation. */
-export function sampleMotion(points: MotionPoint[], time: number, fallback: MotionPoint): MotionPoint {
+export function sampleMotion(points: MotionPoint[], time: number, fallback: MotionPoint, frame: [number, number] = [1080, 1920]): MotionPoint {
   if (!points.length) return {...fallback,time};
   if (time <= points[0].time) return {...points[0],time};
   const i = points.findIndex(p => p.time >= time);
@@ -69,6 +69,11 @@ export function sampleMotion(points: MotionPoint[], time: number, fallback: Moti
   for (const key of Object.keys(POINT_KEYS) as (keyof typeof POINT_KEYS)[]) {
     const from=(a as any)[key]??POINT_KEYS[key][2], to=(b as any)[key]??POINT_KEYS[key][2];
     (result as any)[key]=from+(to-from)*u;
+  }
+  const bend=b.curve??0;                                       // a curved way: off the straight one by 2u(1-u)·(control - middle), as vt-keyframes.js draws it
+  if(bend>0) {
+    const [W,H]=frame, dx=(b.x-a.x)*W, dy=(b.y-a.y)*H, len=Math.hypot(dx,dy);
+    if(len>0.5) { const k=2*u*(1-u)*bend/4*len; result.x+=(dy/len*k)/W; result.y+=(-dx/len*k)/H; }
   }
   return result;
 }

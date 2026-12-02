@@ -1,7 +1,7 @@
-// The owner, 2026-11-24: HyperFrames opens only for scenes made of HTML (code-native shots); Video Tool's own editor is the main editor.
-// In a real browser: the editor has no whole-video HyperFrames button; a scene with an HTML shot offers "Edit this scene in HyperFrames" in its menu and
-// opens its shot there (the shot editor's HyperFrames tab, the Studio in its own window); a scene without HTML does not offer it.
-//   VT_URL=http://localhost:5174 VT_PROJECT=c6-shot node e2e/scene-hyperframes.mjs
+// PLAN-ONE-EDITOR E2: one editor, ours. In a real browser: no whole-video HyperFrames button and no second window anywhere; a scene made of HTML
+// (a code-native shot) offers "Edit this scene's design" in its menu, which opens our own shot editor with HyperFrames' parts inside it (its handles on
+// a still copy, its Design panel, a layers list); a scene without HTML does not offer it.
+//   VT_URL=http://localhost:5174 VT_PROJECT=c6-shot node e2e/one-editor.mjs
 import { chromium } from "playwright-core";
 import { base, chromePath } from "./common.mjs";
 
@@ -25,31 +25,34 @@ await page.waitForTimeout(1500);
 check("Video Tool's own editor is the main editor (no whole-video HyperFrames button)", (await page.getByRole("button", { name: "Edit in HyperFrames" }).count()) === 0
   && (await page.locator(".studio-embed").count()) === 0);
 
+const LABEL = "Edit this scene's design";
 const menuOf = async (i) => {
   await page.getByRole("button", { name: `Scene ${i + 1} actions` }).click();
   await page.waitForTimeout(400);
-  const has = (await page.getByRole("button", { name: "Edit this scene in HyperFrames" }).count()) > 0;
-  return has;
+  return (await page.getByRole("button", { name: LABEL }).count()) > 0;
 };
 const plainHas = await menuOf(without);
 await page.keyboard.press("Escape");
 await page.waitForTimeout(300);
-check("a scene without HTML does not offer HyperFrames", !plainHas, `scene ${without + 1}`);
+check("a scene without HTML does not offer a shot design", !plainHas, `scene ${without + 1}`);
 
 const shotHas = await menuOf(withShot);
-check("a scene made of HTML offers 'Edit this scene in HyperFrames'", shotHas, `scene ${withShot + 1} (shot ${plan[withShot].shot})`);
-const popup = ctx.waitForEvent("page", { timeout: 90000 }).catch(() => null);
-await page.getByRole("button", { name: "Edit this scene in HyperFrames" }).click();
-const studio = await popup;
-check("it opens that scene's shot in HyperFrames", !!studio && /#project\//.test(studio.url()), studio ? studio.url() : "no window");
-check("the shot editor shows its HyperFrames tab", await page.getByRole("button", { name: "Save to video" }).isVisible().catch(() => false));
+check("a scene made of HTML offers its design", shotHas, `scene ${withShot + 1} (shot ${plan[withShot].shot})`);
+const popup = ctx.waitForEvent("page", { timeout: 8000 }).catch(() => null);
+await page.getByRole("button", { name: LABEL }).click();
+await page.waitForSelector(".shot-editor .shot-canvas", { timeout: 15000 }).catch(() => {});
+check("it opens our own shot editor, in the same window", await page.locator(".shot-editor .shot-canvas").isVisible().catch(() => false));
+check("no second window opens", !(await popup));
+check("the shot editor has no separate HyperFrames tab", (await page.getByRole("tab", { name: "Studio" }).count()) === 0);
+await page.waitForSelector(".shot-canvas .hf-canvas", { timeout: 20000 }).catch(() => {});
+check("HyperFrames' handles are inside it", (await page.locator(".shot-canvas .hf-canvas").count()) === 1);
+check("its parts are listed as layers", (await page.locator(".shot-layers .shot-layer").count()) > 0);
 const shotApi = `/api/projects/${pid}/shots/${plan[withShot].shot}`;
-check("the server's HyperFrames is open on that shot", (await api("GET", `${shotApi}/studio`)).open === true);
-await page.screenshot({ path: "e2e/out/scene-hyperframes.png" });
-
+check("no HyperFrames server was started for it", (await api("GET", `${shotApi}/studio`)).open !== true);
+await page.screenshot({ path: "e2e/out/one-editor.png" });
 await page.getByRole("button", { name: "Close the shot editor" }).click();
-await page.waitForTimeout(2500);
-check("closing the shot editor stops HyperFrames", (await api("GET", `${shotApi}/studio`)).open === false);
+await page.waitForTimeout(800);
+check("closing returns to the video", (await page.locator(".shot-editor").count()) === 0);
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 console.log(errors.length ? "ERRORS:\n" + [...new Set(errors)].join("\n") : "ERRORS: none");

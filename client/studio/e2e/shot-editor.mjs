@@ -25,7 +25,7 @@ await open.waitFor({ timeout: 10000 });
 check("a scene with a shot offers to edit it", await open.isVisible());
 await open.click();
 await page.waitForSelector(".shot-canvas iframe", { timeout: 15000 });
-await page.waitForFunction(() => document.querySelector(".shot-side")?.textContent?.includes("Selectable:"), null, { timeout: 15000 });
+await page.waitForFunction(() => document.querySelector(".shot-layers .shot-layer"), null, { timeout: 15000 });
 check("the shot loads in a frame with no access to the Studio", await page.$eval(".shot-canvas iframe", (f) => f.getAttribute("sandbox") === "allow-scripts"));
 
 // PLAN-ONE-EDITOR E1: paused, the shot is shown as a still copy where nothing can run, and HyperFrames' handles work on it.
@@ -98,6 +98,19 @@ const st = saved.elements?.[target]?.style ?? {};
 check("blend, corner radius and shadow are saved as the shot's own edits", st.mixBlendMode === "multiply" && st.borderRadius === 24 && !!st.boxShadow, JSON.stringify(st));
 const looks = await node.evaluate((n) => { const c = getComputedStyle(n); return { blend: c.mixBlendMode, radius: c.borderTopLeftRadius, shadow: c.boxShadow }; });
 check("the shot draws them", looks.blend === "multiply" && looks.radius === "24px" && looks.shadow !== "none", JSON.stringify(looks).slice(0, 140));
+
+// the layers list: a click selects that part (HyperFrames' box moves to it), the eye hides it
+const other = info.ids.find((id) => id !== target);
+const row = (id) => page.locator(".shot-layer").filter({ has: page.locator(".shot-layer-name", { hasText: new RegExp(`^${id}`) }) }).first();
+await row(other).locator(".shot-layer-name").click();
+await page.waitForTimeout(1200);
+check("clicking a layer selects that part", (await heading()).startsWith(other), await heading());
+await row(other).getByRole("button", { name: `Hide ${other}` }).click();
+await page.waitForTimeout(1200);
+check("its eye hides it", (await api("GET", shotApi)).overrides.elements?.[other]?.hidden === true);
+await row(other).getByRole("button", { name: `Show ${other}` }).click();
+await row(target).locator(".shot-layer-name").click();
+await page.waitForTimeout(1200);
 
 const text = page.locator(".shot-side textarea");
 if (await text.count()) {

@@ -90,12 +90,13 @@ await page.mouse.down();
 await page.mouse.move(grab.x + grab.width / 2 - 1.5 * pps, grab.y + grab.height / 2, { steps: 8 });
 check("a line shows where the scene will end while dragging", (await page.locator(".tl-snap.land").count()) === 1);
 await page.mouse.up();
-await page.waitForTimeout(1500);
-let moved = (await api(`/api/projects/${pid}/scenes`)).timing.scenes;
+// a plan change can wait for a shot to be drawn again (after its edits changed): wait for the result, not a fixed time
+const until = async (ok, ms = 60000) => { const t0 = Date.now(); let v; do { v = (await api(`/api/projects/${pid}/scenes`)).timing.scenes; if (ok(v)) return v; await page.waitForTimeout(500); } while (Date.now() - t0 < ms); return v; };
+let moved = await until((v) => v[1].end < timing[1].end - 1);
 check("dragging the boundary moved the scene change earlier", moved[1].end < timing[1].end - 1 && Math.abs(moved[2].start - moved[1].end) < 0.05, JSON.stringify(moved.map((s) => [s.start, s.end])));
+await page.locator(".busy-layer").waitFor({ state: "detached", timeout: 60000 }).catch(() => {});
 await page.keyboard.press("Control+z");
-await page.waitForTimeout(1300);
-moved = (await api(`/api/projects/${pid}/scenes`)).timing.scenes;
+moved = await until((v) => Math.abs(v[1].end - timing[1].end) < 0.05);
 check("undo puts it back", Math.abs(moved[1].end - timing[1].end) < 0.05, `${moved[1].end} vs ${timing[1].end}`);
 
 // menus + command palette

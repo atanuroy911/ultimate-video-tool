@@ -119,9 +119,9 @@ export default function ScenesPanel({ r, selected, onSelect, seek }: { r: Review
           >
             <MessageSquare size={14} /> Ask the assistant about this
           </button>
-          {scenes.find((x) => x.id === menu.sid)?.shot && (                 // only a scene made of HTML (a code-native shot) opens in HyperFrames
-            <button onClick={() => { window.dispatchEvent(new CustomEvent("vt-scene-hyperframes", { detail: menu.sid })); setMenu(null); }}>
-              <Clapperboard size={14} /> Edit this scene in HyperFrames
+          {scenes.find((x) => x.id === menu.sid)?.shot && (                 // a scene made of HTML (a code-native shot): its design, in our shot editor
+            <button onClick={() => { window.dispatchEvent(new CustomEvent("vt-scene-shot", { detail: menu.sid })); setMenu(null); }}>
+              <Clapperboard size={14} /> Edit this scene's design
             </button>
           )}
           <button onClick={() => { window.dispatchEvent(new CustomEvent("vt-scene-pictures", { detail: menu.sid })); setMenu(null); }}>

@@ -124,7 +124,6 @@ function ReviewEditor() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   assistantTabRef.current = assistantTab;
   const [shotEdit, setShotEdit] = useState<string | null>(null);
-  const [shotStudio, setShotStudio] = useState(false);                  // open the shot straight in HyperFrames   // a code-native shot open in the visual editor (PLAN-CODE-NATIVE-EDITOR C3)
   const lastT = useRef(0);
   const [tool, setTool] = useState<Tool>("select");
   const [snap, setSnap] = useState(true);
@@ -232,13 +231,13 @@ function ReviewEditor() {
   const [genScene, setGenScene] = useState<string | null>(null);            // G1: the scene whose pictures panel is open
   useEffect(() => {                                                      // S2 / G1: from a scene's menu
     const pics = (e: Event) => setGenScene(String((e as CustomEvent).detail || ""));
-    const hf = (e: Event) => {                                          // a scene made of HTML: its shot opens in HyperFrames (the shot editor's Studio tab)
+    const shotOf = (e: Event) => {                                      // a scene made of HTML: its shot opens in our shot editor (HyperFrames' parts inside it)
       const shot = r.plan?.scenes.find((x) => x.id === (e as CustomEvent).detail)?.shot;
-      if (shot) { setShotStudio(true); setShotEdit(shot); }
+      if (shot) setShotEdit(shot);
     };
     window.addEventListener("vt-scene-pictures", pics);
-    window.addEventListener("vt-scene-hyperframes", hf);
-    return () => { window.removeEventListener("vt-scene-pictures", pics); window.removeEventListener("vt-scene-hyperframes", hf); };
+    window.addEventListener("vt-scene-shot", shotOf);
+    return () => { window.removeEventListener("vt-scene-pictures", pics); window.removeEventListener("vt-scene-shot", shotOf); };
   }, [r.timing.scenes, r.plan]);
   const [studioAt, setStudioAt] = useState<number | null>(null);            // O7: a moment picked in a panel (else the scene's start)
   const studioGo = (t: number) => {                                         // move the Studio to a moment; the scene bar follows to its scene
@@ -717,7 +716,7 @@ function ReviewEditor() {
               <iframe title="HyperFrames Studio" src={studioSrc} allow="clipboard-read; clipboard-write" /></div>}
             {shotEdit ? (
               <Suspense fallback={<Spinner />}>
-                <ShotEditor projectId={id} shotId={shotEdit} startInStudio={shotStudio} onClose={() => { setShotEdit(null); setShotStudio(false); r.reloadAll(); }} />
+                <ShotEditor projectId={id} shotId={shotEdit} onClose={() => { setShotEdit(null); r.reloadAll(); }} />
               </Suspense>
             ) : <>
             {scene?.shot && <button className="btn sm shot-open" onClick={() => setShotEdit(scene.shot!)} title="Change this shot's text, colours, sizes and positions without touching its code">Edit shot</button>}

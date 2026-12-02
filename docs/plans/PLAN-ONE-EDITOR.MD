@@ -38,7 +38,7 @@ There is one editor: Video Tool's own (the workbench: scenes, canvas, inspector,
 
 **E1 status (2026-12-02, in progress):** HyperFrames' canvas handles (select, move, resize, rotate, crop, snap) work on our own preview for our runtime
 scenes, saved through our Inspector with undo, and its crop edges into our element crop (`HfCanvas.tsx`, e2e/hf-canvas.mjs 14/14). They need no HyperFrames server or project files, so the
-stop condition does not apply. Size: +4.5 MB in its own lazy chunk. The Design panel is the Design tab of an element card (its styles go to the element's fields or its checked `css` looks; e2e/hf-design.mjs 9/9). HyperFrames' handles and Design panel also work on shots, over a still copy where nothing runs (e2e/shot-editor.mjs 24/24). E1 is done; next E2.
+stop condition does not apply. Size: +4.5 MB in its own lazy chunk. The Design panel is the Design tab of an element card (its styles go to the element's fields or its checked `css` looks; e2e/hf-design.mjs 9/9). HyperFrames' handles and Design panel also work on shots, over a still copy where nothing runs (e2e/shot-editor.mjs 24/24). E1 is done. **E2 done 2026-12-02:** no HyperFrames tab or window; the scene menu opens our shot editor; a layers list for the shot (e2e/one-editor.mjs 10/10). Next E3.
 
 ## 4. Rules and risks
 

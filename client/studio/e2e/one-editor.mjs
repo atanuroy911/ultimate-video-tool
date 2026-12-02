@@ -48,7 +48,9 @@ await page.waitForSelector(".shot-canvas .hf-canvas", { timeout: 20000 }).catch(
 check("HyperFrames' handles are inside it", (await page.locator(".shot-canvas .hf-canvas").count()) === 1);
 check("its parts are listed as layers", (await page.locator(".shot-layers .shot-layer").count()) > 0);
 const shotApi = `/api/projects/${pid}/shots/${plan[withShot].shot}`;
-check("no HyperFrames server was started for it", (await api("GET", `${shotApi}/studio`)).open !== true);
+const status = (u, m = "GET") => page.evaluate(async ([u, m]) => (await fetch(u, { method: m })).status, [u, m]);
+check("the server has no separate HyperFrames studio to start, for a shot or the whole video (E5)",
+  [await status(`${shotApi}/studio`), await status(`${shotApi}/studio`, "POST"), await status(`/api/projects/${pid}/studio`, "POST")].every((s) => s === 404 || s === 405));
 await page.screenshot({ path: "e2e/out/one-editor.png" });
 await page.getByRole("button", { name: "Close the shot editor" }).click();
 await page.waitForTimeout(800);

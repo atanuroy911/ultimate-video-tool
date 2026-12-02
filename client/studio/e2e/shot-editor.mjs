@@ -43,7 +43,9 @@ await page.waitForTimeout(1000);
 const heading = async () => ((await page.locator(".shot-side h3").first().textContent().catch(() => "")) || "").trim();
 check("clicking an element selects it", (await heading()).startsWith(target), await heading());
 check("HyperFrames' selection box is on it", await page.locator(".shot-canvas .hf-canvas .border-studio-accent").first().isVisible().catch(() => false));
-const bs = await node.boundingBox();                       // the settings open under the picture, so the shot is drawn a little smaller now
+const canvas1 = await page.$eval(".shot-canvas", (e) => e.getBoundingClientRect().width);
+check("with a part selected the shot keeps most of its size (its settings sit beside it)", canvas1 >= canvas.w * 0.8, `${Math.round(canvas.w)} -> ${Math.round(canvas1)} px wide`);
+const bs = await node.boundingBox();                       // measured again after selecting: the settings may take a little room
 const scale = (await page.locator("iframe.shot-still").boundingBox()).width / info.width;
 await page.mouse.move(bs.x + bs.width / 2, bs.y + bs.height / 2);
 await page.mouse.down();

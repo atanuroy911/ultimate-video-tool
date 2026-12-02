@@ -33,10 +33,6 @@ const ELEMENT_NAME: Record<string, string> = { value_card: "Value card", big_num
 const CANVAS: Record<string, { width: number; height: number }> = { "9:16": { width: 1080, height: 1920 }, "16:9": { width: 1920, height: 1080 }, "1:1": { width: 1080, height: 1080 } };
 import CaptionLook from "../review/CaptionLook";
 import TranscriptPanel from "../review/TranscriptPanel";
-import StudioButton from "../review/StudioButton";
-import StudioSceneBar from "../review/StudioSceneBar";
-import StudioInsights from "../review/StudioInsights";
-import { newSceneElement } from "../review/componentOps";
 import ScenePictures from "../review/ScenePictures";
 import VideoInspector from "../review/VideoInspector";
 import { useReview, type DirectorState } from "../review/useReview";
@@ -67,9 +63,7 @@ function ReviewEditor() {
   const icons = useIconPack();
   const player = useRef<PlayerHandle>(null);
   const [time, setTime] = useState(0);
-  const [assistantTab, setAssistantTab] = useState<"director" | "claude" | "video">("director");
-  type VideoView = "scenes" | "direction" | "elements" | "words" | "script" | "sound" | "media" | "outline" | "checks";
-  const [videoView, setVideoView] = useState<VideoView>("scenes");   // O8: the old editor's panels beside HyperFrames   // which conversation the Assistant pane shows
+  const [assistantTab, setAssistantTab] = useState<"director" | "claude">("director");
   const assistantTabRef = useRef(assistantTab);
   /** W13.3: open the assistant and give it what the person pointed at, as a pill: Claude Code in the desktop app, else the Director */
   const pointAssistant = (ref: Record<string, unknown> | null) => {
@@ -224,10 +218,6 @@ function ReviewEditor() {
   const [tab, setTab] = useState<LeftTab>(() => { const q = new URLSearchParams(location.search).get("tab"); return q === "words" || q === "script" || q === "media" ? q : "scenes"; });
   const [directorMounted, setDirectorMounted] = useState(true);          // the assistant pane keeps the director conversation and its job poll alive
   const [showAssistant, setShowAssistant] = useState(() => window.innerWidth >= 1180);
-  const [studioUrl, setStudioUrl] = useState<string | null>(null);          // O5: the HyperFrames Studio inside the editor (desktop app)
-  const [studioScene, setStudioScene] = useState(0);                        // S1: the scene the Studio is on (the scene bar moves it)
-  const [studioSel, setStudioSel] = useState<{ id: string; file: string } | null>(null);   // S3: the part picked in the scene bar
-  useEffect(() => setStudioSel(null), [studioScene]);
   const [genScene, setGenScene] = useState<string | null>(null);            // G1: the scene whose pictures panel is open
   useEffect(() => {                                                      // S2 / G1: from a scene's menu
     const pics = (e: Event) => setGenScene(String((e as CustomEvent).detail || ""));
@@ -239,62 +229,6 @@ function ReviewEditor() {
     window.addEventListener("vt-scene-shot", shotOf);
     return () => { window.removeEventListener("vt-scene-pictures", pics); window.removeEventListener("vt-scene-shot", shotOf); };
   }, [r.timing.scenes, r.plan]);
-  const [studioAt, setStudioAt] = useState<number | null>(null);            // O7: a moment picked in a panel (else the scene's start)
-  const studioGo = (t: number) => {                                         // move the Studio to a moment; the scene bar follows to its scene
-    const i = r.timing.scenes.findIndex((x) => t >= x.start - 0.01 && t < x.end);
-    if (i >= 0 && i !== studioScene) setStudioScene(i);
-    setStudioAt(Math.max(0, t));
-  };
-  const studioSrc = useMemo(() => {                                         // a new hash moves the Studio's playhead without reloading it
-    if (!studioUrl) return null;
-    const sc = r.timing.scenes[studioScene];
-    const t = studioAt ?? (sc ? Math.max(0, sc.start + 0.05) : 0);
-    const sel = studioSel ? `&selFile=${encodeURIComponent(studioSel.file)}&selId=${encodeURIComponent(studioSel.id)}` : "";   // the Studio reads its selection from the address too
-    const [page, hash = ""] = studioUrl.split("#");                       // the page (a gateway's carries its ticket) stays; only the hash changes
-    return page + "#" + hash.split("?")[0] + "?t=" + t.toFixed(2) + sel;
-  }, [studioUrl, studioScene, studioSel, studioAt, r.timing.scenes]);
-  // O7: while the Studio is open, a change to the video (a word edit, a cut, a Director note) is baked again with the Studio edits carried over;
-  // the open Studio reloads by itself. A short pause gathers several changes; the refresh's own composing is not taken as a change.
-  const studioQuiet = useRef(0), studioTimer = useRef<number | undefined>(undefined), studioKept = useRef(true);
-  const studioBusy = useRef(false), studioAgain = useRef(false);
-  useChanged(id, useCallback(function onVideoChanged() {
-    if (!studioUrl) return;
-    if (studioBusy.current) { studioAgain.current = true; return; }      // one refresh at a time; a change meanwhile asks for one more after it
-    // Right after a refresh, its own composing reports a change. When that refresh found nothing new, the report is only its echo and is dropped;
-    // when it did carry something, a report in those seconds may be a real change made meanwhile: it is put off, not dropped. A refresh of an
-    // unchanged video answers "kept", so this always ends.
-    const wait = Math.max(0, 4000 - (Date.now() - studioQuiet.current));
-    if (wait > 0 && studioKept.current) return;
-    window.clearTimeout(studioTimer.current);
-    studioTimer.current = window.setTimeout(async () => {
-      studioBusy.current = true;
-      studioAgain.current = false;
-      studioQuiet.current = Date.now();
-      try {
-        const got = await post<{ kept?: boolean; carried?: number; missed?: number }>(`/api/projects/${encodeURIComponent(id)}/studio/refresh`);
-        studioKept.current = !!got.kept;
-        if (got.missed) toast(`The video changed: ${got.carried ?? 0} Studio change(s) carried over, ${got.missed} no longer had a place (kept aside in the project folder).`, "err");
-      } catch (e: any) { studioKept.current = true; toast(`The Studio could not show the change: ${e.message}`, "err"); }
-      studioQuiet.current = Date.now();
-      studioBusy.current = false;
-      if (studioAgain.current) onVideoChanged();   // a change arrived while it ran: once more (that refresh's own echo, after an unchanged video, is dropped)
-    }, wait + 1500);
-  }, [studioUrl, id]));
-  useEffect(() => {                                                      // O6: the Studio's own "ask the agent" goes to the docked Claude Code
-    if (!studioUrl) return;
-    const origin = new URL(studioUrl).origin;
-    const on = (e: MessageEvent) => {
-      if (e.origin !== origin || !e.data || e.data.vt !== "studio-ask") return;
-      setShowAssistant(true);
-      const claude = !!(window as any).vtDesktop?.agents;
-      if (claude) setAssistantTab("claude");
-      const text = "The part I selected in the Studio: ";
-      if (claude) (window as any).__vtAgentDraft = text;               // read by the Claude Code chat when it opens (it mounts with its tab)
-      setTimeout(() => window.dispatchEvent(new CustomEvent(claude ? "vt-agent-draft" : "vt-director-draft", { detail: { text } })), 250);
-    };
-    window.addEventListener("message", on);
-    return () => window.removeEventListener("message", on);
-  }, [studioUrl]);
   const [showTimeline, setShowTimeline] = useState(true);
   const { data: useCases } = useFetch<UseCase[]>("/api/usecases");
   const [playing, setPlaying] = useState(false);
@@ -635,16 +569,12 @@ function ReviewEditor() {
           <Tooltip text="Redo" keys="Ctrl+Shift+Z"><Button icon variant="ghost" size="sm" onClick={r.redo} disabled={!r.canRedo} aria-label="Redo"><Redo2 size={16}/></Button></Tooltip>
         </div>
         <Button size="sm" onClick={() => nav(`/p/${id}/script`)} aria-label="Director's script"><MessageSquareText size={15}/> Script</Button>
-        {/* The owner, 2026-11-24: HyperFrames is for scenes made of HTML only (a scene's menu, or its shot's editor). The whole-video HyperFrames
-            button is not offered; its code (StudioButton, the scene bar, the Video tab) stays unused until the owner wants it back. */}
-        {false && <StudioButton projectId={id} ready={!!r.plan?.scenes?.length && r.timing.scenes.length > 0} embedded={!!studioUrl} assistantShown={showAssistant} onAssistant={setShowAssistant}
-          onEmbed={(u) => { setStudioUrl(u); if (u) setShowAssistant(window.innerWidth >= 1500); else setAssistantTab((t) => (t === "video" ? "director" : t)); }} />}
         <Button size="sm" onClick={() => setAiOpen(true)} aria-label="AI assistant"><Sparkles size={15}/> AI</Button>
         <Button size="sm" variant="primary" onClick={exportNow}><Download size={15}/> Export</Button>
       </header>
       {genScene && <ScenePictures projectId={id} sceneId={genScene} sceneLabel={String(r.timing.scenes.findIndex((s) => s.id === genScene) + 1 || genScene)}
         onClose={() => setGenScene(null)} onUsed={r.reloadAll} />}
-      <div className="ed-workspace-bar" hidden={!!studioUrl}>
+      <div className="ed-workspace-bar">
         <div className="ed-panel-actions">
           <button className={`btn sm ${showBrowser ? "selected" : ""}`} aria-pressed={showBrowser} onClick={() => setShowBrowser(!showBrowser)}><PanelLeftClose size={15}/> Tools</button>
           <button className={`btn sm ${showInspector ? "selected" : ""}`} aria-pressed={showInspector} onClick={() => { if(videoSel) { setVideoSel(false); setShowInspector(true); } else setShowInspector(!showInspector); }}><PanelRightClose size={15}/> Details</button>
@@ -678,7 +608,7 @@ function ReviewEditor() {
       <Requests r={r} sceneIndexById={sceneIndexById} />
 
       <div className="ed-body">
-        <Workbench layoutKey="editor" shown={studioUrl ? { library: false, inspector: false, timeline: false, assistant: showAssistant } : { library: showBrowser, inspector: showInspector, timeline: showTimeline, assistant: showAssistant }} panes={{
+        <Workbench layoutKey="editor" shown={{ library: showBrowser, inspector: showInspector, timeline: showTimeline, assistant: showAssistant }} panes={{
           library: (<aside className="ed-left" aria-label="Editing tools panel">
             <div className="ed-panel-heading"><strong>Build your video</strong><button className="btn ghost icon sm" aria-label="Close tools panel" onClick={() => setShowBrowser(false)}><X size={16}/></button></div>
             <nav className="ed-tool-grid" aria-label="Editing tools">
@@ -708,12 +638,6 @@ function ReviewEditor() {
           </aside>),
 
           viewer: (<section className="ed-canvas" aria-label="Canvas">
-            {studioUrl && studioSrc && <div className="studio-embed">
-              <StudioSceneBar projectId={id} selected={studioSel?.id} onSelect={(p) => setStudioSel(p ? { id: p.id, file: p.file } : null)} scenes={r.timing.scenes} words={r.words} index={Math.min(studioScene, Math.max(0, r.timing.scenes.length - 1))} onGo={(i) => { setStudioAt(null); setStudioScene(i); }}
-                onPictures={(sid) => setGenScene(sid)}
-                onDirector={(sid) => { setShowAssistant(true); setAssistantTab("director"); setTimeout(() => window.dispatchEvent(new CustomEvent("vt-ask-director", { detail: { kind: "scene", scene: sid } })), 300); }}
-                onBack={() => setStudioUrl(null)} />
-              <iframe title="HyperFrames Studio" src={studioSrc} allow="clipboard-read; clipboard-write" /></div>}
             {shotEdit ? (
               <Suspense fallback={<Spinner />}>
                 <ShotEditor projectId={id} shotId={shotEdit} onClose={() => { setShotEdit(null); r.reloadAll(); }} />
@@ -832,39 +756,8 @@ function ReviewEditor() {
         </section>),
 
           assistant: (<div className="wb-assistant-body" aria-label="Assistant">
-            <div className="wb-pane-heading"><strong>Assistant</strong><div className="wb-assistant-tabs" role="tablist" aria-label="Who to talk to"><button role="tab" aria-selected={assistantTab === "director"} className={assistantTab === "director" ? "on" : ""} onClick={() => setAssistantTab("director")}>Director</button><button role="tab" aria-selected={assistantTab === "claude"} className={assistantTab === "claude" ? "on" : ""} onClick={() => setAssistantTab("claude")}>Claude Code</button>{studioUrl && <button role="tab" aria-selected={assistantTab === "video"} className={assistantTab === "video" ? "on" : ""} onClick={() => setAssistantTab("video")} title="The video beside HyperFrames: scenes, direction, words, script, sound, media, outline and checks">Video</button>}</div><span className="grow" /><button className="btn ghost icon sm" aria-label="Close the assistant" onClick={() => setShowAssistant(false)}><X size={16} /></button></div>
-            <div className="wb-assistant-scroll">{assistantTab === "video" && studioUrl && <div className="studio-video-pane">
-              <div className="studio-video-views" role="tablist" aria-label="What to see beside HyperFrames">
-                {([["scenes", "Scenes"], ["direction", "Direction"], ["elements", "Elements"], ["words", "Words"], ["script", "Script"], ["sound", "Sound"], ["media", "Media"], ["outline", "Outline"], ["checks", "Checks"]] as const).map(([v, label]) =>
-                  <button key={v} role="tab" aria-selected={videoView === v} className={videoView === v ? "on" : ""} onClick={() => setVideoView(v)}>{label}</button>)}
-              </div>
-              {videoView === "scenes" && <ScenesPanel r={r} selected={selected} onSelect={(sid) => { pickScene(sid); const sc = r.timing.scenes.find((x) => x.id === sid); if (sc) studioGo(sc.start + 0.05); }} seek={studioGo} />}
-              {videoView === "direction" && ((r.timing.scenes[Math.min(studioScene, Math.max(0, r.timing.scenes.length - 1))]?.id) ? <DirectionPanel key={(r.timing.scenes[Math.min(studioScene, Math.max(0, r.timing.scenes.length - 1))]?.id)} r={r} sid={(r.timing.scenes[Math.min(studioScene, Math.max(0, r.timing.scenes.length - 1))]?.id)!} onElement={() => {}} /> : <p className="small muted" style={{ padding: 12 }}>This video has no scenes yet.</p>)}
-              {videoView === "elements" && (() => {                         // add a text, shape or diagram to the scene HyperFrames is on (through the plan; HyperFrames shows it after its refresh)
-                const st = r.timing.scenes[Math.min(studioScene, Math.max(0, r.timing.scenes.length - 1))];
-                const plan = st && r.plan?.scenes.find((x) => x.id === st.id);
-                const at = st && (r.words.find((w) => !w.cut && w.start >= (studioAt ?? st.start) - 0.01 && w.start < st.end) ?? r.words.find((w) => !w.cut && w.start >= st.start - 0.01 && w.start < st.end));
-                return <ComponentLibrary catalogue={cat} disabled={!plan || !at} reason={!plan ? "This video has no scenes yet." : !at ? "This scene has no words to time a visual to." : `Adding to scene ${studioScene + 1}, at “${at.text}”`}
-                  onAdd={async (spec) => {
-                    if (!plan || !at) return;
-                    try {
-                      const el = newSceneElement(spec, at.id, mediaList.data ?? []);
-                      await r.patchScene(plan.id, { elements: [...(plan.elements ?? []), { ...el, edited: true }] });
-                      toast(`Added to scene ${studioScene + 1}. HyperFrames shows it in a moment.`);
-                    } catch (e: any) { toast(e.message, "err"); }
-                  }} />;
-              })()}
-              {videoView === "words" && <><CaptionLook r={r} /><TranscriptPanel r={r} time={time} playing={playing} seek={seek} selected={selected} onSelectScene={pickScene} editingId={editingId} setEditingId={setEditingId} /></>}
-              {videoView === "script" && <ScriptPanel r={r} time={time} playing={playing} seek={studioGo} />}
-              {videoView === "sound" && <div style={{ padding: 12 }}><SoundPanel r={r} /></div>}
-              {videoView === "media" && <div className="col" style={{ padding: 12 }}>
-                <p className="small muted" style={{ margin: 0 }}>Your pictures, GIFs and clips ({p.media?.length ?? 0}) for the scene HyperFrames is on.</p>
-                <Button onClick={() => setBin(true)}><ImageIcon size={15} /> Open the media bin</Button>
-                {(r.timing.scenes[Math.min(studioScene, Math.max(0, r.timing.scenes.length - 1))]?.id) && <Button onClick={() => setGenScene((r.timing.scenes[Math.min(studioScene, Math.max(0, r.timing.scenes.length - 1))]?.id)!)}><ImageIcon size={15} /> Make pictures for this scene</Button>}
-                {(r.timing.scenes[Math.min(studioScene, Math.max(0, r.timing.scenes.length - 1))]?.id) && <PictureTools key={(r.timing.scenes[Math.min(studioScene, Math.max(0, r.timing.scenes.length - 1))]?.id)} pid={id} sid={(r.timing.scenes[Math.min(studioScene, Math.max(0, r.timing.scenes.length - 1))]?.id)!} media={mediaList.data ?? []} onChanged={r.reloadAll} />}
-              </div>}
-              {(videoView === "outline" || videoView === "checks") && <StudioInsights projectId={id} view={videoView} version={r.rev} onSeek={studioGo} />}
-            </div>}{assistantTab === "claude" && <Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening…</div>}><AgentChat projectId={id} title={p.title || id} onChanged={r.reloadAll} onLink={(l) => { if (l.kind === "time") seek(l.t); else if (l.kind === "range") seek(l.from); else if (l.kind === "scene") { pickScene(l.scene); const s = r.timing.scenes.find((x) => x.id === l.scene); if (s) seek(s.start); } else { pickScene(l.scene); setSelEl({ scene: l.scene, index: l.index }); setShowInspector(true); } }} /></Suspense>}{directorMounted && <div style={{ height: "100%", display: assistantTab === "director" ? undefined : "none" }}><Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening the chat…</div>}><DirectorChat projectId={id}
+            <div className="wb-pane-heading"><strong>Assistant</strong><div className="wb-assistant-tabs" role="tablist" aria-label="Who to talk to"><button role="tab" aria-selected={assistantTab === "director"} className={assistantTab === "director" ? "on" : ""} onClick={() => setAssistantTab("director")}>Director</button><button role="tab" aria-selected={assistantTab === "claude"} className={assistantTab === "claude" ? "on" : ""} onClick={() => setAssistantTab("claude")}>Claude Code</button></div><span className="grow" /><button className="btn ghost icon sm" aria-label="Close the assistant" onClick={() => setShowAssistant(false)}><X size={16} /></button></div>
+            <div className="wb-assistant-scroll">{assistantTab === "claude" && <Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening…</div>}><AgentChat projectId={id} title={p.title || id} onChanged={r.reloadAll} onLink={(l) => { if (l.kind === "time") seek(l.t); else if (l.kind === "range") seek(l.from); else if (l.kind === "scene") { pickScene(l.scene); const s = r.timing.scenes.find((x) => x.id === l.scene); if (s) seek(s.start); } else { pickScene(l.scene); setSelEl({ scene: l.scene, index: l.index }); setShowInspector(true); } }} /></Suspense>}{directorMounted && <div style={{ height: "100%", display: assistantTab === "director" ? undefined : "none" }}><Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening the chat…</div>}><DirectorChat projectId={id}
                 onStarted={r.beginDirectorChange}
                 onRunningChange={setDirectorRunning}
                 onChanged={async (result, token) => {

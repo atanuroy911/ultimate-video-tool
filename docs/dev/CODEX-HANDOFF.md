@@ -1,15 +1,17 @@
 # Handoff for Codex (and any other agent)
 
-> **Current state (2026-11-24, Claude), read this first; the older notes below are history.**
+> **Current state (2026-12-02, Claude), read this first; the older notes below are history.**
 > - Branch `workbench` (0.6.0), not yet in `main`: a pull request `workbench` → `main` waits for the owner (never merge it yourself).
-> - Editing is the HyperFrames Studio inside the app (docs/plans/PLAN-OPENMOTION.MD, O1–O8) plus scene tools and a Higgsfield-like pictures panel
->   (docs/plans/PLAN-SCENE-TOOLS.MD). The newest entries of docs/dev/WORKLOG.md (bottom) and docs/dev/ISSUES.md say what is done and open.
+> - One editor, ours (docs/plans/PLAN-ONE-EDITOR.MD, E1–E5 done 2026-12-02): HyperFrames' handles, Design panel and animation section
+>   (`@hyperframes/studio` parts) work inside our editor on every scene and on scenes made of HTML (shots); every edit lands in the plan or the shot's
+>   overrides. HyperFrames' separate Studio (a second window, the whole video baked into HTML, its gateway, the `studio_*` MCP tools) is removed.
+>   Scene tools and the pictures panel: docs/plans/PLAN-SCENE-TOOLS.MD. The newest entries of docs/dev/WORKLOG.md (bottom) and docs/dev/ISSUES.md say what is done and open.
 > - This PC: installed server and client 0.6.0 in `E:\UVT-Server`, `E:\UVT-Client` (server on 0.0.0.0:8790, its code in
 >   `%APPDATA%\Ultimate Video Tool Server\runtime`). ComfyUI is the installed server's copy (`E:\UltimateVideoTool\ServerData\data\engines\comfyui`,
 >   127.0.0.1:8188); start it with `VT_DATA=E:/UltimateVideoTool/ServerData/data` and `vt.engines.hub.start_services(["comfy"])`.
 > - Development: never the system Python. `E:/UltimateVideoTool/.tools/uv.exe run --no-sync --project server ...` with `UV_CACHE_DIR`,
 >   `UV_PYTHON_INSTALL_DIR`, `UV_PROJECT_ENVIRONMENT=E:/UltimateVideoTool/venv-workbench`. Scratch server: `VT_PROJECTS=E:/UltimateVideoTool/scratch/c2-projects
->   VT_DATA=E:/UltimateVideoTool/scratch/c2-data VT_LOCAL_MCP=1 VT_STUDIO_GATEWAY=1 vt server --host 127.0.0.1 --port 8791`, Vite on 5174.
+>   VT_DATA=E:/UltimateVideoTool/scratch/c2-data VT_LOCAL_MCP=1 vt server --host 127.0.0.1 --port 8791`, Vite on 5174.
 > - Traps: a shell started from VS Code carries `ELECTRON_RUN_AS_NODE`; any Electron app (the installed server window too) then fails with
 >   "bad option"; start it with `env -u ELECTRON_RUN_AS_NODE`. Kill test servers by process name and `--port 8791`, never by a pattern that also matches
 >   your own shell. Never touch the GPU server 192.168.123.47.

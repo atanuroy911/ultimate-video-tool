@@ -741,3 +741,12 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - Verified: e2e/hf-motion.mjs 10/10; hf-design 11/11 on three kinds, hf-canvas 14/14, shot-editor 26/26, one-editor 10/10, editor 20/20, timeline2 8/8; unit 85/85; server motion, schema, layers, element and shot tests pass.
 - Next: E5 (remove what only served the separate studio).
 
+## 2026-12-02 late (PLAN-ONE-EDITOR E5: the separate HyperFrames Studio removed; the plan is done)
+- **Removed (server):** the whole-video bake for the Studio (vt/bake.py, runtime vt-bake.js, vt/video_studio.py) and the export's use of a Studio copy (pipeline.py draws the composition itself); the shot Studio (vt/shot_studio.py) and its shutdown hook; every `/studio` route (shot and whole video, refresh, parts); the gateway for other computers (vt/server/studio_gateway.py, its start in `vt server`, `VT_STUDIO_GATEWAY`); the five `studio_*` MCP tools. Their tests went (test_bake, test_video_studio, test_shot_studio, test_studio_gateway).
+- **Removed (editor):** StudioButton, StudioSceneBar, StudioInsights, the Studio embed, the Video tab and its panes, the Studio refresh loop and its message listener in Review.tsx, their styles. Seven browser suites that drove the Studio were deleted (listed in e2e/retired/README.md). e2e/one-editor.mjs now checks the Studio routes answer 404.
+- **Left on disk:** `studio-<shape>/` folders in three scratch projects; nothing reads them now.
+- **Route table test:** newer FastAPI keeps each included router as one entry without a path, so the golden file never listed the routes of the route modules (and it had been failing since two routers were added). It now lists the routes inside each router; regenerated: 284 API paths, no Studio route.
+- **Fixed: the shot was drawn small with a part selected** (175 px wide): in a pane under 700 px the settings went under the picture and took its height. They now stay beside it, narrower, down to 460 px. shot-editor checks it (27/27; 311 px kept).
+- Verified: one-editor 10/10, editor 20/20, workbench 20/20, shot-editor 27/27, hf-canvas 14/14, hf-motion 10/10; unit tests, packaging and MCP tests; the full server suite (see the commit).
+- The scheduled note that still names O1–O8, W15.3 and W15.6 is older than the owner's 2026-11-24 decisions (O8 withdrawn, no scripted video runs, one editor); PLAN-ONE-EDITOR replaced it and is now done. PR #3 (workbench → main) waits for the owner.
+

@@ -10,9 +10,20 @@ GOLDEN = Path(__file__).parent / "golden" / "route_table.json"
 
 
 def table() -> list[list]:
+    """Every route in matching order. Newer FastAPI keeps an included router as one entry without a path; its own routes are listed in its place
+    (with the prefix it was included under), so the table shows every path the server answers."""
     out = []
-    for r in app.routes:
-        out.append([getattr(r, "path", getattr(r, "name", "")), sorted(getattr(r, "methods", None) or []), getattr(r, "name", "")])
+
+    def walk(routes, prefix=""):
+        for r in routes:
+            inner = getattr(r, "original_router", None)
+            if inner is not None:
+                ctx = getattr(r, "include_context", None)
+                walk(inner.routes, prefix + (getattr(ctx, "prefix", "") or ""))
+                continue
+            out.append([prefix + getattr(r, "path", getattr(r, "name", "")), sorted(getattr(r, "methods", None) or []), getattr(r, "name", "")])
+
+    walk(app.routes)
     return out
 
 

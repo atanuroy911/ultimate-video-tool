@@ -1074,16 +1074,8 @@ def export(project: Project, aspect: Optional[str] = None, *, quality: str = "lo
     out_dir.mkdir(parents=True, exist_ok=True)
     silent = out_dir / f".render-{fmt['tag']}.mp4"
     from .render.hyperframes import check as hf_check
-    from .video_studio import for_render
 
-    draw_dir, studio_note = for_render(project, fmt["tag"], comp_dir, captions=captions)           # O4: edits made in the HyperFrames Studio are what gets drawn
-    if studio_note:
-        from .notices import record as record_notice
-        record_notice(project, "studio", studio_note)
-    studio_edits = draw_dir != comp_dir
-    if studio_edits:
-        progress("render", 0.0, "drawing the video as edited in the Studio")
-
+    draw_dir = comp_dir                                     # one editor (PLAN-ONE-EDITOR E5): every edit is in the plan; there is no separate Studio copy to draw
     progress("render", 0.0, "checking the composition")
     verdict = hf_check(draw_dir)
     write_json(out_dir / f".check-{fmt['tag']}.json", verdict)
@@ -1091,7 +1083,7 @@ def export(project: Project, aspect: Optional[str] = None, *, quality: str = "lo
         progress("render", 0.0, f"HyperFrames found {verdict['errors']} problem(s) that can break the picture: {verdict['issues'][0]['message'][:120]}")
     progress("render", 0.0, "rendering frames")
     fast = None
-    if os.environ.get("VT_FAST_RENDER", "1") != "0" and captions and not studio_edits:          # a long talk: the speaker's stretches are cut, not drawn (C11, vt/render/fast.py)
+    if os.environ.get("VT_FAST_RENDER", "1") != "0" and captions:          # a long talk: the speaker's stretches are cut, not drawn (C11, vt/render/fast.py)
         try:
             from .render.fast import render_silent_fast
             fast = render_silent_fast(project, comp_dir, data, silent, fps=fps or fmt["fps"], quality=quality, gpu=gpu,

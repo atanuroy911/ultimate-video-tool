@@ -701,3 +701,11 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 ## 2026-11-24 morning (owner back)
 - Owner: testing with scripted videos and stand-in pages "does nothing for real videos"; decided: stop video runs (matrix stopped; memory note). HyperFrames only for HTML scenes; our editor is the main editor again (whole-video button and auto-open removed; scene menu offers HyperFrames only for a scene with a shot; e2e scene-hyperframes 7/7). Then: one editor, ours, with HyperFrames' parts inside (plan written, PLAN-ONE-EDITOR.MD).
 - Found: the installed server's HyperFrames gateway took port 8791 on 0.0.0.0 while a test server held 127.0.0.1:8791 (Windows allows both). The gateway now skips a port anything answers on (test).
+
+## 2026-12-02 (PLAN-ONE-EDITOR E1: HyperFrames' handles inside our editor)
+- HyperFrames' canvas layer (`DomEditOverlay` from `@hyperframes/studio` 0.9.81, Apache-2.0) now draws the selection, move, resize and rotate handles and snap guides on our own preview (`client/studio/src/review/HfCanvas.tsx`). It lives in a shadow root with its stylesheet, so neither app's styles touch the other. A hand's move, resize or turn is handed to our Inspector as an ordinary gesture (saved to the element, undoable); HyperFrames' temporary styles are put back after, so our runtime alone places the element. Crop and the off-canvas markers are not offered (our elements keep no crop). The corner-pin mode keeps our own handles.
+- What it needed: each element gets `data-hf-id="vt-<scene>-<index>"` (HyperFrames finds a selection again by it) and `markPreviewBooted()` (its overlay loop waits for its own player otherwise). It works without HyperFrames' project server or files.
+- Size: +4.5 MB (min) in its own lazy chunk; Review stays 334 KB.
+- Fixed on the way: the "These changes were not saved" banner after saves that worked (ISSUES).
+- Verified: e2e/hf-canvas.mjs 11/11 (select, drag lands where the hand left it, corner resize, rotate, our runtime draws it after play, no banner) five runs; e2e/editor.mjs 20/20 (outline check accepts HyperFrames' box); timeline2 8/8; layers 19/20 (old 5 px drag offset, ISSUES); unit tests timeline 50/50, workbench 25/25.
+- Left in E1: the Design panel (their `PropertyPanel` needs studio contexts; its fields may be usable alone) and the same on a shot (HTML scene). Then E2.

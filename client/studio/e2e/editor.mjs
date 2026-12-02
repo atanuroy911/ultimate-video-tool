@@ -58,7 +58,8 @@ const target = info[info.length - 1];
 await page.mouse.click(first.x + target[0] * scale, first.y + target[1] * scale);
 await page.waitForTimeout(800);
 check("clicking an element on the canvas opens its card", (await page.locator(".el-card.picked").count()) === 1, `index=${target[2]}`);
-check("an outline is drawn around the selection", (await page.locator(".sel-box").count()) === 1);
+// the outline is HyperFrames' selection box (PLAN-ONE-EDITOR E1); the corner-pin mode still draws our own
+check("an outline is drawn around the selection", (await page.locator(".sel-box").count()) === 1 || await page.locator(".hf-canvas .border-studio-accent").first().isVisible().catch(() => false));
 await page.screenshot({ path: out + "/e1-canvas-select.png" });
 
 // timeline

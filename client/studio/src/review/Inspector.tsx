@@ -44,6 +44,7 @@ export default forwardRef<InspectorHandle, {
 }>(function Inspector(props, ref) {
   const { r, scene, index, cat } = props;
   const [els, setEls] = useState<El[]>(scene.elements);
+  const [failed, setFailed] = useState(false);            // the last save was refused (its message is shown); a slow refresh is not a failure
   const [open, setOpen] = useState<Set<number>>(new Set([0]));
   const [tab, setTab] = useState<InspectorTab>("elements");
   const [elementTab, setElementTab] = useState<"content"|"position"|"timing"|"motion">("content");
@@ -88,8 +89,12 @@ export default forwardRef<InspectorHandle, {
     const flush = () => {
       pendingSave.current = null;
       saveQueue.current = saveQueue.current.then(async () => {
-        await r.patchScene(scene.id, { elements: next });
-        if (revision.current === version) dirty.current = false;
+        const res: any = await r.patchScene(scene.id, { elements: next });
+        if (revision.current !== version) return;                 // a newer edit is on its way; it decides
+        dirty.current = false;
+        setFailed(!res);
+        const saved = res?.plan?.scenes?.find((s: any) => s.id === scene.id)?.elements;
+        if (saved) setEls(saved);                                  // what the server keeps, even if the scene refresh came in mid-edit
       });
     };
     pendingSave.current = flush;
@@ -189,10 +194,10 @@ export default forwardRef<InspectorHandle, {
             </button>
           </div>
           {els.length === 0 && <div className="small muted">No visuals in this scene. The captions carry it. Add an element or ask your assistant below.</div>}
-          {differs && !dirty.current && (
+          {failed && differs && !dirty.current && (
             <div className="banner warn small">
               These changes were not saved (see the message above).
-              <button className="btn sm" onClick={() => setEls(scene.elements)}>
+              <button className="btn sm" onClick={() => { setFailed(false); setEls(scene.elements); }}>
                 Revert
               </button>
             </div>

@@ -3,10 +3,12 @@ import { applyPreviewEdit } from "./previewEdits";
 import TransformHandles, { sendGesture, startOf, type Located } from "./TransformHandles";
 import { setMeasured, useHandleMode } from "./transformUi";
 import { Pause, Play, Volume2 } from "lucide-react";
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { fmtTime } from "../api";
 import { toast } from "../store";
 import type { Aspect, SceneTime, LClip } from "../types";
+// HyperFrames' canvas parts are large (about 5 MB with its source tools): their own chunk, fetched when the editor first shows a picture
+const HfCanvas = lazy(() => import("./HfCanvas"));
 
 export interface PlayerHandle {
   seek: (t: number) => void;
@@ -350,8 +352,13 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
           style={{ width: sz.w, height: sz.h, transform: `scale(${scale})`, pointerEvents: "none" }}
           sandbox="allow-scripts allow-same-origin"
         />
-        {selRect && p.selectedEl && <div className="sel-box" style={{ left: selRect[0] * scale - 3, top: selRect[1] * scale - 3, width: selRect[2] * scale + 6, height: selRect[3] * scale + 6 }} aria-hidden />}
-        {loc && p.selectedEl && <TransformHandles at={loc} scale={scale} mode={handleMode} scene={p.selectedEl.scene} index={p.selectedEl.index} width={sz.box} height={boxH} />}
+        {/* PLAN-ONE-EDITOR E1: HyperFrames' handles on our preview (select, move, resize, rotate, snap). The corner-pin warp is ours alone. */}
+        {p.onPick && handleMode === "move" && <Suspense fallback={null}><HfCanvas frame={frame} selected={p.selectedEl ?? null} revision={`${p.rev}-${p.reloadKey}`}
+          onPick={(x) => p.onPick?.(x ? x.scene : null, x ? x.index : null)}
+          onMiss={(cx, cy) => { const r = frame.current?.getBoundingClientRect(); if (r) post({ vt: "pick", x: (cx - r.left) / scale, y: (cy - r.top) / scale }); }}
+          start={() => (loc ? startOf(loc, [sz.w, sz.h]) : null)} /></Suspense>}
+        {handleMode !== "move" && selRect && p.selectedEl && <div className="sel-box" style={{ left: selRect[0] * scale - 3, top: selRect[1] * scale - 3, width: selRect[2] * scale + 6, height: selRect[3] * scale + 6 }} aria-hidden />}
+        {handleMode !== "move" && loc && p.selectedEl && <TransformHandles at={loc} scale={scale} mode={handleMode} scene={p.selectedEl.scene} index={p.selectedEl.index} width={sz.box} height={boxH} />}
         {p.safeArea && p.aspect !== "16:9" && <div className="safe" title="Phone apps cover this area with buttons and captions" />}
       </div>
 

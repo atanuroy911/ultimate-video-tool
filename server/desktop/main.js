@@ -5,6 +5,8 @@ app.setName('Ultimate Video Tool Server');app.setPath('userData',(!app.isPackage
 const home=app.getPath('userData');fs.mkdirSync(home,{recursive:true});const logFile=path.join(home,'desktop.log');
 let manager,child=null,origin=null,stopping=false;const crashes=[];function crashRestart(){const now=Date.now();while(crashes.length&&now-crashes[0]>600000)crashes.shift();if(crashes.length>=3)return false;crashes.push(now);return true;}   // a crashed server is started again, at most 3 times in 10 minutes
 const log=line=>fs.appendFileSync(logFile,`[${new Date().toISOString()}] ${line}\n`);
+// updates from the GitHub releases (updates.js): the server edition reads server.yml
+const updates=require('./updates').createUpdates({app,log,channel:'server',notify:s=>manager?.progress({update:s.status})});
 if(!app.requestSingleInstanceLock()){app.quit();process.exit(0);}app.on('second-instance',()=>manager?.show());
 function ready(port){return new Promise(resolve=>{const req=http.get(`http://127.0.0.1:${port}/.well-known/video-tool`,{timeout:1500},res=>{let body='';res.on('data',b=>body+=b);res.on('end',()=>{try{resolve(JSON.parse(body).app==='video-tool');}catch{resolve(false);}});});req.on('error',()=>resolve(false));req.on('timeout',()=>{req.destroy();resolve(false);});});}
 async function stop(){stopping=true;const current=child;if(current&&current.exitCode===null){if(process.platform==='win32')spawnSync('taskkill',['/pid',String(current.pid),'/T','/F'],{windowsHide:true});else current.kill('SIGTERM');if(current.exitCode===null)await new Promise(resolve=>{current.once('exit',resolve);setTimeout(resolve,8000);});}child=null;origin=null;stopping=false;fs.writeFileSync(path.join(home,'server-status.json'),JSON.stringify({running:false}));}
@@ -25,5 +27,5 @@ async function start(){
     throw new Error('The processing server could not start. View the log for details.');
   }
 }
-app.whenReady().then(async()=>{manager=createServerManager({url:()=>origin,start,stop,readLog:async()=>(await fs.promises.readFile(logFile,'utf8').catch(()=>'' )).slice(-2000000)});const marker=path.join(home,'server-manager-initialized.json');if(!process.env.UVT_DEV_HOME&&!fs.existsSync(marker)){manager.enableAutoStart();fs.writeFileSync(marker,'{}');}try{await manager.start();}catch(e){log(e.stack||e);manager.progress({error:true,step:e.message});}});
+app.whenReady().then(async()=>{updates.start();manager=createServerManager({updates,url:()=>origin,start,stop,readLog:async()=>(await fs.promises.readFile(logFile,'utf8').catch(()=>'' )).slice(-2000000)});const marker=path.join(home,'server-manager-initialized.json');if(!process.env.UVT_DEV_HOME&&!fs.existsSync(marker)){manager.enableAutoStart();fs.writeFileSync(marker,'{}');}try{await manager.start();}catch(e){log(e.stack||e);manager.progress({error:true,step:e.message});}});
 app.on('before-quit',()=>{if(child&&child.exitCode===null){if(process.platform==='win32')spawnSync('taskkill',['/pid',String(child.pid),'/T','/F'],{windowsHide:true});else child.kill('SIGTERM');}});app.on('window-all-closed',()=>{});app.on('activate',()=>manager?.show());

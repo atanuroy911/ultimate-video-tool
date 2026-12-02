@@ -1058,3 +1058,7 @@ select option, select optgroup { background-color: var(--panel); }
 /* an element card's five tabs (Content, Design, Position, Motion, Timing) share its width */
 .el-card .seg { display: grid; width: 100%; box-sizing: border-box; }
 .el-card .seg button { padding: 5px 2px; font-size: 12px; }
+
+/* a newer desktop app is downloading or ready (components/UpdateNotice.tsx) */
+.update-notice { position: fixed; left: 16px; bottom: 16px; z-index: 900; display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px;
+  background: var(--bg-panel); color: var(--fg); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-lg); font-size: var(--fs-13, 13px); }

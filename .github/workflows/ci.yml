@@ -59,6 +59,7 @@ jobs:
       - run: node client/desktop/test-acp-agents.js
       - run: node client/desktop/test-mcp-bridge.js
       - run: node client/desktop/test-packaging.js
+      - run: node client/desktop/test-updates.js
       - run: node server/desktop/test-server-control.js
       - run: node server/desktop/test-server-port.js
       - run: node server/desktop/test-server-trust.js

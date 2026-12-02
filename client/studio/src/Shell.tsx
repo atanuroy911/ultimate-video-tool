@@ -9,6 +9,7 @@ import { connStore, settingsStore, startRealtime, useStore } from "./store";
 import { BusyLayer } from "./busy";
 import { ChoiceDot, ServerDot, SystemPill } from "./components/SystemStats";
 import { Toasts } from "./ui";
+import UpdateNotice from "./components/UpdateNotice";
 import { installRadioKeys } from "./radioKeys";
 import { useLink } from "./connection";
 import SetupWizard from './components/SetupWizard';
@@ -153,6 +154,7 @@ export default function Shell() {
         <NavLink className="btn" to="/settings" onClick={()=>setPhoneMore(false)}><Cog size={18}/>Settings</NavLink>
       </nav></Sheet>}
       <BusyLayer />
+      <UpdateNotice />
       <Toasts />
     </div>
   );

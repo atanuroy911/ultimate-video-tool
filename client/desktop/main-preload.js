@@ -15,6 +15,13 @@ contextBridge.exposeInMainWorld("vtDesktop", {
     setAutostart: (on) => ipcRenderer.invoke("helper-autostart", !!on),
   },
   server: { choose: () => ipcRenderer.invoke("choose-processing-server") },
+  // a newer version from the releases (updates.js): its state, a check now, and "Restart to update"
+  updates: {
+    state: () => ipcRenderer.invoke("updates-state"),
+    check: () => ipcRenderer.invoke("updates-check"),
+    install: () => ipcRenderer.invoke("updates-install"),
+    onChange: (cb) => { const on = (_e, s) => cb(s); ipcRenderer.on("vt-updates", on); return () => ipcRenderer.removeListener("vt-updates", on); },
+  },
   // Claude Code and Codex in the Assistant pane (acp-agents.js); every value is checked again in the main process
   agents: {
     status: (kind) => ipcRenderer.invoke("vt-agent:status", kind),

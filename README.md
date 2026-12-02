@@ -141,6 +141,8 @@ Get the installers from [Releases](https://github.com/atanuroy911/ultimate-video
 
 Install the server, open it, and follow the setup screen. It finds your graphics card, offers models that fit it, and downloads what it needs into its own folder. No administrator rights are needed. Then open the client and connect: on the same computer it finds the server by itself. From another computer, give it the server's address, and paste the server's key once (the server window has a **Copy key** button).
 
+**Updates** come by themselves (from 0.6.0 on). The app and the server look for a newer release after they start and every few hours, download it in the background (only the changed parts once the previous version's files are on the release), and install it when you choose **Restart to update**, or the next time they quit. The app also has **Help → Check for Updates…**; the server window has an **Updates** row. The `.AppImage` updates the same way; a `.deb` is updated with your package manager.
+
 > The installers are not code-signed yet. Windows SmartScreen shows a one-time warning: choose **More info → Run anyway**.
 >
 > Coming from the earlier 1.0.0 download? Install over it. That release was numbered too early and is replaced by the 0.x versions. On Linux, install a `.deb` with `sudo apt install --allow-downgrades ./<file>.deb`.

@@ -103,11 +103,19 @@ async function connect(address,typedKey){
     await attach();buildMenu();log('Client UI is local; processing server: '+target);
   }finally{changing=false;}
 }
-function buildMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'File',submenu:[{label:'New video',accelerator:'CmdOrCtrl+N',click:()=>win?.loadURL(transport.origin+'/new')},{label:'Switch Server…',click:chooseServer},{type:'separator'},{role:'quit'}]},{role:'editMenu'},{label:'View',submenu:app.isPackaged?[{role:'reload'},{type:'separator'},{role:'togglefullscreen'}]:[{role:'reload'},{role:'forceReload'},{role:'togglefullscreen'},{role:'toggleDevTools'}]},{label:'Help',submenu:[{label:'Show App Log',click:()=>shell.openPath(path.join(home,'desktop.log'))},{label:'Show Helper Log',click:()=>shell.openPath(path.join(home,'helper.log'))}]}]));}
+function buildMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'File',submenu:[{label:'New video',accelerator:'CmdOrCtrl+N',click:()=>win?.loadURL(transport.origin+'/new')},{label:'Switch Server…',click:chooseServer},{type:'separator'},{role:'quit'}]},{role:'editMenu'},{label:'View',submenu:app.isPackaged?[{role:'reload'},{type:'separator'},{role:'togglefullscreen'}]:[{role:'reload'},{role:'forceReload'},{role:'togglefullscreen'},{role:'toggleDevTools'}]},{label:'Help',submenu:[{label:'Check for Updates…',click:checkUpdatesFromMenu},{type:'separator'},{label:'Show App Log',click:()=>shell.openPath(path.join(home,'desktop.log'))},{label:'Show Helper Log',click:()=>shell.openPath(path.join(home,'helper.log'))}]}]));}
 // only the app's own window may use these
 const fromApp=event=>!!win&&!win.isDestroyed()&&event.sender===win.webContents;
 const onlyApp=handler=>async(event,...args)=>{if(!fromApp(event))throw new Error('Only the app window can use the helper.');return handler(...args);};
 const stopped=async()=>{for(let i=0;i<25&&await helper.status(home);i++)await new Promise(r=>setTimeout(r,120));};
+// ---- updates from the GitHub releases (updates.js): checked after start and every few hours, downloaded in the background, installed on "Restart to update" or quit
+const updates=require('./updates').createUpdates({app,log,channel:'latest',notify:s=>{if(win&&!win.isDestroyed())win.webContents.send('vt-updates',s);}});
+async function checkUpdatesFromMenu(){const s=await updates.check();const opts={type:'info',buttons:['OK'],title:'Updates'};
+  if(s.status==='ready'){const r=await dialog.showMessageBox({...opts,buttons:['Restart to update','Later'],message:`Version ${s.next} is ready.`,detail:'It installs when the app restarts.'});if(r.response===0)updates.install();return;}
+  dialog.showMessageBox({...opts,message:s.status==='downloading'?`Version ${s.next} is downloading (${s.percent} %).`:s.status==='current'?`Ultimate Video Tool ${s.version} is the newest version.`:s.status==='off'?s.message:(s.message||'Checking…')});}
+ipcMain.handle('updates-state',onlyApp(()=>updates.state()));
+ipcMain.handle('updates-check',onlyApp(()=>updates.check()));
+ipcMain.handle('updates-install',onlyApp(()=>updates.install()));
 ipcMain.handle('find-servers',()=>discover.find(2000));
 ipcMain.handle('connect',async(_event,address,key)=>{try{const r=await connect(address,key);return r&&r.needsKey?r:{ok:true};}catch(e){return {error:e.message};}});
 ipcMain.on('use-this-computer',async()=>{for(const port of [8790,8765,8791,8792]){const found=await discover.probe(`http://127.0.0.1:${port}`,1000);if(found){await connect(found.url);return;}}dialog.showMessageBox(chooser,{type:'info',title:'No server on this computer',message:'Ultimate Video Tool Server isn\'t running on this computer.',detail:'Open it (or install it) on this computer, then choose This computer again. Or choose a server on your network.',buttons:['OK']});});
@@ -137,6 +145,7 @@ ipcMain.handle('helper-remove-server',onlyApp(async address=>{await helper.reque
 ipcMain.handle('helper-autostart',onlyApp(async on=>{setAutostart(!!on);return helperState();}));
 app.whenReady().then(async()=>{
   buildMenu();
+  updates.start();
   const decided=path.join(home,'login-item-decided');      // an installed app starts its helper with the computer unless the person turns that off (Settings)
   // installed again in another folder (C: to E:, 2026-11-08): the entry still started the old, removed program. Point it at this one.
   if(app.isPackaged&&fs.existsSync(decided)&&!fs.existsSync(path.join(home,'login-item-off'))&&!autostartOn()){try{setAutostart(true);log('The helper start-with-computer entry now points at this copy of the app.');}catch(e){log('Could not update the start-with-computer entry: '+e.message);}}

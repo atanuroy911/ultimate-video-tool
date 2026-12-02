@@ -13,11 +13,12 @@
     "dist": "electron-builder --publish never",
     "dist:client": "electron-builder --publish never",
     "dist:dir": "electron-builder --dir --publish never",
-    "test": "node test-director-runner.js && node test-director-scope.js && node test-acp-agents.js && node test-mcp-bridge.js && node test-helper.js && node test-helper-control.js && node test-transport.js"
+    "test": "node test-director-runner.js && node test-director-scope.js && node test-acp-agents.js && node test-mcp-bridge.js && node test-helper.js && node test-helper-control.js && node test-transport.js && node test-updates.js"
   },
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "0.81.2",
     "@agentclientprotocol/sdk": "1.5.0",
+    "electron-updater": "^6.8.11",
     "ws": "^8.18.0"
   },
   "devDependencies": {
@@ -51,6 +52,7 @@
       "preload.js",
       "main-preload.js",
       "connect.html",
+      "updates.js",
       "package.json",
       "!node_modules/@anthropic-ai/claude-agent-sdk-*/**"
     ],
@@ -108,6 +110,14 @@
       "icon": "build/icon.png",
       "maintainer": "Ultimate Video Tool"
     },
-    "artifactName": "Ultimate-Video-Tool-${version}-${os}-${arch}.${ext}"
+    "artifactName": "Ultimate-Video-Tool-${version}-${os}-${arch}.${ext}",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "atanuroy911",
+        "repo": "ultimate-video-tool",
+        "releaseType": "release"
+      }
+    ]
   }
 }

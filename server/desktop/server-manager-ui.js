@@ -18,6 +18,9 @@ async function refresh(){
       if(current.askGpu&&!asked){asked=true;act('gpu-settings');}}
     $('start').hidden=running;$('stop').hidden=!running;$('restart').hidden=!running;$('start').disabled=pending||!!current.operation;
     $('autostart').checked=current.autostart;$('autostart').disabled=pending;
+    const u=current.update||{status:'off',message:''};                 // a newer server from the releases (updates.js)
+    $('update-note').textContent=u.status==='ready'?`Version ${u.next} is ready. It installs when the server restarts.`:u.status==='downloading'?`Downloading version ${u.next}… ${u.percent||0} %`:u.status==='current'?`Version ${u.version} is the newest.`:u.status==='checking'?'Checking…':u.status==='error'?u.message:u.status==='off'?(u.message||'Off.'):`Version ${u.version}. Checked by itself every few hours.`;
+    $('update-act').textContent=u.status==='ready'?'Restart to update':'Check now';$('update-act').disabled=pending||u.status==='off'||u.status==='checking'||u.status==='downloading';
     $('tray-note').textContent=current.tray?'Closing this window keeps the server running in the tray.':'Keep this window open while you use the server.';
     $('progress').textContent=current.progress?.error?current.progress.step||'':current.operation?current.progress?.step||'':'';
     if(current.error)showError(current.error);
@@ -37,6 +40,7 @@ for(const [id,action] of Object.entries({workspace:'engine-settings','gpu-choose
 $('trust').onchange=()=>{if($('trust').checked){$('trust-confirm').hidden=false;$('trust').checked=false;}else act('trust-off');};
 $('trust-no').onclick=()=>{$('trust-confirm').hidden=true;};
 $('refresh').onclick=refresh;
+$('update-act').onclick=()=>act($('update-act').textContent==='Restart to update'?'update-install':'update-check');
 $('autostart').onchange=()=>act($('autostart').checked?'autostart-on':'autostart-off');
 $('engine-back').onclick=overview;$('log-back').onclick=overview;
 

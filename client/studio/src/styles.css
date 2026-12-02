@@ -1061,4 +1061,4 @@ select option, select optgroup { background-color: var(--panel); }
 
 /* a newer desktop app is downloading or ready (components/UpdateNotice.tsx) */
 .update-notice { position: fixed; left: 16px; bottom: 16px; z-index: 900; display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 14px;
-  background: var(--bg-panel, #fff); color: var(--fg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.14); font-size: var(--fs-13, 13px); }
+  background: var(--bg-panel); color: var(--fg); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow-lg); font-size: var(--fs-13, 13px); }

@@ -3,6 +3,8 @@
    builds the DOM and ONE paused GSAP timeline, and registers it for HyperFrames
    (window.__timelines[compId]). The same page is used by the Studio preview (message API below). */
 (function () {
+  /* Looks set in the Design panel (element.css): CSS on the element's box. The server lets through only listed properties and plain values. */
+  function designCss(w, e) { if (e && e.css) for (const k in e.css) w.style.setProperty(k, e.css[k]); }
   "use strict";
 
   const MOTION = {
@@ -846,6 +848,7 @@
           if (sc.layout === "hero" && i === 0) w.style.transform = "scale(1.18)";
           wrappers.push(w);
         }
+        designCss(w, e);
         jobs.push({ inst, e, w });
       });
       arrange(stage, wrappers, sc.layout || "stack", a169);
@@ -930,6 +933,7 @@
       if(e.ink) wrap.style.setProperty("--letter-ink",e.ink);
       if(e.letter_spacing) wrap.style.letterSpacing=e.letter_spacing+"em";
       wrap.setAttribute("data-el", String(e._i ?? i));
+      designCss(wrap, e);
       wrap.style.pointerEvents = "auto";
       const inst = build(e, {...ctxBase, maxW:a169 ? 1500 : 940});
       if(inst.backdrop) {

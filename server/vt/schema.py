@@ -144,8 +144,42 @@ def has_transform(t: Optional["Transform"]) -> bool:
     return t is not None and not t.is_neutral()
 
 
+import re as _re
+
+# The looks a person can give any element in the Design panel (HyperFrames' panel inside our editor, PLAN-ONE-EDITOR): CSS on the element's box,
+# only these properties, only plain values (colours, lengths, gradients, shadows); nothing that loads a file or escapes the declaration.
+DESIGN_CSS = frozenset({
+    "color", "background-color", "background-image", "border-width", "border-style", "border-color", "border-radius", "box-shadow", "text-shadow",
+    "backdrop-filter", "overflow", "padding", "font-family", "font-size", "font-weight", "font-style", "line-height", "text-align", "text-transform",
+    "text-decoration-line", "-webkit-text-stroke-width", "-webkit-text-stroke-color",
+})
+_CSS_BAD = _re.compile(r"url\s*\(|expression\s*\(|javascript:|image-set|element\s*\(|[;{}<>\\@]|/\*", _re.I)
+
+
+def check_design_css(css: dict[str, str]) -> dict[str, str]:
+    if len(css) > len(DESIGN_CSS):
+        raise ValueError("too many design styles")
+    out = {}
+    for k, v in css.items():
+        if k not in DESIGN_CSS:
+            raise ValueError(f"design style {k!r} is not one an element can take (allowed: {', '.join(sorted(DESIGN_CSS))})")
+        v = str(v).strip()
+        if len(v) > 300 or _CSS_BAD.search(v):
+            raise ValueError(f"design style {k}: {v[:60]!r} is not a plain value")
+        if v:
+            out[k] = v
+    return out
+
+
 class _El(BaseModel):
     model_config = STRICT
+    css: Optional[dict[str, str]] = Field(default=None, description="Looks set in the Design panel, as CSS on the element's box (colour, fill, gradient, "
+                                                                     "border, rounded corners, shadow, font); only listed properties and plain values")
+
+    @field_validator("css")
+    @classmethod
+    def plain_css(cls, v):
+        return check_design_css(v) or None if v is not None else None
     id: Optional[str] = None
     edited: bool = False
     start: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False, description="Exact appearance time in video seconds; overrides the generated word timing")

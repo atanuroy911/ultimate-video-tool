@@ -8,6 +8,7 @@ import hfStyles from "@hyperframes/studio/styles.css?inline";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { sendGesture } from "./TransformHandles";
+import { setCurrent } from "./hfShared.ts";
 import type { Gesture } from "./gestures.ts";
 
 export interface Picked { scene: string; index: number }
@@ -115,6 +116,12 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
     return () => { live = false; };
   }, [selected?.scene, selected?.index, revision, rebuilt]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const commitRef = useRef<(s: DomEditSelection, g: Gesture) => void>(() => {});
+  useEffect(() => {                                                       // the Design panel in the Inspector works on the same selection
+    setCurrent(selection && selected ? { scene: selected.scene, index: selected.index, selection, commit: (s, g) => commitRef.current(s, g) } : null);
+  }, [selection]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => setCurrent(null), []);
+
   useEffect(() => {                                                       // the page was built again after a save: the same element, new node
     if (!selection) return;
     const t = window.setInterval(() => { if (!selection.element.isConnected) setRebuilt((n) => n + 1); }, 250);
@@ -138,6 +145,7 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
     sendGesture({ ...at, phase: "start" });
     sendGesture({ ...at, phase: "end", gesture: g });
   };
+  commitRef.current = commit;
 
   useEffect(() => {
     root.current?.render(

@@ -110,3 +110,20 @@ test('a crop from the canvas handles keeps the rest of the look and stays inside
  const none=applyGesture(start({x:.5,y:.5,transform:{crop:[.2,0,0,0]}}),{kind:'crop',sides:[0,0,0,0]});
  assert.equal(none.transform,null);
 });
+
+test('a style from the Design panel becomes the element\'s own field, else a checked look on its box',async()=>{
+ const {styleToFields,hexOf}=await import('../src/review/hfStyle.ts');
+ const title={type:'title',text:'Hi',at_word:'w1'}, card={type:'value_card',value:'5',label:'x',at_word:'w1'};
+ const ctx={fontSize:20};
+ assert.deepEqual(styleToFields('color','rgb(255, 0, 16)',title,{ink:{}},ctx),{ink:'#ff0010'});
+ assert.deepEqual(styleToFields('color','#abc',card,{},ctx),{css:{color:'#abc'}});
+ assert.deepEqual(styleToFields('letter-spacing','2px',title,{letter_spacing:{}},ctx),{letter_spacing:.1});
+ assert.deepEqual(styleToFields('opacity','0.5',card,{},ctx),{opacity:.5});
+ assert.equal(styleToFields('filter','blur(4px)',card,{},ctx).transform.blur,4);
+ assert.equal(styleToFields('mix-blend-mode','screen',card,{},ctx).transform.blend,'screen');
+ assert.deepEqual(styleToFields('border-radius','12px',{...card,css:{'background-color':'#fff'}},{},ctx),{css:{'background-color':'#fff','border-radius':'12px'}});
+ assert.deepEqual(styleToFields('background-color','',{...card,css:{'background-color':'#fff'}},{},ctx),{css:null});
+ for(const bad of ['url(x.png)','red;top:0','expression(alert(1))','</style>'])assert.equal(styleToFields('background-image',bad,card,{},ctx),null,bad);
+ assert.equal(styleToFields('position','fixed',card,{},ctx),null);
+ assert.equal(hexOf('var(--x)'),null);
+});

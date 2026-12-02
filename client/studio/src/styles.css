@@ -1054,3 +1054,7 @@ select option, select optgroup { background-color: var(--panel); }
 .occ-classic > * { flex: 1; min-height: 0; }
 .occ-switch { --n: 2; align-self: flex-start; margin: 4px 8px; flex: none; }
 .occ-switch button.on { background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / .14); }
+
+/* an element card's five tabs (Content, Design, Position, Motion, Timing) share its width */
+.el-card .seg { display: grid; width: 100%; box-sizing: border-box; }
+.el-card .seg button { padding: 5px 2px; font-size: 12px; }

@@ -16,6 +16,7 @@
     "test": "node test-server-control.js && node test-server-port.js && node test-bootstrap-update.js && node test-log-view.js && node test-contained-manager.js"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "ffmpeg-static": "^5.2.0",
     "ffprobe-static": "^3.1.0"
   },
@@ -42,6 +43,7 @@
       "server-manager-ui.js",
       "log-view.js",
       "server-icon.png",
+      "updates.js",
       "package.json"
     ],
     "asarUnpack": [
@@ -104,6 +106,14 @@
       "icon": "build/icon.png",
       "maintainer": "Ultimate Video Tool"
     },
-    "artifactName": "Ultimate-Video-Tool-Server-${version}-${os}-${arch}.${ext}"
+    "artifactName": "Ultimate-Video-Tool-Server-${version}-${os}-${arch}.${ext}",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "atanuroy911",
+        "repo": "ultimate-video-tool",
+        "releaseType": "release"
+      }
+    ]
   }
 }

@@ -12,4 +12,5 @@ cd "$root/server/desktop"
 npx electron-builder --win --dir --publish never -c.win.signAndEditExecutable=false -c.directories.output="$out"
 "$rcedit" "$out/win-unpacked/Ultimate Video Tool Server.exe" --set-icon "$root/server/desktop/build/icon.ico"
 npx electron-builder --win nsis -c.win.signAndEditExecutable=false --prepackaged "$out/win-unpacked" --publish never -c.directories.output="$out"
-ls -la "$out"/*.exe
+for f in "$out"/latest*.yml; do if [ -e "$f" ]; then mv "$f" "$out/server${f#$out/latest}"; fi; done     # the server reads its own server.yml (updates.js)
+ls -la "$out"/*.exe "$out"/*.yml "$out"/*.blockmap

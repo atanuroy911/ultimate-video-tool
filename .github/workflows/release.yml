@@ -121,6 +121,9 @@ jobs:
           cd ${{ matrix.edition }}/desktop
           npm ci --no-audit --no-fund
           npm run dist
+          # updates (desktop updates.js): the app reads latest*.yml, the server its own server*.yml from the same release
+          if [ "${{ matrix.edition }}" = server ]; then for f in dist/latest*.yml; do if [ -e "$f" ]; then mv "$f" "dist/server${f#dist/latest}"; fi; done; fi
+          ls dist
       - uses: actions/upload-artifact@v4
         with:
           name: app-${{ matrix.edition }}-${{ matrix.os }}
@@ -131,6 +134,10 @@ jobs:
             server/desktop/dist/*.exe
             server/desktop/dist/*.AppImage
             server/desktop/dist/*.deb
+            client/desktop/dist/latest*.yml
+            server/desktop/dist/server*.yml
+            client/desktop/dist/*.blockmap
+            server/desktop/dist/*.blockmap
           if-no-files-found: error
 
   engine:

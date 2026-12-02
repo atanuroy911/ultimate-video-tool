@@ -13,4 +13,4 @@ cd "$root/client/desktop"
 npx electron-builder --win --dir --publish never -c.win.signAndEditExecutable=false -c.directories.output="$out"
 "$rcedit" "$out/win-unpacked/Ultimate Video Tool.exe" --set-icon "$root/client/desktop/build/icon.ico"
 npx electron-builder --win nsis -c.win.signAndEditExecutable=false --prepackaged "$out/win-unpacked" --publish never -c.directories.output="$out"
-ls -la "$out"/*.exe
+ls -la "$out"/*.exe "$out"/*.yml "$out"/*.blockmap

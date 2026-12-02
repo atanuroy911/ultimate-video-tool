@@ -29,7 +29,7 @@ function createServerManager(controller){
   async function state(){
     const status=await control.inspect(controller.url());lastState=status;
     if(tray){tray.setToolTip(`Ultimate Video Tool Server — ${operation|| (status.running?'Running':'Stopped')}`);setTrayMenu();}
-    return {...status,computer:os.hostname(),operation,error,progress,autostart:autoEnabled(),tray:!!tray,askGpu:!!(status.gpu&&status.gpu.needs_choice&&status.gpu.cards>=2&&!fs.existsSync(gpuMarker))};
+    return {...status,update:controller.updates?controller.updates.state():null,computer:os.hostname(),operation,error,progress,autostart:autoEnabled(),tray:!!tray,askGpu:!!(status.gpu&&status.gpu.needs_choice&&status.gpu.cards>=2&&!fs.existsSync(gpuMarker))};
   }
   async function act(action){
     if(action==='copy-address'){const s=await state();const lan=(s.addresses||[]).filter(a=>!/\/\/(127\.|localhost|\[::1\])/.test(a));if(!s.running)throw new Error('Start the server first.');if(!lan.length)throw new Error('Other computers can\'t reach this server yet.');clipboard.writeText(lan[0].replace(/^https?:\/\//,''));return {ok:true};}
@@ -38,6 +38,8 @@ function createServerManager(controller){
     if(action==='engine-settings'){if(!controller.url()||!(await state()).running)throw new Error('Start the server first.');return {url:control.localURL(controller.url())+'/manage?embedded=1'};}
     if(action==='gpu-settings'){if(!controller.url()||!(await state()).running)throw new Error('Start the server first.');try{fs.mkdirSync(path.dirname(gpuMarker),{recursive:true});fs.writeFileSync(gpuMarker,'shown');}catch{}return {url:control.localURL(controller.url())+'/manage?embedded=1#cards'};}
     if(action==='open-log'){return {log:await controller.readLog()};}
+    if(action==='update-check'){if(!controller.updates)throw new Error('Updates are not available here.');return {update:await controller.updates.check()};}
+    if(action==='update-install'){if(!controller.updates||!controller.updates.install())throw new Error('No update is ready yet.');quitting=true;return {ok:true};}
     if(action==='autostart-on'||action==='autostart-off'){await setAuto(action==='autostart-on');return {ok:true};}
     if(!['start','stop','restart','quit'].includes(action))throw new Error('Unknown server action.');
     if(operation)throw new Error('Wait for the current server action to finish.');

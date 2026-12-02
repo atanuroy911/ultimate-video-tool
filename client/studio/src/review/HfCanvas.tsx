@@ -70,6 +70,12 @@ function liftCrop(el: HTMLElement) {
   shape.style.clipPath = "";
 }
 
+/** The centre of an element on our page, in the page's own pixels (the picture's), as drawn: every transform around it counted. */
+function centreOf(el: Element): [number, number] {
+  const r = el.getBoundingClientRect();
+  return [r.left + r.width / 2, r.top + r.height / 2];
+}
+
 function elementOf(frame: HTMLIFrameElement | null, p: Picked | null): HTMLElement | null {
   if (!p) return null;
   const doc = frame?.contentDocument;
@@ -88,7 +94,7 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
   const [hover, setHover] = useState<DomEditSelection | null>(null);
   const [rebuilt, setRebuilt] = useState(0);
   const base = useRef<[number, number] | null>(null);
-  const saved = useRef<{ el: HTMLElement; style: string | null } | null>(null);
+  const saved = useRef<{ el: HTMLElement; style: string | null; centre: [number, number] } | null>(null);
 
   useEffect(() => {                                                       // the shadow root with HyperFrames' own stylesheet
     const h = host.current;
@@ -128,7 +134,15 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
     return () => window.clearInterval(t);
   }, [selection]);
 
-  const keep = (el: HTMLElement) => { if (!saved.current || saved.current.el !== el) saved.current = { el, style: el.getAttribute("style") }; };
+  const keep = (el: HTMLElement) => { if (!saved.current || saved.current.el !== el) saved.current = { el, style: el.getAttribute("style"), centre: centreOf(el) }; };
+  /** How far a drag moved the element on the picture. HyperFrames gives its offset in the element's own units: where our layout drew the element
+   *  smaller (fitted beside others), or turned, those are not the picture's pixels; what the eye saw move is. */
+  const moved = (el: Element, offset: { x: number; y: number }) => {
+    const s = saved.current;
+    if (!s || s.el !== el || !el.isConnected) return { dx: offset.x, dy: offset.y };
+    const [x1, y1] = centreOf(el);
+    return { dx: x1 - s.centre[0], dy: y1 - s.centre[1] };
+  };
   const restore = () => {                                                 // the layer's temporary styles go; our runtime places the element again
     const s = saved.current;
     saved.current = null;
@@ -170,7 +184,7 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
         }}
         onBlockedMove={() => {}}
         onManualDragStart={() => { if (selection) keep(selection.element); }}
-        onPathOffsetCommit={(s, next) => commit(s, { kind: "move", dx: next.x, dy: next.y })}
+        onPathOffsetCommit={(s, next) => commit(s, { kind: "move", ...moved(s.element, next) })}
         onGroupPathOffsetCommit={() => {}}
         onBoxSizeCommit={(s, next) => {                                      // its size is the element's own box (no transform), as offsetWidth/Height
           const [w0, h0] = base.current ?? [s.boundingBox.width || 1, s.boundingBox.height || 1];

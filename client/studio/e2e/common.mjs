@@ -46,3 +46,19 @@ export async function closeDesktop(app, home) {
     await call(readJson(path.join(home, "helper-run.json"), null), "POST", "/stop", {});
   } catch {}
 }
+
+// Put the preview at a moment where element `ei` (its index in the plan) of scene `sid` is in place: its entrance done, inside its scene (or the
+// part of it that shows the element). Returns the time, or null when the composition does not show it.
+export async function showElement(page, pid, sid, ei, tag = "9x16") {
+  const d = await page.evaluate(async (u) => (await fetch(u, { cache: "no-store" })).json(), `/media/${pid}/composition/${tag}/data.json`);
+  for (const s of d.scenes) {
+    if ((s.src || s.id) !== sid) continue;
+    const e = s.elements.find((x, i) => (x._i ?? i) === ei);
+    if (!e) continue;
+    const t = Math.round(Math.min(s.end - 0.05, e.at + 1.4) * 100) / 100;          // the slider steps in hundredths
+    await page.locator('input[aria-label="Seek"]').fill(String(t));
+    await page.waitForTimeout(900);
+    return t;
+  }
+  return null;
+}

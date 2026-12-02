@@ -120,9 +120,8 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
 
   const seek = useCallback(
     (t: number) => {
-      const tt = Math.max(0, Math.min(dur, t));
-      timeRef.current = tt;
-      if (audio.current) audio.current.currentTime = tt;
+      const tt = Math.max(0, p.duration > 0 ? Math.min(dur, t) : t);       // before the length is known, keep the time asked for (a scene clicked right after opening)
+      timeRef.current = tt;      if (audio.current) audio.current.currentTime = tt;
       post({ vt: "seek", t: tt });
       syncLayers(tt, playingRef.current);
       setTime(tt);
@@ -288,7 +287,7 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
   }, [p.visualLayers, ready, post]);
 
   useEffect(() => {
-    if (timeRef.current > dur) seek(dur);
+    if (p.duration > 0 && timeRef.current > dur) seek(dur);
   }, [dur]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

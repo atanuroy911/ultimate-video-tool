@@ -26,7 +26,9 @@ function hostShell() {
 
 /** Our font and our page around it; its own header (element tag, copy, clear) says nothing a person here needs. */
 const HOST_CSS = ":host{all:initial;display:block;font-family:var(--font, system-ui, sans-serif);color:var(--text)}"
-  + "div:has(> [data-flat-header-icon]){display:none!important}";
+  + "div:has(> [data-flat-header-icon]){display:none!important}"
+  // where the caller keeps text elsewhere (our own elements: the Content tab), its text box and "Add text field" would do nothing
+  + ":host(.no-text) div:has(> textarea),:host(.no-text) div:has(> div > textarea) > button{display:none!important}";
 
 export interface PanelActions {
   onStyle: (prop: string, value: string) => void;
@@ -80,5 +82,5 @@ export default function HfPanel({ selection, empty, ...act }: PanelActions & { s
     );
   });
 
-  return <div ref={host} className="hf-design" />;
+  return <div ref={host} className={act.onText ? "hf-design" : "hf-design no-text"} />;
 }

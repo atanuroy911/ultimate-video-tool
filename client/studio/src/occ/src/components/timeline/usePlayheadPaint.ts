@@ -165,8 +165,11 @@ export function usePlayheadPaint({ playerRef, projectId, timelineId, fps, total,
     const tid = timelineIdRef.current;
     if (!pid || !tid) return false;
     const key = `${pid}\u0000${tid}`;
+    // Video Tool: the Player is our own preview, one per project, so its clock is the truth. Re-attaching (or the length changing) follows it,
+    // and a moment someone already went to (a scene clicked right after opening) wins over the saved playhead.
+    const now = player.getCurrentFrame();
     if (restoredForRef.current === key) {
-      const frame = Math.min(playheadRef.current, Math.max(0, totalRef.current - 1));
+      const frame = Math.min(now, Math.max(0, totalRef.current - 1));
       try { player.seekTo(frame); } catch { /* ignore */ }
       paintPlayheadRef.current(frame, true);
       return true;
@@ -174,7 +177,7 @@ export function usePlayheadPaint({ playerRef, projectId, timelineId, fps, total,
     restoredForRef.current = key;
     const saved = loadTimelineView(pid, tid);
     const max = Math.max(0, totalRef.current - 1);
-    const frame = Math.min(saved?.playhead ?? 0, max);
+    const frame = Math.min(now > 0 ? now : saved?.playhead ?? 0, max);
     try { player.seekTo(frame); } catch { /* ignore */ }
     paintPlayheadRef.current(frame, true);
     return true;

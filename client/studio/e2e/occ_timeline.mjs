@@ -3,13 +3,14 @@
 //   VT_PROJECT=<a video with scene elements> VT_PICTURES=<a video with pictures> node e2e/occ_timeline.mjs
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { chromePath } from "./common.mjs";
 
 const base = process.env.VT_URL || "http://localhost:5291";
 const projects = [process.env.VT_PROJECT, process.env.VT_PICTURES].filter(Boolean);
 if (!projects.length) { console.log("set VT_PROJECT (and VT_PICTURES)"); process.exit(2); }
-const out = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1")), "out", "occ-timeline");
+const out = path.join(path.dirname(fileURLToPath(import.meta.url)), "out", "occ-timeline");
 fs.mkdirSync(out, { recursive: true });
 let pass = 0, fail = 0;
 const check = (name, ok, detail = "") => { if (ok) { pass++; console.log("  ok  ", name); } else { fail++; console.log(`  FAIL ${name}${detail ? " :: " + detail : ""}`); } };

@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import threading
 import shutil
 from pathlib import Path
 from typing import Any, Optional
@@ -27,6 +28,8 @@ KNOB = re.compile(r"^--[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
 SAFE_CSS_VALUE = re.compile(r"^[A-Za-z0-9#%.,()\s'\"+/-]{1,200}$")        # no ; { } < > \ : nothing can close the rule or the tag
 COLOUR = re.compile(r"^(#[0-9a-fA-F]{3,8}|(rgb|rgba|hsl|hsla)\([0-9.,%\s/-]{1,60}\)|[a-zA-Z]{3,30})$")
 FONT = re.compile(r"^[A-Za-z0-9 ,'\"-]{1,120}$")
+GRADIENT = re.compile(r"^(repeating-)?(linear|radial|conic)-gradient\([A-Za-z0-9#%.,()\s/-]{1,280}\)$")   # a gradient, never url()
+BLUR = re.compile(r"^(none|blur\(\d{1,3}(\.\d+)?px\))$")
 CSP = "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
 MAX_TEXT = 2000
 
@@ -39,6 +42,21 @@ STYLES: dict[str, tuple[str, Any, str]] = {
     "fontFamily": ("font-family", FONT, ""),
     "letterSpacing": ("letter-spacing", "number", "px"),
     "opacity": ("opacity", "unit", ""),
+    # the rest of HyperFrames' Design panel (PLAN-ONE-EDITOR E1)
+    "borderRadius": ("border-radius", "number", "px"),
+    "borderWidth": ("border-width", "number", "px"),
+    "borderStyle": ("border-style", frozenset({"none", "solid", "dashed", "dotted", "double"}), ""),
+    "borderColor": ("border-color", COLOUR, ""),
+    "boxShadow": ("box-shadow", "shadow", ""),
+    "textShadow": ("text-shadow", "shadow", ""),
+    "backgroundImage": ("background-image", GRADIENT, ""),
+    "filter": ("filter", BLUR, ""),
+    "backdropFilter": ("backdrop-filter", BLUR, ""),
+    "mixBlendMode": ("mix-blend-mode", frozenset({"normal", "multiply", "screen", "overlay", "darken", "lighten", "soft-light", "difference",
+                                                  "color-dodge", "color-burn", "hard-light", "exclusion", "hue", "saturation", "color", "luminosity"}), ""),
+    "textAlign": ("text-align", frozenset({"left", "center", "right", "justify", "start", "end"}), ""),
+    "textTransform": ("text-transform", frozenset({"none", "uppercase", "lowercase", "capitalize"}), ""),
+    "lineHeight": ("line-height", "number", ""),
 }
 
 
@@ -89,10 +107,20 @@ def check_overrides(raw: Any) -> dict:
         good: dict[str, Any] = {}
         for name, v in style.items():
             _, check, _ = STYLES[name]
+            if isinstance(v, str) and re.search(r"url\s*\(|expression|image-set|element\s*\(", v, re.I):
+                raise ShotError(f"element {eid}: {name} may not load anything")
             if check == "number":
                 good[name] = _number(v, f"element {eid}: {name}", -1000, 2000)
             elif check == "unit":
                 good[name] = _number(v, f"element {eid}: {name}", 0, 1)
+            elif isinstance(check, frozenset):
+                if v not in check:
+                    raise ShotError(f"element {eid}: {name} is one of {', '.join(sorted(check))}")
+                good[name] = v
+            elif check == "shadow":
+                if not isinstance(v, str) or not SAFE_CSS_VALUE.match(v) or re.search(r"url|expression|image", v, re.I):
+                    raise ShotError(f"element {eid}: {name} '{v}' is not a plain shadow")
+                good[name] = v
             elif check == "weight":
                 w = _number(float(v) if isinstance(v, str) and v.isdigit() else v, f"element {eid}: fontWeight", 100, 900)
                 good[name] = int(w)
@@ -365,8 +393,24 @@ def fingerprint(shot_dir_: Path, fps: int = 30, theme: Optional[dict] = None) ->
     return h.hexdigest()[:16]
 
 
+_RENDER_LOCKS: dict[str, "threading.Lock"] = {}
+_LOCKS_GUARD = threading.Lock()
+
+
+def _render_lock(shot_dir_: Path) -> "threading.Lock":
+    with _LOCKS_GUARD:
+        return _RENDER_LOCKS.setdefault(str(shot_dir_.resolve()).lower(), threading.Lock())
+
+
 def cached_render(shot_dir_: Path, *, fps: int = 30, gpu: bool = True, theme: Optional[dict] = None) -> Path:
-    """The shot's MP4, drawn again only when something in it changed. Older renders of the shot are removed."""
+    """The shot's MP4, drawn again only when something in it changed. Older renders of the shot are removed.
+    One render of a shot at a time: a finished render clears the shot's other build folders, which another request may be drawing from
+    (seen 2026-12-02: "Entry file not found ... .build/index.html" when two plan changes came close together)."""
+    with _render_lock(shot_dir_):
+        return _cached_render(shot_dir_, fps=fps, gpu=gpu, theme=theme)
+
+
+def _cached_render(shot_dir_: Path, *, fps: int = 30, gpu: bool = True, theme: Optional[dict] = None) -> Path:
     out_dir = shot_dir_ / "render"
     out = out_dir / f"{fingerprint(shot_dir_, fps, theme)}.mp4"
     if out.exists() and out.stat().st_size > 0:

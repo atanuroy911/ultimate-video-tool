@@ -9,7 +9,11 @@
 (function () {
   "use strict";
   var STYLE = { color: ["color", ""], background: ["background", ""], fontSize: ["font-size", "px"], fontWeight: ["font-weight", ""],
-                fontFamily: ["font-family", ""], letterSpacing: ["letter-spacing", "px"], opacity: ["opacity", ""] };
+                fontFamily: ["font-family", ""], letterSpacing: ["letter-spacing", "px"], opacity: ["opacity", ""],
+                borderRadius: ["border-radius", "px"], borderWidth: ["border-width", "px"], borderStyle: ["border-style", ""], borderColor: ["border-color", ""],
+                boxShadow: ["box-shadow", ""], textShadow: ["text-shadow", ""], backgroundImage: ["background-image", ""], filter: ["filter", ""],
+                backdropFilter: ["backdrop-filter", ""], mixBlendMode: ["mix-blend-mode", ""], textAlign: ["text-align", ""],
+                textTransform: ["text-transform", ""], lineHeight: ["line-height", ""] };   // the same names as server/vt/shots.py STYLES
   var root = document.querySelector("[data-composition-id]");
   var rootId = root ? root.getAttribute("data-composition-id") : "root";
   var originalText = {};

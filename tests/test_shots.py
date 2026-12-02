@@ -457,3 +457,43 @@ def test_change_event_names_the_scenes_and_who_did_it(tmp_path, monkeypatch):
     assert ev["scenes"] == ["s1"] and ev["removed"] == ["s2"] and ev["rev"] == 1
     assert ev["by"] == "mcp:claude" and ev["what"] == "update scene"
     assert A.change_event(p, state)["rev"] == 2 and A.change_event(p, state)["scenes"] == []
+
+
+def test_design_panel_styles_are_checked_and_drawn():
+    """HyperFrames' Design panel on a shot (PLAN-ONE-EDITOR E1): corners, border, shadow, gradient, blur, blend; nothing that loads a file."""
+    from vt.shots import ShotError, check_overrides, overrides_css
+    o = check_overrides({"elements": {"a": {"style": {"borderRadius": 24, "boxShadow": "0 12px 36px rgba(0, 0, 0, 0.28)", "mixBlendMode": "multiply",
+                                                      "backgroundImage": "linear-gradient(90deg, #fff, #000)", "filter": "blur(4px)", "borderStyle": "solid"}}}})
+    css = overrides_css(o)
+    assert "border-radius:24px !important" in css and "mix-blend-mode:multiply" in css and "linear-gradient(90deg, #fff, #000)" in css
+    for bad in ({"backgroundImage": "url(x.png)"}, {"backgroundImage": "linear-gradient(url(x.png))"}, {"boxShadow": "0 0 red;x"},
+                {"filter": "url(#f)"}, {"mixBlendMode": "plus-lighter"}, {"borderStyle": "groove;"}, {"textShadow": "expression(1)"}):
+        with pytest.raises(ShotError):
+            check_overrides({"elements": {"a": {"style": bad}}})
+
+
+def test_renders_of_one_shot_wait_for_each_other(tmp_path, monkeypatch):
+    """Two plan changes close together must not render the same shot at once: a finished render clears the other's build folder."""
+    import threading
+    import time
+    from vt import shots
+    d = tmp_path / "s"
+    d.mkdir()
+    (d / "index.html").write_text("<div></div>", encoding="utf-8")
+    inside, most = [0], [0]
+
+    def fake_render(shot_dir_, out, **kw):
+        inside[0] += 1
+        most[0] = max(most[0], inside[0])
+        time.sleep(0.05)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(b"x")
+        inside[0] -= 1
+        return out
+
+    monkeypatch.setattr(shots, "render", fake_render)
+    themes = [{"a": str(i)} for i in range(4)]
+    ts = [threading.Thread(target=shots.cached_render, args=(d,), kwargs={"theme": t}) for t in themes]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert most[0] == 1

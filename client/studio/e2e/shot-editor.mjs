@@ -80,6 +80,25 @@ await page.waitForTimeout(1200);
 saved = (await api("GET", shotApi)).overrides;
 check("undo takes the turns and the resize back", !saved.elements?.[target]?.rotate && !saved.elements?.[target]?.scale && saved.elements?.[target]?.x != null, JSON.stringify(saved.elements?.[target]));
 
+// HyperFrames' Design panel in the shot's settings: its styles become shot override styles, and the shot draws them
+const panel = page.locator(".shot-side .hf-design");
+await panel.locator('select[aria-label="Blend"]').waitFor({ timeout: 15000 }).catch(() => {});
+if (!(await panel.locator('select[aria-label="Blend"]').isVisible().catch(() => false))) await panel.getByRole("button", { name: /^Style/ }).first().click().catch(() => {});
+await page.waitForTimeout(400);
+check("HyperFrames' Design panel is in the shot's settings", await panel.locator('select[aria-label="Blend"]').isVisible().catch(() => false));
+await panel.locator('select[aria-label="Blend"]').selectOption("multiply");
+await page.waitForTimeout(1500);
+const radius = panel.locator("input").nth(1);
+await radius.click(); await radius.fill("24"); await radius.press("Enter");
+await page.waitForTimeout(1500);
+await panel.locator('select[aria-label="Shadow"]').selectOption({ index: 1 });
+await page.waitForTimeout(2000);
+saved = (await api("GET", shotApi)).overrides;
+const st = saved.elements?.[target]?.style ?? {};
+check("blend, corner radius and shadow are saved as the shot's own edits", st.mixBlendMode === "multiply" && st.borderRadius === 24 && !!st.boxShadow, JSON.stringify(st));
+const looks = await node.evaluate((n) => { const c = getComputedStyle(n); return { blend: c.mixBlendMode, radius: c.borderTopLeftRadius, shadow: c.boxShadow }; });
+check("the shot draws them", looks.blend === "multiply" && looks.radius === "24px" && looks.shadow !== "none", JSON.stringify(looks).slice(0, 140));
+
 const text = page.locator(".shot-side textarea");
 if (await text.count()) {
   await text.fill("Edited in the Studio");

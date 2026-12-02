@@ -1,7 +1,9 @@
 // The visual editor's edits to a code-native shot (docs/plans/PLAN-CODE-NATIVE-EDITOR.MD, C3). Pure functions: no React, no network.
 // An edit never touches the shot's code; it is a small overrides object the server checks (server/vt/shots.py check_overrides) and draws as CSS.
 
-export type StyleName = "color" | "background" | "fontSize" | "fontWeight" | "fontFamily" | "letterSpacing" | "opacity";
+export type StyleName = "color" | "background" | "fontSize" | "fontWeight" | "fontFamily" | "letterSpacing" | "opacity"
+  | "borderRadius" | "borderWidth" | "borderStyle" | "borderColor" | "boxShadow" | "textShadow" | "backgroundImage" | "filter" | "backdropFilter"
+  | "mixBlendMode" | "textAlign" | "textTransform" | "lineHeight";
 export interface ElementEdit { text?: string; x?: number; y?: number; scale?: number; rotate?: number; hidden?: boolean; style?: Partial<Record<StyleName, string | number>> }
 export interface Overrides { knobs: Record<string, string>; elements: Record<string, ElementEdit> }
 export type Rect = [number, number, number, number];            // left, top, width, height in shot pixels
@@ -80,6 +82,29 @@ export function turnedBy(o: Overrides, id: string, degrees: number): Overrides {
   if (!Number.isFinite(degrees)) return o;
   const deg = (((o.elements[id]?.rotate ?? 0) + degrees + 540) % 360) - 180;
   return editElement(o, id, { rotate: round(deg, 1) });
+}
+
+/** A style set in HyperFrames' Design panel as a shot override style (server/vt/shots.py STYLES checks it again); null when a shot cannot keep it.
+ *  An empty value or a reset removes the style. Lengths in px become numbers; em letter spacing is turned into px at the element's font size. */
+const CSS_TO_SHOT: Record<string, [StyleName, "text" | "px" | "num"]> = {
+  "color": ["color", "text"], "background-color": ["background", "text"], "background": ["background", "text"], "font-size": ["fontSize", "px"],
+  "font-weight": ["fontWeight", "num"], "font-family": ["fontFamily", "text"], "letter-spacing": ["letterSpacing", "px"], "opacity": ["opacity", "num"],
+  "border-radius": ["borderRadius", "px"], "border-width": ["borderWidth", "px"], "border-style": ["borderStyle", "text"], "border-color": ["borderColor", "text"],
+  "box-shadow": ["boxShadow", "text"], "text-shadow": ["textShadow", "text"], "background-image": ["backgroundImage", "text"], "filter": ["filter", "text"],
+  "backdrop-filter": ["backdropFilter", "text"], "mix-blend-mode": ["mixBlendMode", "text"], "text-align": ["textAlign", "text"],
+  "text-transform": ["textTransform", "text"], "line-height": ["lineHeight", "num"],
+};
+export function shotStyle(prop: string, value: string, fontSize = 16): { name: StyleName; value: string | number | null } | null {
+  const map = CSS_TO_SHOT[prop];
+  if (!map) return null;
+  const v = value.trim();
+  if (!v || v === "initial" || v === "unset" || v === "inherit" || (prop === "letter-spacing" && v === "normal")) return { name: map[0], value: null };
+  if (/url\s*\(|expression|image-set/i.test(v)) return null;
+  if (map[1] === "text") return { name: map[0], value: v };
+  const n = parseFloat(v);
+  if (!Number.isFinite(n)) return null;
+  if (map[1] === "px") return { name: map[0], value: round(v.endsWith("em") ? n * fontSize : n, 2) };
+  return { name: map[0], value: v.endsWith("%") ? round(n / 100, 3) : round(n, 3) };
 }
 
 /** Undo and redo over whole override states. */

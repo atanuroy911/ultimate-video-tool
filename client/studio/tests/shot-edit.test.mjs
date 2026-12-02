@@ -73,3 +73,14 @@ test('HyperFrames handles on a shot: a resize multiplies the scale, a turn adds 
   assert.equal(o.elements.head.rotate, -160);
   assert.deepEqual(E.turnedBy(E.turnedBy(E.EMPTY, 'a', 10), 'a', -10), E.EMPTY);
 });
+
+test('a style from HyperFrames\' Design panel becomes a shot style, or is refused', async () => {
+  const E = await import('../src/review/shotEdit.ts');
+  assert.deepEqual(E.shotStyle('border-radius', '24px'), { name: 'borderRadius', value: 24 });
+  assert.deepEqual(E.shotStyle('letter-spacing', '0.1em', 20), { name: 'letterSpacing', value: 2 });
+  assert.deepEqual(E.shotStyle('opacity', '50%'), { name: 'opacity', value: 0.5 });
+  assert.deepEqual(E.shotStyle('mix-blend-mode', 'screen'), { name: 'mixBlendMode', value: 'screen' });
+  assert.deepEqual(E.shotStyle('box-shadow', ''), { name: 'boxShadow', value: null });
+  assert.equal(E.shotStyle('background-image', 'url(x.png)'), null);
+  assert.equal(E.shotStyle('position', 'fixed'), null);
+});

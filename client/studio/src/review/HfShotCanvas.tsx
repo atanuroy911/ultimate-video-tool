@@ -34,9 +34,11 @@ function angleOf(el: HTMLElement): number {
 }
 function named(el: HTMLElement): HTMLElement { const id = el.getAttribute("data-vt-id"); if (id && el.getAttribute("data-hf-id") !== id) el.setAttribute("data-hf-id", id); return el; }
 
-export default function HfShotCanvas({ frame, selected, onPick, onChange, revision }: {
+export default function HfShotCanvas({ frame, selected, onPick, onChange, revision, onSelection }: {
   frame: RefObject<HTMLIFrameElement | null>; selected: string | null; onPick: (id: string | null) => void;
   onChange: (id: string, change: ShotChange) => void; revision: string;
+  /** the selection as HyperFrames sees it, for its Design panel in the shot's settings */
+  onSelection?: (s: DomEditSelection | null) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const root = useRef<Root | null>(null);
@@ -76,6 +78,9 @@ export default function HfShotCanvas({ frame, selected, onPick, onChange, revisi
     const t = window.setInterval(() => { if (!selection.element.isConnected) setRebuilt((n) => n + 1); }, 200);
     return () => window.clearInterval(t);
   }, [selection]);
+
+  useEffect(() => { onSelection?.(selection); }, [selection]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onSelection?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const send = (s: DomEditSelection, c: ShotChange) => { const id = idOf(s.element); if (id) onChange(id, c); };
 

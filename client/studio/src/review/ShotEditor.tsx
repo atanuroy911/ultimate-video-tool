@@ -6,17 +6,21 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { del, get, post as apiPost, put } from "../api";
 import { toast } from "../store";
 import * as E from "./shotEdit";
+import type { DomEditSelection } from "@hyperframes/studio";
 import "./shot-editor.css";
 
 const ShotCode = lazy(() => import("./ShotCode"));          // CodeMirror loads only when the code is opened
 // HyperFrames' handles on the shot (PLAN-ONE-EDITOR E1), in the same chunk as its canvas layer on our other scenes
 const HfShotCanvas = lazy(() => import("./HfShotCanvas"));
+const HfPanel = lazy(() => import("./HfPanel"));
 
 interface ShotInfo { id: string; title: string; duration: number; width: number; height: number; knobs: { name: string; label?: string; kind?: string }[]; html: string; ids: string[]; overrides: E.Overrides }
 interface Ready { ids: string[]; texts: Record<string, string>; colours: Record<string, string | null>; duration: number; width: number; height: number }
 type Drag = { kind: "move" | "scale" | "rotate"; id: string; start: E.ElementEdit; rect: E.Rect; from: [number, number] };
 
 const WEIGHTS = [300, 400, 500, 600, 700, 800, 900];
+
+const idOfSel = (s: DomEditSelection) => s.element.closest?.("[data-vt-id]")?.getAttribute("data-vt-id") ?? null;
 
 export default function ShotEditor({ projectId, shotId, onClose, startInStudio }: { projectId: string; shotId: string; onClose: () => void; startInStudio?: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -40,6 +44,7 @@ export default function ShotEditor({ projectId, shotId, onClose, startInStudio }
   const [stillSrc, setStillSrc] = useState("");                    // the copy's first page; later copies replace its content in place (same document,
   const stillLoaded = useRef(false);                               // so HyperFrames' layer keeps working on it, and nothing flickers)
   const snapSeq = useRef(0);
+  const [hfSel, setHfSel] = useState<DomEditSelection | null>(null);   // the part as HyperFrames' layer sees it, for its Design panel
   const shown = live ?? hist.now;
   const base = `/api/projects/${encodeURIComponent(projectId)}/shots/${encodeURIComponent(shotId)}`;
 
@@ -296,7 +301,7 @@ export default function ShotEditor({ projectId, shotId, onClose, startInStudio }
                         onLoad={() => { stillLoaded.current = true; }}
                         style={{ width: info.width, height: info.height, transform: `scale(${scale})` }} />
                 <Suspense fallback={null}>
-                  <HfShotCanvas frame={mirror} selected={sel} revision={String(snap.seq)} onPick={(id) => { setSel(id); setRect(null); }}
+                  <HfShotCanvas frame={mirror} selected={sel} revision={String(snap.seq)} onSelection={setHfSel} onPick={(id) => { setSel(id); setRect(null); }}
                     onChange={(id, c) => change(c.kind === "move" ? E.moved(hist.now, id, hist.now.elements[id] ?? {}, c.dx, c.dy)
                       : c.kind === "scale" ? E.scaledBy(hist.now, id, c.factor) : E.turnedBy(hist.now, id, c.degrees))} />
                 </Suspense>
@@ -336,20 +341,34 @@ export default function ShotEditor({ projectId, shotId, onClose, startInStudio }
                 <label>Text<textarea key={`${sel}-${hist.past.length}`} defaultValue={el.text ?? ready.texts[sel]} rows={3}
                   onBlur={(e) => change(E.editElement(hist.now, sel, { text: e.target.value === ready.texts[sel] ? undefined : e.target.value }))} /></label>
               )}
+              {still && hfSel && idOfSel(hfSel) === sel ? (
+                <Suspense fallback={<p className="small muted" role="status">Opening the design panel…</p>}>
+                  <HfPanel selection={hfSel} empty="" onStyle={(prop, value) => {
+                    const fs = parseFloat(getComputedStyle(hfSel.element).fontSize) || 16, st = E.shotStyle(prop, value, fs);
+                    if (!st) { toast(`A shot part cannot keep ${prop.replace(/-/g, " ")} (only plain values: no pictures or links)`, "err"); return; }
+                    change(E.editElement(hist.now, sel, { style: { [st.name]: st.value ?? undefined } }));
+                  }}
+                    onMove={(dx, dy) => change(E.moved(hist.now, sel, hist.now.elements[sel] ?? {}, dx, dy))}
+                    onSize={(next, before) => change(E.scaledBy(hist.now, sel, Math.max(next.width / before.width, next.height / before.height)))}
+                    onTurn={(deg) => change(E.turnedBy(hist.now, sel, deg))}
+                    onText={ready?.texts[sel] !== undefined ? (v) => change(E.editElement(hist.now, sel, { text: v === ready.texts[sel] ? undefined : v })) : undefined} />
+                </Suspense>
+              ) : (<>
               <div className="shot-grid">
-                {(["x", "y", "scale", "rotate"] as const).map((k) => (
-                  <label key={k}>{k === "rotate" ? "Turn °" : k === "scale" ? "Size ×" : k.toUpperCase()}
-                    <input type="number" step={k === "scale" ? 0.05 : 1} value={el[k] ?? (k === "scale" ? 1 : 0)}
-                      onChange={(e) => e.target.value !== "" && change(E.editElement(hist.now, sel, { [k]: +e.target.value }))} /></label>
-                ))}
-              </div>
-              <div className="shot-grid">
-                <label>Colour<input type="color" value={E.asHex(String(el.style?.color ?? "")) ?? ready?.colours?.[sel] ?? ""} onChange={(e) => change(E.editElement(hist.now, sel, { style: { color: e.target.value } }))} /></label>
-                <label>Text size<input type="number" min={6} max={600} value={Number(el.style?.fontSize ?? "") || ""} placeholder="as coded" onChange={(e) => change(E.editElement(hist.now, sel, { style: { fontSize: e.target.value === "" ? undefined : +e.target.value } }))} /></label>
-                <label>Weight<select value={String(el.style?.fontWeight ?? "")} onChange={(e) => change(E.editElement(hist.now, sel, { style: { fontWeight: e.target.value === "" ? undefined : +e.target.value } }))}>
-                  <option value="">as coded</option>{WEIGHTS.map((w) => <option key={w} value={w}>{w}</option>)}</select></label>
-                <label>Opacity<input type="range" min={0} max={1} step={0.05} value={Number(el.style?.opacity ?? 1)} onChange={(e) => change(E.editElement(hist.now, sel, { style: { opacity: +e.target.value === 1 ? undefined : +e.target.value } }))} /></label>
-              </div>
+                  {(["x", "y", "scale", "rotate"] as const).map((k) => (
+                    <label key={k}>{k === "rotate" ? "Turn °" : k === "scale" ? "Size ×" : k.toUpperCase()}
+                      <input type="number" step={k === "scale" ? 0.05 : 1} value={el[k] ?? (k === "scale" ? 1 : 0)}
+                        onChange={(e) => e.target.value !== "" && change(E.editElement(hist.now, sel, { [k]: +e.target.value }))} /></label>
+                  ))}
+                </div>
+                <div className="shot-grid">
+                  <label>Colour<input type="color" value={E.asHex(String(el.style?.color ?? "")) ?? ready?.colours?.[sel] ?? ""} onChange={(e) => change(E.editElement(hist.now, sel, { style: { color: e.target.value } }))} /></label>
+                  <label>Text size<input type="number" min={6} max={600} value={Number(el.style?.fontSize ?? "") || ""} placeholder="as coded" onChange={(e) => change(E.editElement(hist.now, sel, { style: { fontSize: e.target.value === "" ? undefined : +e.target.value } }))} /></label>
+                  <label>Weight<select value={String(el.style?.fontWeight ?? "")} onChange={(e) => change(E.editElement(hist.now, sel, { style: { fontWeight: e.target.value === "" ? undefined : +e.target.value } }))}>
+                    <option value="">as coded</option>{WEIGHTS.map((w) => <option key={w} value={w}>{w}</option>)}</select></label>
+                  <label>Opacity<input type="range" min={0} max={1} step={0.05} value={Number(el.style?.opacity ?? 1)} onChange={(e) => change(E.editElement(hist.now, sel, { style: { opacity: +e.target.value === 1 ? undefined : +e.target.value } }))} /></label>
+                </div>
+              </>)}
             </section>
           ) : (
             <p className="small muted">Click something in the shot to change it. Its code stays as written; your changes are kept apart and can be undone.</p>

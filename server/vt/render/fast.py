@@ -25,6 +25,8 @@ def _plain(sc: dict, layer_spans: list[tuple[float, float]]) -> bool:
     bd = sc.get("backdrop") or {}
     if bd.get("media") != "aroll" or sc.get("elements") or sc.get("shot"):
         return False
+    if (bd.get("scrim") or {}).get("kind") == "panel" and float((bd.get("scrim") or {}).get("strength") or 0) > 0:
+        return False                                                     # a panel blurs the picture behind it: the renderer draws that
     s, e = float(sc["start"]), float(sc["end"])
     return not any(a < e and b > s for a, b in layer_spans)
 
@@ -120,6 +122,48 @@ def ass(captions: list[dict], theme: dict, fmt: dict, t0: float, t1: float) -> s
     return "\n".join(head + lines) + "\n"
 
 
+def scrim_png(scrim: dict, W: int, H: int, out: Path) -> Optional[Path]:
+    """The soft band a scene puts under its captions over the A-roll (vt-media.css .bd-gradient), as a transparent picture; None when there is
+    none. The same stops as the CSS: full strength at the edge, 0.85 of it at 38 %, nothing from 78 %."""
+    from PIL import Image
+
+    kind, edge = scrim.get("kind") or "none", scrim.get("edge") or "bottom"
+    a = max(0.0, min(1.0, float(scrim.get("strength") or 0)))
+    if kind not in ("gradient", "panel") or a <= 0:
+        return None
+    rgb = (255, 255, 255) if scrim.get("ink") == "dark" else (0, 0, 0)
+    if kind == "panel" or edge == "full":
+        Image.new("RGBA", (W, H), (*rgb, round(255 * a))).save(out)
+        return out
+
+    def alpha(f: float) -> float:                                        # f: share of the height from the edge
+        if f <= 0.38:
+            return a * (1 - 0.15 * f / 0.38)
+        if f <= 0.78:
+            return a * 0.85 * (0.78 - f) / 0.40
+        return 0.0
+    col = Image.new("RGBA", (1, H))
+    for y in range(H):
+        f = ((H - 1 - y) if edge == "bottom" else y) / max(1, H - 1)
+        col.putpixel((0, y), (*rgb, round(255 * alpha(f))))
+    col.resize((W, H), Image.NEAREST).save(out)
+    return out
+
+
+def _scrims(data: dict, t0: float, t1: float, work: Path, prefix: str = "") -> list[tuple[float, float, Path]]:
+    """The bands of the scenes in t0..t1: (start, end, picture), times from t0."""
+    fmt = data["format"]
+    out = []
+    for i, sc in enumerate(data.get("scenes") or []):
+        s, e = float(sc["start"]), float(sc["end"])
+        if e <= t0 or s >= t1:
+            continue
+        p = scrim_png((sc.get("backdrop") or {}).get("scrim") or {}, int(fmt["width"]), int(fmt["height"]), work / f"{prefix}-scrim-{i:04d}.png")
+        if p:
+            out.append((s - t0, min(e, t1) - t0, p))
+    return out
+
+
 def _encoder(gpu: bool) -> list[str]:
     from .. import gpu as G
 
@@ -129,26 +173,32 @@ def _encoder(gpu: bool) -> list[str]:
 
 
 def plain_piece(aroll: Path, comp_dir: Path, data: dict, t0: float, t1: float, out: Path, *, gpu: bool = True, track: Optional[Path] = None) -> Path:
-    """The A-roll from t0 to t1 (it is already cut to the edited voice: video time = media time), filled to the frame, captions burned in."""
+    """The A-roll from t0 to t1 (it is already cut to the edited voice: video time = media time), filled to the frame, with each scene's soft band
+    under the captions (fading in at the scene's start, as the full render draws it) and the captions burned in."""
     fmt = data["format"]
     W, H, fps = int(fmt["width"]), int(fmt["height"]), int(fmt.get("fps", 30))
-    sub = out.with_suffix(".ass")
-    sub.write_text(ass(data.get("captions") or [], data.get("theme") or {}, fmt, t0, t1), encoding="utf-8")
     dur = t1 - t0
-    esc = lambda p: str(p).replace("\\", "/").replace(":", "\\:")             # noqa: E731 — ffmpeg filter paths
-    vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps},"
-          f"tpad=stop_mode=clone:stop_duration={dur:.3f},trim=duration={dur:.3f},"
-          f"ass='{esc(sub)}':fontsdir='{esc(comp_dir / 'fonts')}'")
-    cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-ss", f"{t0:.3f}", "-t", f"{dur + 0.5:.3f}", "-i", str(aroll), "-an", "-vf", vf,
-           *_encoder(gpu), "-r", str(fps), str(out)]
+    esc = lambda p: str(p).replace("\\", "/").replace(":", "\\:")         # noqa: E731 — ffmpeg filter paths
+    base = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps},"
+            f"tpad=stop_mode=clone:stop_duration={dur:.3f},trim=duration={dur:.3f},setpts=PTS-STARTPTS")
+    inputs = ["-ss", f"{t0:.3f}", "-t", f"{dur + 0.5:.3f}", "-i", str(aroll)]
+    chain, cur, n = [f"[0:v]{base}[v0]"], "v0", 1
+    for k, (a, b, p) in enumerate(_scrims(data, t0, t1, out.parent, out.stem)):
+        inputs += ["-loop", "1", "-t", f"{dur:.3f}", "-i", str(p)]
+        fade = f",fade=t=in:st={a:.3f}:d=0.5:alpha=1" if a > 0 else ""          # a scene that began before this stretch is already faded in
+        chain.append(f"[{n}:v]format=rgba,fps={fps}{fade}[s{k}]")
+        chain.append(f"[{cur}][s{k}]overlay=0:0:enable='between(t,{max(0.0, a):.3f},{b:.3f})'[v{k + 1}]")
+        cur, n = f"v{k + 1}", n + 1
     if track is not None:                                                # the runtime's own captions, keyed out of green
-        base = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps},"
-                f"tpad=stop_mode=clone:stop_duration={dur:.3f},trim=duration={dur:.3f},setpts=PTS-STARTPTS")
-        fc = (f"[0:v]{base}[v];[1:v]fps={fps},trim=duration={dur:.3f},setpts=PTS-STARTPTS,colorkey=0x00ff00:0.32:0.06,format=yuva420p[c];"
-              f"[v][c]overlay=0:0:format=auto,format=yuv420p[o]")
-        cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-ss", f"{t0:.3f}", "-t", f"{dur + 0.5:.3f}", "-i", str(aroll),
-               "-ss", f"{t0:.3f}", "-t", f"{dur + 0.5:.3f}", "-i", str(track), "-an", "-filter_complex", fc, "-map", "[o]",
-               *_encoder(gpu), "-r", str(fps), "-t", f"{dur:.3f}", str(out)]
+        inputs += ["-ss", f"{t0:.3f}", "-t", f"{dur + 0.5:.3f}", "-i", str(track)]
+        chain.append(f"[{n}:v]fps={fps},trim=duration={dur:.3f},setpts=PTS-STARTPTS,colorkey=0x00ff00:0.32:0.06,format=yuva420p[c]")
+        chain.append(f"[{cur}][c]overlay=0:0:format=auto,format=yuv420p[o]")
+    else:
+        sub = out.with_suffix(".ass")
+        sub.write_text(ass(data.get("captions") or [], data.get("theme") or {}, fmt, t0, t1), encoding="utf-8")
+        chain.append(f"[{cur}]ass='{esc(sub)}':fontsdir='{esc(comp_dir / 'fonts')}',format=yuv420p[o]")
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error", *inputs, "-an", "-filter_complex", ";".join(chain), "-map", "[o]",
+           *_encoder(gpu), "-r", str(fps), "-t", f"{dur:.3f}", str(out)]
     r = subprocess.run(cmd, capture_output=True, text=True, creationflags=CREATE_NO_WINDOW)
     if r.returncode != 0:
         raise RuntimeError("the speaker's stretch could not be cut: " + r.stderr[-300:])

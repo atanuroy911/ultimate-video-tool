@@ -2,6 +2,8 @@
 what it shows."""
 import json
 
+import pytest
+
 from vt.render import fast as F
 
 
@@ -42,3 +44,39 @@ def test_ass_captions_are_shifted_to_the_stretch_and_coloured_by_the_theme():
     text = F.ass(caps, theme, {"width": 1920, "height": 1080}, 9.0, 20.0)
     assert "Dialogue: 0,0:00:01.00,0:00:02.50,Cap,,0,0,0,,an {\\c&H001F6AF2}interesting{\\c&H001A1A1A}" in text
     assert "later" not in text and "Style: Cap,Inter," in text
+
+
+def test_a_plain_stretch_has_the_scenes_soft_band_under_its_captions(tmp_path):
+    """The full render puts a soft dark band at the bottom of an A-roll scene (vt-media.css .bd-gradient); the cut stretches had none.
+    Now each scene's band is laid over its part of the stretch, fading in at the scene's start; a panel band (it blurs) is left to the renderer."""
+    import subprocess
+
+    from PIL import Image
+
+    from vt.render import fast as F
+    from vt.util import find_tool
+
+    try:
+        ff = find_tool("ffmpeg")
+    except Exception as e:                                                  # noqa: BLE001
+        pytest.skip(f"no ffmpeg: {e}")
+    W, H = 320, 180
+    aroll = tmp_path / "aroll.mp4"
+    subprocess.run([ff, "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c=0x808080:s={W}x{H}:r=30:d=6", "-pix_fmt", "yuv420p", str(aroll)], check=True)
+    scrim = {"kind": "gradient", "edge": "bottom", "strength": 0.8, "ink": "light"}
+    data = {"format": {"width": W, "height": H, "fps": 30}, "theme": {}, "captions": [],
+            "scenes": [{"start": 0, "end": 2, "backdrop": {"media": "aroll", "scrim": {"kind": "none"}}},
+                       {"start": 2, "end": 6, "backdrop": {"media": "aroll", "scrim": scrim}}]}
+    (tmp_path / "fonts").mkdir()
+    out = F.plain_piece(aroll, tmp_path, data, 0, 6, tmp_path / "p.mp4", gpu=False)
+
+    def px(t, y):
+        f = tmp_path / f"f{t}-{y}.png"
+        subprocess.run([ff, "-y", "-v", "error", "-ss", str(t), "-i", str(out), "-frames:v", "1", str(f)], check=True)
+        return Image.open(f).convert("L").getpixel((W // 2, y))
+    assert abs(px(1.0, H - 3) - 128) < 8, "no band before the scene that has one"
+    assert px(4.0, H - 3) < 50, "the band is dark at the bottom edge"
+    assert abs(px(4.0, 5) - 128) < 8, "and gone at the top"
+    assert 50 < px(2.2, H - 3) < 120, "it fades in at the scene's start"
+    assert F.scrim_png({"kind": "shadow", "strength": 0.5}, W, H, tmp_path / "x.png") is None
+    assert not F._plain({"start": 0, "end": 1, "backdrop": {"media": "aroll", "scrim": {"kind": "panel", "strength": 0.5}}}, []), "a panel blurs: drawn by the renderer"

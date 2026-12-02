@@ -85,6 +85,13 @@ const c2 = await clips.nth(1).boundingBox();
 const timing = (await api(`/api/projects/${pid}/scenes`)).timing.scenes;
 const pps = c2.width / (timing[1].end - timing[1].start);
 const grab = await page.getByRole("button", { name: "Boundary between scenes 2 and 3" }).boundingBox();
+// the sample as it was, even when the undo below fails or a step stops the test: scene 2 ends where it ended
+const putEdgeBack = async () => {
+  const now = (await api(`/api/projects/${pid}/scenes`)).timing.scenes;
+  if (Math.abs(now[1].end - timing[1].end) >= 0.05)
+    await fetch(base + `/api/projects/${pid}/scenes/${timing[1].id}/edge`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: timing[1].end }) });
+};
+try {
 await page.mouse.move(grab.x + grab.width / 2, grab.y + grab.height / 2);
 await page.mouse.down();
 await page.mouse.move(grab.x + grab.width / 2 - 1.5 * pps, grab.y + grab.height / 2, { steps: 8 });
@@ -98,6 +105,7 @@ await page.locator(".busy-layer").waitFor({ state: "detached", timeout: 60000 })
 await page.keyboard.press("Control+z");
 moved = await until((v) => Math.abs(v[1].end - timing[1].end) < 0.05);
 check("undo puts it back", Math.abs(moved[1].end - timing[1].end) < 0.05, `${moved[1].end} vs ${timing[1].end}`);
+} finally { await putEdgeBack().catch(() => {}); }
 
 // menus + command palette
 await page.getByRole("button", { name: "Edit ▾" }).click();

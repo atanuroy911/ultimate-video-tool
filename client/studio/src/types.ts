@@ -314,7 +314,9 @@ export interface LClip {
   style?: { size: number; color: string; bg: string | null; weight: number; align: "left" | "center" | "right" };
 }
 export interface LDoc { v: 1; tracks: LTrack[]; clips: LClip[] }
-export interface MotionPoint {time:number;x:number;y:number;scale:number;rotation:number;opacity:number;stretch_x?:number;stretch_y?:number;skew_x?:number;skew_y?:number;tilt_x?:number;tilt_y?:number;blur?:number;ease:"linear"|"smooth"|"in"|"out"|"hold"}
+export interface MotionPoint {time:number;x:number;y:number;scale:number;rotation:number;opacity:number;stretch_x?:number;stretch_y?:number;skew_x?:number;skew_y?:number;tilt_x?:number;tilt_y?:number;blur?:number;ease:"linear"|"smooth"|"in"|"out"|"hold"|GsapEase}
+/** One of GSAP's eases, as HyperFrames' animation section sets them (server: vt/visual_motion.py GSAP_EASES). */
+export type GsapEase = "none" | `${"power1"|"power2"|"power3"|"power4"|"sine"|"expo"|"circ"|"back"|"elastic"|"bounce"}.${"in"|"out"|"inOut"}`;
 
 /** A sound that is not speech, found in the voice track (vt/sounds.py). */
 export interface SoundEvent { concept: string; label: string; emoji: string; query: string; start: number; end: number; score: number }

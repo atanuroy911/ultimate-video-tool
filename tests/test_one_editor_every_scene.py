@@ -82,3 +82,35 @@ def test_the_handles_and_the_panel_reach_the_export(drawn, case):
     assert abs(mine["turn"] - EDIT["rotation"]) <= 1, f"it is turned as set: {mine['turn']}"
     assert mine["radius"] == "22px" and "30px" in mine["shadow"], f"the Design panel's look is drawn: {mine['radius']} {mine['shadow']}"
     assert float(np.abs(mine_frame - plain_frame).mean()) > 0.3, "the exported frame shows the change"
+
+
+def test_a_gsap_ease_from_the_animation_section_is_kept_and_played(tmp_path):
+    """E4: HyperFrames' animation section offers GSAP's eases; a point keeps one from the plan's list, refuses any other, and the export plays it."""
+    from vt.compose.composer import resolve_composition, write_composition
+    from vt.project import load_theme
+    from vt.render import hyperframes as H
+    from vt.schema import Beat, Beats, ScenesFile, Transcript, Word
+    from vt.visual_motion import validate_points
+
+    with pytest.raises(ValueError):
+        validate_points([{"time": 1}, {"time": 2, "ease": "rough({points: 20})"}])
+    assert validate_points([{"time": 1}, {"time": 2, "ease": "back.out"}])[1].ease == "back.out"
+    try:
+        H._browser()
+    except Exception as e:                                                      # noqa: BLE001
+        pytest.skip(f"HyperFrames has no browser here: {str(e)[:120]}")
+    words = [Word(id=f"w{i}", text=f"w{i}", start=0.3 + i * 0.4, end=0.6 + i * 0.4) for i in range(1, 9)]
+    beats = Beats(beats=[Beat(id="b1", word_ids=[w.id for w in words], start=0.3, end=4.0, text="x")])
+    theme = load_theme("paper")
+
+    def x_at(ease, at):
+        el = {"type": "title", "text": "Hello", "at_word": "w1", "keyframes": [{"time": 1, "x": 0.2}, {"time": 3, "x": 0.8, "ease": ease}]}
+        sf = ScenesFile.model_validate({"planner": "claude", "scenes": [{"id": "s1", "beats": ["b1"], "layout": "stack", "elements": [el]}]})
+        data = resolve_composition(sf, Transcript(words=words), beats, theme, "9:16", 5.0, None, media={})
+        data["captions"] = []
+        comp = write_composition(tmp_path / ease.replace(".", "-"), data, theme).parent
+        return H.probe(comp, "(() => { const r = document.querySelector('.el[data-el=\"0\"]').getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth; })()", at)
+
+    linear, back = x_at("linear", 2.6), x_at("back.out", 2.6)
+    assert abs(linear - (0.2 + 0.6 * 0.8)) < 0.03, linear
+    assert back > 0.8 + 0.005, f"back.out overshoots its end on the way: {back}"

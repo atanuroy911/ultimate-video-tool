@@ -70,6 +70,9 @@ check("and the final clip matches what was dropped", Math.abs(wFinal - wDrop) < 
 await page.mouse.click(5, 5);
 await page.keyboard.press("Control+z");
 await page.waitForTimeout(1500);
+// the sample as it was even when that undo was lost (a save still running): scene 2 starts where it started
+if (Math.abs((await scenes())[1].start - before[1].start) >= 0.05)
+  await page.evaluate(([u, t]) => fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t }) }), [`/api/projects/${pid}/scenes/${before[0].id}/edge`, before[1].start]);
 
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);

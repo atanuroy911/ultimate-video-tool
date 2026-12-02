@@ -22,6 +22,13 @@ def recipe(value, kind):
     return value
 
 
+# GSAP's eases, as HyperFrames' animation section offers them (PLAN-ONE-EDITOR E4); the runtime hands the name to GSAP. Our five plain names stay the default.
+GSAP_EASES = ("none",) + tuple(f"{family}.{kind}" for family in ("power1", "power2", "power3", "power4", "sine", "expo", "circ", "back", "elastic", "bounce")
+                               for kind in ("in", "out", "inOut"))
+Ease = Literal["linear", "smooth", "in", "out", "hold"]
+GsapEase = Literal[GSAP_EASES]  # type: ignore[valid-type]
+
+
 class MotionPoint(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     time: float = Field(ge=-36000, le=36000, description="Video time in seconds; negative points preserve motion when a trimmed clip moves to the beginning")
@@ -37,7 +44,7 @@ class MotionPoint(BaseModel):
     tilt_x: float = Field(default=0, ge=-80, le=80, description="Tilt toward or away from the viewer, degrees")
     tilt_y: float = Field(default=0, ge=-80, le=80, description="Turn left or right in 3D, degrees")
     blur: float = Field(default=0, ge=0, le=60, description="Blur, in pixels of the frame")
-    ease: Literal["linear", "smooth", "in", "out", "hold"] = Field(default="smooth", description="How movement arrives at this point")
+    ease: Ease | GsapEase = Field(default="smooth", description="How movement arrives at this point: linear, smooth, in, out, hold, or a GSAP ease such as back.out")
 
 
 def validate_points(points):

@@ -2,6 +2,8 @@
 (function () {
   const X = window.VTX;
   const eases = {linear:"none",smooth:"sine.inOut",in:"power2.in",out:"power2.out"};
+  // or one of GSAP's own, as HyperFrames' animation section sets them (the plan accepts only these: vt/visual_motion.py GSAP_EASES)
+  const easeName = (e) => eases[e] || (/^(none|(power[1-4]|sine|expo|circ|back|elastic|bounce)\.(in|out|inOut))$/.test(e || "") ? e : "none");
 
   /* The look of an element a person (or a director) placed by hand: size, stretch, rotation, slant, flip, 3D tilt around a pivot, opacity, blur, blend, a crop with rounded corners and a
      corner-pin warp (plan step E17). One function builds it for the preview, the editor and the export, so they cannot differ. `position` carries what GSAP can animate (and
@@ -62,7 +64,7 @@
       if(b.time<=0) {tl.set(target,state(b),0);continue;}
       if(b.ease==="hold") tl.set(target,state(b),b.time);
       else {
-        const ease=gsap.parseEase(eases[b.ease]||"none"), clipped=Math.max(0,-a.time/(b.time-a.time)), progress=ease(clipped);
+        const ease=gsap.parseEase(easeName(b.ease)), clipped=Math.max(0,-a.time/(b.time-a.time)), progress=ease(clipped);
         const initial=state(a), finish=state(b);
         for(const key of Object.keys(initial)) if(typeof initial[key]==="number") initial[key]+=(finish[key]-initial[key])*progress;
         const segmentEase=clipped ? u=>(ease(clipped+(1-clipped)*u)-progress)/(1-progress||1) : ease;

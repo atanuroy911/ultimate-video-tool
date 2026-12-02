@@ -3,7 +3,7 @@
 // a move, a size or a turn means for its element; the panel itself only shows and asks.
 import { PropertyPanel, type DomEditSelection } from "@hyperframes/studio";
 import hfStyles from "@hyperframes/studio/styles.css?inline";
-import { useEffect, useRef, type Context } from "react";
+import { useEffect, useRef, type ComponentProps, type Context } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { toast } from "../store";
 
@@ -39,6 +39,10 @@ export interface PanelActions {
   /** its text box: the element's new text */
   onText?: (text: string) => void;
   onAsk?: () => void;
+  /** HyperFrames' animation section: the element's motion as tweens, and what its edits mean (hfMotion.ts for our elements) */
+  motion?: Partial<ComponentProps<typeof PropertyPanel>>;
+  /** more of the panel to leave out for this caller (CSS inside its shadow root) */
+  hide?: string;
 }
 
 export default function HfPanel({ selection, empty, ...act }: PanelActions & { selection: DomEditSelection | null; empty: string }) {
@@ -64,7 +68,7 @@ export default function HfPanel({ selection, empty, ...act }: PanelActions & { s
     const Shell = studioContext("StudioShellContext");
     const noop = () => {};
     root.current?.render(
-      selection ? (<Shell value={shell.current}>
+      selection ? (<Shell value={shell.current}>{act.hide && <style>{act.hide}</style>}
         <PropertyPanel
           projectId="video-tool" projectDir={null} assets={[]} element={selection} copiedAgentPrompt={false}
           onClearSelection={noop}
@@ -77,6 +81,7 @@ export default function HfPanel({ selection, empty, ...act }: PanelActions & { s
           onSetText={(v) => live.current.onText?.(v)} onSetTextFieldStyle={noop} onAddTextField={() => null} onRemoveTextField={noop}
           onAskAgent={() => live.current.onAsk?.()}
           previewIframeRef={undefined}
+          {...(act.motion ?? {})}
         /></Shell>
       ) : <div style={{ padding: 12, font: "13px system-ui", color: "#667" }}>{empty}</div>,
     );

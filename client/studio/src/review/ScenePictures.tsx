@@ -213,6 +213,7 @@ export default function ScenePictures({ projectId, sceneId, sceneLabel, onClose,
             </div></div>
           {problem && <p className="small scene-pics-problem" role="alert">{problem}</p>}
           {job && <div className="scene-pics-progress" role="progressbar" aria-valuenow={Math.round(job.frac * 100)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${Math.round(job.frac * 100)}%` }} /></div>}
+          {job?.msg && <p className="small muted scene-pics-status" role="status">{job.msg}</p>}
           <button className="btn primary" disabled={!!job || prompt.trim().length < 3} onClick={() => generate()}>
             {job ? <><Loader2 className="spin" size={15} /> {job.clip ? "Making a clip…" : "Making pictures…"}</> : <><ImagePlus size={15} /> Generate {count}</>}</button>
           <p className="small muted">Drawn by the picture engine on your computer or server (Settings &gt; Engines). Each picture also goes into the media bin.</p>

@@ -4,12 +4,13 @@
 // Needs a running server (VT_SERVER, default the Studio's proxy) and the Studio (VT_URL). Nothing is changed on the server: every write is refused.
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { chromePath } from "./common.mjs";
 
 const base = process.env.VT_URL || "http://localhost:5291";
 const server = process.env.VT_SERVER || base;
-const out = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1")), "out", "setup-audit");
+const out = path.join(path.dirname(fileURLToPath(import.meta.url)), "out", "setup-audit");
 fs.mkdirSync(out, { recursive: true });
 let pass = 0, fail = 0;
 const check = (name, ok, detail = "") => { if (ok) pass++; else { fail++; console.log(`  FAIL ${name}${detail ? " :: " + detail : ""}`); } };

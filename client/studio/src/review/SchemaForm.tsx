@@ -318,7 +318,7 @@ export default function SchemaForm(props: {
   const ctx: Ctx = { media:props.media, defs: props.spec.defs, words: props.words, icons: props.icons, playheadWord: props.playheadWord, componentType: props.spec.type, startsAt: props.words.find(w => w.id === props.value.at_word)?.start };
   const fields = props.spec.fields;
   // Content first; timing follows it, expressed in words and seconds rather than internal IDs.
-  const keys = [...Object.keys(fields).filter(k => !["edited","at_word","until_word","start","end","x","y","scale","rotation","opacity","transform","keyframes","entrance"].includes(k)), "at_word", ...(fields.until_word ? ["until_word"] : [])];
+  const keys = [...Object.keys(fields).filter(k => !["edited","at_word","until_word","start","end","x","y","scale","rotation","opacity","transform","keyframes","entrance","css"].includes(k)), "at_word", ...(fields.until_word ? ["until_word"] : [])];
   const cartoonGroups: Record<string,string[]> = {cast:["character_style","cast","bubble","speaker"],set:["set","world","framing","lighting","camera"],props:["props","artifacts"],text:["labels"],motion:["cues"]};
   const cartoonContent = props.spec.type === "cartoon" && props.section === "content";
   return (

@@ -6,7 +6,9 @@ export type Gesture =
   | { kind: "move"; dx: number; dy: number }
   | { kind: "scale"; factor: number }
   | { kind: "rotate"; degrees: number }
-  | { kind: "pin"; corner: 0 | 1 | 2 | 3; dx: number; dy: number };
+  | { kind: "pin"; corner: 0 | 1 | 2 | 3; dx: number; dy: number }
+  /** the edges cut away, as fractions of the element's own box: [top, right, bottom, left] */
+  | { kind: "crop"; sides: [number, number, number, number] };
 
 /** The element as it was when the gesture began, and where it is on the frame: the middle of its box, the frame's size and its own size before any transform. */
 export interface Start { el: El; center: [number, number]; frame: [number, number]; size: [number, number]; quad?: number[][]; fit?: number }
@@ -51,6 +53,11 @@ export function applyGesture(start: Start, g: Gesture): Record<string, any> {
   if (g.kind === "move") return { x: round(clamp(x0 + g.dx / frame[0], 0, 1)), y: round(clamp(y0 + g.dy / frame[1], 0, 1)), ...taken };
   if (g.kind === "scale") return { ...here, scale: round(clamp(scale0 * g.factor, 0.05, 5)) };
   if (g.kind === "rotate") return { ...here, rotation: round(turn(rotation0 + g.degrees), 2) };
+  if (g.kind === "crop") {                                       // each side at most 0.95, and opposite sides together under 0.95 (what the plan accepts)
+    const c = g.sides.map((n) => clamp(n, 0, 0.95));
+    for (const [a, b] of [[0, 2], [1, 3]]) { const over = c[a] + c[b] - 0.94; if (over > 0) { c[a] -= over / 2; c[b] -= over / 2; } }
+    return { ...here, transform: tidy({ ...(el.transform ?? {}), crop: c.map((n) => round(Math.max(0, n))) }) };
+  }
   // a corner pin: the corner moves by the hand's distance, taken back through the element's own turn and size into a fraction of its box
   const t = el.transform ?? {}, a = (-rotation0 * Math.PI) / 180;
   if(start.quad?.length === 4) {

@@ -4,7 +4,7 @@ import MotionEditor from "./MotionEditor";
 import CastEditor from "./CastEditor";
 import ActionEditor from "./ActionEditor";
 import { ChevronDown, ChevronRight, ChevronUp, Plus, Sparkles, Trash2, X } from "lucide-react";
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { forwardRef, lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { fmtTime } from "../api";
 import { Modal, Seg } from "../ui";
 import { toast } from "../store";
@@ -29,6 +29,9 @@ function summary(e: El): string {
 type InspectorTab = "elements" | "characters" | "scene" | "assistant";
 
 export interface InspectorHandle { add: (spec: ComponentSpec) => number | null }
+// HyperFrames' Design panel (PLAN-ONE-EDITOR E1): in the same chunk as its canvas layer, fetched when first opened
+const HfDesign = lazy(() => import("./HfDesign"));
+
 export default forwardRef<InspectorHandle, {
   r: Review;
   scene: Scene;
@@ -44,9 +47,10 @@ export default forwardRef<InspectorHandle, {
 }>(function Inspector(props, ref) {
   const { r, scene, index, cat } = props;
   const [els, setEls] = useState<El[]>(scene.elements);
+  const [failed, setFailed] = useState(false);            // the last save was refused (its message is shown); a slow refresh is not a failure
   const [open, setOpen] = useState<Set<number>>(new Set([0]));
   const [tab, setTab] = useState<InspectorTab>("elements");
-  const [elementTab, setElementTab] = useState<"content"|"position"|"timing"|"motion">("content");
+  const [elementTab, setElementTab] = useState<"content"|"design"|"position"|"timing"|"motion">("content");
   const [menu, setMenu] = useState(false);
   const [hint, setHint] = useState("");
   const [alts, setAlts] = useState<1 | 2 | 3>(1);
@@ -88,8 +92,12 @@ export default forwardRef<InspectorHandle, {
     const flush = () => {
       pendingSave.current = null;
       saveQueue.current = saveQueue.current.then(async () => {
-        await r.patchScene(scene.id, { elements: next });
-        if (revision.current === version) dirty.current = false;
+        const res: any = await r.patchScene(scene.id, { elements: next });
+        if (revision.current !== version) return;                 // a newer edit is on its way; it decides
+        dirty.current = false;
+        setFailed(!res);
+        const saved = res?.plan?.scenes?.find((s: any) => s.id === scene.id)?.elements;
+        if (saved) setEls(saved);                                  // what the server keeps, even if the scene refresh came in mid-edit
       });
     };
     pendingSave.current = flush;
@@ -189,10 +197,10 @@ export default forwardRef<InspectorHandle, {
             </button>
           </div>
           {els.length === 0 && <div className="small muted">No visuals in this scene. The captions carry it. Add an element or ask your assistant below.</div>}
-          {differs && !dirty.current && (
+          {failed && differs && !dirty.current && (
             <div className="banner warn small">
               These changes were not saved (see the message above).
-              <button className="btn sm" onClick={() => setEls(scene.elements)}>
+              <button className="btn sm" onClick={() => { setFailed(false); setEls(scene.elements); }}>
                 Revert
               </button>
             </div>
@@ -236,7 +244,8 @@ export default forwardRef<InspectorHandle, {
                 )}
                 {isOpen && spec && e.type !== "story" && (
                   <div className="el-body">
-                    <Seg value={elementTab} onChange={setElementTab} label="Element controls" options={[{value:'content',label:'Content'},{value:'position',label:'Position'},{value:'motion',label:'Motion'},{value:'timing',label:'Timing'}]}/>
+                    <Seg value={elementTab} onChange={setElementTab} label="Element controls" options={[{value:'content',label:'Content'},{value:'design',label:'Design'},{value:'position',label:'Position'},{value:'motion',label:'Motion'},{value:'timing',label:'Timing'}]}/>
+                    {elementTab==="design"&&<Suspense fallback={<div className="small muted">Opening…</div>}><HfDesign scene={scene.id} index={i} el={e} fields={spec?.fields ?? {}} onChange={v=>commit(els.map((x,j)=>j===i?v:x))} onAsk={()=>setTab("assistant")} seek={props.seek}/></Suspense>}
                     {elementTab==="motion"&&<MotionEditor value={e} seek={props.seek} start={e.start??r.sc.data?.elements?.[`${scene.id}:${i}`]?.start??props.time?.start??0} end={e.end??r.sc.data?.elements?.[`${scene.id}:${i}`]?.end??props.time?.end??r.timing.duration} onChange={keyframes=>commit(els.map((x,j)=>j===i?{...x,keyframes}:x))}/>}
                     {elementTab==="motion"&&<label className="field"><span>Entrance</span><select value={e.entrance??'auto'} onChange={ev=>commit(els.map((x,j)=>j===i?{...x,entrance:ev.target.value}:x))}><option value="auto">Automatic</option><option value="none">Already in place</option>{cat?.motion?.entrances.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
                     {(elementTab==="position"||elementTab==="timing")&&<VisualControls section={elementTab} at={{scene:scene.id,index:i}} value={e} start={r.sc.data?.elements?.[`${scene.id}:${i}`]?.start ?? props.time?.start ?? 0} end={r.sc.data?.elements?.[`${scene.id}:${i}`]?.end ?? props.time?.end ?? r.timing.duration} total={r.timing.duration} onChange={v=>commit(els.map((x,j)=>j===i?v:x))}/>}

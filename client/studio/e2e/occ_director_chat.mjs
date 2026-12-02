@@ -3,6 +3,7 @@
 // MUTATING and uses the AI (a minute or two): a scratch server and a copy.   VT_PROJECT=<copy> node e2e/occ_director_chat.mjs
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { chromePath } from "./common.mjs";
 
@@ -10,7 +11,7 @@ const base = process.env.VT_URL || "http://localhost:5291";
 const pid = process.env.VT_PROJECT;
 const note = process.env.VT_NOTE || "In the first scene, show a big title that says: Tiny habits, big change.";
 if (!pid) { console.log("set VT_PROJECT to a copy"); process.exit(2); }
-const out = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, "$1")), "out", "occ-director");
+const out = path.join(path.dirname(fileURLToPath(import.meta.url)), "out", "occ-director");
 fs.mkdirSync(out, { recursive: true });
 let pass = 0, fail = 0;
 const check = (name, ok, detail = "") => { if (ok) { pass++; console.log("  ok  ", name); } else { fail++; console.log(`  FAIL ${name}${detail ? " :: " + detail : ""}`); } };

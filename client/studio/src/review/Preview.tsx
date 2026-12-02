@@ -3,10 +3,12 @@ import { applyPreviewEdit } from "./previewEdits";
 import TransformHandles, { sendGesture, startOf, type Located } from "./TransformHandles";
 import { setMeasured, useHandleMode } from "./transformUi";
 import { Pause, Play, Volume2 } from "lucide-react";
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import { forwardRef, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { fmtTime } from "../api";
 import { toast } from "../store";
 import type { Aspect, SceneTime, LClip } from "../types";
+// HyperFrames' canvas parts are large (about 5 MB with its source tools): their own chunk, fetched when the editor first shows a picture
+const HfCanvas = lazy(() => import("./HfCanvas"));
 
 export interface PlayerHandle {
   seek: (t: number) => void;
@@ -118,9 +120,8 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
 
   const seek = useCallback(
     (t: number) => {
-      const tt = Math.max(0, Math.min(dur, t));
-      timeRef.current = tt;
-      if (audio.current) audio.current.currentTime = tt;
+      const tt = Math.max(0, p.duration > 0 ? Math.min(dur, t) : t);       // before the length is known, keep the time asked for (a scene clicked right after opening)
+      timeRef.current = tt;      if (audio.current) audio.current.currentTime = tt;
       post({ vt: "seek", t: tt });
       syncLayers(tt, playingRef.current);
       setTime(tt);
@@ -286,7 +287,7 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
   }, [p.visualLayers, ready, post]);
 
   useEffect(() => {
-    if (timeRef.current > dur) seek(dur);
+    if (p.duration > 0 && timeRef.current > dur) seek(dur);
   }, [dur]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -328,6 +329,8 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
         style={{ width: sz.box, height: boxH, cursor: p.onPick ? "crosshair" : p.audioUrl ? "pointer" : "default" }}
         onClick={(e) => {
           if (!p.onPick) return p.audioUrl && (playing ? pause() : play());
+          // HyperFrames' layer picks on the press itself; the click after a turn or crop ends away from the element and must not undo that pick
+          if ((e.target as HTMLElement).closest?.(".hf-canvas")) return;
           const r = e.currentTarget.getBoundingClientRect();
           post({ vt: "pick", x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale });
         }}
@@ -350,8 +353,13 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
           style={{ width: sz.w, height: sz.h, transform: `scale(${scale})`, pointerEvents: "none" }}
           sandbox="allow-scripts allow-same-origin"
         />
-        {selRect && p.selectedEl && <div className="sel-box" style={{ left: selRect[0] * scale - 3, top: selRect[1] * scale - 3, width: selRect[2] * scale + 6, height: selRect[3] * scale + 6 }} aria-hidden />}
-        {loc && p.selectedEl && <TransformHandles at={loc} scale={scale} mode={handleMode} scene={p.selectedEl.scene} index={p.selectedEl.index} width={sz.box} height={boxH} />}
+        {/* PLAN-ONE-EDITOR E1: HyperFrames' handles on our preview (select, move, resize, rotate, snap). The corner-pin warp is ours alone. */}
+        {p.onPick && handleMode === "move" && <Suspense fallback={null}><HfCanvas frame={frame} selected={p.selectedEl ?? null} revision={`${p.rev}-${p.reloadKey}`}
+          onPick={(x) => p.onPick?.(x ? x.scene : null, x ? x.index : null)}
+          onMiss={(cx, cy) => { const r = frame.current?.getBoundingClientRect(); if (r) post({ vt: "pick", x: (cx - r.left) / scale, y: (cy - r.top) / scale }); }}
+          start={() => (loc ? startOf(loc, [sz.w, sz.h]) : null)} /></Suspense>}
+        {handleMode !== "move" && selRect && p.selectedEl && <div className="sel-box" style={{ left: selRect[0] * scale - 3, top: selRect[1] * scale - 3, width: selRect[2] * scale + 6, height: selRect[3] * scale + 6 }} aria-hidden />}
+        {handleMode !== "move" && loc && p.selectedEl && <TransformHandles at={loc} scale={scale} mode={handleMode} scene={p.selectedEl.scene} index={p.selectedEl.index} width={sz.box} height={boxH} />}
         {p.safeArea && p.aspect !== "16:9" && <div className="safe" title="Phone apps cover this area with buttons and captions" />}
       </div>
 

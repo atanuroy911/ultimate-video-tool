@@ -43,7 +43,8 @@ export default function MotionEditor({value,start,end,onChange,seek}:{value:Pose
          ["stretch_x","Stretch across",.1,5,100,"%"],["stretch_y","Stretch up and down",.1,5,100,"%"],["skew_x","Slant sideways",-60,60,1,"°"],["skew_y","Slant up and down",-60,60,1,"°"],
          ["tilt_x","Lean back or forward",-80,80,1,"°"],["tilt_y","Turn left or right",-80,80,1,"°"],["blur","Blur",0,60,1,"px"]] as const).map(([key,label,min,max,shown,unit])=>
         <Value key={key} label={label} aria={`Motion ${label}`} value={(point as any)[key]??POINT_KEYS[key][2]} def={POINT_KEYS[key][2]} min={min} max={max} step={1} unit={unit} shown={shown} onChange={v=>{seek?.(point.time);patch({[key]:v});}}/>)}
-      <label className="field"><span>Movement</span><select value={point.ease} onChange={e=>patch({ease:e.target.value as MotionPoint['ease']})}>{[["smooth","Smooth"],["linear","Steady"],["in","Speed up"],["out","Slow down"],["hold","Hold, then jump"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+      <label className="field"><span>Movement</span><select value={point.ease} onChange={e=>patch({ease:e.target.value as MotionPoint['ease']})}>{[["smooth","Smooth"],["linear","Steady"],["in","Speed up"],["out","Slow down"],["hold","Hold, then jump"],...(["smooth","linear","in","out","hold"].includes(point.ease)?[]:[[point.ease,`Speed curve from the Design panel (${point.ease})`]])].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+      {index>0&&<label className="field"><span>Path bend on the way here (0 straight, 3 strong)</span><input type="number" aria-label="Path bend" min={0} max={3} step={0.1} value={point.curve??0} onChange={e=>{const c=Number(e.target.value);if(Number.isFinite(c)&&c>=0&&c<=3)patch({curve:Math.round(c*10)/10});}}/></label>}
     </>}
   </div>;
 }

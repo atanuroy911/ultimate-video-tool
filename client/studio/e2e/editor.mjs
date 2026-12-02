@@ -11,6 +11,7 @@ const pid = process.env.VT_PROJECT || "reference";
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const ctx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
 const page = await ctx.newPage();
+await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
 page.on("console", (m) => m.type() === "error" && errors.push("console: " + m.text()));
@@ -21,8 +22,8 @@ const api = async (p, opts) => (await fetch(base + p, opts)).json();
 const frame = () => page.frames().find((f) => f.url().includes("/composition/9x16/"));
 
 console.log("Editor window");
-await page.goto(`${base}/p/${pid}/pro`, { waitUntil: "networkidle" });
-await page.waitForSelector(".scene-card");
+await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
+await page.waitForSelector("[data-scene]", { timeout: 45000 });
 check("title bar has the Edit menu, Script, AI and Export", (await page.getByRole("button", { name: "Edit ▾" }).count()) >= 1 && (await page.getByRole("button", { name: "Export" }).count()) >= 1 && (await page.getByRole("button", { name: "Director's script" }).count()) === 1);
 check("nothing is selected at first: scene inspector shows the first scene", await page.getByRole("heading", { name: "Scene 1" }).isVisible());
 
@@ -32,8 +33,11 @@ await page.keyboard.press("Escape");
 check("Escape shows the video settings", await page.getByRole("heading", { name: "Video", exact: true }).isVisible());
 check("video settings have the drawing style", (await page.getByRole("group", { name: "Style" }).count()) === 1);
 
-// canvas selection: click an element in the preview
-await page.locator(".scene-card").nth(0).click();
+// canvas selection: click an element in the preview (the first scene with two or more elements: the old demo project is gone)
+const planNow = await (await fetch(base + `/api/projects/${pid}/scenes`)).json();
+const pickIdx = Math.max(0, planNow.plan.scenes.findIndex((s) => s.elements.length >= 2));
+const pickId = planNow.plan.scenes[pickIdx].id;
+await page.locator("[data-scene]").nth(pickIdx).click();
 await page.keyboard.press("ArrowRight");       // a moment inside scene 1 (at 0 s nothing is on screen yet)
 await page.keyboard.press("ArrowRight");
 await page.waitForTimeout(900);
@@ -41,25 +45,26 @@ const fr = frame();
 await fr.waitForSelector(".el");
 // elements take room only once they have entered: go to a moment when all of scene 1's elements are on screen
 const allIn = await fr.evaluate(() => { const D = window.__vt && window.__vt.timeline && window.__vt.timeline(); return D ? D.duration() : 0; });
-const lastAt = (await (await fetch(base + `/api/projects/${process.env.VT_PROJECT || "reference"}/scenes`)).json()).timing.scenes[0];
+const lastAt = planNow.timing.scenes[pickIdx];
 await fr.evaluate((t) => window.__vt.seek(t), Math.max(0.5, (lastAt ? lastAt.end : 2) - 0.4));
 await page.waitForTimeout(700);
 const first = await page.locator(".phone").boundingBox();
 await page.getByRole("button", { name: "Seek" }).count();
 // the second element of scene 1 (an icon): find where it is on the canvas and click it
-const info = await fr.evaluate(() => { const els = [...document.querySelectorAll(".scene[data-scene='s1'] .el")]; return els.map((e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, e.getAttribute("data-el")]; }); });
+const info = await fr.evaluate((sid) => { const els = [...document.querySelectorAll(`.scene[data-scene='${sid}'] .el`)]; return els.map((e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, e.getAttribute("data-el")]; }); }, pickId);
 check("elements carry an index for picking", info.length >= 2 && info.every((i) => i[2] !== null));
 const scale = first.width / 1080;
 const target = info[info.length - 1];
 await page.mouse.click(first.x + target[0] * scale, first.y + target[1] * scale);
 await page.waitForTimeout(800);
 check("clicking an element on the canvas opens its card", (await page.locator(".el-card.picked").count()) === 1, `index=${target[2]}`);
-check("an outline is drawn around the selection", (await page.locator(".sel-box").count()) === 1);
+// the outline is HyperFrames' selection box (PLAN-ONE-EDITOR E1); the corner-pin mode still draws our own
+check("an outline is drawn around the selection", (await page.locator(".sel-box").count()) === 1 || await page.locator(".hf-canvas .border-studio-accent").first().isVisible().catch(() => false));
 await page.screenshot({ path: out + "/e1-canvas-select.png" });
 
 // timeline
 const clips = page.locator(".tl-clip");
-check("timeline lists the scenes", (await clips.count()) === 3);
+check("timeline lists the scenes", (await clips.count()) === planNow.plan.scenes.length);
 check("timeline shows elements and words", (await page.locator(".tl-chip").count()) >= 5 && (await page.locator(".tl-word").count()) >= 20);
 await clips.nth(1).click();
 await page.waitForTimeout(500);
@@ -80,18 +85,27 @@ const c2 = await clips.nth(1).boundingBox();
 const timing = (await api(`/api/projects/${pid}/scenes`)).timing.scenes;
 const pps = c2.width / (timing[1].end - timing[1].start);
 const grab = await page.getByRole("button", { name: "Boundary between scenes 2 and 3" }).boundingBox();
+// the sample as it was, even when the undo below fails or a step stops the test: scene 2 ends where it ended
+const putEdgeBack = async () => {
+  const now = (await api(`/api/projects/${pid}/scenes`)).timing.scenes;
+  if (Math.abs(now[1].end - timing[1].end) >= 0.05)
+    await fetch(base + `/api/projects/${pid}/scenes/${timing[1].id}/edge`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: timing[1].end }) });
+};
+try {
 await page.mouse.move(grab.x + grab.width / 2, grab.y + grab.height / 2);
 await page.mouse.down();
 await page.mouse.move(grab.x + grab.width / 2 - 1.5 * pps, grab.y + grab.height / 2, { steps: 8 });
 check("a line shows where the scene will end while dragging", (await page.locator(".tl-snap.land").count()) === 1);
 await page.mouse.up();
-await page.waitForTimeout(1500);
-let moved = (await api(`/api/projects/${pid}/scenes`)).timing.scenes;
+// a plan change can wait for a shot to be drawn again (after its edits changed): wait for the result, not a fixed time
+const until = async (ok, ms = 60000) => { const t0 = Date.now(); let v; do { v = (await api(`/api/projects/${pid}/scenes`)).timing.scenes; if (ok(v)) return v; await page.waitForTimeout(500); } while (Date.now() - t0 < ms); return v; };
+let moved = await until((v) => v[1].end < timing[1].end - 1);
 check("dragging the boundary moved the scene change earlier", moved[1].end < timing[1].end - 1 && Math.abs(moved[2].start - moved[1].end) < 0.05, JSON.stringify(moved.map((s) => [s.start, s.end])));
+await page.locator(".busy-layer").waitFor({ state: "detached", timeout: 60000 }).catch(() => {});
 await page.keyboard.press("Control+z");
-await page.waitForTimeout(1300);
-moved = (await api(`/api/projects/${pid}/scenes`)).timing.scenes;
+moved = await until((v) => Math.abs(v[1].end - timing[1].end) < 0.05);
 check("undo puts it back", Math.abs(moved[1].end - timing[1].end) < 0.05, `${moved[1].end} vs ${timing[1].end}`);
+} finally { await putEdgeBack().catch(() => {}); }
 
 // menus + command palette
 await page.getByRole("button", { name: "Edit ▾" }).click();
@@ -110,21 +124,7 @@ await page.getByRole("menuitem", { name: "Keyboard shortcuts" }).click();
 check("shortcuts sheet opens", await page.getByRole("dialog", { name: "Keyboard shortcuts" }).isVisible());
 await page.keyboard.press("Escape");
 
-// resizable panels, remembered
-const w0 = await page.locator(".ed-left").evaluate((e) => e.getBoundingClientRect().width);
-const sp = await page.getByRole("separator", { name: "Resize the editing tools" }).boundingBox();
-await page.mouse.move(sp.x + 3, sp.y + 200);
-await page.mouse.down();
-await page.mouse.move(sp.x + 103, sp.y + 200, { steps: 5 });
-await page.mouse.up();
-const w1 = await page.locator(".ed-left").evaluate((e) => e.getBoundingClientRect().width);
-check("dragging the splitter resizes the tools panel", w1 > w0 + 60, `${w0} -> ${w1}`);
-await page.reload({ waitUntil: "networkidle" });
-const w2 = await page.locator(".ed-left").evaluate((e) => e.getBoundingClientRect().width);
-check("the size is remembered", Math.abs(w2 - w1) < 3, `${w1} vs ${w2}`);
-await page.getByRole("separator", { name: "Resize the editing tools" }).dblclick();
-const w3 = await page.locator(".ed-left").evaluate((e) => e.getBoundingClientRect().width);
-check("double-click resets it", Math.abs(w3 - w0) < 3, `${w3} vs ${w0}`);
+// resizable panes, remembered sizes: covered by e2e/workbench.mjs (the docked workbench replaced the old splitter)
 
 await page.screenshot({ path: out + "/e2-ai-sheet.png" });
 await page.keyboard.press("Escape");
@@ -137,7 +137,9 @@ await page.getByRole("button", { name: /^OK/ }).click();                        
 await page.getByRole("button", { name: /^Style/ }).click();                             // the Style tile opens its choices
 check("New video offers stick figures", (await page.getByRole("radio", { name: /Stick figures/ }).count()) >= 1);
 await page.goto(`${base}/settings`, { waitUntil: "networkidle" });
-check("Settings shows the directors and the assistants", (await page.getByText("Use your own AI assistant").count()) === 1 && (await page.getByText("Server AI connection").count()) >= 1);
+await page.getByRole("button", { name: "Directors & assistants" }).or(page.getByRole("tab", { name: "Directors & assistants" })).first().click();          // Settings has sections now
+await page.waitForTimeout(800);
+check("Settings shows the directors and the assistants", (await page.getByText("Use your own AI assistant").count()) === 1 && (await page.locator('[aria-label="Server AI connection"]').count()) >= 1);
 await page.screenshot({ path: out + "/e3-settings-ai.png", fullPage: true });
 
 await browser.close();

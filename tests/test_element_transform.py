@@ -278,3 +278,18 @@ def test_the_export_draws_what_the_preview_draws(tmp_path):
         assert float(np.abs(export - preview).mean()) < 2.5, f"the export and the preview differ by {float(np.abs(export - preview).mean()):.2f}"
     assert float(np.abs(worn[0] - plain[0]).mean()) > 0.4, "the transform really changed the export"
 
+
+
+def test_design_looks_take_only_listed_plain_css():
+    """The Design panel (HyperFrames' parts in our editor) stores looks as CSS on the element's box: listed properties, plain values only."""
+    import pytest
+    from vt.schema import ValueCard
+    base = dict(type="value_card", value="5", label="x", at_word="w1")
+    e = ValueCard(**base, css={"border-radius": "24px", "box-shadow": "0 12px 36px rgba(0, 0, 0, 0.28)", "background-image": "linear-gradient(#fff, #000)"})
+    assert e.css["border-radius"] == "24px"
+    assert ValueCard(**base).model_dump(exclude_none=True).get("css") is None
+    assert ValueCard(**base, css={"color": ""}).css is None
+    for bad in ({"background-image": "url(https://x/y.png)"}, {"position": "fixed"}, {"color": "red;top:0"},
+                {"background-image": "image-set('a.png' 1x)"}, {"color": "</style>"}, {"font-family": "a/*b*/"}):
+        with pytest.raises(Exception):
+            ValueCard(**base, css=bad)

@@ -74,6 +74,7 @@ export interface ProjectSummary {
   thumb: string | null;
   plan_notice: { at: string; planner: string; message: string } | null;
   ai_notice?: { at: string; message: string } | null;
+  notices?: { at: string; stage: string; message: string; error: string }[];
   ai_brief?: { topic?: string; summary?: string; characters?: string[]; place?: string } | null;
   active_job: JobInfo | null;
   needs_reprocess_from?: string | null;
@@ -120,6 +121,7 @@ export interface Scene {
   elements: El[];
   caption: { highlight_words: string[]; y?: number | null };
   stick?: { cast?: StickCast[]; actions?: StickAction[] } | null;
+  shot?: string | null;   // a code-native shot drawn full-frame behind the scene (server/vt/shots.py)
 }
 export interface StickCast { id: string; name?: string; role?: string; kind?: "person" | "toon" | "emoji"; emoji?: string | null; art?: string | null; style?: { color?: string; head?: string; accessory?: string; height?: string; hair?: string; shirt?: string | null; skin?: string | null } }
 export interface StickAction {
@@ -312,7 +314,9 @@ export interface LClip {
   style?: { size: number; color: string; bg: string | null; weight: number; align: "left" | "center" | "right" };
 }
 export interface LDoc { v: 1; tracks: LTrack[]; clips: LClip[] }
-export interface MotionPoint {time:number;x:number;y:number;scale:number;rotation:number;opacity:number;stretch_x?:number;stretch_y?:number;skew_x?:number;skew_y?:number;tilt_x?:number;tilt_y?:number;blur?:number;ease:"linear"|"smooth"|"in"|"out"|"hold"}
+export interface MotionPoint {time:number;x:number;y:number;scale:number;rotation:number;opacity:number;stretch_x?:number;stretch_y?:number;skew_x?:number;skew_y?:number;tilt_x?:number;tilt_y?:number;blur?:number;curve?:number;ease:"linear"|"smooth"|"in"|"out"|"hold"|GsapEase}
+/** One of GSAP's eases, as HyperFrames' animation section sets them (server: vt/visual_motion.py GSAP_EASES). */
+export type GsapEase = "none" | `${"power1"|"power2"|"power3"|"power4"|"sine"|"expo"|"circ"|"back"|"elastic"|"bounce"}.${"in"|"out"|"inOut"}`;
 
 /** A sound that is not speech, found in the voice track (vt/sounds.py). */
 export interface SoundEvent { concept: string; label: string; emoji: string; query: string; start: number; end: number; score: number }

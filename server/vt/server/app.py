@@ -98,10 +98,45 @@ async def _startup() -> None:
     asyncio.create_task(_watch_files())
 
 
+def scene_hashes(p: Project) -> dict[str, str]:
+    import hashlib
+    import json as _json
+    sf = p.scenes()
+    return {s.id: hashlib.sha1(_json.dumps(s.model_dump(exclude_none=True), sort_keys=True, default=str).encode()).hexdigest()[:12] for s in (sf.scenes if sf else [])}
+
+
+def change_event(p: Project, state: dict[str, dict]) -> dict:
+    """One 'changed' event: which scenes changed or went away, a number that grows with each change, and who did it when the MCP server just did
+    (W14.1). `state` is the watcher's memory of each project's scenes."""
+    import time as _time
+
+    from .. import paths
+    from ..util import read_json
+    now = scene_hashes(p)
+    before = state.get(p.id)
+    state[p.id] = now
+    rev = state.setdefault("_rev", {})
+    rev[p.id] = rev.get(p.id, 0) + 1
+    ev: dict = {"type": "changed", "project": p.id, "rev": rev[p.id], "scenes": [], "removed": [], "by": "", "what": ""}
+    if before is not None:
+        ev["scenes"] = sorted(i for i, h in now.items() if before.get(i) != h)
+        ev["removed"] = sorted(i for i in before if i not in now)
+    seen = read_json(paths.mcp_seen_path(), {}) or {}
+    try:
+        from datetime import datetime
+        age = _time.time() - datetime.fromisoformat(str(seen.get("at", ""))).timestamp()
+    except Exception:
+        age = 999.0
+    if age < 4:
+        ev["by"] = f"mcp:{seen.get('client', 'assistant')}"
+        ev["what"] = str(seen.get("tool", "")).replace("_", " ")
+    return ev
+
 
 async def _watch_files() -> None:
     """Tell the browser when something outside it (Claude via MCP, the CLI) changed a project."""
     seen: dict[str, tuple] = {}
+    scene_state: dict[str, dict] = {}
     while True:
         try:
             for p in Project.list_all():
@@ -111,8 +146,10 @@ async def _watch_files() -> None:
                     ((p.dir / "plan_doc.json").stat().st_mtime if (p.dir / "plan_doc.json").exists() else 0),
                     tuple(sorted((f.name, f.stat().st_mtime) for f in p.requests_dir.glob("*.json"))) if p.requests_dir.exists() else (),
                 )
+                if p.id not in seen:
+                    scene_state[p.id] = scene_hashes(p)
                 if p.id in seen and seen[p.id] != sig:
-                    hub.emit({"type": "changed", "project": p.id})
+                    hub.emit(change_event(p, scene_state))
                 seen[p.id] = sig
         except Exception:
             pass
@@ -175,8 +212,9 @@ def proj(pid: str) -> Project:
     return p
 
 
-def changed(pid: str) -> None:
-    hub.emit({"type": "changed", "project": pid})
+def changed(pid: str, by: str = "person") -> None:
+    """A project changed through the API: by the person (the Studio), or by the director (W14.1). Agents' changes come from the file watcher."""
+    hub.emit({"type": "changed", "project": pid, "by": by})
 
 
 def project_summary(p: Project) -> dict:
@@ -198,6 +236,7 @@ def project_summary(p: Project) -> dict:
         "usecase_used": read_json(p.dir / "usecase.json"),
         "ai_notice": (lambda n: n if n and n.get("message") else None)(read_json(p.dir / "ai_notice.json")),
         "ai_brief": (read_json(p.dir / "ai_notice.json") or {}).get("brief"),
+        "notices": (read_json(p.dir / "notices.json", []) or [])[-8:],          # optional extras that were skipped, and why (vt/notices.py, W4.3)
         "video_kind": (read_json(p.dir / "script_kind.json", {}) or {}).get("kind") or "explainer",
         "source_mode": (read_json(p.dir / "source.json", {}) or {}).get("mode") or "audio",
         "active_job": (jobs.active_for(p.id).public() if jobs.active_for(p.id) else None),
@@ -244,8 +283,21 @@ def save_and_compose(p: Project, sf: ScenesFile) -> None:
         if cur:
             write_json(p.dir / "scenes.prev.json", cur.model_dump(exclude_none=True))
         p.save_scenes(sf)
+        compose_all_now(p)
+        changed(p.id)
+
+
+def compose_all_now(p: Project) -> None:
+    """Compose for the editor without waiting for a shot whose edits changed: it shows its last render until the new one is drawn in the background,
+    then the video is composed again and the editor told (vt/shots.py without_waiting)."""
+    from ..shots import without_waiting
+
+    def after() -> None:
         compose_all(p)
         changed(p.id)
+
+    with without_waiting(after):
+        compose_all(p)
 
 
 def edit_scenes(p: Project, fn) -> ScenesFile:
@@ -900,7 +952,7 @@ def autofix_project(pid: str) -> dict:
         fixed = vision.fix_scenes(p, qa).get("changed", [])
 
         cb("autofix", 0.35, "Rebalancing caption pacing and composing")
-        compose_all(p)
+        compose_all_now(p)
         changed(pid)
 
         a = p.meta().aspect
@@ -1324,6 +1376,16 @@ def watch_and_revise(p: Project, card: dict, first: Path, cb, qa: Optional[dict]
     saved = {n: read_json(p.dir / n) for n in ("scenes.json", "video_script.json", "director.json")}
     notes = "; ".join([f"at {w['t0']:.1f}-{w['t1']:.1f} s: {w['message']}" for w in card["worst"][:4]]
                       + [f"scene {s['id']} (at {s['t']:.1f} s): " + ", ".join(QA_WORDS.get(x, x) for x in s["problems"]) + (f" ({s['fix_hint']})" if s.get("fix_hint") else "") for s in seen[:5]])
+    from ..director_review import layout_faults
+
+    def faults() -> Optional[list[str]]:
+        try:
+            return layout_faults(p)
+        except Exception as e:                                   # noqa: BLE001  no measurement: decided on the viewer score alone, as before
+            log.warning("could not measure the layout of %s: %s", p.id, e)
+            return None
+
+    before = faults()                                            # the first cut's overlaps: a revision must not add to them
     cb("check", 0.3, "Fixing the slow moments")
     try:
         res = chat.talk(p, author="viewer test", message="A viewer test found moments where people would scroll away. Fix only these, keep everything else: " + notes)
@@ -1331,15 +1393,39 @@ def watch_and_revise(p: Project, card: dict, first: Path, cb, qa: Optional[dict]
         return False
     if not res["ok"]:
         return False
-    r2 = export(p, a, quality="looks", gpu=True, music="__project__", fps=30, short_side=None, captions=True, clean_voice=False,
-                progress=lambda stage, f, msg="": cb("render", f, "Rendering the improved cut"))
-    f2 = Path(r2["video"])
-    card2 = RT.scorecard(f2, a, read_json(p.comp_dir / FORMATS[a]["tag"] / "data.json"), p.cut_audio if p.cut_audio.exists() else None)
-    if card2["risk"] < card["risk"] or (seen and card2["risk"] <= card["risk"] + 2):      # better, or the flagged frames fixed without losing viewers
+
+    def cut(label: str):
+        r = export(p, a, quality="looks", gpu=True, music="__project__", fps=30, short_side=None, captions=True, clean_voice=False,
+                   progress=lambda stage, f, msg="": cb("render", f, label))
+        fv = Path(r["video"])
+        return fv, RT.scorecard(fv, a, read_json(p.comp_dir / FORMATS[a]["tag"] / "data.json"), p.cut_audio if p.cut_audio.exists() else None)
+
+    f2, card2 = cut("Rendering the improved cut")
+    after = faults() if before is not None else None
+    added = [f for f in (after or []) if f not in (before or [])]
+    layout_worse = False
+    if before is not None and after is not None and len(after) > len(before):
+        # The revision put parts on top of each other (or off the frame). The director is shown exactly what and gets one try to fix it; the AI
+        # decides how. If the cut still has more such faults than the first one, the first cut stays.
+        cb("check", 0.6, "Fixing parts the change put on top of each other")
+        try:
+            fix = chat.talk(p, author="viewer test", message="Your last change made parts cover each other or leave the frame: " + "; ".join(added[:8])
+                            + ". Move or resize only these so nothing covers anything; keep everything else.")
+        except ai.AIUnavailable:
+            fix = {"ok": False}
+        if fix.get("ok"):
+            _remove(f2)
+            f2, card2 = cut("Rendering the fixed cut")
+            after = faults()
+        if after is None or len(after) > len(before):
+            log.info("viewer-test revision of %s dropped: %d layout faults before, %s after", p.id, len(before), "?" if after is None else len(after))
+            layout_worse = True                                  # never kept: the first cut comes back below
+    layout = {"before": len(before), "after": None if after is None else len(after)} if before is not None else None
+    if not layout_worse and (card2["risk"] < card["risk"] or (seen and card2["risk"] <= card["risk"] + 2)):      # better, or the flagged frames fixed without losing viewers
         RT.save(f2.with_suffix(".retention.json"), card2)
-        for f in (first, first.with_suffix(".retention.json"), first.with_suffix(".srt")):
+        for f in (first, first.with_suffix(".retention.json"), first.with_suffix(".srt"), first.with_suffix(".vtt")):
             _remove(f)
-        write_json(p.dir / "revise.json", {"before": card["risk"], "after": card2["risk"], "notes": notes, "kept": True})
+        write_json(p.dir / "revise.json", {"before": card["risk"], "after": card2["risk"], "notes": notes, "kept": True, "layout_faults": layout})
         try:
             from ..director_review import remeasure
 
@@ -1350,10 +1436,11 @@ def watch_and_revise(p: Project, card: dict, first: Path, cb, qa: Optional[dict]
     for n, d in saved.items():                                   # worse or no better: the first cut stays
         if d is not None:
             write_json(p.dir / n, d)
-    compose_all(p)
-    for f in (f2, f2.with_suffix(".srt")):
+    compose_all_now(p)
+    for f in (f2, f2.with_suffix(".srt"), f2.with_suffix(".vtt")):
         _remove(f)
-    write_json(p.dir / "revise.json", {"before": card["risk"], "after": card2["risk"], "notes": notes, "kept": False})
+    write_json(p.dir / "revise.json", {"before": card["risk"], "after": card2["risk"], "notes": notes, "kept": False, "layout_faults": layout,
+                                        **({"why": "the change put parts on top of each other"} if layout_worse else {})})
     return False
 
 
@@ -1454,6 +1541,7 @@ def restore_decisions(pid: str, body: RestoreBody) -> dict:
 
 class DirectorMessage(BaseModel):
     message: str
+    refs: list[dict] = []          # what the person pointed at (W13.2), written in as <video_references>
 
 
 @app.get("/api/projects/{pid}/director")
@@ -1470,6 +1558,7 @@ def director_chat(pid: str, body: DirectorMessage) -> dict:
     """Ask the director for a change in plain words. A job: the AI rewrites the script, the critic checks it, the plan is applied
     (undo keeps the previous one) and, when the video was already rendered, it is rendered again."""
     from .. import ai
+    from ..assistant_refs import with_refs
     from ..script import chat
 
     p = proj(pid)
@@ -1482,10 +1571,10 @@ def director_chat(pid: str, body: DirectorMessage) -> dict:
 
     def work(cb):
         try:
-            res = chat.talk(p, body.message, say=lambda f, m: cb("director", 0.6 * f, m))
+            res = chat.talk(p, with_refs(body.message, body.refs), say=lambda f, m: cb("director", 0.6 * f, m))
         except ai.AIUnavailable as e:
             raise RuntimeError(f"No AI could answer ({e}). Choose one in Settings > AI.") from e
-        changed(pid)
+        changed(pid, by="director")
         if res["ok"] and p.exports_dir.exists() and any(p.exports_dir.glob("*.mp4")):
             autopilot_finish(p, lambda s, f, m="": cb(s, 0.6 + 0.4 * f, m), again=True)
         return res
@@ -1509,12 +1598,12 @@ def put_director_state(pid: str, body: DirectorStateBody) -> dict:
         except (ValueError, ValidationError) as e:
             raise HTTPException(422, f"Could not restore the Director change: {e}") from e
         try:
-            compose_all(p)
+            compose_all_now(p)
         except Exception as e:
             # The HTTP request must be all-or-nothing. Otherwise the client keeps its old history stacks while the files have already moved.
             chat.restore_director_state(p, before)
             try:
-                compose_all(p)
+                compose_all_now(p)
             except Exception:
                 pass
             raise HTTPException(500, f"Could not rebuild the restored Director change: {e}") from e
@@ -1589,7 +1678,7 @@ def patch_project(pid: str, body: MetaPatch) -> dict:
         p.save_scenes(sf.model_copy(update={"theme": body.theme}))
     visual = any(v is not None for v in (body.theme, body.aspect, body.pace, body.options, body.usecase))
     if visual and p.scenes():                                # a rename alone changes nothing on screen: no 0.5 s recompose, no loading layer
-        compose_all(p)
+        compose_all_now(p)
     changed(pid)
     out = project_summary(p)
     out["needs_reprocess_from"] = rerun_from
@@ -1774,7 +1863,7 @@ def _rebuild_words(p: Project, pid: str) -> None:
     pl = Pipeline(p)
     pl.stage_words()
     pl.stage_plan()
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
 
 
@@ -1833,7 +1922,7 @@ def edit_word(pid: str, wid: str, body: WordEdit) -> dict:
     pl = Pipeline(p)
     pl.stage_words()
     pl.stage_plan()
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
     return {"ok": True}
 
@@ -1895,7 +1984,7 @@ def decide_polish(pid: str, body: PolishDecision) -> dict:
         pl = Pipeline(p)
         pl.stage_words()
         pl.stage_plan()
-        compose_all(p)
+        compose_all_now(p)
     changed(pid)
     return res
 
@@ -2046,7 +2135,7 @@ def _audio_apply(p: Project, pid: str, rerun: bool = True) -> dict:
         pl.stage_aroll()
         pl.stage_words()
         pl.stage_plan()
-        compose_all(p)
+        compose_all_now(p)
     changed(pid)
     return AE.view(p)
 
@@ -2173,7 +2262,7 @@ def add_glossary(pid: str, body: GlossaryBody) -> dict:
     write_json(p.glossary_path, g)
     Pipeline(p).stage_words()
     Pipeline(p).stage_plan()
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
     return {"glossary": p.glossary()}
 
@@ -2341,7 +2430,7 @@ def undo_scenes(pid: str) -> dict:
     p.save_scenes(sf)
     if cur:
         write_json(p.dir / "scenes.prev.json", cur.model_dump(exclude_none=True))  # a second undo = redo
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
     return {"plan": sf.model_dump(exclude_none=True)}
 
@@ -2372,6 +2461,14 @@ class ReqBody(BaseModel):
     scene_id: Optional[str] = None
     hint: str = ""
     alternatives: int = 1
+
+
+@app.delete("/api/projects/{pid}/notices")
+def clear_notices(pid: str) -> dict:
+    """The person read what was skipped (vt/notices.py)."""
+    write_json(proj(pid).dir / "notices.json", [])
+    changed(pid)
+    return {"ok": True}
 
 
 @app.delete("/api/projects/{pid}/plan-notice")
@@ -2494,7 +2591,7 @@ def put_layers(pid: str, body: LayersBody) -> dict:
         raise HTTPException(422, {"errors": errors[:12]})
     with _LAYER_LOCKS.setdefault(pid, threading.Lock()):
         L.save(p, clean)
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
     return _layers_view(p)
 
@@ -2510,7 +2607,7 @@ def layers_history(pid: str, what: str) -> dict:
         doc = L.step(p, what)
     if doc is None:
         raise HTTPException(409, f"nothing to {what}")
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
     return _layers_view(p)
 
@@ -2941,7 +3038,7 @@ def list_exports(pid: str) -> list[dict]:
         for f in sorted(p.exports_dir.glob("*.mp4"), key=lambda x: x.stat().st_mtime, reverse=True):
             if f.name.startswith('.'):continue
             out.append({"name": f.name, "size": f.stat().st_size, "url": f"/media/{pid}/exports/{f.name}",
-                        "srt": f"/media/{pid}/exports/{f.stem}.srt" if f.with_suffix(".srt").exists() else None,
+                        "srt": f"/media/{pid}/exports/{f.stem}.srt" if f.with_suffix(".srt").exists() else None, "vtt": f"/media/{pid}/exports/{f.stem}.vtt" if f.with_suffix(".vtt").exists() else None,
                         "credits": f.with_suffix(".credits.txt").read_text("utf-8") if f.with_suffix(".credits.txt").exists() else "",
                         "modified": time.strftime("%Y-%m-%d %H:%M", time.localtime(f.stat().st_mtime)), "path": str(f),
                         "retention": _retention_summary(f), "judges": _judges_summary(f),
@@ -3080,7 +3177,7 @@ def save_theme(name: str, body: dict[str, Any]) -> dict:
     for p in Project.list_all():  # re-compose projects that use this theme
         sf = p.scenes()
         if sf and sf.theme == name:
-            compose_all(p)
+            compose_all_now(p)
     return t.model_dump(exclude_none=True)
 
 
@@ -3224,7 +3321,7 @@ def media(path: str, request: Request):
         p = Project(parts[0]) if ID_RE.match(parts[0]) and (root / parts[0]).is_dir() else None
         if p and p.scenes() and p.transcript_path.exists():          # planned but never composed (e.g. a project built by script): make the preview now
             try:
-                compose_all(p)
+                compose_all_now(p)
             except Exception:                                        # the preview then just is not there; the error is shown by the page, not raised here
                 pass
     for attempt in range(6):                       # a plan edit rewrites the preview files; for an instant the name can be missing or locked (Windows replace)
@@ -3272,6 +3369,12 @@ from .script_review_routes import router as script_review_router
 app.include_router(script_review_router)
 from .story_routes import router as story_router
 app.include_router(story_router)
+from .shot_routes import router as shot_router  # code-native shots (PLAN-CODE-NATIVE-EDITOR C2)
+app.include_router(shot_router)
+from .gen_routes import router as gen_router  # pictures for a scene (PLAN-SCENE-TOOLS G1)
+app.include_router(gen_router)
+from .insight_routes import router as insight_router  # outline, retention and notices beside the Studio (O7)
+app.include_router(insight_router)
 from .reel_routes import router as reel_router
 app.include_router(reel_router)
 from .direction_routes import router as direction_router

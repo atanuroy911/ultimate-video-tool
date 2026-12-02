@@ -45,6 +45,7 @@ export function useReview(id: string) {
   const directorPending = useRef<number | null>(null);
   const busy = useRef(false);
   const mutationQueue = useRef(Promise.resolve());
+  const saving = useRef(0);                                 // saves still on their way: their undo step is recorded when the server answers
 
   const reloadAll = useCallback(async () => {
     await Promise.all([project.refetch(), tr.refetch(), sc.refetch(), rq.refetch(), aud.refetch()]);
@@ -88,6 +89,7 @@ export function useReview(id: string) {
   const run = useCallback(
     async <T,>(fn: () => Promise<T>, record = true): Promise<T | null> => {
       const previous = mutationQueue.current;
+      saving.current++;
       let release!:()=>void;
       mutationQueue.current = new Promise<void>(resolve=>{release=resolve;});
       await previous;
@@ -107,7 +109,7 @@ export function useReview(id: string) {
       } catch (e: any) {
         toast(e.errors?.length ? e.errors.slice(0, 3).join(" · ") : e.message, "err", 7000);
         return null;
-      } finally { release(); }
+      } finally { saving.current--; release(); }
     },
     [plan, reloadAll]
   );
@@ -281,12 +283,24 @@ export function useReview(id: string) {
     } finally { busy.current = false; }
   };
 
+  // Ctrl+Z pressed while a save is still on its way: wait for it (its undo step is recorded when the server answers), then undo with the history as
+  // it is after that render (each undo reads its own render's history). Before, that press found no step, or the one before, and was lost.
+  const latest = useRef({ undo, redo });
+  latest.current = { undo, redo };
+  const settled = async () => {
+    while (saving.current > 0) await mutationQueue.current;
+    await new Promise((r) => setTimeout(r, 0));                   // the render that records the step
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+  };
+  const undoAfterSaves = async () => { if (saving.current > 0) await settled(); return latest.current.undo(); };
+  const redoAfterSaves = async () => { if (saving.current > 0) await settled(); return latest.current.redo(); };
+
   return {
     id, project, audio: aud.data, audioRev, audioSaving, audioEdit, tr, sc, rq, th, rev, reloadAll,
     plan, timing, words, beats, wordById, aspect,
     noteLayers: () => { setOrder((o) => [...o.slice(-99), "layers"]); setOfut([]); },
     setLayerHistory: (h: { undo: () => Promise<unknown>; redo: () => Promise<unknown> } | null) => { layerUndo.current = h; },
-    canUndo: order.length > 0 && order.at(-1) !== "director-pending" && !audioSaving, canRedo: ofut.length > 0 && !audioSaving, undo, redo,
+    canUndo: order.length > 0 && order.at(-1) !== "director-pending" && !audioSaving, canRedo: ofut.length > 0 && !audioSaving, undo: undoAfterSaves, redo: redoAfterSaves,
     beginDirectorChange, finishDirectorChange,
     directorHistory: order.at(-1) === "director" ? "undo" as const : ofut.at(-1) === "director" ? "redo" as const : null,
     toggleDirectorChange: () => order.at(-1) === "director" ? undo() : ofut.at(-1) === "director" ? redo() : Promise.resolve(),

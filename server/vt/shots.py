@@ -13,7 +13,10 @@ The overrides are checked value by value, so nothing in them can break out of th
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import json
+import logging
 import math
 import re
 import threading
@@ -424,11 +427,59 @@ def _cached_render(shot_dir_: Path, *, fps: int = 30, gpu: bool = True, theme: O
     return out
 
 
+# An edit saved in the editor composes the video again at once. A shot whose edits changed needs a new render (tens of seconds); the editor must not
+# wait for it (an undo pressed meanwhile was lost, 2026-12-02). Inside `without_waiting`, such a shot shows its last render now, the new one is
+# drawn in the background, and `after()` runs when it is ready (the server composes again and tells the editor). The export always waits.
+_NO_WAIT: contextvars.ContextVar = contextvars.ContextVar("shot_no_wait", default=None)
+_DRAWING: set[str] = set()
+_log = logging.getLogger(__name__)
+
+
+@contextlib.contextmanager
+def without_waiting(after):
+    token = _NO_WAIT.set(after)
+    try:
+        yield
+    finally:
+        _NO_WAIT.reset(token)
+
+
+def _ready_or_last(d: Path, theme: Optional[dict], after) -> Path:
+    """The shot's current render if it is there; else its newest earlier render now, with the current one drawn in the background. A shot never
+    drawn yet is drawn now (there is nothing to show instead)."""
+    out_dir = d / "render"
+    want = out_dir / f"{fingerprint(d, 30, theme)}.mp4"
+    if want.exists() and want.stat().st_size > 0:
+        return want
+    older = sorted((p for p in out_dir.glob("*.mp4") if p.stat().st_size > 0), key=lambda p: p.stat().st_mtime, reverse=True) if out_dir.exists() else []
+    if not older:
+        return cached_render(d, theme=theme)
+    key = str(want).lower()
+    with _LOCKS_GUARD:
+        start = key not in _DRAWING
+        _DRAWING.add(key)
+    if start:
+        def draw():
+            try:
+                cached_render(d, theme=theme)
+                after()
+            except Exception:                                              # noqa: BLE001  the next save tries again; the export draws it for itself
+                _log.exception("drawing shot %s in the background failed", d.name)
+            finally:
+                with _LOCKS_GUARD:
+                    _DRAWING.discard(key)
+        threading.Thread(target=draw, name=f"shot-render-{d.name}", daemon=True).start()
+    return older[0]
+
+
 def place_on_scenes(project, sf, aspect: str, *, render_fn=None):
     """Each scene with a `shot` gets that shot, rendered, as a full-frame video behind it (no camera move, no scrim); returns (scenes, media items).
     A missing or broken shot fails here with the shot's name, never as a blank scene."""
     from .schema import Backdrop
 
+    after = _NO_WAIT.get()
+    if render_fn is None and after is not None:
+        render_fn = lambda d, theme=None: _ready_or_last(d, theme, after)      # noqa: E731
     render_fn = render_fn or cached_render
     theme = theme_vars(project)
     media: dict[str, dict] = {}

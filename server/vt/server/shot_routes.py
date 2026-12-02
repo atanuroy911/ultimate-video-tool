@@ -79,9 +79,25 @@ class OverridesBody(BaseModel):
 def put_overrides(pid: str, sid: str, body: OverridesBody) -> dict[str, Any]:
     d = _shot(pid, sid)
     try:
-        return {"overrides": SH.save_overrides(d, body.overrides)}
+        saved = SH.save_overrides(d, body.overrides)
     except SH.ShotError as e:
         raise HTTPException(422, str(e))
+    _catch_up(pid)
+    return {"overrides": saved}
+
+
+def _catch_up(pid: str) -> None:
+    """The video follows the shot's edits by itself: composed again in the background, the shot drawn anew there (nobody waits for it)."""
+    import threading
+
+    def run() -> None:
+        try:
+            from .app import compose_all_now
+            compose_all_now(project_or_404(pid))
+        except Exception:                                    # noqa: BLE001  the next edit composes again
+            pass
+
+    threading.Thread(target=run, name=f"catch-up-{pid}", daemon=True).start()
 
 
 SAFE_PATH = re.compile(r"^(index\.html|(runtime|fonts|assets)/[A-Za-z0-9._/-]{1,200})$")

@@ -17,7 +17,7 @@ const api = async (method, url, body) => page.evaluate(async ([m, u, b]) => { co
 
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await page.waitForSelector(".wb .wb-viewer", { timeout: 45000 });
-const codeBefore = (await api("GET", shotApi)).html;
+const { html: codeBefore, overrides: editsBefore } = await api("GET", shotApi);
 await api("PUT", `${shotApi}/overrides`, { overrides: {} });
 await page.evaluate((s) => window.dispatchEvent(new CustomEvent("vt-select-scene", { detail: s })), scene);
 const open = page.getByRole("button", { name: "Edit shot" });
@@ -168,6 +168,7 @@ check("the visual editor never changed the shot's code", (await api("GET", shotA
 await page.getByRole("button", { name: "Close the shot editor" }).click();
 check("closing returns to the video", await page.getByRole("button", { name: "Edit shot" }).isVisible().catch(() => false));
 check("no page errors", errors.length === 0, errors.join(" | "));
+await api("PUT", `${shotApi}/overrides`, { overrides: editsBefore ?? {} });          // the sample shot as it was
 await browser.close();
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

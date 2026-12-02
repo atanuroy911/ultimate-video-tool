@@ -497,3 +497,33 @@ def test_renders_of_one_shot_wait_for_each_other(tmp_path, monkeypatch):
     [t.start() for t in ts]
     [t.join() for t in ts]
     assert most[0] == 1
+
+
+def test_an_edit_in_the_editor_does_not_wait_for_a_shot_to_be_drawn_again(shot, monkeypatch):
+    """A plan change saved in the editor composes at once: a shot whose edits changed shows its last render now and is drawn again in the background;
+    when that is done the caller is told (the server composes again). With nothing drawn before, it is drawn now. Outside that mode it waits (export)."""
+    import threading
+    import time
+
+    gate, drawn = threading.Event(), []
+
+    def slow_render(d, out, **k):
+        if drawn:                                                            # the first render is quick; the one after an edit takes a while
+            gate.wait(5)
+        drawn.append(out.name)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(b"x")
+        return out
+    monkeypatch.setattr(shots, "render", slow_render)
+    first = shots.cached_render(shot)
+    shots.save_overrides(shot, {"knobs": {"--bg": "#ffffff"}})
+    told = threading.Event()
+    t0 = time.monotonic()
+    with shots.without_waiting(told.set):
+        now = shots._ready_or_last(shot, None, told.set)
+        again = shots._ready_or_last(shot, None, told.set)
+    assert now == first == again and time.monotonic() - t0 < 1, "the last render is shown at once, and one background render is started, not two"
+    assert not told.is_set()
+    gate.set()
+    assert told.wait(5), "the caller is told when the new render is ready"
+    assert len(drawn) == 2 and shots.cached_render(shot) != first, "the new render is the current one"

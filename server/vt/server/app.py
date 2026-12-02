@@ -283,8 +283,21 @@ def save_and_compose(p: Project, sf: ScenesFile) -> None:
         if cur:
             write_json(p.dir / "scenes.prev.json", cur.model_dump(exclude_none=True))
         p.save_scenes(sf)
+        compose_all_now(p)
+        changed(p.id)
+
+
+def compose_all_now(p: Project) -> None:
+    """Compose for the editor without waiting for a shot whose edits changed: it shows its last render until the new one is drawn in the background,
+    then the video is composed again and the editor told (vt/shots.py without_waiting)."""
+    from ..shots import without_waiting
+
+    def after() -> None:
         compose_all(p)
         changed(p.id)
+
+    with without_waiting(after):
+        compose_all(p)
 
 
 def edit_scenes(p: Project, fn) -> ScenesFile:
@@ -939,7 +952,7 @@ def autofix_project(pid: str) -> dict:
         fixed = vision.fix_scenes(p, qa).get("changed", [])
 
         cb("autofix", 0.35, "Rebalancing caption pacing and composing")
-        compose_all(p)
+        compose_all_now(p)
         changed(pid)
 
         a = p.meta().aspect
@@ -1423,7 +1436,7 @@ def watch_and_revise(p: Project, card: dict, first: Path, cb, qa: Optional[dict]
     for n, d in saved.items():                                   # worse or no better: the first cut stays
         if d is not None:
             write_json(p.dir / n, d)
-    compose_all(p)
+    compose_all_now(p)
     for f in (f2, f2.with_suffix(".srt"), f2.with_suffix(".vtt")):
         _remove(f)
     write_json(p.dir / "revise.json", {"before": card["risk"], "after": card2["risk"], "notes": notes, "kept": False, "layout_faults": layout,
@@ -1585,12 +1598,12 @@ def put_director_state(pid: str, body: DirectorStateBody) -> dict:
         except (ValueError, ValidationError) as e:
             raise HTTPException(422, f"Could not restore the Director change: {e}") from e
         try:
-            compose_all(p)
+            compose_all_now(p)
         except Exception as e:
             # The HTTP request must be all-or-nothing. Otherwise the client keeps its old history stacks while the files have already moved.
             chat.restore_director_state(p, before)
             try:
-                compose_all(p)
+                compose_all_now(p)
             except Exception:
                 pass
             raise HTTPException(500, f"Could not rebuild the restored Director change: {e}") from e
@@ -1665,7 +1678,7 @@ def patch_project(pid: str, body: MetaPatch) -> dict:
         p.save_scenes(sf.model_copy(update={"theme": body.theme}))
     visual = any(v is not None for v in (body.theme, body.aspect, body.pace, body.options, body.usecase))
     if visual and p.scenes():                                # a rename alone changes nothing on screen: no 0.5 s recompose, no loading layer
-        compose_all(p)
+        compose_all_now(p)
     changed(pid)
     out = project_summary(p)
     out["needs_reprocess_from"] = rerun_from
@@ -1850,7 +1863,7 @@ def _rebuild_words(p: Project, pid: str) -> None:
     pl = Pipeline(p)
     pl.stage_words()
     pl.stage_plan()
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
 
 
@@ -1909,7 +1922,7 @@ def edit_word(pid: str, wid: str, body: WordEdit) -> dict:
     pl = Pipeline(p)
     pl.stage_words()
     pl.stage_plan()
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
     return {"ok": True}
 
@@ -1971,7 +1984,7 @@ def decide_polish(pid: str, body: PolishDecision) -> dict:
         pl = Pipeline(p)
         pl.stage_words()
         pl.stage_plan()
-        compose_all(p)
+        compose_all_now(p)
     changed(pid)
     return res
 
@@ -2122,7 +2135,7 @@ def _audio_apply(p: Project, pid: str, rerun: bool = True) -> dict:
         pl.stage_aroll()
         pl.stage_words()
         pl.stage_plan()
-        compose_all(p)
+        compose_all_now(p)
     changed(pid)
     return AE.view(p)
 
@@ -2249,7 +2262,7 @@ def add_glossary(pid: str, body: GlossaryBody) -> dict:
     write_json(p.glossary_path, g)
     Pipeline(p).stage_words()
     Pipeline(p).stage_plan()
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
     return {"glossary": p.glossary()}
 
@@ -2417,7 +2430,7 @@ def undo_scenes(pid: str) -> dict:
     p.save_scenes(sf)
     if cur:
         write_json(p.dir / "scenes.prev.json", cur.model_dump(exclude_none=True))  # a second undo = redo
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
     return {"plan": sf.model_dump(exclude_none=True)}
 
@@ -2578,7 +2591,7 @@ def put_layers(pid: str, body: LayersBody) -> dict:
         raise HTTPException(422, {"errors": errors[:12]})
     with _LAYER_LOCKS.setdefault(pid, threading.Lock()):
         L.save(p, clean)
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
     return _layers_view(p)
 
@@ -2594,7 +2607,7 @@ def layers_history(pid: str, what: str) -> dict:
         doc = L.step(p, what)
     if doc is None:
         raise HTTPException(409, f"nothing to {what}")
-    compose_all(p)
+    compose_all_now(p)
     changed(pid)
     return _layers_view(p)
 
@@ -3164,7 +3177,7 @@ def save_theme(name: str, body: dict[str, Any]) -> dict:
     for p in Project.list_all():  # re-compose projects that use this theme
         sf = p.scenes()
         if sf and sf.theme == name:
-            compose_all(p)
+            compose_all_now(p)
     return t.model_dump(exclude_none=True)
 
 
@@ -3308,7 +3321,7 @@ def media(path: str, request: Request):
         p = Project(parts[0]) if ID_RE.match(parts[0]) and (root / parts[0]).is_dir() else None
         if p and p.scenes() and p.transcript_path.exists():          # planned but never composed (e.g. a project built by script): make the preview now
             try:
-                compose_all(p)
+                compose_all_now(p)
             except Exception:                                        # the preview then just is not there; the error is shown by the page, not raised here
                 pass
     for attempt in range(6):                       # a plan edit rewrites the preview files; for an instant the name can be missing or locked (Windows replace)

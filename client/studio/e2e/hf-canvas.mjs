@@ -68,8 +68,7 @@ await page.waitForTimeout(1000);
 const corners = page.locator('.hf-canvas div[style*="resize"]');
 const nCorners = await corners.count();
 check("HyperFrames shows resize corners on our element", nCorners > 0, `corners: ${nCorners}`);
-check("no crop handles or off-canvas markers (our elements keep no crop)", (await page.locator('.hf-canvas [aria-label^="Crop"]').count()) === 0
-  && !(await page.locator('.hf-canvas [aria-label^="Select off-canvas"]').first().isVisible().catch(() => false)));
+check("no off-canvas markers for our runtime's own layers", !(await page.locator('.hf-canvas [aria-label^="Select off-canvas"]').first().isVisible().catch(() => false)));
 const se = page.locator('.hf-canvas div[style*="nwse-resize"]').last();
 const seBox = await se.boundingBox().catch(() => null);
 const s0 = (await api("GET", `/api/projects/${pid}/scenes`)).plan.scenes[idx].elements[0];
@@ -98,6 +97,29 @@ if (rBox) {
 const s2 = (await api("GET", `/api/projects/${pid}/scenes`)).plan.scenes[idx].elements[0];
 check("the rotate handle turns the element in our plan", Math.abs((s2.rotation ?? 0) - (s1.rotation ?? 0)) > 5, JSON.stringify({ before: s1.rotation, after: s2.rotation }));
 await page.screenshot({ path: "e2e/out/hf-canvas-resized.png" });
+
+// crop with HyperFrames' top edge: our element's crop (transform.crop, fractions of its box) gets a top cut; a second crop starts from the first
+const cropOnce = async () => {
+  const edge = page.locator('.hf-canvas [aria-label="Crop top"]').first();
+  const eb = await edge.boundingBox().catch(() => null);
+  if (!eb) return false;
+  const ex = eb.x + eb.width / 2, ey = eb.y + eb.height / 2;
+  await page.mouse.move(ex, ey); await page.mouse.down();
+  for (let k = 1; k <= 8; k++) { await page.mouse.move(ex, ey + 2 * k); await page.waitForTimeout(25); }
+  await page.mouse.up();
+  await page.waitForTimeout(2500);
+  return true;
+};
+check("HyperFrames' crop edge is offered", await cropOnce());
+const c1 = (await api("GET", `/api/projects/${pid}/scenes`)).plan.scenes[idx].elements[0].transform?.crop ?? [0, 0, 0, 0];
+check("a crop drag cuts the element's top in our plan", c1[0] > 0.01 && c1[1] === 0 && c1[2] === 0 && c1[3] === 0, JSON.stringify(c1));
+const b3 = await el.boundingBox();
+await page.mouse.click(b3.x + b3.width / 2, b3.y + b3.height * 0.7);
+await page.waitForTimeout(1200);
+await cropOnce();
+const c2 = (await api("GET", `/api/projects/${pid}/scenes`)).plan.scenes[idx].elements[0].transform?.crop ?? [0, 0, 0, 0];
+check("a second crop starts where the first left it", c2[0] > c1[0] + 0.01, JSON.stringify({ first: c1[0], second: c2[0] }));
+await page.screenshot({ path: "e2e/out/hf-canvas-cropped.png" });
 
 await api("PUT", `/api/projects/${pid}/scenes`, plan0);                  // the sample as it was
 await browser.close();

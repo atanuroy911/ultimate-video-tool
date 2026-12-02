@@ -34,9 +34,39 @@ function named(el: HTMLElement, p: Picked): HTMLElement {
   return el;
 }
 
-/** What our elements allow: move, resize and turn (each becomes our own gesture). Crop is not offered: our plan keeps no crop for an element. */
+/** What our elements allow: move, resize, turn and crop (each becomes our own gesture, saved to the element's fields). */
 function ours(s: DomEditSelection | null): DomEditSelection | null {
-  return s && { ...s, capabilities: { ...s.capabilities, canCrop: false, canApplyManualOffset: true, canApplyManualSize: true, canApplyManualRotation: true } };
+  return s && { ...s, capabilities: { ...s.capabilities, canCrop: true, canApplyManualOffset: true, canApplyManualSize: true, canApplyManualRotation: true } };
+}
+
+/** HyperFrames' crop, `inset(top right bottom left [round r])` in pixels of the element's own box, as our crop: fractions of that box. "" or none: no crop. */
+export function cropSides(value: string, width: number, height: number): [number, number, number, number] | null {
+  const v = value.trim();
+  if (!v || v === "none") return [0, 0, 0, 0];
+  const m = /^inset\(([^)]*?)(?:\s+round\s+[^)]*)?\)$/.exec(v);
+  if (!m || !width || !height) return null;
+  const px = m[1].trim().split(/\s+/).map((t) => (t.endsWith("%") ? NaN : parseFloat(t)));
+  if (px.some((n) => !Number.isFinite(n)) || px.length < 1 || px.length > 4) return null;
+  const [t, r = t, b = t, l = r] = px;                                    // CSS shorthand: 1 to 4 values
+  return [t / height, r / width, b / height, l / width];
+}
+
+/** Our runtime cuts an element's crop on the shape around it, in % (vt-keyframes.js X.look); HyperFrames reads the crop from the element itself, in px.
+ *  The shape and the element are the same box, so the same cut moved onto the element looks the same, and HyperFrames' crop handles start from it.
+ *  The page is built again from the plan after any save, which puts it back where our runtime keeps it. */
+function liftCrop(el: HTMLElement) {
+  const shape = el.parentElement;
+  if (!shape?.classList.contains("free-shape") || !shape.style.clipPath || el.style.clipPath) return;
+  const m = /^inset\(([^)]*?)(?:\s+round\s+([\d.]+)%)?\)$/.exec(shape.style.clipPath.trim());
+  const w = el.offsetWidth, h = el.offsetHeight;
+  if (!m || !w || !h) return;
+  const given = m[1].trim().split(/\s+/).map(parseFloat);               // the browser may shorten it (CSS shorthand: 1 to 4 values)
+  if (given.length < 1 || given.length > 4 || given.some((n) => !Number.isFinite(n))) return;
+  const [t, r = t, b = t, l = r] = given, pct = [t, r, b, l];
+  const px = pct.map((n, i) => ((n / 100) * (i % 2 ? w : h)).toFixed(2) + "px").join(" ");
+  const round = m[2] ? ` round ${((parseFloat(m[2]) / 100) * Math.min(w, h)).toFixed(2)}px` : "";
+  el.style.clipPath = `inset(${px}${round})`;
+  shape.style.clipPath = "";
 }
 
 function elementOf(frame: HTMLIFrameElement | null, p: Picked | null): HTMLElement | null {
@@ -55,6 +85,8 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
   const root = useRef<Root | null>(null);
   const [selection, setSelection] = useState<DomEditSelection | null>(null);
   const [hover, setHover] = useState<DomEditSelection | null>(null);
+  const [rebuilt, setRebuilt] = useState(0);
+  const base = useRef<[number, number] | null>(null);
   const saved = useRef<{ el: HTMLElement; style: string | null } | null>(null);
 
   useEffect(() => {                                                       // the shadow root with HyperFrames' own stylesheet
@@ -77,9 +109,17 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
     let live = true;
     const el = elementOf(frame.current, selected);
     if (!el) { setSelection(null); return; }
+    liftCrop(el);
+    base.current = el.offsetWidth && el.offsetHeight ? [el.offsetWidth, el.offsetHeight] : null;   // its own box before a resize
     resolveDomEditSelection(named(el, selected!), OPTIONS).then((s) => { if (live) setSelection(ours(s)); });
     return () => { live = false; };
-  }, [selected?.scene, selected?.index, revision]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selected?.scene, selected?.index, revision, rebuilt]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {                                                       // the page was built again after a save: the same element, new node
+    if (!selection) return;
+    const t = window.setInterval(() => { if (!selection.element.isConnected) setRebuilt((n) => n + 1); }, 250);
+    return () => window.clearInterval(t);
+  }, [selection]);
 
   const keep = (el: HTMLElement) => { if (!saved.current || saved.current.el !== el) saved.current = { el, style: el.getAttribute("style") }; };
   const restore = () => {                                                 // the layer's temporary styles go; our runtime places the element again
@@ -124,11 +164,17 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
         onManualDragStart={() => { if (selection) keep(selection.element); }}
         onPathOffsetCommit={(s, next) => commit(s, { kind: "move", dx: next.x, dy: next.y })}
         onGroupPathOffsetCommit={() => {}}
-        onBoxSizeCommit={(s, next) => {
-          const w0 = s.boundingBox.width || 1, h0 = s.boundingBox.height || 1;
+        onBoxSizeCommit={(s, next) => {                                      // its size is the element's own box (no transform), as offsetWidth/Height
+          const [w0, h0] = base.current ?? [s.boundingBox.width || 1, s.boundingBox.height || 1];
           commit(s, { kind: "scale", factor: Math.max(next.width / w0, next.height / h0) });
         }}
         onRotationCommit={(s, next) => commit(s, { kind: "rotate", degrees: next.angle })}
+        onStyleCommit={(prop, value) => {                                    // the crop handles and their presets; other styles come from the Design panel
+          if (prop !== "clip-path" || !selection) return;
+          const el = selection.element as HTMLElement;
+          const sides = cropSides(value, el.offsetWidth, el.offsetHeight);
+          if (sides) commit(selection, { kind: "crop", sides });
+        }}
       />,
     );
   });

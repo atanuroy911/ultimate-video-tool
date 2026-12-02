@@ -100,3 +100,13 @@ test('taking over an element that layout placed keeps the size layout gave it, a
  assert.equal(fitOf({box:[0,0,200,100],natural:[500,250],free:true,quad:null,size:null,frame:[1080,1920]}),undefined);
  assert.equal(fitOf({box:[0,0,200,100],natural:null,free:false,quad:null,size:null,frame:[1080,1920]}),undefined);
 });
+
+test('a crop from the canvas handles keeps the rest of the look and stays inside what the plan accepts',()=>{
+ const p=applyGesture(start({x:.5,y:.5,transform:{blur:2,crop:[.1,0,0,0]}}),{kind:'crop',sides:[.3,0,.05,0]});
+ assert.deepEqual(p.transform.crop,[.3,0,.05,0]);assert.equal(p.transform.blur,2);
+ const q=applyGesture(start({x:.5,y:.5}),{kind:'crop',sides:[.9,1.4,.9,-.2]});
+ const [t,r,b,l]=q.transform.crop;
+ assert.ok(t+b<.95&&r+l<.95,`opposite sides ${t}+${b}, ${r}+${l}`);assert.ok([t,r,b,l].every(n=>n>=0&&n<=.95));
+ const none=applyGesture(start({x:.5,y:.5,transform:{crop:[.2,0,0,0]}}),{kind:'crop',sides:[0,0,0,0]});
+ assert.equal(none.transform,null);
+});

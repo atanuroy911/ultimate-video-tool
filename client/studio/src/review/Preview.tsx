@@ -330,6 +330,8 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
         style={{ width: sz.box, height: boxH, cursor: p.onPick ? "crosshair" : p.audioUrl ? "pointer" : "default" }}
         onClick={(e) => {
           if (!p.onPick) return p.audioUrl && (playing ? pause() : play());
+          // HyperFrames' layer picks on the press itself; the click after a turn or crop ends away from the element and must not undo that pick
+          if ((e.target as HTMLElement).closest?.(".hf-canvas")) return;
           const r = e.currentTarget.getBoundingClientRect();
           post({ vt: "pick", x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale });
         }}

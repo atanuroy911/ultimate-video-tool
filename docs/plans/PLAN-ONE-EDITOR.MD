@@ -36,8 +36,8 @@ There is one editor: Video Tool's own (the workbench: scenes, canvas, inspector,
 | E4 | **Animation.** If their keyframe, ease and motion-path editing is exported as parts, the same for element animation; otherwise ours stays. | Decided after E3 with what the package actually offers. |
 | E5 | **Clean up.** Remove what only served the separate studio (the whole-video bake path for editing, the scene bar, the Video tab, the gateway) once nothing uses it. | No code path opens a second studio. |
 
-**E1 status (2026-12-02, in progress):** HyperFrames' canvas handles (select, move, resize, rotate, snap) work on our own preview for our runtime
-scenes, saved through our Inspector with undo (`HfCanvas.tsx`, e2e/hf-canvas.mjs 11/11). They need no HyperFrames server or project files, so the
+**E1 status (2026-12-02, in progress):** HyperFrames' canvas handles (select, move, resize, rotate, crop, snap) work on our own preview for our runtime
+scenes, saved through our Inspector with undo, and its crop edges into our element crop (`HfCanvas.tsx`, e2e/hf-canvas.mjs 14/14). They need no HyperFrames server or project files, so the
 stop condition does not apply. Size: +4.5 MB in its own lazy chunk. Still to do in E1: the Design panel, and the same handles on a shot.
 
 ## 4. Rules and risks

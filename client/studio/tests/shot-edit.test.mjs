@@ -58,3 +58,18 @@ test('colours for the picker and the knobs the code declares', () => {
   assert.equal(S.asHex('rgb(1,2,3)'), null);
   assert.deepEqual(S.declaredKnobs(':root { --bg: #0f1226; --title-size: 132px; }\n#a{--no: 1}'), { '--bg': '#0f1226', '--title-size': '132px' });
 });
+
+test('HyperFrames handles on a shot: a resize multiplies the scale, a turn adds to the angle, both within bounds', async () => {
+  const E = await import('../src/review/shotEdit.ts');
+  let o = E.scaledBy(E.EMPTY, 'head', 1.5);
+  assert.equal(o.elements.head.scale, 1.5);
+  o = E.scaledBy(o, 'head', 100);
+  assert.equal(o.elements.head.scale, 20);
+  assert.deepEqual(E.scaledBy(o, 'head', 0), o);
+  o = E.turnedBy(E.EMPTY, 'head', 15);
+  o = E.turnedBy(o, 'head', 15);
+  assert.equal(o.elements.head.rotate, 30);
+  o = E.turnedBy(o, 'head', 170);
+  assert.equal(o.elements.head.rotate, -160);
+  assert.deepEqual(E.turnedBy(E.turnedBy(E.EMPTY, 'a', 10), 'a', -10), E.EMPTY);
+});

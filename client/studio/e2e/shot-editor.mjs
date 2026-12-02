@@ -4,7 +4,7 @@
 import { chromium } from "playwright-core";
 import { base, chromePath } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "c2-mix", scene = process.env.VT_SCENE || "s1", shot = process.env.VT_SHOT || "hook", target = process.env.VT_ELEMENT || "q";
+const pid = process.env.VT_PROJECT || "c2-mix", scene = process.env.VT_SCENE || "s3", shot = process.env.VT_SHOT || "steps", target = process.env.VT_ELEMENT || "head";
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };
 const shotApi = `${base}/api/projects/${pid}/shots/${shot}`;
@@ -28,25 +28,57 @@ await page.waitForSelector(".shot-canvas iframe", { timeout: 15000 });
 await page.waitForFunction(() => document.querySelector(".shot-side")?.textContent?.includes("Selectable:"), null, { timeout: 15000 });
 check("the shot loads in a frame with no access to the Studio", await page.$eval(".shot-canvas iframe", (f) => f.getAttribute("sandbox") === "allow-scripts"));
 
-// Find the element on screen: the bridge says where it is when picked; click the middle of the canvas region the shot puts it in.
+// PLAN-ONE-EDITOR E1: paused, the shot is shown as a still copy where nothing can run, and HyperFrames' handles work on it.
 const canvas = await page.$eval(".shot-canvas", (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
 const info = await api("GET", shotApi);
-const where = { q: [0.5, 0.64], title: [0.3, 0.42], head: [0.25, 0.36] }[target] || [0.5, 0.5];
-await page.mouse.click(canvas.x + canvas.w * where[0], canvas.y + canvas.h * where[1]);
-const sel = page.locator(".shot-sel");
-await sel.waitFor({ timeout: 5000 }).catch(() => {});
-check("clicking an element selects it", (await page.locator(".shot-tag").textContent().catch(() => "")) === target, await page.locator(".shot-tag").textContent().catch(() => "none"));
-const b0 = await sel.boundingBox();
-await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
+await page.waitForSelector("iframe.shot-still", { timeout: 15000 });
+await page.waitForSelector(".shot-canvas .hf-canvas", { timeout: 15000 });
+await page.waitForTimeout(500);
+check("the still copy runs nothing", await page.$eval("iframe.shot-still", (f) => f.getAttribute("sandbox") === "allow-same-origin"));
+const still = page.frameLocator("iframe.shot-still");
+const node = still.locator(`[data-vt-id="${target}"]`);
+const b0 = await node.boundingBox();
+await page.mouse.click(b0.x + b0.width / 2, b0.y + b0.height / 2);
+await page.waitForTimeout(1000);
+const heading = async () => ((await page.locator(".shot-side h3").first().textContent().catch(() => "")) || "").trim();
+check("clicking an element selects it", (await heading()).startsWith(target), await heading());
+check("HyperFrames' selection box is on it", await page.locator(".shot-canvas .hf-canvas .border-studio-accent").first().isVisible().catch(() => false));
+const bs = await node.boundingBox();                       // the settings open under the picture, so the shot is drawn a little smaller now
+const scale = (await page.locator("iframe.shot-still").boundingBox()).width / info.width;
+await page.mouse.move(bs.x + bs.width / 2, bs.y + bs.height / 2);
 await page.mouse.down();
-await page.mouse.move(b0.x + b0.width / 2 + 40, b0.y + b0.height / 2 - 30, { steps: 8 });
+await page.mouse.move(bs.x + bs.width / 2 + 40, bs.y + bs.height / 2 - 30, { steps: 8 });
 await page.mouse.up();
-await page.waitForTimeout(900);
-const b1 = await sel.boundingBox();
-check("dragging moves the selection with the element", Math.abs(b1.x - b0.x - 40) < 4 && Math.abs(b1.y - b0.y + 30) < 4, `${Math.round(b1.x - b0.x)},${Math.round(b1.y - b0.y)}`);
+await page.waitForTimeout(1500);
+const b1 = await node.boundingBox();
+check("dragging moves the element", Math.abs(b1.x - bs.x - 40) < 4 && Math.abs(b1.y - bs.y + 30) < 4, `${Math.round(b1.x - bs.x)},${Math.round(b1.y - bs.y)}`);
 let saved = (await api("GET", shotApi)).overrides;
-const scale = canvas.w / info.width;
-check("the move is saved as an override, in shot pixels", saved.elements?.[target] && Math.abs(saved.elements[target].x - 40 / scale) < 6, JSON.stringify(saved.elements?.[target]));
+check("the move is saved as an override, in shot pixels", saved.elements?.[target] && Math.abs(saved.elements[target].x - 40 / scale) < 6 && Math.abs(saved.elements[target].y + 30 / scale) < 6, JSON.stringify(saved.elements?.[target]));
+
+// a corner of HyperFrames' box makes it bigger; its turn handle turns it, and a second turn adds to the first
+const corners = await page.locator('.shot-canvas .hf-canvas div[style*="resize"]').evaluateAll((n) => n.map((x) => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }));
+const cb = corners.sort((p, q) => q.x + q.y - (p.x + p.y))[0] ?? null;      // the bottom-right corner
+if (cb) { await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2); await page.mouse.down(); await page.mouse.move(cb.x + cb.width / 2 + 30, cb.y + cb.height / 2 + 30, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(1500); }
+saved = (await api("GET", shotApi)).overrides;
+check("a corner drag scales it up", (saved.elements?.[target]?.scale ?? 1) > 1.05, JSON.stringify(saved.elements?.[target]));
+const turn = async () => {
+  const rot = page.locator('.shot-canvas .hf-canvas [aria-label="Rotate selection"]').first();
+  const rb = await rot.boundingBox().catch(() => null), nb = await node.boundingBox();
+  if (!rb || !nb) return;
+  const ox = nb.x + nb.width / 2, oy = nb.y + nb.height / 2, rx = rb.x + rb.width / 2, ry = rb.y + rb.height / 2, rr = Math.hypot(rx - ox, ry - oy), a0 = Math.atan2(ry - oy, rx - ox);
+  await page.mouse.move(rx, ry); await page.mouse.down();
+  for (let k = 1; k <= 10; k++) { const a = a0 + (k / 10) * (Math.PI / 12); await page.mouse.move(ox + rr * Math.cos(a), oy + rr * Math.sin(a)); }
+  await page.mouse.up(); await page.waitForTimeout(1500);
+};
+await turn();
+const r1 = (await api("GET", shotApi)).overrides.elements?.[target]?.rotate ?? 0;
+await turn();
+const r2 = (await api("GET", shotApi)).overrides.elements?.[target]?.rotate ?? 0;
+check("turning it saves the angle, and a second turn adds to it", Math.abs(r1 - 15) < 3 && Math.abs(r2 - 30) < 4, JSON.stringify({ r1, r2 }));
+await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z"); await page.keyboard.press("Control+z");
+await page.waitForTimeout(1200);
+saved = (await api("GET", shotApi)).overrides;
+check("undo takes the turns and the resize back", !saved.elements?.[target]?.rotate && !saved.elements?.[target]?.scale && saved.elements?.[target]?.x != null, JSON.stringify(saved.elements?.[target]));
 
 const text = page.locator(".shot-side textarea");
 if (await text.count()) {

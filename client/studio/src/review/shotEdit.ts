@@ -71,6 +71,17 @@ export function rotated(o: Overrides, id: string, start: ElementEdit, rect: Rect
   return editElement(o, id, { rotate: round(deg, 1) });
 }
 
+/** HyperFrames' handles (PLAN-ONE-EDITOR): a resize as a factor of the element's size, a turn as degrees added to its own. */
+export function scaledBy(o: Overrides, id: string, factor: number): Overrides {
+  if (!Number.isFinite(factor) || factor <= 0) return o;
+  return editElement(o, id, { scale: round(clamp((o.elements[id]?.scale ?? 1) * factor, 0.05, 20), 3) });
+}
+export function turnedBy(o: Overrides, id: string, degrees: number): Overrides {
+  if (!Number.isFinite(degrees)) return o;
+  const deg = (((o.elements[id]?.rotate ?? 0) + degrees + 540) % 360) - 180;
+  return editElement(o, id, { rotate: round(deg, 1) });
+}
+
 /** Undo and redo over whole override states. */
 export interface History { past: Overrides[]; now: Overrides; future: Overrides[] }
 export const historyOf = (o: Overrides): History => ({ past: [], now: o, future: [] });

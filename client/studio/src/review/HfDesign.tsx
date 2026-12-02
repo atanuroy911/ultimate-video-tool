@@ -92,7 +92,7 @@ export default function HfDesign({ scene, index, el, fields, onChange, onAsk }: 
           onSetAttributeBatch={async () => false}
           onSetManualOffset={(_s, next) => gesture({ kind: "move", dx: next.x, dy: next.y })}
           onSetManualSize={(s, next) => { const w0 = (s.element as HTMLElement).offsetWidth || 1, h0 = (s.element as HTMLElement).offsetHeight || 1; gesture({ kind: "scale", factor: Math.max(next.width / w0, next.height / h0) }); }}
-          onSetManualRotation={(_s, next) => gesture({ kind: "rotate", degrees: next.angle - (live.current.el.rotation ?? 0) })}
+          onSetManualRotation={(_s, next) => gesture({ kind: "rotate", degrees: next.angle })}
           onSetText={noop} onSetTextFieldStyle={noop} onAddTextField={() => null} onRemoveTextField={noop}
           onAskAgent={onAsk}
           previewIframeRef={undefined}

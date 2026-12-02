@@ -18,6 +18,8 @@ await page.waitForSelector(".wb .wb-viewer", { timeout: 45000 });
 const plan0 = (await api("GET", `/api/projects/${pid}/scenes`)).plan;
 const idx = plan0.scenes.findIndex((s) => s.id === sid);
 const before = plan0.scenes[idx].elements[0];
+const putBack = () => api("PUT", `/api/projects/${pid}/scenes`, plan0).catch(() => {});   // the sample as it was, even when a step fails
+try {
 
 // go to the scene, then click its first element on the picture
 await page.getByRole("group", { name: `Scene ${idx + 1}` }).click({ position: { x: 20, y: 12 } });
@@ -121,7 +123,8 @@ const c2 = (await api("GET", `/api/projects/${pid}/scenes`)).plan.scenes[idx].el
 check("a second crop starts where the first left it", c2[0] > c1[0] + 0.01, JSON.stringify({ first: c1[0], second: c2[0] }));
 await page.screenshot({ path: "e2e/out/hf-canvas-cropped.png" });
 
-await api("PUT", `/api/projects/${pid}/scenes`, plan0);                  // the sample as it was
+} catch (e) { check("the test ran to the end", false, String(e).split("\n")[0]); }
+await putBack();
 await browser.close();
 console.log(`\n${pass} passed, ${fail} failed`);
 console.log(errors.length ? "ERRORS:\n" + [...new Set(errors)].join("\n") : "ERRORS: none");

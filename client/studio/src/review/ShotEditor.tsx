@@ -9,6 +9,8 @@ import * as E from "./shotEdit";
 import "./shot-editor.css";
 
 const ShotCode = lazy(() => import("./ShotCode"));          // CodeMirror loads only when the code is opened
+// HyperFrames' handles on the shot (PLAN-ONE-EDITOR E1), in the same chunk as its canvas layer on our other scenes
+const HfShotCanvas = lazy(() => import("./HfShotCanvas"));
 
 interface ShotInfo { id: string; title: string; duration: number; width: number; height: number; knobs: { name: string; label?: string; kind?: string }[]; html: string; ids: string[]; overrides: E.Overrides }
 interface Ready { ids: string[]; texts: Record<string, string>; colours: Record<string, string | null>; duration: number; width: number; height: number }
@@ -33,6 +35,11 @@ export default function ShotEditor({ projectId, shotId, onClose, startInStudio }
   const [studio, setStudio] = useState<{ url?: string; state: "off" | "starting" | "open" | "saving"; note?: string }>({ state: "off" });
   const [pageRev, setPageRev] = useState(0);                       // bumps when the code changed: the frame loads the new page
   const drag = useRef<Drag | null>(null);
+  const mirror = useRef<HTMLIFrameElement>(null);                // the still copy of the paused shot, where HyperFrames' handles work
+  const [snap, setSnap] = useState<{ html: string; seq: number } | null>(null);
+  const [stillSrc, setStillSrc] = useState("");                    // the copy's first page; later copies replace its content in place (same document,
+  const stillLoaded = useRef(false);                               // so HyperFrames' layer keeps working on it, and nothing flickers)
+  const snapSeq = useRef(0);
   const shown = live ?? hist.now;
   const base = `/api/projects/${encodeURIComponent(projectId)}/shots/${encodeURIComponent(shotId)}`;
 
@@ -52,6 +59,14 @@ export default function ShotEditor({ projectId, shotId, onClose, startInStudio }
       if (e.data.vt === "shot-ready") setReady(e.data);
       else if (e.data.vt === "shot-picked") { setSel(e.data.id); setRect(e.data.rect); }
       else if (e.data.vt === "shot-rect" && e.data.id === selRef.current) setRect(e.data.rect);
+      else if (e.data.vt === "shot-snapshot" && e.data.seq === snapSeq.current && typeof e.data.html === "string") {
+        const d = mirror.current?.contentDocument;
+        if (d && stillLoaded.current && d.documentElement) {
+          const next = new DOMParser().parseFromString(e.data.html, "text/html");      // inert: nothing in it runs, and the frame runs nothing either
+          d.replaceChild(d.importNode(next.documentElement, true), d.documentElement);
+        } else setStillSrc(e.data.html);
+        setSnap({ html: e.data.html, seq: e.data.seq });
+      }
     };
     window.addEventListener("message", on);
     return () => window.removeEventListener("message", on);
@@ -61,6 +76,16 @@ export default function ShotEditor({ projectId, shotId, onClose, startInStudio }
 
   // Keep the frame showing the current edits and moment, and the selection box where the element is now.
   useEffect(() => { if (ready) { post({ vt: "shot-overrides", overrides: shown }); post({ vt: "shot-seek", t }); if (sel) post({ vt: "shot-rect", id: sel }); } }, [ready, shown, t, sel, post]);
+
+  // Paused in Design: a still copy of the shot as drawn now, taken again after every change (the live shot keeps playing it).
+  const still = !!ready && !playing && tab === "design" && !live;
+  useEffect(() => {
+    if (!still) return;
+    const timer = setTimeout(() => { snapSeq.current += 1; post({ vt: "shot-snapshot", seq: snapSeq.current }); }, 120);
+    return () => clearTimeout(timer);
+  }, [still, shown, t, post, pageRev]);
+
+  useEffect(() => { if (!(still && snap)) stillLoaded.current = false; }, [still, snap]);     // hidden while playing: loaded afresh next time
 
   // Fit the shot into the pane.
   useEffect(() => {
@@ -261,11 +286,23 @@ export default function ShotEditor({ projectId, shotId, onClose, startInStudio }
       <div className="shot-body">
         <div className="shot-stage" ref={box}>
           <div className="shot-canvas" style={{ width: info.width * scale, height: info.height * scale }}
-               onPointerDown={(e) => { if (!drag.current && tab === "design") { const p = toShot(e); post({ vt: "shot-pick", x: p[0], y: p[1] }); } }}
+               onPointerDown={(e) => { if (!drag.current && tab === "design" && !(still && snap)) { const p = toShot(e); post({ vt: "shot-pick", x: p[0], y: p[1] }); } }}
                onPointerMove={moveTo} onPointerUp={up} onPointerCancel={up}>
             <iframe ref={frame} title={`Shot ${info.title}`} sandbox="allow-scripts" src={`${base}/page/index.html?editor=1&v=${pageRev}`}
                     style={{ width: info.width, height: info.height, transform: `scale(${scale})` }} />
-            {r && (
+            {still && snap && (
+              <>
+                <iframe ref={mirror} title={`Shot ${info.title} (still)`} sandbox="allow-same-origin" srcDoc={stillSrc} className="shot-still"
+                        onLoad={() => { stillLoaded.current = true; }}
+                        style={{ width: info.width, height: info.height, transform: `scale(${scale})` }} />
+                <Suspense fallback={null}>
+                  <HfShotCanvas frame={mirror} selected={sel} revision={String(snap.seq)} onPick={(id) => { setSel(id); setRect(null); }}
+                    onChange={(id, c) => change(c.kind === "move" ? E.moved(hist.now, id, hist.now.elements[id] ?? {}, c.dx, c.dy)
+                      : c.kind === "scale" ? E.scaledBy(hist.now, id, c.factor) : E.turnedBy(hist.now, id, c.degrees))} />
+                </Suspense>
+              </>
+            )}
+            {r && !(still && snap) && (
               <div className="shot-sel" style={r} onPointerDown={(e) => down(e, "move")} aria-label={`Selected: ${sel}. Drag to move; arrow keys move by 1, with shift by 10.`}>
                 <span className="shot-handle scale" onPointerDown={(e) => down(e, "scale")} title="Drag to scale" />
                 <span className="shot-handle rotate" onPointerDown={(e) => down(e, "rotate")} title="Drag to rotate (shift: 15° steps)" />

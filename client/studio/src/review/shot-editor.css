@@ -5,7 +5,7 @@
 .shot-bar .grow { flex: 1; }
 .shot-body { display: flex; flex: 1; min-height: 0; }
 .shot-stage { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; overflow: hidden; }
-.shot-canvas { position: relative; flex: none; overflow: hidden; box-shadow: 0 0 0 1px var(--border); cursor: crosshair; touch-action: none; }
+.shot-canvas { position: relative; flex: none; overflow: visible; box-shadow: 0 0 0 1px var(--border); cursor: crosshair; touch-action: none; }
 .shot-canvas iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: var(--bg); }
 .shot-sel { position: absolute; outline: 2px solid var(--accent); outline-offset: 2px; cursor: move; }
 .shot-handle { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--bg-elev); border: 2px solid var(--accent); }
@@ -44,3 +44,8 @@
 .shot-studio-card { margin: auto; max-width: 440px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
 .shot-studio-card h3 { margin: 0; font-size: var(--fs-14); }
 .shot-studio-card .row { display: flex; gap: 8px; }
+
+/* the still copy of the paused shot: drawn over the live one, and HyperFrames' handles measure it (PLAN-ONE-EDITOR E1) */
+.shot-canvas iframe.shot-still { pointer-events: none; }
+/* the picture itself stays inside its box; HyperFrames' handles may reach past it (an element at the edge keeps its corners) */
+.shot-canvas > iframe { clip-path: inset(0); }

@@ -54,6 +54,33 @@
     applied = o;
   }
 
+  /* The page as it is drawn at this moment, for the editor's still copy (a frame where nothing runs, so HyperFrames' handles can measure it):
+     no scripts, the edits as plain inline styles (so a hand can move them), links resolved against this page, and nothing loaded from elsewhere. */
+  function snapshot() {
+    var copy = document.documentElement.cloneNode(true);
+    Array.prototype.forEach.call(copy.querySelectorAll("script, iframe, object, embed, link[rel=preload], link[rel=modulepreload]"), function (n) { n.remove(); });
+    Array.prototype.forEach.call(copy.querySelectorAll("[style]"), function (n) { n.setAttribute("style", n.getAttribute("style").replace(/\s*!important/g, "")); });
+    if (copy.hasAttribute("style")) copy.setAttribute("style", copy.getAttribute("style").replace(/\s*!important/g, ""));
+    Array.prototype.forEach.call(copy.querySelectorAll("*"), function (n) {
+      Array.prototype.slice.call(n.attributes).forEach(function (a) { if (/^on/i.test(a.name)) n.removeAttribute(a.name); });
+    });
+    var head = copy.querySelector("head") || copy.insertBefore(document.createElement("head"), copy.firstChild);
+    Array.prototype.forEach.call(head.querySelectorAll("meta[http-equiv]"), function (n) { n.remove(); });
+    var origin = new URL(location.href).origin;       // the frame itself has no origin (sandboxed); its address still has one
+    var csp = document.createElement("meta");
+    csp.setAttribute("http-equiv", "Content-Security-Policy");
+    csp.setAttribute("content", "default-src 'none'; style-src 'unsafe-inline' " + origin + "; img-src data: blob: " + origin + "; font-src data: " + origin + "; media-src " + origin);
+    var baseEl = document.createElement("base");
+    baseEl.setAttribute("href", location.href);
+    head.insertBefore(baseEl, head.firstChild);
+    head.insertBefore(csp, head.firstChild);
+    Array.prototype.forEach.call(document.querySelectorAll("canvas"), function (c, i) {   // a drawn canvas comes along as its picture
+      var twin = copy.querySelectorAll("canvas")[i];
+      try { if (twin) { var img = document.createElement("img"); img.src = c.toDataURL(); img.setAttribute("style", c.getAttribute("style") || ""); img.className = c.className; img.width = c.width; img.height = c.height; twin.replaceWith(img); } } catch (e) { /* a canvas we may not read */ }
+    });
+    return "<!doctype html>" + copy.outerHTML;
+  }
+
   window.addEventListener("message", function (ev) {
     if (ev.source !== parent || !ev.data || typeof ev.data.vt !== "string") return;
     var m = ev.data, tl = timeline();
@@ -63,7 +90,8 @@
       var hit = document.elementFromPoint(+m.x || 0, +m.y || 0);
       var picked = hit && hit.closest ? hit.closest("[data-vt-id]") : null;
       say({ vt: "shot-picked", id: picked ? picked.getAttribute("data-vt-id") : null, rect: picked ? rectOf(picked) : null });
-    } else if (m.vt === "shot-rect") {
+    } else if (m.vt === "shot-snapshot") { say({ vt: "shot-snapshot", seq: m.seq, html: snapshot() }); }
+    else if (m.vt === "shot-rect") {
       var e = el(m.id);
       say({ vt: "shot-rect", id: m.id, rect: e ? rectOf(e) : null });
     }

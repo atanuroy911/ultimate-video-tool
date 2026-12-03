@@ -3,6 +3,8 @@
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-03 (the Director and the person's timeline edits)
+- **A test copy can outlive its suite:** after the suites ran back to back, one copy of c2-mix was still there (deleted by hand). Probably the
+  delete was refused for 30 s while a job (thumbnails) ran for the copy. ownCopy's cleanup could cancel the copy's jobs first. Minor.
 - **(fixed 2026-12-03: change events held while the person typed were delivered together, so the agent's step was recorded from a plan still reloading, and the Undo button could run before the step was recorded. The agent step now waits for a reload under way and records the plan the server sent; Undo waits for it; detail handlers run before the reload starts. agent-toast 6/6 runs) Flaky: the inspector's Undo after an agent change** (e2e/agent-toast.mjs "its Undo takes the change back", 2 of 4 runs: "4 -> 5" once,
   "4 -> 3" once). The editor records the plan on screen (planRef) as the step before an agent change; when the agent's change arrives before
   the editor has reloaded from the previous edit (here the Ctrl+Z just before), the recorded plan is not the one the agent changed. Fix idea:

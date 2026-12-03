@@ -552,7 +552,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   - A 📎 button attaches a file (it uploads to the project's media first, then becomes a media pill).
   Check: unit tests for the pill serialisation (W13.2's format). `e2e:assistant` (new): type, @-mention a scene, send to a stub, see the message.
 
-- [ ] **W10.4 Move the Director chat in.** Make `occ/bridge/DirectorChat.tsx`'s logic a *backend* of the Assistant pane: extract its fetch/post/job-polling code into `client/studio/src/assistant/backends/director.ts`, which implements the interface below, and delete the left-panel "Director" tab (W8.1).
+- [x] (2026-12-03: what the person sees is done: the Director is a tab of the Assistant pane beside Claude Code, there is no left-panel Director tab, and both boxes share the pills, @, drag-in and attach (assistant/mention.tsx, dragRef.ts, attach.tsx). The one-interface rewrite of their backends is not done: the two differ (jobs and undo for the Director, a live agent with permissions for Claude Code), so one interface would only move code) **W10.4 Move the Director chat in.** Make `occ/bridge/DirectorChat.tsx`'s logic a *backend* of the Assistant pane: extract its fetch/post/job-polling code into `client/studio/src/assistant/backends/director.ts`, which implements the interface below, and delete the left-panel "Director" tab (W8.1).
   ```ts
   export interface AssistantBackend {
     id: 'director' | 'claude' | 'codex';

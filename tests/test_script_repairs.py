@@ -245,3 +245,17 @@ def test_a_change_the_person_asks_the_director_for_shows_what_the_repair_changed
     res = chat.talk(p, "make them say something long", provider=ai.FakeProvider({}))
     assert res["ok"]
     assert any("the bubble of" in e["plain"] and "cut short" in e["plain"] for e in read_calls(p.dir, level="warn")), read_calls(p.dir)
+
+
+def test_scenes_keep_their_own_ids_and_only_missing_or_repeated_ones_are_numbered():
+    """After the person removed a scene the director returns s2.. for the rest: they stay s2.., so the editor, undo and references still name
+    the same scenes (before, every id was numbered again and every scene showed as changed)."""
+    s = base()
+    for sc, new in zip(s["scenes"], ["s2", "s3", "s9", "s3"]):           # the last repeats s3
+        sc["id"] = new
+    fixed = repair_script(s, TR, BEATS, "stick", notes=[])
+    assert [sc["id"] for sc in fixed["scenes"]] == ["s2", "s3", "s9", "s1"]
+    s = base()
+    s["scenes"][0]["id"], s["scenes"][1]["id"] = "", "hook"                # odd ids get the next free numbers
+    fixed = repair_script(s, TR, BEATS, "stick", notes=[])
+    assert [sc["id"] for sc in fixed["scenes"]] == ["s1", "s2", "s3", "s4"]

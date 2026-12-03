@@ -819,3 +819,19 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
   now "Ask the assistant about this" (and "…about these (n)" for a selection): Review.tsx turns the reference into ours, a scene clip into the
   scene (as Ctrl+L), an element clip into the element, any other clip into its stretch of time with its name.
 - New suite e2e/occ_ask_range.mjs (reads only; the Director's answer is stopped in the browser): 9/9 through Vite 5174.
+
+## 2026-12-03 (the Director sees the region's picture; it keeps the person's timeline edits)
+- **Region pictures for the Director:** shot_routes.region_picture (the frame-crop route's work, now a function) cuts the picture under each
+  region reference (at most 3) when the chosen AI can look at pictures (`supports_images`); app.region_pictures, chat.talk(images=) and the
+  prompt says what the pictures are. Tried live with Claude (Sonnet) on the scratch server: the progress line "Looking at the part of the picture
+  you pointed at", ai_talk.jsonl shows 1 picture on the call, the scene under the region got the tone change. About 10 s for the cut.
+- **That run showed a worse fault:** the Director rebuilt the whole video from its stale script (c2-mix's plan had been edited and a scene removed
+  since). Fixed by teaching it, not by code overriding it: chat.on_screen_since_script puts the scenes changed since the script (as they are on
+  screen; removed ones named) into the prompt with "these are the person's own changes, keep them; the screen wins, the scene ids too".
+  Two of our own faults found on the way: repair_script numbered every scene again (s2..s6 became s1..s5), now a valid unique id stays and only
+  missing or repeated ones get the next free number; and the chat's repair/check did not know the video's shots, so a scene lost its shot
+  ("steps"); repairer, revise and the checks take known_shots now. changed_plan_scenes ignores the exact start and `edited` marks a script cannot
+  carry. Four runs with Claude on fresh copies: last one changed only s2 (tone 1 → 4), shot kept, ids kept, reply counts 1 scene.
+- Tests: test_director_chat (region pictures, blind AI, edits since the script, a known shot), test_script_repairs (ids kept); script, story,
+  stick, director, shots and API suites green. The scratch server's AI was set to Claude for the runs and set back to auto.
+- New issue: `start` and `edited` are not in the script format (ISSUES).

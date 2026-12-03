@@ -8,7 +8,7 @@ words what changed. The director never changes the words, the voice or the timin
 from __future__ import annotations
 
 import json
-from typing import Callable, Optional
+from typing import Callable, Optional, Sequence
 
 from .. import ai
 from ..planner.catalogue import all_icon_names
@@ -88,6 +88,34 @@ def _current(p: Project, kind: str) -> VideoScript:
     return rules_script(p.transcript(), p.beats(), p.scenes(), kind=kind, language=p.meta().language, aspect=p.meta().aspect)
 
 
+SINCE_LIMIT = 40_000
+
+
+def on_screen_since_script(p: Project) -> str:
+    """The scenes the person changed on the timeline since the script was last directed (service.edits_since_script), for the director's
+    prompt: the script alone would bring back a scene they removed and undo what they edited. Empty when the screen is what the script made."""
+    from .service import edits_since_script
+
+    edits = edits_since_script(p)
+    if not edits:
+        return ""
+    rows = []
+    for e in edits:
+        if e["change"] == "removed":
+            rows.append({"scene": e["scene"], "change": "removed by the person: leave it out (its words belong to the scenes around it now)"})
+        else:
+            now = {k: v for k, v in e["now"].items() if k not in ("stick",)}           # the compiled stick timeline is the script's own, not an edit
+            rows.append({"scene": e["scene"], "change": e["change"], "now": now})
+    text = json.dumps(rows, ensure_ascii=False)
+    if len(text) > SINCE_LIMIT:                                   # a long talk edited everywhere: name the scenes, not every value
+        text = json.dumps([{"scene": e["scene"], "change": e["change"]} for e in edits], ensure_ascii=False)
+    return ("CHANGED ON THE TIMELINE SINCE THIS SCRIPT (what is on screen differs from the script in these scenes; `now` is the scene as the person "
+            "sees it, in the plan's own format). These are the person's own changes: keep them in the script you return (a removed scene stays "
+            "removed, an edited scene keeps its elements, texts, layout and timing), unless the request is about that scene. Where the screen and "
+            "the script differ, the screen wins, the scene ids too: a scene on screen keeps its id from here (`scene`, `now.id`) even when the "
+            "script used that id for other words; never number the scenes again after one was removed:\n" + text)
+
+
 def changed_scenes(old: VideoScript, new: VideoScript) -> list[str]:
     """Scene ids whose visible direction changed in this turn, in the new script's order."""
     o = {s.id: s for s in old.scenes}
@@ -102,10 +130,16 @@ def changed_plan_scenes(old: Optional[ScenesFile], new: Optional[ScenesFile]) ->
     before = {s.id: s for s in old_scenes}
     positions = {s.id: i for i, s in enumerate(old_scenes)}
     global_change = bool(old and (old.theme != new.theme or old.story_cast != new.story_cast))
+    def seen(s) -> dict:                                       # what shows: not the bookkeeping a script cannot carry (the person's exact start, which
+        d = s.model_dump(exclude_none=True, exclude={"start"}) # the beats give again to the hundredth; an element's `edited` mark)
+        for e in d.get("elements", []):
+            e.pop("edited", None)
+        return d
+
     touched = [
         s.id for i, s in enumerate(new.scenes)
         if global_change or s.id not in before or positions[s.id] != i
-        or before[s.id].model_dump(exclude_none=True) != s.model_dump(exclude_none=True)
+        or seen(before[s.id]) != seen(s)
     ]
     now = {s.id for s in new.scenes}
     removed = [s.id for s in old_scenes if s.id not in now]
@@ -147,8 +181,11 @@ def changes(old: VideoScript, new: VideoScript, touched: Optional[list[str]] = N
     return " ".join(out) or "Nothing needed to change."
 
 
-def talk(p: Project, message: str, provider: Optional[ai.Provider] = None, say: Optional[Callable[[float, str], None]] = None, author: str = "person") -> dict:
-    """Apply the request. Returns {ok, reply, scenes_changed}; raises ai.AIUnavailable when no AI can answer."""
+def talk(p: Project, message: str, provider: Optional[ai.Provider] = None, say: Optional[Callable[[float, str], None]] = None, author: str = "person",
+         images: Sequence[bytes] = ()) -> dict:
+    """Apply the request. Returns {ok, reply, scenes_changed}; raises ai.AIUnavailable when no AI can answer.
+    `images` are the pictures under the regions the person pointed at, in order (W13.3); an AI that cannot look at pictures gets the regions as
+    numbers only."""
     from .critic import enrich
     from .planner import revise
     from .service import apply_script, save_report, script_kind
@@ -166,22 +203,32 @@ def talk(p: Project, message: str, provider: Optional[ai.Provider] = None, say: 
     pk = "stick" if cur.kind == "cartoon" else cur.kind          # a cartoon is directed as a stick-figure story, then drawn with illustrated characters
     system, user = build_prompt(tr, beats, kind=pk, language=meta.language, aspect=meta.aspect, schema=schema)
     past = "\n".join(f"- {m['text']}" for m in history(p)[-6:] if m["from"] == "person")
-    user += ("\n\nCURRENT SCRIPT (it is on screen now; change only what the request needs, keep the rest exactly):\n"
+    since = on_screen_since_script(p)
+    user += ("\n\nCURRENT SCRIPT (" + ("what you directed last; the person has changed some scenes since, listed below" if since else "it is on screen now")
+             + "; change only what the request needs, keep the rest exactly):\n"
              + json.dumps(cur.model_dump(by_alias=True, exclude_none=True), ensure_ascii=False)
+             + (f"\n\n{since}" if since else "")
              + (f"\n\nEARLIER REQUESTS (already done, keep them):\n{past}" if past else "")
              + f"\n\nREQUEST FROM THE PERSON: {message}\n"
              "Return the whole script as JSON. Never change the words, beats or word ids; you direct what is seen.")
+    images = list(images) if images and (provider or ai.current_provider()).supports_images else []
+    if images:
+        user += (f"\nThe {len(images)} attached picture{'s show' if len(images) > 1 else ' shows'} what the person pointed at on screen: "
+                 "the region references, in the same order.")
     icons = all_icon_names()
     media = {m.id for m in meta.planner_media()}
+    from .. import shots as SH
+
+    shots_here = {s["id"] for s in SH.list_shots(p) if "error" not in s}          # a scene may keep a shot the video already has
     say(0.1, "The director is reading your note")
     notes: list[dict] = []
-    data = ai.complete_json(user, schema, system=system, provider=provider, max_tokens=8000, timeout=600, cache=False, retries=1,
-                            repair=repairer(tr, beats, pk, notes),
-                            check=lambda d: validate_script(d, tr, beats, icons, media))
+    data = ai.complete_json(user, schema, images=images or None, system=system, provider=provider, max_tokens=8000, timeout=600, cache=False, retries=1,
+                            repair=repairer(tr, beats, pk, notes, known_shots=shots_here),
+                            check=lambda d: validate_script(d, tr, beats, icons, media, shots_here))
     new = VideoScript.model_validate(data)
     new.kind = pk
     say(0.6, "Checking the new cut")
-    new = revise(new, tr, beats, system, schema, pk, icons, media, provider, lambda f, m: say(0.6 + 0.2 * f, m))
+    new = revise(new, tr, beats, system, schema, pk, icons, media, provider, lambda f, m: say(0.6 + 0.2 * f, m), known_shots=shots_here)
     new, _ = enrich(new, tr, beats)
     from .animals import animalize
 

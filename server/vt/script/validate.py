@@ -331,8 +331,18 @@ def repair_script(data: dict, tr: Transcript, beats: Beats, kind: Optional[str] 
     if flat != [b.id for b in beats.beats]:                   # interleaved scenes: fall back to one scene per beat
         note("the scenes overlapped or crossed each other in the beats, so every beat became its own scene and the structure the script wrote was replaced")
         scenes = [{"id": "", "beats": [b.id], "overlays": [], "actions": []} for b in beats.beats]
+    kept: set[str] = set()                                     # a scene keeps its own id (s<n>) so the editor, undo and the person's references
+    for sc in scenes:                                          # still name the same scene after one was removed; only a missing, odd or repeated id
+        v = sc.get("id")                                       # gets the next free number
+        if isinstance(v, str) and re.fullmatch(r"s[1-9]\d{0,3}", v) and v not in kept:
+            kept.add(v)
+        else:
+            sc["id"] = ""
+    free = (f"s{n}" for n in range(1, 100000) if f"s{n}" not in kept)
+    for sc in scenes:
+        if not sc["id"]:
+            sc["id"] = next(free)
     for i, sc in enumerate(scenes, 1):
-        sc["id"] = f"s{i}"
         pool = []
         for b in sc["beats"]:
             pool += beats_by[b].word_ids

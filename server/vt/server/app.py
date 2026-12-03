@@ -1592,6 +1592,29 @@ def director_view(pid: str) -> dict:
     return {"report": read_json(p.dir / "director.json"), "messages": chat.history(p)}
 
 
+def region_pictures(p: Project, refs, say=lambda m: None) -> list[bytes]:
+    """The picture under each region reference (at most 3), in the order of the references; one that cannot be made is left out (the region
+    still goes as numbers). Only when the chosen AI can look at pictures."""
+    from .. import ai
+    from ..assistant_refs import clean
+    from .shot_routes import region_picture
+
+    regions = [r for r in clean(refs) if r["kind"] == "region" and r.get("box") and r.get("t") is not None][:3]
+    try:
+        if not regions or not ai.current_provider().supports_images:
+            return []
+    except Exception:
+        return []
+    say("Looking at the part of the picture you pointed at")
+    out: list[bytes] = []
+    for r in regions:
+        try:
+            out.append(region_picture(p, r["t"], **r["box"]))
+        except Exception as e:                                     # not put together yet, or no frame: the numbers are enough
+            log.info("no picture for a region at %s: %s", r["t"], e)
+    return out
+
+
 @app.post("/api/projects/{pid}/director/chat")
 def director_chat(pid: str, body: DirectorMessage) -> dict:
     """Ask the director for a change in plain words. A job: the AI rewrites the script, the critic checks it, the plan is applied
@@ -1610,8 +1633,9 @@ def director_chat(pid: str, body: DirectorMessage) -> dict:
 
     def work(cb):
         try:
+            pictures = region_pictures(p, body.refs, lambda m: cb("director", 0.02, m))
             with writing(pid, "director"):
-                res = chat.talk(p, with_refs(body.message, body.refs), say=lambda f, m: cb("director", 0.6 * f, m))
+                res = chat.talk(p, with_refs(body.message, body.refs), say=lambda f, m: cb("director", 0.6 * f, m), images=pictures)
         except ai.AIUnavailable as e:
             raise RuntimeError(f"No AI could answer ({e}). Choose one in Settings > AI.") from e
         changed(pid, by="director")

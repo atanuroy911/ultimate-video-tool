@@ -81,7 +81,8 @@ def ai_script(tr: Transcript, beats: Beats, *, kind: str = "stick", language: st
 REVISE_ROUNDS = 2
 
 
-def revise(script: VideoScript, tr: Transcript, beats: Beats, system: str, schema: dict, kind: str, icons, media_ids, provider, say, notes: Optional[list[dict]] = None) -> VideoScript:
+def revise(script: VideoScript, tr: Transcript, beats: Beats, system: str, schema: dict, kind: str, icons, media_ids, provider, say, notes: Optional[list[dict]] = None,
+           known_shots: Optional[set[str]] = None) -> VideoScript:
     """The editor's notes go back to the director: the critic's scene-by-scene issues, at most REVISE_ROUNDS times, and a revision
     is kept only when the critic likes it better. Any failure keeps the script we have (it is already valid)."""
     import json
@@ -101,8 +102,8 @@ def revise(script: VideoScript, tr: Transcript, beats: Beats, system: str, schem
         mine: list[dict] = []
         try:
             data = ai.complete_json(user, schema, system=system, provider=provider, max_tokens=8000, timeout=600, cache=True, retries=1,
-                                    repair=repairer(tr, beats, kind, mine),
-                                    check=lambda d: validate_script(d, tr, beats, icons, media_ids))
+                                    repair=repairer(tr, beats, kind, mine, known_shots=known_shots),
+                                    check=lambda d: validate_script(d, tr, beats, icons, media_ids, known_shots))
             cand = VideoScript.model_validate(data)
             cand.kind, cand.planner = best.kind, best.planner
         except Exception as _e:  # noqa: BLE001 — an improved script did not validate; the best earlier one is kept

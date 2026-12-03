@@ -1,4 +1,5 @@
 import { ArrowDown, Copy, GitMerge, MessageSquare, Clapperboard, ImagePlus, MoreHorizontal, Trash2 } from "lucide-react";
+import { dragScene } from "../assistant/dragRef";
 import { useEffect, useRef, useState } from "react";
 import { fmtTime } from "../api";
 import { Menu, Modal } from "../ui";
@@ -40,6 +41,9 @@ export default function ScenesPanel({ r, selected, onSelect, seek }: { r: Review
           <div
             key={s.id}
             data-scene={s.id}
+            draggable
+            onDragStart={(e) => dragScene(e, s.id)}
+            title="Drag into the assistant's message to ask about this scene"
             className={`scene-card ${selected === s.id ? "sel" : ""}`}
             onClick={() => {
               onSelect(s.id);

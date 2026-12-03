@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import '../../assistant/assistant.css';
 import { get, post } from '../../api';
+import { sceneDrop } from '../../assistant/dragRef';
 import '../occ.css';
 import { ChatMessage } from '../src/components/chat/ChatMessage';
 import { ChatRunStatus } from '../src/components/chat/ChatRunStatus.tsx';
@@ -177,7 +178,7 @@ export default function DirectorChat({ projectId, onStarted, onChanged, onRunnin
       {refs.length > 0 && <div className="agent-pills agent-pills-draft" aria-label="What you are pointing at">{refs.map((r, j) => (
         <span key={j} className="agent-pill">[{j + 1}] {r.label || r.kind}<button type="button" aria-label={`Remove ${r.label || r.kind}`} onClick={() => setRefs((all) => all.filter((_, k) => k !== j))}>×</button></span>))}</div>}
       <form className="occ-chat-compose" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label="Message to the director" data-cc-shortcut-surface="agent-input"
+        <textarea {...sceneDrop()} value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label="Message to the director" data-cc-shortcut-surface="agent-input"
           placeholder={running ? 'The director is working…' : 'Tell the director what to change'} disabled={running}
           onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} />
         <button type="submit" className="btn primary" disabled={running || !draft.trim()}>{running ? 'Working…' : 'Send'}</button>

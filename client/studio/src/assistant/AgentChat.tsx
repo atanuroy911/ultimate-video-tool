@@ -1,5 +1,6 @@
 // Claude Code in the Assistant pane (docs/plans/PLAN-WORKBENCH.MD W12.4). The real program runs in the desktop app (client/desktop/acp-agents.js); this page only
 // sends what the person types and shows what comes back: the reply, the steps, and a permission card whenever the agent wants to do something that is not a Video Tool action.
+import { sceneDrop } from "./dragRef";
 import { Plus, Square, Send } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pieces, type VtLink } from "./links";
@@ -202,7 +203,7 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
       {refs.length > 0 && <div className="agent-pills agent-pills-draft" aria-label="What you are pointing at">{refs.map((r, j) => (
         <span key={j} className="agent-pill">[{j + 1}] {r.label || r.kind}<button type="button" aria-label={`Remove ${r.label || r.kind}`} onClick={() => setRefs((all) => all.filter((_, k) => k !== j))}>×</button></span>))}</div>}
       <form className="agent-composer" onSubmit={(e) => { e.preventDefault(); send(); }}>
-        <textarea ref={box} value={draft} rows={2} placeholder={`Tell ${WHO} what to change`} aria-label={`Message to ${WHO}`} disabled={running && !!card}
+        <textarea ref={box} {...sceneDrop()} value={draft} rows={2} placeholder={`Tell ${WHO} what to change`} aria-label={`Message to ${WHO}`} disabled={running && !!card}
           onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} />
         {running
           ? <button type="button" className="btn sm" onClick={() => bridge.stop(conv.current)} aria-label="Stop"><Square size={14} /> Stop</button>

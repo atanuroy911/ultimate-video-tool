@@ -796,7 +796,7 @@ function ReviewEditor() {
       </div>
 
       {chat && <ChatAssistant id={id} kind={kind} onClose={() => setChat(false)} onApplied={r.reloadAll} />}
-      {bin && <MediaBin id={id} onClose={() => setBin(false)} onChange={() => { r.reloadAll(); mediaList.refetch(); soundList.refetch(); }} onAddToTimeline={addToTimeline} />}
+      {bin && <MediaBin id={id} onClose={() => setBin(false)} onChange={() => { r.reloadAll(); mediaList.refetch(); soundList.refetch(); }} onAddToTimeline={addToTimeline} onAsk={pointAssistant} />}
       {toolsOpen && <VideoTools id={id} onClose={()=>setToolsOpen(false)} onChanged={()=>r.reloadAll()}/> }
       {aiOpen && <AIPanel r={r} id={id} scene={scene} kind={kind} onClose={() => setAiOpen(false)} onChat={() => setChat(true)} onTools={() => {setAiOpen(false);setToolsOpen(true);}} goProgress={progress} />}
       {palette && <CommandPalette commands={commands} onClose={() => setPalette(false)} />}

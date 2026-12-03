@@ -57,5 +57,21 @@
    }
   ],
   "expected": "Keep the caption out of [1]\n\n<video_references>\n[1] region at 0:05.2 · box x=0 y=1500 w=1080 h=420 · vt://t/5.2 · \"Region at 0:05.2\"\n</video_references>"
+ },
+ {
+  "text": "Use [1] in [2]",
+  "refs": [
+   {
+    "kind": "media",
+    "media": "m7",
+    "label": "harbour at dawn"
+   },
+   {
+    "kind": "scene",
+    "scene": "s2",
+    "label": "Scene 1"
+   }
+  ],
+  "expected": "Use [1] in [2]\n\n<video_references>\n[1] media m7 · vt://media/m7 · \"harbour at dawn\"\n[2] scene s2 · vt://scene/s2 · \"Scene 1\"\n</video_references>"
  }
 ]

@@ -835,3 +835,15 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - Tests: test_director_chat (region pictures, blind AI, edits since the script, a known shot), test_script_repairs (ids kept); script, story,
   stick, director, shots and API suites green. The scratch server's AI was set to Claude for the runs and set back to auto.
 - New issue: `start` and `edited` are not in the script format (ISSUES).
+
+## 2026-12-03 (W13.3 finished: drag a scene into the message box; ask about a picture from the media bin)
+- **Merged at the owner's request:** pull request #5 (workbench → main) with the work since 0.6.0; the docs facts table was regenerated first
+  (CI's docs check would have failed on the new browser suite).
+- **Drag-in:** a scene row (the list beside the Classic timeline) is draggable; dropped on the Director's or Claude Code's message box it makes
+  the same pill as the scene menu (assistant/dragRef.ts sends `vt-ask-scene`). The media bin is a dialog over the page, so a picture is not
+  dragged out of it: its selected item has "Ask the assistant about this", which closes the bin and makes a media pill.
+- **A media reference kind** (`{kind: "media", media, label}`) reads the same in both formatters (client/desktop/acp-instructions.js and
+  server/vt/assistant_refs.py; a new case in tests/fixtures/refs.json): "media m7 · vt://media/m7".
+- **Claude Code's opening instructions** still sent it to the HyperFrames Studio tools (studio_selection, studio_part, studio_edit), removed with
+  the separate Studio (E5); that line is gone.
+- Tests: e2e/ask-drag.mjs 6/6, assistant-agent 31/31, test_assistant_refs, test-acp-agents.

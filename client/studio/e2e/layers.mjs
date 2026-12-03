@@ -55,7 +55,11 @@ await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
 await page.mouse.down();
 for (let i = 1; i <= 12; i++) { await page.mouse.move(b0.x + b0.width / 2 + i * 12, b0.y + b0.height / 2); await page.waitForTimeout(25); }
 const bMid = await clip.boundingBox();
-check("while dragging, the clip follows the pointer", Math.abs(bMid.x - (b0.x + 144)) <= 3, `${bMid.x} vs ${b0.x + 144}`);
+// near a scene edge the clip's start or end snaps to it (a dashed guide shows where): then that edge sits on the guide, else it follows the pointer
+const guide = await page.locator(".tl-snap").first().boundingBox().catch(() => null);
+const onGuide = guide && Math.min(Math.abs(bMid.x - guide.x), Math.abs(bMid.x + bMid.width - guide.x)) <= 2;
+check("while dragging, the clip follows the pointer (or snaps to the guide shown)", Math.abs(bMid.x - (b0.x + 144)) <= 3 || (onGuide && Math.abs(bMid.x - (b0.x + 144)) <= 12),
+  `${bMid.x} vs ${b0.x + 144}${guide ? `, guide at ${guide.x}` : ""}`);
 await page.mouse.up();
 await settle();
 d = await doc();

@@ -1,9 +1,9 @@
 // Every piece of text in the rendered preview must be readable against what is behind it (>= 3:1; WCAG's limit for big display text, which is what a video shows).
 // Switches the project through every built-in theme, so run it against a scratch server.  VT_PROJECT=<id> node e2e/contrast.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "reference";
+const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const MIN = 3.0;
 const api = async (p, opts) => { const r = await fetch(base + p, opts); return r.json(); };
 const themes = (await api("/api/themes")).map((t) => t.name ?? t.id ?? t).filter(Boolean);

@@ -3,11 +3,11 @@
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";
-import { base, chromePath, repo } from "./common.mjs";
+import { base, chromePath, repo, ownCopy } from "./common.mjs";
 
 const out = process.argv[2] || path.join(repo, "studio", "e2e", "out");
 fs.mkdirSync(out, { recursive: true });
-const pid = process.env.VT_PROJECT || "reference";
+const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const ctx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
 const page = await ctx.newPage();

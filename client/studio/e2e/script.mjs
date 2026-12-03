@@ -1,9 +1,9 @@
 // The Script tab: every sentence in a box, a pasted correction keeps the words' times, the whole text can be pasted with a preview, undo works.
 // Mutating (then undone): scratch server only.  VT_PROJECT=<id> node e2e/script.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "reference";
+const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const page = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
 const errors = [];

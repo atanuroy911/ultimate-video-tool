@@ -1,9 +1,9 @@
 // The Export page's Quality check: after a render it shows a score, a verdict and the moments to look at; a moment's button jumps the video there.
 // Renders a draft export of the project (scratch server only).  VT_PROJECT=<id> node e2e/retention.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "reference";
+const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const page = await (await browser.newContext({ viewport: { width: 1400, height: 1000 } })).newPage();
 const errors = [];

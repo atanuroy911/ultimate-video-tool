@@ -39,6 +39,14 @@ class Executor:
         spec = get_module(module_id)
         call_id = "c" + uuid.uuid4().hex[:12]
         started = time.monotonic()
+        ran: list[float] = []                   # when the module itself began: its seconds are its own, not the wait for inputs or a lock
+
+        def cost() -> dict[str, float]:
+            now = time.monotonic()
+            if not ran:
+                return {"seconds": 0.0, "waited": round(now - started, 4)}
+            waited = ran[0] - started
+            return {"seconds": round(now - ran[0], 4), **({"waited": round(waited, 4)} if waited >= 0.05 else {})}
         raw_inputs = values or {}
         if self.on_event is not None:
             self.on_event({"type": "call_started", "id": call_id, "module": spec.id,
@@ -141,6 +149,7 @@ class Executor:
                 if spec.native_outputs and spec.version_outputs:
                     for kind in spec.produces:
                         self.ws.snapshot_existing(kind)
+                ran.append(time.monotonic())
                 with capture_technical(self.ws.root, spec.id):
                     output = spec.outputs.model_validate(spec.run(self.ws, inputs))
                 if cancel_event is not None and cancel_event.is_set():
@@ -162,7 +171,7 @@ class Executor:
             _atomic_json(self.cache_path, cache)
             return finish(CallResult(ok=True, status="ok", summary=summary,
                                      output=output.model_dump(mode="json"), artifacts=artifacts,
-                                     cost={"seconds": round(elapsed, 4)}))
+                                     cost=cost()))
         except Cancelled:
             if budget is not None:
                 budget.charge(time.monotonic() - started)
@@ -176,10 +185,10 @@ class Executor:
             append_technical(self.ws.root, f"{spec.id}: {type(exc).__name__}: {exc}")
             if raise_errors:
                 finish(CallResult(ok=False, status="failed", summary=f"{spec.plain_name} failed.",
-                                  fix=redact(str(exc))[:1200], cost={"seconds": round(time.monotonic() - started, 4)}))
+                                  fix=redact(str(exc))[:1200], cost=cost()))
                 raise
             return finish(CallResult(ok=False, status="failed", summary=f"{spec.plain_name} failed.",
-                                     fix=redact(str(exc))[:1200], cost={"seconds": round(time.monotonic() - started, 4)}))
+                                     fix=redact(str(exc))[:1200], cost=cost()))
 
     def call_async(self, module_id: str, values: dict[str, Any] | None = None, **kwargs: Any) -> CallResult:
         """Run a JSON-producing module in the background; native stages remain synchronous."""

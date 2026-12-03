@@ -74,8 +74,8 @@ export async function ownCopy(pid, server = base) {
     else if (tries === 2) throw new Error(`could not copy ${pid}: ${r.status} ${(await r.text()).slice(0, 200)}`);
   }
   const url = `${server}/api/projects/${encodeURIComponent(made)}`;
-  // 'exit' cannot wait for a request, so a short child process deletes it; a draw still finishing for the copy (409) is waited out
-  const drop = `(async()=>{for(let i=0;i<20;i++){const r=await fetch(${JSON.stringify(url)},{method:"DELETE"}).catch(()=>null);if(!r||r.status!==409)return;await new Promise(f=>setTimeout(f,1500));}})()`;
+  // 'exit' cannot wait for a request, so a short child process deletes it, and tries again while a draw or an open picture holds it (409)
+  const drop = `(async()=>{for(let i=0;i<20;i++){const r=await fetch(${JSON.stringify(url)},{method:"DELETE"}).catch(()=>null);if(r&&(r.ok||r.status===404))return;await new Promise(f=>setTimeout(f,1500));}})()`;
   process.once("exit", () => { try { execFileSync(process.execPath, ["-e", drop], { timeout: 40000, stdio: "ignore" }); } catch {} });
   for (const sig of ["SIGINT", "SIGTERM"]) process.once(sig, () => process.exit(130));
   console.log(`(working on ${made}, a copy of ${pid})`);

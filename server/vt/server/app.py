@@ -1709,8 +1709,29 @@ def delete_project(pid: str) -> dict:
     p = proj(pid)
     if jobs.active_for(pid):
         raise HTTPException(409, "a job is running for this project")
-    shutil.rmtree(p.dir)
+    if not remove_folder(p.dir):
+        raise HTTPException(409, "Some of this project's files are still open (a picture being shown or drawn). Try again in a moment.")
     return {"ok": True}
+
+
+def remove_folder(path: Path, tries: int = 12, pause: float = 0.5) -> bool:
+    """Delete a folder on Windows too, where a file still open for a moment (a picture the page is loading) stops a delete halfway:
+    try again for a few seconds, clearing read-only marks, so a project is never left half removed."""
+    def writable(func, target, _exc):
+        try:
+            os.chmod(target, 0o700)
+            func(target)
+        except OSError:
+            pass
+    for attempt in range(tries):
+        try:
+            shutil.rmtree(path, onerror=writable)
+        except OSError:
+            pass
+        if not path.exists():
+            return True
+        time.sleep(pause)
+    return not path.exists()
 
 
 class RunBody(BaseModel):

@@ -3,7 +3,7 @@
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-03 (the Director and the person's timeline edits)
-- **Flaky: the inspector's Undo after an agent change** (e2e/agent-toast.mjs "its Undo takes the change back", 2 of 4 runs: "4 -> 5" once,
+- **(fixed 2026-12-03: change events held while the person typed were delivered together, so the agent's step was recorded from a plan still reloading, and the Undo button could run before the step was recorded. The agent step now waits for a reload under way and records the plan the server sent; Undo waits for it; detail handlers run before the reload starts. agent-toast 6/6 runs) Flaky: the inspector's Undo after an agent change** (e2e/agent-toast.mjs "its Undo takes the change back", 2 of 4 runs: "4 -> 5" once,
   "4 -> 3" once). The editor records the plan on screen (planRef) as the step before an agent change; when the agent's change arrives before
   the editor has reloaded from the previous edit (here the Ctrl+Z just before), the recorded plan is not the one the agent changed. Fix idea:
   the change event carries the plan's revision, and an agent step is recorded only against the plan of the revision before it (or the server

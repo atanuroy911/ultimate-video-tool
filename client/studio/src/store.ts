@@ -93,8 +93,8 @@ export function isEditing(): boolean {
   return a.isContentEditable;
 }
 function deliver(project: string, d: ChangeDetail | null) {
+  if (d) detailHandlers.forEach((h) => h(d));              // first, so a handler sees the reloads already under way, not the one this change starts
   emitChanged(project);
-  if (d) detailHandlers.forEach((h) => h(d));
 }
 export function flushChanges() {
   if (isEditing() || !pending.size) return;

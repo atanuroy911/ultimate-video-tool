@@ -902,3 +902,9 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
   read-only call offers nothing); e2e/away-change.mjs 8/8 (no notice, notice, Undo, Keep, not offered again, a change seen live not offered).
   Route table updated.
 - Found: agent-toast.mjs's inspector Undo check is flaky (2 of 4 runs), an older race in how the editor records an agent step (ISSUES).
+- **The flaky agent Undo, found and fixed:** change events held while the person types are delivered together; the agent's step was recorded
+  from the plan on screen while the reload from the person's own edit was still under way (so Undo brought back the agent's own result, "4 -> 5"),
+  and the inspector's Undo could run before the step was recorded ("4 -> 3", the step before). Now (useReview): an agent step waits for a
+  reload already under way and records the plan the server sent (useFetch.refetch returns its data); Undo waits for such a step and one redraw;
+  store.deliver runs the detail handlers before the reload this change starts. agent-toast 10/10 in 6 runs out of 6; undo-while-saving 3/3,
+  editor 20/20, occ_timeline_save 6/6, away-change 8/8, ask-drag 16/16, unit tests 90.

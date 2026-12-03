@@ -11,7 +11,7 @@ export function useFetch<T>(url: string | null, deps: unknown[] = []) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(!!url);
   const seq = useRef(0);
-  const refetch = useCallback(async () => {
+  const refetch = useCallback(async (): Promise<T | undefined> => {
     if (!url) return;
     const my = ++seq.current;
     try {
@@ -21,6 +21,7 @@ export function useFetch<T>(url: string | null, deps: unknown[] = []) {
         setData(d);
         setError(null);
       }
+      return d;
     } catch (e: any) {
       if (my === seq.current) setError(e.message || "Failed to load");
     } finally {

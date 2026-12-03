@@ -876,3 +876,14 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - **0.6.1 published** (release run 47126011352, all jobs green: installers for Windows and Linux, the engine package and Docker image). The
   installed apps update themselves from it. In it: everything up to the merge of pull request #5 (a6fd621). Not in it yet (on workbench since):
   the dragged scene start kept, drag-in, media pills, @ in the message boxes, attach, the growing box, the thumbnails-after-delete fix.
+
+## 2026-12-03 (a Director answer keeps everything the person set by hand)
+- **Found:** the script format has no place for an element's hand settings, so a Director answer reset every element the person had moved,
+  sized, turned, faded, given motion points or Design-panel looks or exact times (decision 9's per-element editing) to the defaults.
+- **Fixed:** vt/script/keep.py keep_person_edits, used by apply_script(keep_timing_from=...) from the Director chat: on the same scene (id and
+  sentences) and the same element (kind and word, or kind and text) the person's settings come back; the Director's choices (which elements,
+  what they say) are untouched; only when the plan stays valid. Replaces the start-only carry. Test with every setting (fails with the carry off);
+  script, story, stick, director, API suites green. With Claude on a copy of c2-mix: the only difference in the whole plan was the tone asked
+  for (s2 1 → 5); every `edited` mark and start stayed.
+- **A half-finished delete hid the project:** remove_folder removed project.json early; when a file stayed open the project vanished but its
+  folder stayed, and a second delete said "not found". project.json now goes last (test). Two leftover folders removed.

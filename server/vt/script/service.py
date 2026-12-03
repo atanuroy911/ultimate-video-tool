@@ -117,14 +117,12 @@ def apply_script(p: Project, data: dict, *, planner: str = "claude", compose: bo
         logging.getLogger(__name__).warning("scrims could not be refreshed; the plan keeps its old ones: %s", _e, exc_info=True)
         pass
     errs = validate_scenes(sf, tr, beats, icons, media)
-    if not errs and keep_timing_from is not None:           # a scene start the person dragged is not in the script format: a scene with the
-        was = {s.id: s for s in keep_timing_from.scenes}     # same id and sentences keeps it (when the plan is still valid with it)
-        timed = sf.model_copy(update={"scenes": [
-            sc.model_copy(update={"start": was[sc.id].start})
-            if sc.start is None and sc.id in was and was[sc.id].start is not None and was[sc.id].beats == sc.beats else sc
-            for sc in sf.scenes]})
-        if timed != sf and not validate_scenes(timed, tr, beats, icons, media):
-            sf = timed
+    if not errs and keep_timing_from is not None:           # the person's hand settings (a dragged start, an element moved, turned, styled)
+        from .keep import keep_person_edits                  # are not in the script format: carried from the plan before (vt/script/keep.py),
+                                                             # when the plan stays valid with them
+        kept = keep_person_edits(sf, keep_timing_from)
+        if kept != sf and not validate_scenes(kept, tr, beats, icons, media):
+            sf = kept
     if errs:
         return {"ok": False, "errors": errs[:12]}
     # Compare and commit the plan plus both script sidecars under the same per-project lock. Every save_scenes caller participates,

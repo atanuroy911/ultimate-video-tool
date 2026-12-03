@@ -293,3 +293,25 @@ def test_a_scene_start_the_person_dragged_survives_a_director_answer(ref, monkey
     monkeypatch.setattr("vt.pipeline.compose_all", lambda p: None)
     res = chat.talk(p, "keep it as it is", provider=ai.FakeProvider({}))
     assert res["ok"] and p.scenes().scenes[1].start == moved
+
+
+def test_an_element_placed_by_hand_keeps_its_place_and_look_after_a_director_answer(ref, monkeypatch):
+    """Decision 9: the person moves, sizes, turns and styles an element on the canvas; a Director answer that keeps the element keeps all of it
+    (the script has no place for these, so before they went back to the defaults)."""
+    from vt.project import Project
+
+    p = Project("reference")
+    cur = _stick(p)
+    sf = p.scenes()
+    i, sc = next((i, s) for i, s in enumerate(sf.scenes) if s.elements)
+    hand = {"edited": True, "x": 0.31, "y": 0.62, "scale": 1.4, "rotation": -8.0, "opacity": 0.8, "css": {"color": "#ff0000"}}
+    moved = sc.elements[0].model_copy(update=hand)
+    scenes = list(sf.scenes)
+    scenes[i] = sc.model_copy(update={"elements": [moved] + list(sc.elements[1:])})
+    p.save_scenes(sf.model_copy(update={"scenes": scenes}))
+    monkeypatch.setattr(ai, "complete_json", lambda user, schema, **k: cur.model_dump(by_alias=True, exclude_none=True))
+    monkeypatch.setattr("vt.pipeline.compose_all", lambda p: None)
+    assert chat.talk(p, "keep it as it is", provider=ai.FakeProvider({}))["ok"]
+    el = p.scenes().scenes[i].elements[0]
+    assert {k: getattr(el, k) for k in hand} == hand
+    assert all(not e.edited for e in p.scenes().scenes[i].elements[1:])        # only the element the person touched

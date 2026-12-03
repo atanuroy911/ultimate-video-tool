@@ -3,6 +3,8 @@
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-03 (the Director and the person's timeline edits)
+- **(fixed 2026-12-03) A delete that could not finish hid the project:** project.json went early, so the project vanished while its folder stayed
+  and deleting again said "not found". remove_folder now removes project.json last.
 - **(fixed 2026-12-03) A deleted project's folder came back** holding only `thumbs/`: a thumbnail job still drawing when the project was deleted made
   it again (two left by test copies). It now notices the project is gone and leaves nothing.
 - **(fixed 2026-12-03) A Director request undid the person's timeline edits.** The Director works from its last Video Script; scenes edited or
@@ -10,7 +12,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   replaced, a removed scene back). Now the prompt shows the scenes changed since the script as they are on screen and says to keep them; the
   repair keeps each scene's own id (it numbered them all again, so every scene looked changed); a scene keeps a shot the video already has (the
   repair dropped it because the chat did not say which shots exist); the reply counts only what shows. Same request after: only that scene changed.
-- **(start fixed 2026-12-03: a scene the director keeps on the same sentences keeps the start the person dragged, when the plan stays valid; `edited` marks still go) Left:** an element's `edited` mark and a scene's exact `start` are not in the script format, so after a Director answer they are gone (the
+- **(fixed 2026-12-03: vt/script/keep.py carries every hand setting (start; an element's place, size, turn, see-through, transform, motion points, Design looks, times, entrance, `edited`) onto the same scene and element after a Director answer; with Claude only the asked-for tone changed, nothing else) Left:** an element's `edited` mark and a scene's exact `start` are not in the script format, so after a Director answer they are gone (the
   timings come back from the beats within 0.01 s; the composer then treats the scene as directed, not edited). A scene the person moved far from
   its sentences would lose that move.
 

@@ -52,3 +52,18 @@ def test_thumbnails_finishing_after_a_delete_leave_no_folder(projects_dir, tmp_p
     monkeypatch.setattr(thumbs, "snapshot", drawing)
     assert thumbs.make_thumbnails(p, "9:16") == {"hash": "", "scenes": {}}
     assert not p.dir.exists()
+
+
+def test_a_delete_that_cannot_finish_leaves_the_project_listed_so_it_can_be_deleted_again(tmp_path):
+    """The project's record goes last: a file that stays open leaves the project whole enough to be listed and deleted again (before, the record
+    went early, the project vanished from the app and deleting it again said 'not found' while its folder stayed)."""
+    import sys
+    folder = tmp_path / "proj"
+    (folder / "thumbs").mkdir(parents=True)
+    (folder / "project.json").write_text("{}", encoding="utf-8")
+    (folder / "scenes.json").write_text("{}", encoding="utf-8")
+    with (folder / "thumbs" / "s2.png").open("wb"):
+        gone = remove_folder(folder, tries=2, pause=0.05)
+    if sys.platform == "win32":
+        assert gone is False and (folder / "project.json").exists() and not (folder / "scenes.json").exists()
+    assert remove_folder(folder, tries=2, pause=0.05) and not folder.exists()

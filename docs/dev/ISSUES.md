@@ -8,9 +8,9 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   replaced, a removed scene back). Now the prompt shows the scenes changed since the script as they are on screen and says to keep them; the
   repair keeps each scene's own id (it numbered them all again, so every scene looked changed); a scene keeps a shot the video already has (the
   repair dropped it because the chat did not say which shots exist); the reply counts only what shows. Same request after: only that scene changed.
-- **Left:** an element's `edited` mark and a scene's exact `start` are not in the script format, so after a Director answer they are gone (the
+- **(start fixed 2026-12-03: a scene the director keeps on the same sentences keeps the start the person dragged, when the plan stays valid; `edited` marks still go) Left:** an element's `edited` mark and a scene's exact `start` are not in the script format, so after a Director answer they are gone (the
   timings come back from the beats within 0.01 s; the composer then treats the scene as directed, not edited). A scene the person moved far from
-  its sentences would lose that move. Ask the owner whether the script should carry `start`.
+  its sentences would lose that move.
 
 ## 2026-11-22 (C7)
 - **First picture is slow with the card cold:** `make_picture` took 42 s the first time (model load), 12 to 14 s after. Fine, but the agent should be told to wait. (C7)

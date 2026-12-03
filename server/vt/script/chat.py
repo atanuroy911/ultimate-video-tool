@@ -239,7 +239,7 @@ def talk(p: Project, message: str, provider: Optional[ai.Provider] = None, say: 
         new = toonify(new)
     who = (provider or ai.current_provider()).name
     res = apply_script(p, new.model_dump(by_alias=True, exclude_none=True), planner="claude" if who in ("anthropic", "claude_cli") else "llm",
-                       expected_plan=previous_plan.model_dump(exclude_none=True) if previous_plan else None)
+                       expected_plan=previous_plan.model_dump(exclude_none=True) if previous_plan else None, keep_timing_from=previous_plan)
     touched: list[str] = []
     removed: list[str] = []
     if not res.get("ok"):

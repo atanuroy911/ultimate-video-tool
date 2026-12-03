@@ -73,7 +73,7 @@ SCRIPT_PLAN = "video_script.plan.json"   # what the current script compiled to, 
 
 
 def apply_script(p: Project, data: dict, *, planner: str = "claude", compose: bool = True, strict: bool = False,
-                 expected_plan: Optional[dict] = None) -> dict[str, Any]:
+                 expected_plan: Optional[dict] = None, keep_timing_from: Optional[ScenesFile] = None) -> dict[str, Any]:
     """Repair, validate and compile `data`; on success it becomes the project's plan. Returns {ok, errors, repaired, repairs}.
 
     Nothing the repair does is silent (repair_script's notes). With `strict` (a director that can answer: Claude or Codex over MCP) every repair that changes what it wrote (a word
@@ -117,6 +117,14 @@ def apply_script(p: Project, data: dict, *, planner: str = "claude", compose: bo
         logging.getLogger(__name__).warning("scrims could not be refreshed; the plan keeps its old ones: %s", _e, exc_info=True)
         pass
     errs = validate_scenes(sf, tr, beats, icons, media)
+    if not errs and keep_timing_from is not None:           # a scene start the person dragged is not in the script format: a scene with the
+        was = {s.id: s for s in keep_timing_from.scenes}     # same id and sentences keeps it (when the plan is still valid with it)
+        timed = sf.model_copy(update={"scenes": [
+            sc.model_copy(update={"start": was[sc.id].start})
+            if sc.start is None and sc.id in was and was[sc.id].start is not None and was[sc.id].beats == sc.beats else sc
+            for sc in sf.scenes]})
+        if timed != sf and not validate_scenes(timed, tr, beats, icons, media):
+            sf = timed
     if errs:
         return {"ok": False, "errors": errs[:12]}
     # Compare and commit the plan plus both script sidecars under the same per-project lock. Every save_scenes caller participates,

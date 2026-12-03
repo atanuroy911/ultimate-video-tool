@@ -276,3 +276,20 @@ def test_a_scene_keeps_a_shot_the_video_already_has(ref, monkeypatch):
     except Exception:
         pass                                                                    # what happens after the answer is not this test's
     assert got["shot"] == "steps" and not [e for e in got["errors"] if "shot" in e]
+
+
+def test_a_scene_start_the_person_dragged_survives_a_director_answer(ref, monkeypatch):
+    """The script has no place for a scene's exact start; a scene the director kept on the same sentences keeps the start the person set."""
+    from vt.project import Project
+
+    p = Project("reference")
+    cur = _stick(p)
+    sf = p.scenes()
+    second = sf.scenes[1]
+    first_beat = next(b for b in p.beats().beats if b.id == second.beats[0])
+    moved = round(first_beat.start + 0.05, 3)
+    p.save_scenes(sf.model_copy(update={"scenes": [sf.scenes[0], second.model_copy(update={"start": moved})] + sf.scenes[2:]}))
+    monkeypatch.setattr(ai, "complete_json", lambda user, schema, **k: cur.model_dump(by_alias=True, exclude_none=True))
+    monkeypatch.setattr("vt.pipeline.compose_all", lambda p: None)
+    res = chat.talk(p, "keep it as it is", provider=ai.FakeProvider({}))
+    assert res["ok"] and p.scenes().scenes[1].start == moved

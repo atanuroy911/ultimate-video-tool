@@ -847,3 +847,6 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - **Claude Code's opening instructions** still sent it to the HyperFrames Studio tools (studio_selection, studio_part, studio_edit), removed with
   the separate Studio (E5); that line is gone.
 - Tests: e2e/ask-drag.mjs 6/6, assistant-agent 31/31, test_assistant_refs, test-acp-agents.
+- **A dragged scene start survives a Director answer:** apply_script(keep_timing_from=the plan before) gives a scene with the same id and
+  sentences back the exact start the person set (the script format has none), only when the plan still validates with it. Test in
+  test_director_chat; script, story, stick, director and API suites green.

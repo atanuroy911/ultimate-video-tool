@@ -873,3 +873,6 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
   leftovers in the scratch projects removed.
 - **@ finds what is on screen:** each scene's elements are in the menu ("On screen", their text or kind, hint "Scene n"), so "@bar" points
   at the bar chart in scene 5. e2e/ask-drag.mjs 16/16. W10.3 ticked (captions left out: they are the spoken words, quoted in the message).
+- **0.6.1 published** (release run 47126011352, all jobs green: installers for Windows and Linux, the engine package and Docker image). The
+  installed apps update themselves from it. In it: everything up to the merge of pull request #5 (a6fd621). Not in it yet (on workbench since):
+  the dragged scene start kept, drag-in, media pills, @ in the message boxes, attach, the growing box, the thumbnails-after-delete fix.

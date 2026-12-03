@@ -2,9 +2,9 @@
 // element's own fields (blend) or its checked design looks (rounded corners, shadow), and our runtime draws them. The sample is put back at the end.
 //   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix VT_SCENE=s2 node e2e/hf-design.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath, showElement } from "./common.mjs";
+import { base, chromePath, showElement, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "c2-mix", sid = process.env.VT_SCENE || "s2";
+const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix"), sid = process.env.VT_SCENE || "s2";
 const ei = Number(process.env.VT_EL || 0);                                               // which element of the scene (E3 runs it on every kind)
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };

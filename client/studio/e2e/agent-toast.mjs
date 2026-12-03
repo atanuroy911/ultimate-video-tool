@@ -2,8 +2,8 @@
 //   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix VT_CHANGE="<command that edits a scene through an MCP tool>" node e2e/agent-toast.mjs
 import { chromium } from "playwright-core";
 import { execSync } from "node:child_process";
-import { base, chromePath } from "./common.mjs";
-const pid = process.env.VT_PROJECT || "c2-mix";
+import { base, chromePath, ownCopy } from "./common.mjs";
+const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
 let pass = 0, fail = 0;
 const check = (n, ok, x = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${n}${x ? "  " + x : ""}`); };
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });

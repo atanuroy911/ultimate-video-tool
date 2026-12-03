@@ -3,9 +3,9 @@
 // the element's position in our plan changes, through our Inspector (undoable like any edit). The sample is put back at the end.
 //   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix VT_SCENE=s2 node e2e/hf-canvas.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath, showElement } from "./common.mjs";
+import { base, chromePath, showElement, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "c2-mix", sid = process.env.VT_SCENE || "s2";          // the scene on screen when the editor opens
+const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix"), sid = process.env.VT_SCENE || "s2";          // the scene on screen when the editor opens
 const ei = Number(process.env.VT_EL || 0);                                               // which element of the scene (E3 runs it on every kind)
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };

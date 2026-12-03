@@ -2,9 +2,9 @@
 // (the real bridge needs the desktop app; the runner behind it is tested by client/desktop/test-acp-agents.js).
 //   VT_URL=http://localhost:5174 VT_PROJECT=<project id> node e2e/assistant-agent.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "c2-mix";
+const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };
 

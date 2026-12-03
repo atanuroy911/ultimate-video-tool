@@ -7,9 +7,9 @@ import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { _electron as electron } from "playwright-core";
-import { closeDesktop, repo } from "./common.mjs";
+import { closeDesktop, ownCopy, repo } from "./common.mjs";
 
-const server = process.env.VT_SERVER || "http://127.0.0.1:8791", pid = process.env.VT_PROJECT || "c2-mix";
+const server = process.env.VT_SERVER || "http://127.0.0.1:8791", pid = await ownCopy(process.env.VT_PROJECT || "c2-mix", server);
 const desktop = path.join(repo, "desktop");      // repo here is the client folder
 const exe = createRequire(path.join(desktop, "package.json"))("electron");
 const home = fs.mkdtempSync(path.join(os.tmpdir(), "vt-desktop-agent-"));

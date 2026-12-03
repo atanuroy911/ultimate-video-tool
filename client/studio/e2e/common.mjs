@@ -62,3 +62,22 @@ export async function showElement(page, pid, sid, ei, tag = "9x16") {
   }
   return null;
 }
+
+/** The suite's own copy of a sample project, so suites run at the same time never edit the same one. Deleted when the suite ends (it keeps
+ *  the original's scenes, shots and pictures; exports and caches are left out). VT_SHARED=1 works on the project itself, as before. */
+export async function ownCopy(pid, server = base) {
+  if (process.env.VT_SHARED === "1") return pid;
+  let made = null;
+  for (let tries = 0; tries < 3 && !made; tries++) {            // two suites copying the same sample at once can pick the same name: try again
+    const r = await fetch(`${server}/api/projects/${encodeURIComponent(pid)}/duplicate`, { method: "POST" });
+    if (r.ok) made = (await r.json()).id;
+    else if (tries === 2) throw new Error(`could not copy ${pid}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+  }
+  const url = `${server}/api/projects/${encodeURIComponent(made)}`;
+  // 'exit' cannot wait for a request, so a short child process deletes it; a draw still finishing for the copy (409) is waited out
+  const drop = `(async()=>{for(let i=0;i<20;i++){const r=await fetch(${JSON.stringify(url)},{method:"DELETE"}).catch(()=>null);if(!r||r.status!==409)return;await new Promise(f=>setTimeout(f,1500));}})()`;
+  process.once("exit", () => { try { execFileSync(process.execPath, ["-e", drop], { timeout: 40000, stdio: "ignore" }); } catch {} });
+  for (const sig of ["SIGINT", "SIGTERM"]) process.once(sig, () => process.exit(130));
+  console.log(`(working on ${made}, a copy of ${pid})`);
+  return made;
+}

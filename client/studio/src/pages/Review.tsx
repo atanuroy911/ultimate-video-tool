@@ -111,6 +111,28 @@ function ReviewEditor() {
     window.addEventListener("vt-ask-range", on);
     return () => window.removeEventListener("vt-ask-range", on);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {                                                      // the New timeline's "Add to AI chat" on a clip: the same pill as Ctrl+L
+    const on = (e: Event) => {
+      const ref = (e as CustomEvent<{ kind: string; name?: string; metadata?: { itemId?: string; fps?: number; timelineFrameStart?: number; timelineFrameEnd?: number } }>).detail;
+      const m = ref?.metadata;
+      if (!m) return;
+      const id = m.itemId ?? "";
+      const scene = /^scene:(.+)$/.exec(id), el = /^el:(.+):(\d+)$/.exec(id);
+      if (scene) { pointAssistant(askRef.current(scene[1])); return; }
+      const fps = m.fps || 30, from = (m.timelineFrameStart ?? 0) / fps, to = (m.timelineFrameEnd ?? m.timelineFrameStart ?? 0) / fps;
+      if (el) {
+        const sc = askRef.current(el[1]);
+        const n = (r.plan?.scenes ?? []).findIndex((s) => s.id === el[1]) + 1;
+        if (sc) pointAssistant({ kind: "element", scene: el[1], index: +el[2], from: +from.toFixed(2), to: +to.toFixed(2), label: `${ref.name || "element"} in scene ${n}`.slice(0, 120) });
+        return;
+      }
+      if (to - from < 0.05) return;
+      const c = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+      pointAssistant({ kind: "range", from: +from.toFixed(2), to: +to.toFixed(2), label: `${ref.name ? `${ref.name}, ` : ""}${c(from)}–${c(to)}`.slice(0, 120) });
+    };
+    window.addEventListener("cc:selection-ref", on);
+    return () => window.removeEventListener("cc:selection-ref", on);
+  }, [r.plan]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {                                                      // "Ask the assistant about this" from a scene's menu
     const on = (e: Event) => pointAssistant(askRef.current((e as CustomEvent<string>).detail));
     window.addEventListener("vt-ask-scene", on);

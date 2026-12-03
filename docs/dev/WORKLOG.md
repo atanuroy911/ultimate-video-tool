@@ -815,4 +815,7 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
   (occ/src/components/timeline/TimelineRuler.tsx) now takes Shift-drag: a band shows the stretch while dragging, and on release (0.2 s or more)
   the same `vt-ask-range` event goes out, so the Director or Claude Code gets a range reference ("0:01.5–0:06.7"). A plain drag still seeks; the
   Shift-drag does not move the playhead.
-- New suite e2e/occ_ask_range.mjs (reads only; the Director's answer is stopped in the browser): 7/7 through Vite 5174.
+- **Clip menus:** the New timeline's clip menu had OpenChatCut's "Add to AI composer", which sent its reference to a chat we do not use. It is
+  now "Ask the assistant about this" (and "…about these (n)" for a selection): Review.tsx turns the reference into ours, a scene clip into the
+  scene (as Ctrl+L), an element clip into the element, any other clip into its stretch of time with its name.
+- New suite e2e/occ_ask_range.mjs (reads only; the Director's answer is stopped in the browser): 9/9 through Vite 5174.

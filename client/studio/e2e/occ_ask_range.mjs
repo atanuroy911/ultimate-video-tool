@@ -1,4 +1,5 @@
 // W13.3 on the New timeline: Shift-drag on its ruler points the assistant at a stretch of time, as on the Classic one; a plain drag still seeks.
+// A clip's menu "Ask the assistant about this" points it at the scene (or element, or the clip's stretch).
 // Reads only (the Director's answer is stopped in the browser).
 //   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix node e2e/occ_ask_range.mjs
 import { chromium } from "playwright-core";
@@ -49,6 +50,22 @@ await page.mouse.move(ruler.x + 640, y, { steps: 6 });
 await page.mouse.up();
 await page.waitForTimeout(300);
 check("a plain drag on the ruler still moves the playhead", (await playhead()) !== before, `${before} -> ${await playhead()}`);
+// A scene clip's menu: "Ask the assistant about this".
+const sceneClip = page.locator('[data-item-id^="scene:"], [data-id^="scene:"]').first();
+const hasClip = await sceneClip.count();
+if (!hasClip) check("a scene clip is on the New timeline", false);
+else {
+  const sid = (await sceneClip.getAttribute("data-item-id") ?? await sceneClip.getAttribute("data-id")).slice(6);
+  await sceneClip.click({ button: "right" });
+  await page.getByText("Ask the assistant about this", { exact: true }).click();
+  await page.waitForTimeout(700);
+  const pills = await page.locator(".occ-chat .agent-pill, .agent-pills-draft .agent-pill").allTextContents();
+  check("a scene clip's menu points the Director at that scene", pills.some((p) => /Scene \d/.test(p)), pills.join(" | "));
+  await page.getByLabel("Message to the director").fill("calmer [2]");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(800);
+  check("and the Director gets the scene", (posted?.refs ?? []).some((r) => r.kind === "scene" && r.scene === sid), JSON.stringify(posted?.refs));
+}
 check("no page errors", errors.length === 0, errors.join(" | "));
 await browser.close();
 console.log(`${pass} passed, ${fail} failed`);

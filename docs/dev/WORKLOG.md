@@ -772,6 +772,7 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 ## 2026-12-03 (server crash restart tested in code; shot-editor suite green)
 - The scheduled note (O1–O8, W15.3, W15.6) is older than the owner's decisions and their own merge and release of 0.6.0; the open issues are worked through instead.
 - **Crash restart:** what the server app does when the server process ends is now `afterExit` in server/desktop/server-control.js, used by main.js and tested: the server's own restart (exit 75), up to 3 restarts after crashes in 10 minutes, then a stop that says "stopped 3 times in 10 minutes", a normal stop, and nothing while the app itself stops it. Killing the live installed server to watch it restart was refused by the permission check (it is the owner's running server); left for when the owner allows it.
+- **Smoother sweeps:** spotlight-sweep-moves and glow-flyline-moves slid their highlight by tweening `left`, which snaps to whole pixels when frames are captured one by one (HyperFrames' linter flagged it). They move with xPercent now; checked in Chrome against the old runtime at 0, 0.3, 0.5, 0.6 and 1.2 s: the same place, to 0.1 px.
 - **shot-editor.mjs** passes 27/27 on its own copy of c2-mix; the old s3 failures are gone (issue closed).
 
 ## 2026-12-03 (lettering check, call-log time, test copies, project delete)

@@ -92,6 +92,12 @@ def tool(fn):
         # Validate before even logging a failed call: an invalid id must not
         # create ai_talk.jsonl in an existing directory outside the project store.
         folder, began = _proj(str(project)).dir, time.time()
+        try:                                                   # the plan before this assistant's session, for "Undo" in the editor (vt/agent_undo.py)
+            from .. import agent_undo
+
+            agent_undo.note_before(_proj(str(project)), os.environ.get("VT_MCP_CLIENT", "assistant").strip().lower() or "assistant", fn.__name__)
+        except Exception:                                      # noqa: BLE001  a help, never a reason for a tool to fail
+            pass
         asked = {"tool": fn.__name__.removesuffix("_tool"), "arguments": arguments}
         try:
             out = fn(*a, **kw)

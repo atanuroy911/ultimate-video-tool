@@ -2410,6 +2410,36 @@ def edit_element(pid: str, sid: str, index: int, body: dict[str, Any]) -> dict:
     return {"plan": sf.model_dump(exclude_none=True)}
 
 
+@app.get("/api/projects/{pid}/agent-change")
+def agent_change(pid: str) -> dict:
+    """What an assistant changed in its last session, when the plan still differs from before it (vt/agent_undo.py); {} when nothing."""
+    from .. import agent_undo
+
+    return agent_undo.pending(proj(pid)) or {}
+
+
+@app.post("/api/projects/{pid}/agent-change/undo")
+def undo_agent_change(pid: str) -> dict:
+    """Put the video back as it was before the assistant's session; the plan now is kept as scenes.prev.json, so it can be had back."""
+    from .. import agent_undo
+
+    p = proj(pid)
+    before = agent_undo.plan_before(p)
+    if before is None or agent_undo.pending(p) is None:
+        raise HTTPException(409, "There is no assistant change to undo.")
+    save_and_compose(p, before)                                # keeps the plan now as scenes.prev.json and tells the editor
+    agent_undo.forget(p)
+    return {"ok": True}
+
+
+@app.post("/api/projects/{pid}/agent-change/keep")
+def keep_agent_change(pid: str) -> dict:
+    from .. import agent_undo
+
+    agent_undo.forget(proj(pid))
+    return {"ok": True}
+
+
 @app.put("/api/projects/{pid}/scenes")
 def put_scenes(pid: str, body: dict[str, Any]) -> dict:
     p = proj(pid)

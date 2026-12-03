@@ -890,3 +890,15 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - **The same for Claude Code and pasted answers:** the MCP tool submit_script (Claude Code, Codex) and the "paste an assistant's answer" route
   apply a script over the person's edits too; both now pass keep_hand_from=the current plan (option renamed from keep_timing_from). A fresh
   "Direct the video" stays a clean start. Test in test_script_repairs.py.
+
+## 2026-12-03 (W14.3: undo an assistant's change made while the editor was closed)
+- Every project tool call through the MCP server notes the plan as it was when that assistant's session began (vt/agent_undo.py,
+  agent_change.json; one note per project, kept while the same assistant's calls are less than 30 minutes apart). GET
+  /api/projects/{pid}/agent-change says what the session changed when the plan still differs; POST …/undo puts the plan back (the plan then is
+  kept in scenes.prev.json), …/keep forgets the note.
+- The editor, when it opens, shows "Claude changed scene 1 while the editor was closed · Last change at … · Undo Claude's change · Keep", only for
+  changes after it was last open in this browser (it notes the time on opening, every 15 s, on each change it sees live, and on leaving).
+- Tests: tests/test_agent_undo.py (session noted, undo to before the whole session, 409 when nothing, keep, a new session after a pause, a
+  read-only call offers nothing); e2e/away-change.mjs 8/8 (no notice, notice, Undo, Keep, not offered again, a change seen live not offered).
+  Route table updated.
+- Found: agent-toast.mjs's inspector Undo check is flaky (2 of 4 runs), an older race in how the editor records an agent step (ISSUES).

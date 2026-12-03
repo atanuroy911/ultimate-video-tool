@@ -13,6 +13,7 @@ import os
 
 os.environ.setdefault("VT_TRANSLATE", "0")   # tests never touch the network
 os.environ.setdefault("VT_LAYOUT_CHECK", "0")   # nor open a composition in a browser to read the layout guard (the tests that want it turn it on)
+os.environ.setdefault("VT_LETTERING_CHECK", "0")   # nor download the lettering finder for a drawn picture (tests/test_lettering.py turns it on)
 
 
 @pytest.fixture(autouse=True)

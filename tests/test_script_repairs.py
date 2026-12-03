@@ -259,3 +259,16 @@ def test_scenes_keep_their_own_ids_and_only_missing_or_repeated_ones_are_numbere
     s["scenes"][0]["id"], s["scenes"][1]["id"] = "", "hook"                # odd ids get the next free numbers
     fixed = repair_script(s, TR, BEATS, "stick", notes=[])
     assert [sc["id"] for sc in fixed["scenes"]] == ["s1", "s2", "s3", "s4"]
+
+
+def test_a_script_from_claude_code_keeps_what_the_person_placed_by_hand(ref):
+    """submit_script (Claude Code, Codex) keeps the person's hand settings on a scene and element the script keeps, as the Director chat does."""
+    from vt.mcp import server as M
+
+    assert M.submit_script(ref.id, _script_for(ref))["ok"]
+    sf = ref.scenes()
+    title = sf.scenes[0].elements[0].model_copy(update={"edited": True, "x": 0.2, "y": 0.8, "rotation": 12.0})
+    ref.save_scenes(sf.model_copy(update={"scenes": [sf.scenes[0].model_copy(update={"elements": [title] + list(sf.scenes[0].elements[1:])})] + list(sf.scenes[1:])}))
+    assert M.submit_script(ref.id, _script_for(ref, lambda s, w: s["scenes"][0].update(tone=3)))["ok"]
+    el = ref.scenes().scenes[0].elements[0]
+    assert (el.edited, el.x, el.y, el.rotation) == (True, 0.2, 0.8, 12.0) and ref.scenes().scenes[0].tone == 3

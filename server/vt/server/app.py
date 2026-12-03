@@ -931,7 +931,7 @@ def script_paste(pid: str, body: dict[str, Any]) -> dict:
         except ValueError:
             return {"ok": False, "errors": ["That is not valid JSON. Paste the assistant's whole answer."]}
     p = proj(pid)
-    res = service.apply_script(p, raw, planner="manual")
+    res = service.apply_script(p, raw, planner="manual", keep_hand_from=p.scenes())
     if res.get("ok"):
         changed(pid)
     return res

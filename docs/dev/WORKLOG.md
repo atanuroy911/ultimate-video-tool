@@ -887,3 +887,6 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
   for (s2 1 → 5); every `edited` mark and start stayed.
 - **A half-finished delete hid the project:** remove_folder removed project.json early; when a file stayed open the project vanished but its
   folder stayed, and a second delete said "not found". project.json now goes last (test). Two leftover folders removed.
+- **The same for Claude Code and pasted answers:** the MCP tool submit_script (Claude Code, Codex) and the "paste an assistant's answer" route
+  apply a script over the person's edits too; both now pass keep_hand_from=the current plan (option renamed from keep_timing_from). A fresh
+  "Direct the video" stays a clean start. Test in test_script_repairs.py.

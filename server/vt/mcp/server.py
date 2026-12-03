@@ -651,7 +651,8 @@ def submit_script(project: str, script: dict[str, Any]) -> dict:
 
     p = _proj(project)
     script = {k: v for k, v in script.items() if k != "edits_since_this_script"}     # get_current_script's note, not part of a script
-    res = service.apply_script(p, script, planner="assistant" if os.environ.get("VT_MCP_CLIENT") == "codex" else "claude", strict=True)
+    res = service.apply_script(p, script, planner="assistant" if os.environ.get("VT_MCP_CLIENT") == "codex" else "claude", strict=True,
+                               keep_hand_from=p.scenes())        # the person's hand settings on the scenes and elements the script keeps (script/keep.py)
     if res.get("ok"):                                          # the editor's verdict comes back with every accepted script
         res["director_notes"] = get_director_notes(project)
     return res

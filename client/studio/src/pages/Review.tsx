@@ -10,7 +10,7 @@ import { Button, MenuItem, MenuSep, Popover, Sheet, Splitter, Tooltip, useSize }
 import Workbench from "../workbench/Workbench";
 import { paneAction } from "../workbench/shortcuts";
 import { useCatalogue, useFetch, useIconPack } from "../hooks";
-import { onChangeDetail, toast, useChanged } from "../store";
+import { changer, onChangeDetail, toast, useChanged } from "../store";
 import AIPanel from "../review/AIPanel";
 import ChatAssistant from "../review/ChatAssistant";
 import CommandPalette, { SHORTCUTS, type Command } from "../review/CommandPalette";
@@ -234,13 +234,14 @@ function ReviewEditor() {
   const [playing, setPlaying] = useState(false);
   const [directorRunning, setDirectorRunning] = useState(false);
   const [directorChangedScenes, setDirectorChangedScenes] = useState<string[]>([]);
-  useEffect(() => onChangeDetail((d) => { if (d.project === id && d.by.startsWith("mcp:") && d.scenes.length) setDirectorChangedScenes(d.scenes); }), [id]);
+  useEffect(() => onChangeDetail((d) => { if (d.project === id && changer(d.by) && d.scenes.length) setDirectorChangedScenes(d.scenes); }), [id]);
   const [agentTouched, setAgentTouched] = useState<{ scene: string; who: string } | null>(null);     // W14.4: the agent changed what the person has open
   const selectedRef = useRef<string | null>(null);
   useEffect(() => { selectedRef.current = selected; setAgentTouched((a) => (a && a.scene !== selected ? null : a)); }, [selected]);
   useEffect(() => onChangeDetail((d) => {
     const s = selectedRef.current;
-    if (d.project === id && d.by.startsWith("mcp:") && s && d.scenes.includes(s)) setAgentTouched({ scene: s, who: d.by === "mcp:claude" ? "Claude" : d.by === "mcp:codex" ? "Codex" : "The assistant" });
+    const who = changer(d.by);
+    if (d.project === id && who && s && d.scenes.includes(s)) setAgentTouched({ scene: s, who });
   }), [id]);
   useEffect(() => {                                    // the Classic timeline and the scene list glow too (the new timeline does it itself)
     if (!directorChangedScenes.length) return;

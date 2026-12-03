@@ -50,7 +50,8 @@ def rebuild_scene(pid: str, sid: str):
         log[sid]={**record,"at":now_iso(),"instructions":config.instructions}
         write_json(project.dir/"scene_directors.json",log)
         return {"scene":sid,"director":record}
-    return jobs.submit("scene-direction",pid,"Rebuild this scene",work,when_busy="refuse").public()
+    from .app import as_director
+    return jobs.submit("scene-direction",pid,"Rebuild this scene",as_director(pid,work),when_busy="refuse").public()
 
 
 @router.post("/voice/undo")

@@ -527,3 +527,38 @@ def test_an_edit_in_the_editor_does_not_wait_for_a_shot_to_be_drawn_again(shot, 
     gate.set()
     assert told.wait(5), "the caller is told when the new render is ready"
     assert len(drawn) == 2 and shots.cached_render(shot) != first, "the new render is the current one"
+
+
+def test_change_event_says_the_person_or_the_director_saved(tmp_path, monkeypatch):
+    """W14: the watcher's event for a save made through this server says who made it: the person, or the director while its job runs."""
+    from vt import paths
+    from vt.server import app as A
+
+    class S:
+        def __init__(self, id, text): self.id, self.text = id, text
+        def model_dump(self, **k): return {"id": self.id, "text": self.text}
+
+    class F:
+        def __init__(self, scenes): self.scenes = scenes
+
+    class P:
+        id = "p-w14"
+        cur = F([S("s1", "a")])
+        def scenes(self): return self.cur
+
+    monkeypatch.setattr(paths, "PROJECTS", tmp_path)                       # no MCP marker here
+    monkeypatch.setattr(A, "_writers", {})
+    p, state = P(), {}
+    assert A.change_event(p, state)["by"] == ""                            # a save from outside (the CLI, a file copy)
+    A.changed(p.id)                                                        # the person, through the API
+    assert A.change_event(p, state)["by"] == "person"
+    seen = []
+    def work(cb):
+        A.changed(p.id)                                                    # the person's save while the director works does not take its mark
+        seen.append(A.change_event(p, state)["by"])
+        return "done"
+    assert A.as_director(p.id, work)(None) == "done" and seen == ["director"]
+    assert A.change_event(p, state)["by"] == "director"                    # just after the job, its last save is still the director's
+    monkeypatch.setattr(A, "WRITER_SECONDS", -1.0)
+    A.changed(p.id)
+    assert A.change_event(p, state)["by"] == ""                            # the mark lasts a few seconds only

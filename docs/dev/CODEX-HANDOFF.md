@@ -5,6 +5,8 @@
 >   installed apps update themselves from the releases (desktop/updates.js). Work on `workbench` only; never merge into `main` yourself.
 > - Browser suites that edit a sample work on their own copy (`ownCopy` in client/studio/e2e/common.mjs, deleted at the end; VT_SHARED=1 for the
 >   old way), so several can run at once. Drawn pictures are checked for made-up lettering (vt/lettering.py) and redrawn once.
+>   Change events say who saved (`mcp:<client>`, `person`, `director`: `note_writer` / `as_director` in vt/server/app.py); e2e/agent-toast.mjs
+>   makes its own change through e2e/mcp-change.py.
 > - One editor, ours (docs/plans/PLAN-ONE-EDITOR.MD, E1–E5 done 2026-12-02): HyperFrames' handles, Design panel and animation section
 >   (`@hyperframes/studio` parts) work inside our editor on every scene and on scenes made of HTML (shots); every edit lands in the plan or the shot's
 >   overrides. HyperFrames' separate Studio (a second window, the whole video baked into HTML, its gateway, the `studio_*` MCP tools) is removed.

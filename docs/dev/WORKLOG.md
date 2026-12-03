@@ -794,3 +794,18 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - **Pictures panel and model switches:** on a small card the engine unloads the clip model to load the picture model (or back), which takes minutes. The job now says so when the kind changes, and the panel shows the job's message under its progress bar (scene_gen.switching_note; test).
 - **Left for later:** the local planner's odd keywords ("-star", "version version") need its prompt taught and real runs; generated pictures with lettering need a text check; rendering long non-talk videos in pruned chunks (a 5.8 s stretch took 220 s from the full page, 25 s from a pruned one) is the next speed step and needs a long video to measure.
 
+
+## 2026-12-03 (W14: change events say the person or the director; agent-toast suite runs on its own)
+- **Who changed it:** the server's file watcher sends the event that names the changed scenes. It used to say who made the change only when an
+  assistant had just used an MCP tool. A save through this server now leaves a short mark per project (vt/server/app.py `note_writer`, 4 s), so
+  the watcher says `person` for the person's own saves. Jobs that are the director's (planning, auto-fix, the director chat, rebuilding a scene)
+  run inside `writing(pid, "director")` / `as_director`, so every save they make says `director`, even when it lands mid-job.
+- **In the editor:** `changer(by)` in store.ts names Claude, Codex, an assistant or the director (null for the person). The notice ("The
+  director changed scene s4"), the glow on the timeline and the "just changed this" note in the inspector now come for the director's changes
+  too. Ctrl+Z for the director keeps its own history (unchanged); the person's own saves show nothing.
+- **agent-toast.mjs works again:** since suites use their own copy, its external change command could not know the copy's id. The suite now makes
+  the change itself through the MCP tool (`e2e/mcp-change.py`, workbench Python, first scene of the copy; `$VT_COPY` names the copy for a custom
+  VT_CHANGE) and checks a person's save over the WebSocket. 10/10 through Vite 5174 → scratch server 8791.
+- Tests: test_shots.py change-event tests (person, director during and just after a job, the mark expiring); director chat, scene direction,
+  client-server flow, API suites green.
+- Not tried live: a director change in the open editor (needs a real director run; the code path is the same event with by=director).

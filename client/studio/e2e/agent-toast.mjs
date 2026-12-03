@@ -1,9 +1,15 @@
-// W14: a change made through an MCP tool shows "Claude changed scene ..." in the open Studio. Needs a scratch server; the change is made by the script below.
-//   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix VT_CHANGE="<command that edits a scene through an MCP tool>" node e2e/agent-toast.mjs
+// W14: a change made through an MCP tool shows "Claude changed scene ..." in the open Studio; the person's own save says "person" and shows no notice.
+// Needs a scratch server on this computer. The change is made by e2e/mcp-change.py with the workbench Python (VT_PYTHON), on the suite's copy of the
+// project; VT_CHANGE replaces it (the copy's id is in $VT_COPY).
+//   VT_URL=http://127.0.0.1:8791 VT_PROJECT=c2-mix VT_PROJECTS=E:/UltimateVideoTool/scratch/c2-projects node e2e/agent-toast.mjs
 import { chromium } from "playwright-core";
 import { execSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { base, chromePath, ownCopy } from "./common.mjs";
 const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
+process.env.VT_COPY = pid;
+const python = process.env.VT_PYTHON || "E:/UltimateVideoTool/venv-workbench/Scripts/python.exe";
+if (!process.env.VT_CHANGE) process.env.VT_CHANGE = `"${python}" "${fileURLToPath(new URL("./mcp-change.py", import.meta.url))}" ${pid}`;
 let pass = 0, fail = 0;
 const check = (n, ok, x = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${n}${x ? "  " + x : ""}`); };
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
@@ -47,7 +53,8 @@ const undone = await page.getByText("Undid Claude's change").waitFor({ timeout: 
 await page.waitForTimeout(1000);
 check("Ctrl+Z undoes the agent's change and says so", undone && t1 !== t0 && (await tone()) === t0, `${t0} -> ${t1} -> ${await tone()}`);
 // W14.4: the agent changes the scene the person has open: the inspector says so and offers Undo.
-await page.evaluate(() => window.dispatchEvent(new CustomEvent("vt-select-scene", { detail: "s1" })));
+const first = await page.evaluate(async (p) => { const r = await fetch(`/api/projects/${p}/scenes`); return (await r.json()).plan.scenes[0].id; }, pid);
+await page.evaluate((s) => window.dispatchEvent(new CustomEvent("vt-select-scene", { detail: s })), first);
 await page.waitForTimeout(800);
 const u0 = await tone();
 execSync(process.env.VT_CHANGE, { stdio: "inherit", shell: process.env.VT_SHELL || true });
@@ -56,6 +63,20 @@ const shown = await notice.waitFor({ timeout: 10000 }).then(() => true, () => fa
 check("the inspector says Claude just changed the open scene", shown && (await notice.textContent()).includes("Claude just changed this"));
 if (shown) { await notice.getByRole("button", { name: "Undo" }).click(); await page.waitForTimeout(1500); }
 check("its Undo takes the change back", (await tone()) === u0, `${u0} -> ${await tone()}`);
+// The person's own save: the change event says "person" (W14) and no notice names anyone.
+await page.waitForTimeout(5000);                                       // past the assistant's 4-second mark
+const event = page.evaluate((p) => new Promise((done) => {
+  const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  ws.onmessage = (m) => { const e = JSON.parse(m.data); if (e.type === "changed" && e.project === p && Array.isArray(e.scenes)) { ws.close(); done(e); } };
+  ws.onopen = async () => {
+    const r = await fetch(`/api/projects/${p}/scenes`); const plan = (await r.json()).plan;
+    plan.scenes[0].tone = (plan.scenes[0].tone + 1) % 6;
+    await fetch(`/api/projects/${p}/scenes`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(plan) });
+  };
+  setTimeout(() => done(null), 10000);
+}), pid);
+const ev = await event;
+check("the person's save is named as theirs", ev?.by === "person" && ev.scenes.includes(first), JSON.stringify(ev && { by: ev.by, scenes: ev.scenes }));
 check("no page errors", errors.length === 0, errors.join(" | "));
 await browser.close();
 console.log(`${pass} passed, ${fail} failed`);

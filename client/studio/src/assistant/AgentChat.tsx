@@ -2,6 +2,7 @@
 // sends what the person types and shows what comes back: the reply, the steps, and a permission card whenever the agent wants to do something that is not a Video Tool action.
 import { sceneDrop } from "./dragRef";
 import { addTo, useMention } from "./mention";
+import { AttachButton, useGrow } from "./attach";
 import { Plus, Square, Send } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pieces, type VtLink } from "./links";
@@ -81,6 +82,7 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
   const [refs, setRefs] = useState<AgentRef[]>([]);                  // what the person pointed at (Ctrl+L), sent as numbered references
   const box = useRef<HTMLTextAreaElement>(null);
   const mention = useMention(draft, setDraft, (r) => addTo(refs, setRefs, r as unknown as AgentRef));
+  useGrow(box, draft);
   useEffect(() => {
     const on = (e: Event) => {
       const r = (e as CustomEvent).detail as AgentRef;
@@ -211,6 +213,7 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
             onChange={(e) => { setDraft(e.target.value); mention.read(e.target); }} onBlur={() => mention.close()}
             onKeyDown={(e) => { if (mention.onKeyDown(e)) return; if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} />
         </div>
+        <AttachButton projectId={projectId} disabled={running} onAdded={(r) => { addTo(refs, setRefs, r as AgentRef); box.current?.focus(); }} />
         {running
           ? <button type="button" className="btn sm" onClick={() => bridge.stop(conv.current)} aria-label="Stop"><Square size={14} /> Stop</button>
           : <button type="submit" className="btn sm primary" disabled={!draft.trim()} aria-label="Send"><Send size={14} /> Send</button>}

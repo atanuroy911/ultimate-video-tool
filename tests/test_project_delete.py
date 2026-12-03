@@ -22,3 +22,33 @@ def test_gives_up_with_false_while_the_file_stays_open(tmp_path):
     with (folder / "a.png").open("wb"):
         gone = remove_folder(folder, tries=2, pause=0.05)
     assert gone is (sys.platform != "win32")
+
+
+def test_thumbnails_finishing_after_a_delete_leave_no_folder(projects_dir, tmp_path, monkeypatch):
+    """A thumbnail job still drawing when its project is deleted used to make the folder again (an empty project folder holding thumbs/)."""
+    import shutil
+
+    from vt import thumbs
+    from vt.project import Project
+
+    source = tmp_path / "talk.wav"
+    source.write_bytes(b"RIFF")
+    p = Project.create("gone", source, language="en", theme="paper")
+    comp = tmp_path / "comp"
+    comp.mkdir()
+    (comp / "index.html").write_text("<html></html>", encoding="utf-8")
+    (comp / "data.json").write_text('{"scenes": [{"id": "s1", "start": 0, "end": 2, "elements": []}]}', encoding="utf-8")
+    monkeypatch.setattr(thumbs, "compose_project", lambda project, aspect: comp / "index.html")
+
+    def drawing(folder, tmp, times):                        # the person deletes the project while the frames are drawn
+        tmp.mkdir(parents=True, exist_ok=True)
+        (tmp / "f0.png").write_bytes(b"png")
+        p.meta_path.unlink()
+        for x in list(p.dir.iterdir()):
+            if x.name != "thumbs":
+                shutil.rmtree(x) if x.is_dir() else x.unlink()
+        return [tmp / "f0.png"]
+
+    monkeypatch.setattr(thumbs, "snapshot", drawing)
+    assert thumbs.make_thumbnails(p, "9:16") == {"hash": "", "scenes": {}}
+    assert not p.dir.exists()

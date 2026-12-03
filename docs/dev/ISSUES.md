@@ -3,6 +3,8 @@
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-03 (the Director and the person's timeline edits)
+- **(fixed 2026-12-03) A deleted project's folder came back** holding only `thumbs/`: a thumbnail job still drawing when the project was deleted made
+  it again (two left by test copies). It now notices the project is gone and leaves nothing.
 - **(fixed 2026-12-03) A Director request undid the person's timeline edits.** The Director works from its last Video Script; scenes edited or
   removed on the timeline since were brought back as the script had them (seen with Claude on a copy of c2-mix: one tone asked for, all 7 scenes
   replaced, a removed scene back). Now the prompt shows the scenes changed since the script as they are on screen and says to keep them; the

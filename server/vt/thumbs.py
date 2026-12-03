@@ -31,6 +31,13 @@ def make_thumbnails(project: Project, aspect: str) -> dict:
         times.append(round(min(sc["end"] - 0.05, max(sc["start"] + 0.9, last + 0.9, sc["start"] + span * 0.5)), 3))
     tmp = out / "_tmp"
     files = snapshot(index.parent, tmp, times)
+    if not project.meta_path.exists():                 # the project was deleted while its frames were drawn: leave no folder behind
+        shutil.rmtree(project.dir / "thumbs", ignore_errors=True)
+        try:
+            project.dir.rmdir()                         # only when nothing else is in it
+        except OSError:
+            pass
+        return {"hash": "", "scenes": {}}
     out.mkdir(parents=True, exist_ok=True)
     mapping: dict[str, str] = {}
     for sc, f in zip(data["scenes"], files):

@@ -1,10 +1,11 @@
 // W13.3: drag a scene row into the Director's message box -> a scene pill; the media bin's "Ask the assistant about this" -> a media pill;
-// typing @ in the box and choosing a scene adds a pill and its number; all go to the Director with the message. Reads only (the Director's answer is stopped in the browser).
+// typing @ in the box and choosing a scene adds a pill and its number; all go to the Director with the message. The attach button adds a
+// picture to the media bin and points at it; the box grows to 8 lines. Works on its own copy (the attached picture); the Director's answer is stopped.
 //   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix node e2e/ask-drag.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "c2-mix";
+const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
@@ -59,6 +60,24 @@ check("the menu closes", !(await menu.isVisible().catch(() => false)));
 await page.keyboard.type(" @zzzzqq");
 check("no menu when nothing matches", !(await menu.isVisible().catch(() => false)));
 await page.keyboard.press("Escape");
+// the box grows with the text, to 8 lines, then scrolls
+await box.fill("");
+const h0 = (await box.boundingBox()).height;
+const lines = (n) => Array.from({ length: n }, (_, i) => `line ${i + 1}`).join(String.fromCharCode(10));
+await box.fill(lines(4));
+const h4 = (await box.boundingBox()).height;
+await box.fill(lines(20));
+const h20 = (await box.boundingBox()).height;
+check("the box grows with the text and stops at 8 lines", h4 > h0 && h20 > h4 && h20 < h0 * 4 && await box.evaluate((e) => e.scrollHeight > e.clientHeight), `${h0} -> ${h4} -> ${h20}`);
+await box.fill("");
+// the attach button: a picture goes into the media bin and the message points at it
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAHUlEQVR4nGP8z4AXMOGXZhhVMKpgVMGoAoyoAgB2rgEfp0Q8YQAAAABJRU5ErkJggg==", "base64");
+const before = (await (await fetch(`${base}/api/projects/${pid}/media`)).json()).length;
+await page.locator(".occ-chat-compose input[type=file]").setInputFiles({ name: "harbour.png", mimeType: "image/png", buffer: png });
+await page.waitForFunction(() => [...document.querySelectorAll(".agent-pills-draft .agent-pill")].some((p) => /harbour/.test(p.textContent || "")), null, { timeout: 15000 }).catch(() => {});
+const after = await (await fetch(`${base}/api/projects/${pid}/media`)).json();
+check("an attached picture lands in the media bin", after.length === before + 1, `${before} -> ${after.length}`);
+check("and the message points at it", (await pills()).some((p) => /harbour/.test(p)), (await pills()).join(" | "));
 check("no page errors", errors.length === 0, errors.join(" | "));
 await browser.close();
 console.log(`${pass} passed, ${fail} failed`);

@@ -7,6 +7,7 @@ import '../../assistant/assistant.css';
 import { get, post } from '../../api';
 import { sceneDrop } from '../../assistant/dragRef';
 import { addTo, useMention } from '../../assistant/mention';
+import { AttachButton, useGrow } from '../../assistant/attach';
 import '../occ.css';
 import { ChatMessage } from '../src/components/chat/ChatMessage';
 import { ChatRunStatus } from '../src/components/chat/ChatRunStatus.tsx';
@@ -47,6 +48,7 @@ export default function DirectorChat({ projectId, onStarted, onChanged, onRunnin
   const [refs, setRefs] = useState<{ kind: string; label?: string }[]>([]);      // W13: what the person pointed at with Ctrl+L
   const box = useRef<HTMLTextAreaElement>(null);
   const mention = useMention(draft, setDraft, (r) => addTo(refs, setRefs, r as { kind: string; label?: string }));
+  useGrow(box, draft);
   useEffect(() => {
     const on = (e: Event) => { const r = (e as CustomEvent).detail; if (r?.kind) setRefs((all) => (all.some((x) => JSON.stringify(x) === JSON.stringify(r)) ? all : [...all, r].slice(-8))); };
     window.addEventListener('vt-ask-director', on);
@@ -187,7 +189,10 @@ export default function DirectorChat({ projectId, onStarted, onChanged, onRunnin
             placeholder={running ? 'The director is working…' : 'Tell the director what to change · @ points at a scene or picture'} disabled={running}
             onKeyDown={(e) => { if (mention.onKeyDown(e)) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} />
         </div>
-        <button type="submit" className="btn primary" disabled={running || !draft.trim()}>{running ? 'Working…' : 'Send'}</button>
+        <div className="occ-chat-compose-row">
+          <AttachButton projectId={projectId} disabled={running} onAdded={(r) => { addTo(refs, setRefs, r); box.current?.focus(); }} />
+          <button type="submit" className="btn primary" disabled={running || !draft.trim()}>{running ? 'Working…' : 'Send'}</button>
+        </div>
       </form>
     </section>
   );

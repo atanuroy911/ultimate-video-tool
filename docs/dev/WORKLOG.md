@@ -865,3 +865,9 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - Checked: unit tests tests/mention.test.mjs (3, in test:workbench), e2e/ask-drag.mjs 11/11, assistant-agent 31/31, screenshots of the menu in
   dark and light; raw colours unchanged (233), docs facts regenerated.
 - Not done from W10.3: the box growing to 8 lines, the attach button, elements and captions in the menu.
+- **The box grows and takes attachments:** both message boxes grow with the text to 8 lines, then scroll (assistant/attach.tsx useGrow); the
+  attach button uploads pictures or clips to the media bin (the bin's own upload route) and adds a media pill for each. e2e/ask-drag.mjs now
+  works on its own copy: 14/14; assistant-agent 31/31.
+- **A deleted project's folder came back** with only `thumbs/` in it: a thumbnail job still drawing when the copy was deleted made it again.
+  thumbs.make_thumbnails now checks the project is still there after drawing and leaves nothing (test in test_project_delete.py); the two empty
+  leftovers in the scratch projects removed.

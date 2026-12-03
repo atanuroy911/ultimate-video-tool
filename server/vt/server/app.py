@@ -1773,6 +1773,9 @@ def delete_project(pid: str) -> dict:
     p = proj(pid)
     if jobs.active_for(pid):
         raise HTTPException(409, "a job is running for this project")
+    for j in jobs.snapshot():                                   # its background chores (thumbnails) stop too, and a queued one never starts
+        if j.project == pid and j.status in ("queued", "running"):
+            jobs.cancel(j.id)
     if not remove_folder(p.dir):
         raise HTTPException(409, "Some of this project's files are still open (a picture being shown or drawn). Try again in a moment.")
     return {"ok": True}

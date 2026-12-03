@@ -67,3 +67,28 @@ def test_a_delete_that_cannot_finish_leaves_the_project_listed_so_it_can_be_dele
     if sys.platform == "win32":
         assert gone is False and (folder / "project.json").exists() and not (folder / "scenes.json").exists()
     assert remove_folder(folder, tries=2, pause=0.05) and not folder.exists()
+
+
+def test_deleting_a_project_cancels_its_queued_chores(ref):
+    """A thumbnail job queued for a project used to start after the project was deleted (and, while one ran, the delete could be refused)."""
+    import threading
+
+    from fastapi.testclient import TestClient
+
+    from vt.server.app import app, jobs
+
+    hold = threading.Event()
+    blocker = jobs.submit("thumbs", "someone-else", "busy", lambda progress: hold.wait(10))     # keeps the worker busy so the next one stays queued
+    ran = []
+    chore = jobs.submit("thumbs", ref.id, "thumbnails", lambda progress: ran.append(1))
+    try:
+        assert TestClient(app).delete(f"/api/projects/{ref.id}").json() == {"ok": True}
+        assert chore.status == "cancelled"
+    finally:
+        hold.set()
+    for _ in range(100):
+        if blocker.status not in ("queued", "running"):
+            break
+        threading.Event().wait(0.05)
+    threading.Event().wait(0.2)
+    assert ran == []

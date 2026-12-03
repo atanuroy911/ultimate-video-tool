@@ -908,3 +908,12 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
   reload already under way and records the plan the server sent (useFetch.refetch returns its data); Undo waits for such a step and one redraw;
   store.deliver runs the detail handlers before the reload this change starts. agent-toast 10/10 in 6 runs out of 6; undo-while-saving 3/3,
   editor 20/20, occ_timeline_save 6/6, away-change 8/8, ask-drag 16/16, unit tests 90.
+
+## 2026-12-04 (deleting a project stops its chores)
+- **Deleting a project now cancels its background chores** (thumbnails): a queued one never starts on the deleted project, a running one is told
+  to stop (and, finishing anyway, leaves no folder, as before). Test: tests/test_project_delete.py (fails without the change).
+- **Test copies:** ownCopy's cleanup child had 40 s for up to 20 deletes of up to 6 s each; it now has 180 s. ask-drag, away-change,
+  agent-toast and occ_ask_range run back to back (16, 8, 10, 9 passed) left no copy. Note: away-change and agent-toast need VT_PROJECTS set to
+  the scratch projects folder (their helper reads the project from disk).
+- Left: the items waiting on the owner (live crash-restart test, local planner's words, long non-talk renders); PLAN-WORKBENCH W3.7, W6.4,
+  W8.x, W11.3. Everything since 0.6.1 is on workbench only until the owner asks for a merge.

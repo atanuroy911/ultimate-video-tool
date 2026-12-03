@@ -871,3 +871,5 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - **A deleted project's folder came back** with only `thumbs/` in it: a thumbnail job still drawing when the copy was deleted made it again.
   thumbs.make_thumbnails now checks the project is still there after drawing and leaves nothing (test in test_project_delete.py); the two empty
   leftovers in the scratch projects removed.
+- **@ finds what is on screen:** each scene's elements are in the menu ("On screen", their text or kind, hint "Scene n"), so "@bar" points
+  at the bar chart in scene 5. e2e/ask-drag.mjs 16/16. W10.3 ticked (captions left out: they are the spoken words, quoted in the message).

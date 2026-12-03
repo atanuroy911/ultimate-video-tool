@@ -199,7 +199,7 @@ function ReviewEditor() {
   const [extracting,setExtracting]=useState(false);
   const [selLayer, setSelLayer] = useState<string | null>(null);
   const mediaList = useFetch<MediaItem[]>(`/api/projects/${id}/media`);
-  useEffect(() => {                                                      // W10.3: what @ offers in the message boxes: the scenes, then the media
+  useEffect(() => {                                                      // W10.3: what @ offers in the message boxes: the scenes, the media, then each scene's elements
     const c = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
     const scenes = (r.plan?.scenes ?? []).flatMap((s) => {
       const ref = askRef.current(s.id);
@@ -208,7 +208,16 @@ function ReviewEditor() {
     });
     const media = (mediaList.data ?? []).map((m) => ({ key: `media:${m.id}`, group: m.kind === "image" ? "Picture" : "Clip", label: (m.caption || m.id).slice(0, 80),
       ref: { kind: "media", media: m.id, label: (m.caption || m.id).slice(0, 120) } }));
-    setMentionItems([...scenes, ...media]);
+    const elements = (r.plan?.scenes ?? []).flatMap((s, n) => {           // then what is on screen in each scene, found by its words or its scene
+      const t = r.timing.scenes.find((x) => x.id === s.id);
+      return (s.elements ?? []).map((el, index) => {
+        const e = el as { type?: string; text?: string };
+        const name = String(e.text || ELEMENT_NAME[e.type ?? ""] || (e.type ?? "element").replace(/_/g, " ").replace(/^./, (ch) => ch.toUpperCase())).slice(0, 80);
+        return { key: `el:${s.id}:${index}`, group: "On screen", label: name, hint: `Scene ${n + 1}`,
+          ref: { kind: "element", scene: s.id, index, ...(t ? { from: +t.start.toFixed(2), to: +t.end.toFixed(2) } : {}), label: `${name} in scene ${n + 1}`.slice(0, 120) } };
+      });
+    });
+    setMentionItems([...scenes, ...media, ...elements]);
     return () => setMentionItems([]);
   }, [r.plan, r.timing.scenes, mediaList.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const soundList = useFetch<MediaItem[]>(`/api/projects/${id}/sounds`);

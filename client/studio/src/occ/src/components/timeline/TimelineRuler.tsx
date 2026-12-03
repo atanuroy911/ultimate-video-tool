@@ -2,7 +2,7 @@
 // Time ruler (moved verbatim from Timeline.tsx): click/hold drag seek; point in selection mode = time point,
 // Drag = time period (startPick). The scale density changes with scaling to "good-looking" main scales; the I/O input and output flags are stacked on top.
 // Mark the pin with the project level (click the pin to open the comment editor). The timecode span is written directly by the playhead painter to frames other than the initial value.
-import { type RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 import { theme } from '../../theme';
 import { MARKER_HEX, type Marker, type TimelineState } from '../../editor/types';
 import type { TimelinePickDrag } from '../../agent/selection-refs';
@@ -31,14 +31,18 @@ interface TimelineRulerProps {
   markers: Marker[];
   onEditMarker: (id: string) => void;
   pinnedMarkerId: string | null;
+  /** Video Tool (W13.3): Shift-drag on the ruler marks a stretch of time (frames) for the assistant. */
+  askRange?: (fromFrame: number, toFrame: number) => void;
+  frameFromClientX?: (clientX: number) => number;
 }
 
 export function TimelineRuler({
   state, empty, px, majorFrames, minorFrames, minorTicksPerMajor, rulerEndFrame, visibleWindow,
   pickMode, startPick, seekTo, rulerTimecodeRef, playheadFrame, zoneIn, zoneOut,
-  markers, onEditMarker, pinnedMarkerId,
+  markers, onEditMarker, pinnedMarkerId, askRange, frameFromClientX,
 }: TimelineRulerProps) {
   const t = useT();
+  const [asking, setAsking] = useState<{ a: number; b: number } | null>(null);
   const tickWindow = rulerTickWindow(visibleWindow, rulerEndFrame, majorFrames, minorTicksPerMajor);
   const visibleMarkers = markers.filter((marker) => marker.scope === 'project' && (
     marker.id === pinnedMarkerId
@@ -55,15 +59,36 @@ export function TimelineRuler({
         if (pickMode) { startPick(e, 'ruler'); return; }
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId); // Press and drag = continuous seek; raise your hand to release automatically
+        if (e.shiftKey && askRange && frameFromClientX) {
+          const a = frameFromClientX(e.clientX);
+          setAsking({ a, b: a });
+          return;
+        }
         e.currentTarget.style.cursor = 'grabbing';
         seekTo(e.clientX);
       }}
-      onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) seekTo(e.clientX); }}
-      onPointerUp={(e) => { e.currentTarget.style.cursor = ''; }}
+      onPointerMove={(e) => {
+        if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+        if (asking && frameFromClientX) { setAsking({ a: asking.a, b: frameFromClientX(e.clientX) }); return; }
+        seekTo(e.clientX);
+      }}
+      onPointerUp={(e) => {
+        e.currentTarget.style.cursor = '';
+        if (!asking) return;
+        const b = frameFromClientX ? frameFromClientX(e.clientX) : asking.b;
+        setAsking(null);
+        if (Math.abs(b - asking.a) >= 0.2 * state.fps) askRange?.(Math.min(asking.a, b), Math.max(asking.a, b));
+      }}
+      onPointerCancel={() => setAsking(null)}
+      title={askRange ? t('Shift-drag to ask the assistant about a stretch of time') : undefined}
       style={{ display: 'flex', height: RULER_H, borderBottom: `0.5px solid ${theme.border}`, fontSize: 10, color: theme.textDim, cursor: pickMode ? 'crosshair' : 'pointer', userSelect: 'none' }}
     >
       <div className="cc-ruler-head" style={{ width: HEADER_W }}><span ref={rulerTimecodeRef}>{fmtClock(playheadFrame, state.fps)}</span></div>
       <div style={{ position: 'relative', flex: 1, overflow: 'hidden' }}>
+        {asking && (
+          <div className="vt-ask-range" style={{ position: 'absolute', top: 0, bottom: 0, left: Math.min(asking.a, asking.b) * px,
+            width: Math.max(1, Math.abs(asking.b - asking.a) * px), background: theme.accent, opacity: 0.3, pointerEvents: 'none' }} />
+        )}
         {empty
           ? Array.from({ length: 5 }).map((_, i) => (
               <span key={i} style={{ position: 'absolute', left: `${i * 25}%`, top: 6, transform: i === 4 ? 'translateX(-100%)' : undefined }}>{fmtRuler(i * state.fps * 10, state.fps)}</span>

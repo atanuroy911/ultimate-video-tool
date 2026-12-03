@@ -809,3 +809,10 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - Tests: test_shots.py change-event tests (person, director during and just after a job, the mark expiring); director chat, scene direction,
   client-server flow, API suites green.
 - Not tried live: a director change in the open editor (needs a real director run; the code path is the same event with by=director).
+
+## 2026-12-03 (W13.3: Shift-drag on the New timeline's ruler)
+- The New timeline (the default) had no way to point the assistant at a stretch of time; only the Classic ruler did. Its ruler
+  (occ/src/components/timeline/TimelineRuler.tsx) now takes Shift-drag: a band shows the stretch while dragging, and on release (0.2 s or more)
+  the same `vt-ask-range` event goes out, so the Director or Claude Code gets a range reference ("0:01.5–0:06.7"). A plain drag still seeks; the
+  Shift-drag does not move the playhead.
+- New suite e2e/occ_ask_range.mjs (reads only; the Director's answer is stopped in the browser): 7/7 through Vite 5174.

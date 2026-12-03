@@ -4,9 +4,9 @@
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "c2-mix", sid = process.env.VT_SCENE || "s4";
+const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix"), sid = process.env.VT_SCENE || "s4";
 const projects = process.env.VT_PROJECTS || "E:/UltimateVideoTool/scratch/c2-projects";
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };

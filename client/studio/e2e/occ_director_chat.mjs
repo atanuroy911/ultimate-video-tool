@@ -1,16 +1,16 @@
 // The director chat beside the timeline (docs/plans/PLAN-OPENCHATCUT.MD phase 4), for real: a note goes to the director (the AI chosen in
 // Settings), its steps show while it works, its reply says what changed, and the timeline is rebuilt from the changed project.
-// MUTATING and uses the AI (a minute or two): a scratch server and a copy.   VT_PROJECT=<copy> node e2e/occ_director_chat.mjs
+// MUTATING and uses the AI (a minute or two): a scratch server (it works on its own copy).   VT_PROJECT=<project> node e2e/occ_director_chat.mjs
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
-import { chromePath } from "./common.mjs";
+import { chromePath, ownCopy } from "./common.mjs";
 
 const base = process.env.VT_URL || "http://localhost:5291";
-const pid = process.env.VT_PROJECT;
+const pid = process.env.VT_PROJECT ? await ownCopy(process.env.VT_PROJECT, base) : null;   // its own copy of the project named
 const note = process.env.VT_NOTE || "In the first scene, show a big title that says: Tiny habits, big change.";
-if (!pid) { console.log("set VT_PROJECT to a copy"); process.exit(2); }
+if (!pid) { console.log("set VT_PROJECT to a project (a copy is made)"); process.exit(2); }
 const out = path.join(path.dirname(fileURLToPath(import.meta.url)), "out", "occ-director");
 fs.mkdirSync(out, { recursive: true });
 let pass = 0, fail = 0;

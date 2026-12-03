@@ -21,7 +21,7 @@ function createUpdates({ app, log = () => {}, channel = "latest", notify = () =>
   u.allowPrerelease = false;
   u.autoDownload = true;
   u.autoInstallOnAppQuit = true;
-  u.logger = { info: (m) => log("update: " + m), warn: (m) => log("update: " + m), error: (m) => log("update error: " + m), debug: () => {} };
+  u.logger = { info: (m) => log("update: " + m), warn: (m) => log("update: " + m), error: (m) => log("update error: " + String(m).split("\n")[0].slice(0, 300)), debug: () => {} };   // one line: the stack says nothing to a person
   u.on("checking-for-update", () => set({ status: "checking", message: "" }));
   u.on("update-available", (info) => set({ status: "downloading", next: info.version, percent: 0 }));
   u.on("update-not-available", () => set({ status: "current", next: null, checkedAt: new Date().toISOString() }));

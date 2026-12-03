@@ -1,9 +1,9 @@
 // Timeline smoothness and layout: a shared scene boundary follows the pointer and keeps its exact saved time.
 // Mutating (moves a scene boundary, then undoes it): run against a scratch server.  VT_PROJECT=<id> node e2e/timeline2.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "reference";
+const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const page = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
 await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)

@@ -2,9 +2,9 @@
 // drag it, change its text and a knob, undo, and check that only overrides.json changed (never the shot's code). Needs a project whose scene has a shot.
 //   VT_URL=http://localhost:5174 VT_PROJECT=<project> VT_SCENE=<scene with a shot> VT_SHOT=<shot id> VT_ELEMENT=<data-vt-id> node e2e/shot-editor.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "c2-mix", scene = process.env.VT_SCENE || "s3", shot = process.env.VT_SHOT || "steps", target = process.env.VT_ELEMENT || "head";
+const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix"), scene = process.env.VT_SCENE || "s3", shot = process.env.VT_SHOT || "steps", target = process.env.VT_ELEMENT || "head";
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };
 const shotApi = `${base}/api/projects/${pid}/shots/${shot}`;

@@ -766,5 +766,72 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - **Updates (both desktop apps, `updates.js`, one file kept equal in client/desktop and server/desktop):** electron-updater against the GitHub releases (the repository is public, no token). The app reads `latest.yml`, the server its own `server.yml` (the release workflow and scripts/build_server_windows.sh rename the server's file), so neither takes the other's installer. Checked 30 s after start and every 6 hours; a newer version downloads in the background, only the changed blocks when the release carries the previous installer's `.blockmap` (the workflow now uploads the `.yml` and `.blockmap` files); it installs on "Restart to update" or the next quit. Never older (a channel would otherwise allow it). A release without an update file (v0.6.0 from the workflow) counts as up to date. Off when run from source or with VT_NO_UPDATES=1. The feed is set in code: the Windows installers are packed from a prepared folder, which writes no app-update.yml.
 - **Where it shows:** the app: a notice at the bottom left while a version downloads and when it is ready (Restart to update, Later), and Help → Check for Updates…; the server window: an Updates row (Check now / Restart to update). README: an Updates paragraph.
 - Tests: desktop test-updates.js (states, quiet errors, install only when ready, the server channel without downgrades, the feed, the two copies equal); desktop and packaging tests; tests/test_product_split.py lists the new dependency.
-- Built both installers on this PC (E:/UltimateVideoTool/builds/0.6.0) and installed them over the 0.6.0 ones (see below).
+- **The first release run failed** at CI's raw-colour check (240 against a baseline of 233: fallbacks in the scene pictures panel, the Design panel's empty text, the update notice); fixed with tokens, the docs facts table regenerated, the update test added to CI; merged as pull request #4, and the release ran again.
+- **Built both installers on this PC from the merged code** (E:/UltimateVideoTool/builds/0.6.0: installers, latest.yml / server.yml, blockmaps) and **installed them** silently over the installed 0.6.0 (E:/UVT-Client, E:/UVT-Server; data kept). Both start; the server answers on 8790 after 35 s. Their first update check reached GitHub and asked for their own file (the app latest.yml, the server server.yml); the newest published release was still v0.5.0, without update files, so both count as up to date. They update by themselves from the next release that carries the files. The library's error lines in the app log are now one line, not a stack.
 
+## 2026-12-03 (server crash restart tested in code; shot-editor suite green)
+- The scheduled note (O1–O8, W15.3, W15.6) is older than the owner's decisions and their own merge and release of 0.6.0; the open issues are worked through instead.
+- **Crash restart:** what the server app does when the server process ends is now `afterExit` in server/desktop/server-control.js, used by main.js and tested: the server's own restart (exit 75), up to 3 restarts after crashes in 10 minutes, then a stop that says "stopped 3 times in 10 minutes", a normal stop, and nothing while the app itself stops it. Killing the live installed server to watch it restart was refused by the permission check (it is the owner's running server); left for when the owner allows it.
+- **Smoother sweeps:** spotlight-sweep-moves and glow-flyline-moves slid their highlight by tweening `left`, which snaps to whole pixels when frames are captured one by one (HyperFrames' linter flagged it). They move with xPercent now; checked in Chrome against the old runtime at 0, 0.3, 0.5, 0.6 and 1.2 s: the same place, to 0.1 px.
+- **timeline3 "lag":** not a lag. Per step the voice clip's end was exactly at the pointer until the clip reached its shortest length; the test dragged past it. The drag is now limited to the clip (13/13).
+- **More suites on their own copy:** timeline3, contrast, edge, layers_media, retention, script, sounds, transform, and the two OCC suites (which needed a hand-made copy before). occ_timeline_save 6/6 and edge 9/9 on copies, none left behind.
+- **shot-editor.mjs** passes 27/27 on its own copy of c2-mix; the old s3 failures are gone (issue closed).
+
+## 2026-12-03 (lettering check, call-log time, test copies, project delete)
+- **Updates check verified:** with the channel `server`, electron-updater asks for `server.yml` on Windows and `server-linux.yml` on Linux (Provider.getCustomChannelName adds the platform), the names the release uploads.
+- **Call log time:** `cost.seconds` was measured from the call's start, so a 0.5 s check waiting behind a planning session logged 318 s. Now it is the module's own run; the time spent making missing inputs or waiting for the card or AI lock is `cost.waited`, and the log row says "waited … first" (executor.py; test with a held lock).
+- **Browser tests on their own copies:** the 12 suites that edit a sample (`ownCopy` in e2e/common.mjs) copy it at the start and delete the copy at the end; VT_SHARED=1 for the old way. hf-canvas + undo-while-saving and hf-design + undo-while-saving passed run at the same time.
+- **Deleting a project stopped halfway on Windows** when a thumbnail was still open: the project file was gone (unlisted) but the folder stayed. `remove_folder` tries again for a few seconds and answers "still open, try again" instead (test holds a file open).
+- **layers.mjs 5 px:** the clip snapped to a scene edge (guide at 277.4, the clip's start at 277.4); the check accepts an edge on the guide shown. 20/20.
+- **Lettering in drawn pictures:** vt/lettering.py runs PaddleOCR's PP-OCRv4 text detector (Apache 2.0, 4.7 MB, models.py "text-finder", downloaded on first use, processor only, ~0.13 s). A line of lettering is a found area at least 4x wider than tall, so dots, stars and icons do not count. `generate_still` draws a picture with lettering its prompt did not ask for once more with another seed and keeps the cleaner one; the record has `lettering` and `redrawn`. On the C10 talk's 17 pictures it flagged exactly the 3 with words (map, labelled brains, "RRRUSTIER"); small chart numbers are missed. Off in tests (VT_LETTERING_CHECK=0) except tests/test_lettering.py. Not yet tried inside the installed server (it ships with the next build).
+- **Next:** the local planner's odd keywords need real runs; rendering long non-talk videos in pruned chunks needs a long video to measure.
+
+## 2026-12-03 (fast render: captions that change within a line)
+- The fast render's cut A-roll stretches showed each caption line whole. The full render reveals words one by one (reveal "words"), lights the spoken word (styles pop, word, keyword) and pops highlight pills. Now the caption pictures follow those changes: one picture per change within a line, taken 0.2 s after it, when its animation has played (vt/render/fast.py caption_moments); a line that never changes is still one picture.
+- Tests: the moments for each kind of caption; a real capture of a word-by-word line whose first picture shows less of it than its last. test_fast_render 7/7.
+- The scheduled note (O1–O8, W15.3, W15.6) is older than the owner's decisions and their own merge of main; the open issues are worked through instead.
+- **Sounds step timing:** the 16 minutes for 16 minutes of audio came from the processor-only test environment. On the installed server (CUDA torch, RTX 4050) the sound tagger does 5 minutes of audio in 14.6 s (about 0.8 min for 16 min), after a 28 s model load. Noted in ISSUES; speech recognition and planning to be re-timed there with a real recording when the owner asks.
+- **Pictures panel and model switches:** on a small card the engine unloads the clip model to load the picture model (or back), which takes minutes. The job now says so when the kind changes, and the panel shows the job's message under its progress bar (scene_gen.switching_note; test).
+- **Left for later:** the local planner's odd keywords ("-star", "version version") need its prompt taught and real runs; generated pictures with lettering need a text check; rendering long non-talk videos in pruned chunks (a 5.8 s stretch took 220 s from the full page, 25 s from a pruned one) is the next speed step and needs a long video to measure.
+
+
+## 2026-12-03 (W14: change events say the person or the director; agent-toast suite runs on its own)
+- **Who changed it:** the server's file watcher sends the event that names the changed scenes. It used to say who made the change only when an
+  assistant had just used an MCP tool. A save through this server now leaves a short mark per project (vt/server/app.py `note_writer`, 4 s), so
+  the watcher says `person` for the person's own saves. Jobs that are the director's (planning, auto-fix, the director chat, rebuilding a scene)
+  run inside `writing(pid, "director")` / `as_director`, so every save they make says `director`, even when it lands mid-job.
+- **In the editor:** `changer(by)` in store.ts names Claude, Codex, an assistant or the director (null for the person). The notice ("The
+  director changed scene s4"), the glow on the timeline and the "just changed this" note in the inspector now come for the director's changes
+  too. Ctrl+Z for the director keeps its own history (unchanged); the person's own saves show nothing.
+- **agent-toast.mjs works again:** since suites use their own copy, its external change command could not know the copy's id. The suite now makes
+  the change itself through the MCP tool (`e2e/mcp-change.py`, workbench Python, first scene of the copy; `$VT_COPY` names the copy for a custom
+  VT_CHANGE) and checks a person's save over the WebSocket. 10/10 through Vite 5174 → scratch server 8791.
+- Tests: test_shots.py change-event tests (person, director during and just after a job, the mark expiring); director chat, scene direction,
+  client-server flow, API suites green.
+- Not tried live: a director change in the open editor (needs a real director run; the code path is the same event with by=director).
+
+## 2026-12-03 (W13.3: Shift-drag on the New timeline's ruler)
+- The New timeline (the default) had no way to point the assistant at a stretch of time; only the Classic ruler did. Its ruler
+  (occ/src/components/timeline/TimelineRuler.tsx) now takes Shift-drag: a band shows the stretch while dragging, and on release (0.2 s or more)
+  the same `vt-ask-range` event goes out, so the Director or Claude Code gets a range reference ("0:01.5–0:06.7"). A plain drag still seeks; the
+  Shift-drag does not move the playhead.
+- **Clip menus:** the New timeline's clip menu had OpenChatCut's "Add to AI composer", which sent its reference to a chat we do not use. It is
+  now "Ask the assistant about this" (and "…about these (n)" for a selection): Review.tsx turns the reference into ours, a scene clip into the
+  scene (as Ctrl+L), an element clip into the element, any other clip into its stretch of time with its name.
+- New suite e2e/occ_ask_range.mjs (reads only; the Director's answer is stopped in the browser): 9/9 through Vite 5174.
+
+## 2026-12-03 (the Director sees the region's picture; it keeps the person's timeline edits)
+- **Region pictures for the Director:** shot_routes.region_picture (the frame-crop route's work, now a function) cuts the picture under each
+  region reference (at most 3) when the chosen AI can look at pictures (`supports_images`); app.region_pictures, chat.talk(images=) and the
+  prompt says what the pictures are. Tried live with Claude (Sonnet) on the scratch server: the progress line "Looking at the part of the picture
+  you pointed at", ai_talk.jsonl shows 1 picture on the call, the scene under the region got the tone change. About 10 s for the cut.
+- **That run showed a worse fault:** the Director rebuilt the whole video from its stale script (c2-mix's plan had been edited and a scene removed
+  since). Fixed by teaching it, not by code overriding it: chat.on_screen_since_script puts the scenes changed since the script (as they are on
+  screen; removed ones named) into the prompt with "these are the person's own changes, keep them; the screen wins, the scene ids too".
+  Two of our own faults found on the way: repair_script numbered every scene again (s2..s6 became s1..s5), now a valid unique id stays and only
+  missing or repeated ones get the next free number; and the chat's repair/check did not know the video's shots, so a scene lost its shot
+  ("steps"); repairer, revise and the checks take known_shots now. changed_plan_scenes ignores the exact start and `edited` marks a script cannot
+  carry. Four runs with Claude on fresh copies: last one changed only s2 (tone 1 → 4), shot kept, ids kept, reply counts 1 scene.
+- Tests: test_director_chat (region pictures, blind AI, edits since the script, a known shot), test_script_repairs (ids kept); script, story,
+  stick, director, shots and API suites green. The scratch server's AI was set to Claude for the runs and set back to auto.
+- New issue: `start` and `edited` are not in the script format (ISSUES).

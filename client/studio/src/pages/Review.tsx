@@ -10,7 +10,7 @@ import { Button, MenuItem, MenuSep, Popover, Sheet, Splitter, Tooltip, useSize }
 import Workbench from "../workbench/Workbench";
 import { paneAction } from "../workbench/shortcuts";
 import { useCatalogue, useFetch, useIconPack } from "../hooks";
-import { onChangeDetail, toast, useChanged } from "../store";
+import { changer, onChangeDetail, toast, useChanged } from "../store";
 import AIPanel from "../review/AIPanel";
 import ChatAssistant from "../review/ChatAssistant";
 import CommandPalette, { SHORTCUTS, type Command } from "../review/CommandPalette";
@@ -111,6 +111,28 @@ function ReviewEditor() {
     window.addEventListener("vt-ask-range", on);
     return () => window.removeEventListener("vt-ask-range", on);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {                                                      // the New timeline's "Add to AI chat" on a clip: the same pill as Ctrl+L
+    const on = (e: Event) => {
+      const ref = (e as CustomEvent<{ kind: string; name?: string; metadata?: { itemId?: string; fps?: number; timelineFrameStart?: number; timelineFrameEnd?: number } }>).detail;
+      const m = ref?.metadata;
+      if (!m) return;
+      const id = m.itemId ?? "";
+      const scene = /^scene:(.+)$/.exec(id), el = /^el:(.+):(\d+)$/.exec(id);
+      if (scene) { pointAssistant(askRef.current(scene[1])); return; }
+      const fps = m.fps || 30, from = (m.timelineFrameStart ?? 0) / fps, to = (m.timelineFrameEnd ?? m.timelineFrameStart ?? 0) / fps;
+      if (el) {
+        const sc = askRef.current(el[1]);
+        const n = (r.plan?.scenes ?? []).findIndex((s) => s.id === el[1]) + 1;
+        if (sc) pointAssistant({ kind: "element", scene: el[1], index: +el[2], from: +from.toFixed(2), to: +to.toFixed(2), label: `${ref.name || "element"} in scene ${n}`.slice(0, 120) });
+        return;
+      }
+      if (to - from < 0.05) return;
+      const c = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+      pointAssistant({ kind: "range", from: +from.toFixed(2), to: +to.toFixed(2), label: `${ref.name ? `${ref.name}, ` : ""}${c(from)}–${c(to)}`.slice(0, 120) });
+    };
+    window.addEventListener("cc:selection-ref", on);
+    return () => window.removeEventListener("cc:selection-ref", on);
+  }, [r.plan]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {                                                      // "Ask the assistant about this" from a scene's menu
     const on = (e: Event) => pointAssistant(askRef.current((e as CustomEvent<string>).detail));
     window.addEventListener("vt-ask-scene", on);
@@ -234,13 +256,14 @@ function ReviewEditor() {
   const [playing, setPlaying] = useState(false);
   const [directorRunning, setDirectorRunning] = useState(false);
   const [directorChangedScenes, setDirectorChangedScenes] = useState<string[]>([]);
-  useEffect(() => onChangeDetail((d) => { if (d.project === id && d.by.startsWith("mcp:") && d.scenes.length) setDirectorChangedScenes(d.scenes); }), [id]);
+  useEffect(() => onChangeDetail((d) => { if (d.project === id && changer(d.by) && d.scenes.length) setDirectorChangedScenes(d.scenes); }), [id]);
   const [agentTouched, setAgentTouched] = useState<{ scene: string; who: string } | null>(null);     // W14.4: the agent changed what the person has open
   const selectedRef = useRef<string | null>(null);
   useEffect(() => { selectedRef.current = selected; setAgentTouched((a) => (a && a.scene !== selected ? null : a)); }, [selected]);
   useEffect(() => onChangeDetail((d) => {
     const s = selectedRef.current;
-    if (d.project === id && d.by.startsWith("mcp:") && s && d.scenes.includes(s)) setAgentTouched({ scene: s, who: d.by === "mcp:claude" ? "Claude" : d.by === "mcp:codex" ? "Codex" : "The assistant" });
+    const who = changer(d.by);
+    if (d.project === id && who && s && d.scenes.includes(s)) setAgentTouched({ scene: s, who });
   }), [id]);
   useEffect(() => {                                    // the Classic timeline and the scene list glow too (the new timeline does it itself)
     if (!directorChangedScenes.length) return;

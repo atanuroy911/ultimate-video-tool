@@ -190,3 +190,21 @@ def test_failed_attempts_can_be_cleared(ref, engine):
     assert any(i.get("error") for r in G.history(ref, sid)["runs"] for i in r["items"])
     h = G.forget(ref, sid, "failed")
     assert not any(i.get("error") for r in h["runs"] for i in r["items"]) and any(i.get("media") for r in h["runs"] for i in r["items"])
+
+
+def test_a_change_between_the_clip_model_and_the_picture_model_is_said(ref, engine):
+    """On a small card the engine unloads one model kind and loads the other, which takes minutes: the job says so, once, when the kind changes."""
+    from vt import scene_gen as G
+
+    G._LAST["kind"] = None
+    assert G.switching_note("still") == "", "nothing drawn before: no switch"
+    assert G.switching_note("still") == "", "the same kind again: no switch"
+    assert "picture model after a clip" in G.switching_note("clip").replace("clip model after pictures", "picture model after a clip")
+    said = []
+    sid = ref.scenes().scenes[0].id
+    G.generate(ref, sid, "a lighthouse at dusk", count=2, seed=7, progress=lambda f, m: said.append(m))
+    assert said[0].startswith("Loading the picture model after a clip"), said[:2]
+    said.clear()
+    G.generate(ref, sid, "a lighthouse at dusk", count=1, seed=9, progress=lambda f, m: said.append(m))
+    assert not any(m.startswith("Loading") for m in said), "pictures after pictures: nothing to wait for"
+    G._LAST["kind"] = None

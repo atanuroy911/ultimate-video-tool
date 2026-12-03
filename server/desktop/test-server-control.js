@@ -10,3 +10,15 @@ const {localURL,inspect,request}=require('./server-control');
   assert.equal((await inspect(base)).running,false);
   console.log('Server manager: loopback boundary, readiness, graphics cards (none for an older server), explicit actions and offline handling pass.');
 })().catch(e=>{console.error(e);process.exit(1);});
+
+// after the server process ends (server-control.afterExit)
+{
+  const {afterExit}=require('./server-control');
+  const crashes=[],t=1_000_000;
+  assert.equal(afterExit(1,true,crashes,t),'none','the app stopping it is not a crash');
+  assert.equal(afterExit(75,false,crashes,t),'asked');
+  assert.equal(afterExit(0,false,crashes,t),'stopped');
+  assert.deepEqual([1,1,1,1].map((c,i)=>afterExit(c,false,crashes,t+i*1000)),['crash','crash','crash','failed'],'at most 3 restarts in 10 minutes');
+  assert.equal(afterExit(3221225477,false,crashes,t+601_000),'crash','a crash 10 minutes later is started again (a Windows access violation code too)');
+  console.log('Server restart after a crash: asked restarts, 3 crash restarts in 10 minutes then stop, a normal stop pass.');
+}

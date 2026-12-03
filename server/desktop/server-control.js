@@ -30,4 +30,14 @@ async function inspect(base){
     return {running:true,name:info.name,addresses:info.addresses||[],url:localURL(base),gpu,trust:info.trust_network===true};
   }catch(e){return {running:false,addresses:[],url:localURL(base),reason:e.message};}
 }
-module.exports={localURL,request,inspect};
+// What to do when the server process ends: 'none' while the app stops it, 'asked' for the server's own restart (exit code 75), 'crash' to start a
+// crashed server again (at most 3 times in 10 minutes, counted in `crashes`), 'failed' after that, 'stopped' for a normal end.
+function afterExit(code,stopping,crashes,now=Date.now()){
+  if(stopping)return 'none';
+  if(code===75)return 'asked';
+  if(!code)return 'stopped';
+  while(crashes.length&&now-crashes[0]>600000)crashes.shift();
+  if(crashes.length>=3)return 'failed';
+  crashes.push(now);return 'crash';
+}
+module.exports={localURL,request,inspect,afterExit};

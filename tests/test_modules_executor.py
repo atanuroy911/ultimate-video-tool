@@ -143,3 +143,49 @@ def test_resource_locks_are_ordered_across_callers():
         a = pool.submit(work, ("gpu0", "comfy"))
         b = pool.submit(work, ("comfy", "gpu0"))
         assert a.result(timeout=3) and b.result(timeout=3)
+
+
+def test_logged_seconds_are_the_module_own_not_the_wait_for_a_lock(tmp_path):
+    """A quick step queued behind a long one logs its own time, and the wait apart (an 11 s video's check once showed 318 s)."""
+    import time
+    from vt.modules.registry import Cost, Example, _REGISTRY, module
+    from vt.modules.resources import acquire
+
+    class Empty(BaseModel):
+        pass
+
+    class Out(BaseModel):
+        value: int = Field(description="The completed value.")
+
+    @module(id="test.quick", version=1, summary="Return at once.",
+            when_to_use="In the timing test.", when_not_to_use="In production.",
+            inputs=Empty, outputs=Out, requires=(), produces=(),
+            cost=Cost("fast", ("test-lock",), 0.1), effects="none", determinism="pure",
+            grounding=(), fallback=None, fallback_reason="Test implementation is deterministic.",
+            examples=(Example(inputs={}, outputs={"value": 1}),),
+            toolboxes=("full",), plain_name="Quick step", log_line=lambda i, o: "Quick step finished.")
+    def quick(ws, inputs):
+        return Out(value=1)
+
+    held, release = threading.Event(), threading.Event()
+
+    def hold():
+        with acquire(("test-lock",)):
+            held.set()
+            release.wait(5)
+
+    holder = threading.Thread(target=hold)
+    holder.start()
+    try:
+        assert held.wait(2)
+        threading.Timer(0.6, release.set).start()
+        result = Executor(tmp_path).call("test.quick", force=True)
+        assert result.ok
+        assert result.cost["seconds"] < 0.3
+        assert result.cost["waited"] >= 0.5
+        line = json.loads((tmp_path / "calls.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+        assert line["cost"] == result.cost
+    finally:
+        release.set()
+        holder.join(5)
+        _REGISTRY.pop("test.quick", None)

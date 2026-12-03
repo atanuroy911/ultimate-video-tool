@@ -70,6 +70,11 @@ MODELS: dict[str, Model] = {m.id: m for m in (
         File("isnet-general-use.onnx", 178_648_008, "https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx",
              "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a"),
     )),
+    Model("text-finder", "Lettering check for drawn pictures (PP-OCRv4 detector)", "text-finder", "Apache-2.0", (
+        File("ch_PP-OCRv4_det_infer.onnx", 4_745_517,
+             "https://huggingface.co/SWHL/RapidOCR/resolve/1cfba2e90fc938db55889873735088de210cc173/PP-OCRv4/ch_PP-OCRv4_det_infer.onnx",
+             "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9"),
+    )),
     Model("kokoro", "Offline voices (Kokoro)", "kokoro", "Apache-2.0", (
         File("kokoro-v1.0.int8.onnx", 92_361_271, _KOKORO + "kokoro-v1.0.int8.onnx",
              "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb"),

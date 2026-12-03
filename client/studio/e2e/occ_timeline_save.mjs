@@ -1,11 +1,11 @@
 // Edits made on the new (OpenChatCut) timeline are saved to the project, and undo brings them back (docs/plans/PLAN-OPENCHATCUT.MD phase 2).
-// MUTATING (each change is undone at the end): run against a scratch server, on a copy.  VT_PROJECT=<copy with scene elements> node e2e/occ_timeline_save.mjs
+// MUTATING (each change is undone at the end): run against a scratch server, VT_PROJECT=<project with scene elements> node e2e/occ_timeline_save.mjs
 import { chromium } from "playwright-core";
-import { chromePath } from "./common.mjs";
+import { chromePath, ownCopy } from "./common.mjs";
 
 const base = process.env.VT_URL || "http://localhost:5291";
-const pid = process.env.VT_PROJECT;
-if (!pid) { console.log("set VT_PROJECT to a copy"); process.exit(2); }
+const pid = process.env.VT_PROJECT ? await ownCopy(process.env.VT_PROJECT, base) : null;   // its own copy of the project named
+if (!pid) { console.log("set VT_PROJECT to a project (a copy is made)"); process.exit(2); }
 let pass = 0, fail = 0;
 const check = (name, ok, detail = "") => { if (ok) { pass++; console.log("  ok  ", name); } else { fail++; console.log(`  FAIL ${name}${detail ? " :: " + detail : ""}`); } };
 const api = async (p) => (await fetch(`${base}${p}`)).json();

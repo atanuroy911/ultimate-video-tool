@@ -246,7 +246,7 @@ export default {
   '无法对齐所选片段（缺少时间码且音频置信度过低）': 'Cannot align selected clips (no timecode and audio confidence too low)',
   '正在读取时间码、采集时钟或音频…': 'Reading timecode, capture clock, or audio…',
   '此类型没有可滑移的源区间': 'This type has no slip-able source range',
-  '添加到 AI 对话框（{n}）': 'Add to AI chat ({n})',
+  '添加到 AI 对话框（{n}）': 'Ask the assistant about these ({n})',
   '清空轨道': 'Clear track',
   '清空轨道会删除其中的片段、字幕和转场，确认继续吗？': 'Clearing the track deletes its clips, captions, and transitions. Continue?',
   '源素材已变化，旧的人声隔离结果已丢弃。请重试。': 'Source media changed; the previous voice isolation result was discarded. Retry.',

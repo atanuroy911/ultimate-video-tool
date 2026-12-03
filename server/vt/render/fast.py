@@ -351,9 +351,34 @@ def render_silent_fast(project, comp_dir: Path, data: dict, out: Path, *, fps: i
 GREEN = "#00ff00"
 
 
+def caption_moments(captions: list[dict], theme: dict) -> list[tuple[float, float, float]]:
+    """When the caption picture changes within each line, as the runtime draws it (vt.js buildCaptions): [(from, to, moment to picture)].
+    A line whose words appear one by one (reveal "words"), or whose spoken word lights up (styles pop, word, keyword), or that has highlight
+    pills, changes at each word (and a lit word settles back at its end): one picture per change, taken just after it, when the change has
+    played (0.2 s: the 0.12 to 0.2 s animations are done). Any other line is one picture, the whole line."""
+    cap = (theme or {}).get("caption") or {}
+    style, reveal = cap.get("style") or "box", cap.get("reveal") or "line"
+    pop = style in ("pop", "word", "keyword")
+    out: list[tuple[float, float, float]] = []
+    for c in captions:
+        a, b = float(c["start"]), float(c["end"])
+        words = c.get("words") or []
+        changes = {a}
+        if reveal == "words" or pop or any(w.get("hl") for w in words):
+            for w in words:
+                changes.add(max(a, float(w.get("start", a))))
+                if pop:
+                    changes.add(max(a, float(w.get("end", a)) + 0.09))
+        cuts = sorted(t for t in changes if a <= t < b - 0.05)
+        for i, t in enumerate(cuts):
+            e = cuts[i + 1] if i + 1 < len(cuts) else b
+            out.append((t, e, round(min(e - 0.02, t + (0.6 if len(cuts) == 1 else 0.2)), 3)))
+    return out
+
+
 def caption_stills(comp_dir: Path, data: dict, captions: list[dict], work: Path) -> list[tuple[float, float, Path]]:
     """One picture of each caption line, drawn by the runtime itself (same font, box, border and highlight as the full render) over pure green,
-    so ffmpeg can key the green out. Taken when the whole line is on screen. Returns [(start, end, png)]."""
+    so ffmpeg can key the green out. One picture per change within a line (caption_moments: words appearing, the spoken word lit). Returns [(start, end, png)]."""
     import re
 
     from .hyperframes import snapshot
@@ -375,7 +400,8 @@ def caption_stills(comp_dir: Path, data: dict, captions: list[dict], work: Path)
     style = (f"<style>html,body,#root{{background:{GREEN} !important}} #root > :not(.cap-layer){{display:none !important}}"
              f" #root .cap-layer{{display:block !important}}</style>")
     html = html.replace("</head>", style + "</head>", 1) if "</head>" in html else style + html
-    times = [round(min(float(c["end"]) - 0.04, float(c["start"]) + 0.6), 3) for c in captions]
+    moments = caption_moments(captions, data.get("theme") or {})
+    times = [m[2] for m in moments]
     shots: list[Path] = []
     backup = comp_dir / "index.full.html"
     backup.write_text(full, encoding="utf-8")
@@ -388,7 +414,7 @@ def caption_stills(comp_dir: Path, data: dict, captions: list[dict], work: Path)
     finally:
         index.write_text(full, encoding="utf-8")
         backup.unlink(missing_ok=True)
-    return [(float(c["start"]), float(c["end"]), p) for c, p in zip(captions, shots)]
+    return [(a, b, p) for (a, b, _), p in zip(moments, shots)]
 
 
 def caption_track(stills: list[tuple[float, float, Path]], duration: float, fmt: dict, work: Path) -> Path:

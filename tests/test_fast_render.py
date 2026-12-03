@@ -80,3 +80,46 @@ def test_a_plain_stretch_has_the_scenes_soft_band_under_its_captions(tmp_path):
     assert 50 < px(2.2, H - 3) < 120, "it fades in at the scene's start"
     assert F.scrim_png({"kind": "shadow", "strength": 0.5}, W, H, tmp_path / "x.png") is None
     assert not F._plain({"start": 0, "end": 1, "backdrop": {"media": "aroll", "scrim": {"kind": "panel", "strength": 0.5}}}, []), "a panel blurs: drawn by the renderer"
+
+
+def test_caption_moments_follow_what_changes_within_a_line():
+    """One picture per change: a plain line is one picture; words appearing one by one, or the spoken word lit, change at each word."""
+    line = {"start": 1.0, "end": 3.0, "words": [{"text": "a", "start": 1.0, "end": 1.4}, {"text": "b", "start": 1.5, "end": 2.0}, {"text": "c", "start": 2.2, "end": 2.9}]}
+    assert F.caption_moments([line], {"caption": {"style": "box", "reveal": "line"}}) == [(1.0, 3.0, 1.6)]
+    words = F.caption_moments([line], {"caption": {"style": "box", "reveal": "words"}})
+    assert [m[0] for m in words] == [1.0, 1.5, 2.2] and [m[1] for m in words] == [1.5, 2.2, 3.0]
+    assert all(a < t < b for a, b, t in words), "each picture is taken inside its own stretch"
+    pop = F.caption_moments([line], {"caption": {"style": "pop"}})
+    assert 1.49 in [round(m[0], 2) for m in pop] and 2.09 in [round(m[0], 2) for m in pop], "a lit word settles back after its end"
+    pill = {**line, "words": [line["words"][0], {**line["words"][1], "hl": True}, line["words"][2]]}
+    assert len(F.caption_moments([pill], {"caption": {"style": "box"}})) == 3, "a highlight pill pops at its word"
+
+
+def test_words_appearing_one_by_one_are_drawn_on_the_cut_stretches_too(tmp_path):
+    """The runtime's own caption pictures, one per word for a line revealed word by word: the first shows less of the line than the last."""
+    import numpy as np
+    from PIL import Image
+
+    from vt.compose.composer import resolve_composition, write_composition
+    from vt.project import load_theme
+    from vt.render import hyperframes as H
+    from vt.schema import Beat, Beats, ScenesFile, Transcript, Word
+
+    try:
+        H._browser()
+    except Exception as e:                                                      # noqa: BLE001
+        pytest.skip(f"HyperFrames has no browser here: {str(e)[:120]}")
+    words = [Word(id=f"w{i}", text=t, start=0.5 + i * 0.5, end=0.9 + i * 0.5) for i, t in enumerate(["Every", "word", "comes", "in", "turn"], 1)]
+    beats = Beats(beats=[Beat(id="b1", word_ids=[w.id for w in words], start=0.5, end=3.6, text="x")])
+    theme = load_theme("paper").model_copy(deep=True)
+    theme.caption.reveal = "words"
+    theme.caption.style = "box"
+    sf = ScenesFile.model_validate({"planner": "claude", "scenes": [{"id": "s1", "beats": ["b1"], "layout": "stack", "elements": []}]})
+    data = resolve_composition(sf, Transcript(words=words), beats, theme, "16:9", 4.0, None, media={})
+    comp = write_composition(tmp_path / "c", data, theme).parent
+    caps = data["captions"]
+    assert caps, "the composition has captions"
+    got = F.caption_stills(comp, data, caps, tmp_path)
+    assert len(got) >= 3, f"one picture per word, not per line: {len(got)}"
+    ink = lambda p: int((np.abs(np.asarray(Image.open(p).convert("RGB")).astype(int) - [0, 255, 0]).sum(axis=2) > 60).sum())     # pixels that are not the green
+    assert ink(got[0][2]) < ink(got[-1][2]), "the first picture shows fewer words than the last"

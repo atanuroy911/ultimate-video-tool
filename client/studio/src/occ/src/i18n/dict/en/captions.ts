@@ -101,7 +101,7 @@ export default {
   '删除': 'Delete',
   '复制': 'Copy',
   '粘贴': 'Paste',
-  '添加到 AI 对话框': 'Add to AI composer',
+  '添加到 AI 对话框': 'Ask the assistant about this',
   '无法复制字幕，请检查剪贴板权限': 'Could not copy the caption. Check clipboard permission.',
   '无法读取剪贴板，请检查剪贴板权限': 'Could not read the clipboard. Check clipboard permission.',
   '剪贴板里没有可粘贴的文字': 'The clipboard has no text to paste.',

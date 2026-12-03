@@ -106,6 +106,20 @@ def write_prompts(project, scene_id: str, count: int = 4, note: str = "", provid
     return out[:count]
 
 
+# What the picture engine drew last in this server: a picture model and a clip model rarely fit a small card together, so the engine unloads one and
+# loads the other, which takes minutes on a 6 GB card (ISSUES 2026-11). The job says so while it happens, instead of a silent "Making pictures".
+_LAST = {"kind": None}
+
+
+def switching_note(kind: str) -> str:
+    """The words for the wait when the engine changes model kind ("" when it does not), and remember this kind."""
+    was, _LAST["kind"] = _LAST["kind"], kind
+    if was is None or was == kind:
+        return ""
+    return ("Loading the picture model after a clip. On a small graphics card the first picture can take 2 to 3 minutes." if kind == "still"
+            else "Loading the clip model after pictures. On a small graphics card this can take 2 to 3 minutes before the clip starts.")
+
+
 def generate(project, scene_id: str, prompt: str, *, count: int = 4, recipe: str = "", seed: Optional[int] = None, client=None, prompts: Optional[list[str]] = None,
              progress: Callable[[float, str], None] = lambda f, m: None, cancelled: Callable[[], bool] = lambda: False) -> dict:
     """Draw `count` pictures for the scene, one after another, saving the run after each so the panel shows them as they come."""
@@ -130,10 +144,11 @@ def generate(project, scene_id: str, prompt: str, *, count: int = 4, recipe: str
         data = read_json(_file(project, scene_id), {"runs": []}) or {"runs": []}
         data["runs"].append(run)
         _save(project, scene_id, data)
+        note = switching_note("still")
         for i in range(count):
             if cancelled():
                 break
-            progress(i / count, f"Picture {i + 1} of {count}")
+            progress(i / count, note if i == 0 and note else f"Picture {i + 1} of {count}")
             try:
                 said = prompts[i] if prompts else prompt[:600]
                 item, rec = generate_still(project, client, workflow, said, aspect=project.meta().aspect, seed=first + i, caption=said[:80],
@@ -198,6 +213,9 @@ def animate(project, scene_id: str, media_id: str, prompt: str = "", *, workflow
         data = read_json(_file(project, scene_id), {"runs": []}) or {"runs": []}
         data["runs"].append(run)
         _save(project, scene_id, data)
+        note = switching_note("clip")
+        if note:
+            progress(0.0, note)
         try:
             clip, rec = generate_clip(project, client, wf, project.dir / item.file, words[:600], aspect=aspect, seconds=seconds, seed=seed,
                                       caption=words[:80], scene=scene_id, source_media=media_id, focus=(item.fx, item.fy), progress=progress, cancelled=cancelled)

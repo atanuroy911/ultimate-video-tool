@@ -1,9 +1,9 @@
 // Dragging clip edges follows the pointer: scene end and start, voice clip trim (live edge, size label, outward hint), Escape cancels, a drag that leaves the window keeps working.
 // Mutating (then undone): run against a scratch server.  VT_PROJECT=<id> node e2e/timeline3.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "reference";
+const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const page = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
 await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
@@ -62,8 +62,9 @@ let tx = voiceStartX, ty = tb.y + tb.height / 2;
 await page.mouse.move(tx, ty);
 await page.mouse.down();
 let vworst = 0;
+const vstep = Math.min(8, (vb.width - 24) / 16);              // a short clip stops at its shortest length (0.05 s): drag no further than it can go
 for (let i = 1; i <= 16; i++) {
-  tx -= 8;
+  tx -= vstep;
   await page.mouse.move(tx, ty);
   await page.waitForTimeout(30);
   const nb = await vclip.boundingBox();

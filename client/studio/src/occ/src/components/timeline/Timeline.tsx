@@ -125,6 +125,8 @@ The playhead line/triangle is pointerEvents:none, click it to click the ruler - 
             rulerTimecodeRef={rulerTimecodeRef} playheadFrame={playheadRef.current}
             zoneIn={zoneIn} zoneOut={zoneOut} markers={markers} onEditMarker={setEditMarker}
             pinnedMarkerId={editMarker}
+            frameFromClientX={frameFromClientX}
+            askRange={(a, b) => window.dispatchEvent(new CustomEvent('vt-ask-range', { detail: { from: a / state.fps, to: b / state.fps } }))}
           />
 
           {/* tracks */}

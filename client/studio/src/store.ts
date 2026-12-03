@@ -71,6 +71,14 @@ export const emitChanged = (project: string) => handlers.forEach((h) => h(projec
 /* W14.2: a change from outside (an agent, another tab) waits while the person drags or types in an editor field, and comes in once they let go.
    The chat boxes do not hold it back: the person types there while the agent works. */
 export interface ChangeDetail { project: string; scenes: string[]; removed: string[]; by: string; what: string }
+/** Who made a change, in words, when it was not the person here: an assistant through MCP, or the app's own director. */
+export function changer(by: string): string | null {
+  if (by === "mcp:claude") return "Claude";
+  if (by === "mcp:codex") return "Codex";
+  if (by.startsWith("mcp:")) return "The assistant";
+  if (by === "director") return "The director";
+  return null;
+}
 const detailHandlers = new Set<(d: ChangeDetail) => void>();
 export const onChangeDetail = (fn: (d: ChangeDetail) => void) => { detailHandlers.add(fn); return () => { detailHandlers.delete(fn); }; };
 const pending = new Map<string, ChangeDetail | null>();
@@ -149,8 +157,8 @@ export function startRealtime() {
       } else if (m.type === "changed") {
         const detail: ChangeDetail | null = Array.isArray(m.scenes) ? { project: m.project, scenes: m.scenes, removed: m.removed || [], by: m.by || "", what: m.what || "" } : null;
         changedFromOutside(m.project, detail);
-        if (typeof m.by === "string" && m.by.startsWith("mcp:") && Array.isArray(m.scenes)) {          // W14: say who changed what, in words
-          const who = m.by === "mcp:claude" ? "Claude" : m.by === "mcp:codex" ? "Codex" : "An assistant";
+        const who = typeof m.by === "string" ? changer(m.by) : null;
+        if (who && Array.isArray(m.scenes)) {          // W14: say who changed what, in words
           const n = m.scenes.length + (m.removed?.length || 0);
           toast(`${who} changed ${n === 1 ? `scene ${m.scenes[0] || m.removed[0]}` : n > 1 ? `${n} scenes` : "the video"}${m.what ? ` (${m.what})` : ""}`, "ok");
         }

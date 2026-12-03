@@ -2,9 +2,9 @@
 // The undo waits for the save and takes it back; the boundary ends where it was. A second time with the server slowed by a shot edit just before.
 //   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix node e2e/undo-while-saving.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "c2-mix";
+const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });

@@ -186,3 +186,93 @@ def test_director_state_route_rolls_back_when_compose_fails(ref, monkeypatch):
     assert response.status_code == 500
     assert chat.director_state(p) == before
     assert read_json(p.dir / "scenes.prev.json") == backup
+
+
+def test_the_director_sees_the_pictures_under_the_regions_pointed_at(ref, monkeypatch):
+    """W13.3: a region the person pointed at goes to the director with its picture, when the AI can look at pictures."""
+    from vt.project import Project
+    from vt.server import app as A
+    from vt.server import shot_routes
+
+    p = Project("reference")
+    cur = _stick(p)
+    seen = {}
+
+    def fake(user, schema, images=None, **k):
+        seen["user"], seen["images"] = user, images
+        return cur.model_dump(by_alias=True, exclude_none=True)
+
+    monkeypatch.setattr(ai, "complete_json", fake)
+    monkeypatch.setattr("vt.pipeline.compose_all", lambda p: None)
+    cuts = []
+    monkeypatch.setattr(shot_routes, "region_picture", lambda p, t, x, y, w, h: cuts.append((t, x, y, w, h)) or b"PNG%d" % len(cuts))
+    refs = [{"kind": "scene", "scene": "s1"}, {"kind": "region", "t": 2.5, "box": {"x": 10, "y": 20, "w": 300, "h": 200}, "label": "Region at 0:02.5"},
+            {"kind": "region", "t": 3.0}]                                     # a region without a box has no picture
+    monkeypatch.setattr(ai, "current_provider", lambda: ai.FakeProvider({}))
+    pictures = A.region_pictures(p, refs)
+    assert pictures == [b"PNG1"] and cuts == [(2.5, 10, 20, 300, 200)]
+    chat.talk(p, "make [2] calmer", provider=ai.FakeProvider({}), images=pictures)
+    assert seen["images"] == [b"PNG1"] and "attached picture shows what the person pointed at" in seen["user"]
+
+    class Blind(ai.FakeProvider):
+        supports_images = False
+    monkeypatch.setattr(ai, "current_provider", lambda: Blind({}))
+    assert A.region_pictures(p, refs) == []                                   # an AI that cannot look gets the numbers only
+    chat.talk(p, "make [2] calmer", provider=Blind({}), images=[b"PNG1"])
+    assert not seen["images"] and "attached picture" not in seen["user"]
+
+
+def test_the_director_is_told_what_the_person_changed_since_its_script(ref, monkeypatch):
+    """A scene edited or removed on the timeline after the script was directed is shown to the director as it is now, so its answer keeps it
+    (before, the stale script came back and undid the person's edits)."""
+    from vt.project import Project
+
+    p = Project("reference")
+    cur = _stick(p)
+    seen = {}
+
+    def fake(user, schema, images=None, **k):
+        seen["user"] = user
+        return cur.model_dump(by_alias=True, exclude_none=True)
+
+    monkeypatch.setattr(ai, "complete_json", fake)
+    monkeypatch.setattr("vt.pipeline.compose_all", lambda p: None)
+    chat.talk(p, "nothing", provider=ai.FakeProvider({}))
+    assert "CHANGED ON THE TIMELINE" not in seen["user"] and "it is on screen now" in seen["user"]
+    sf = p.scenes()
+    first, last = sf.scenes[0], sf.scenes[-1]
+    first.tone = (first.tone + 1) % 6
+    p.save_scenes(sf.model_copy(update={"scenes": [first] + sf.scenes[1:-1]}))             # one scene edited, the last one removed
+    chat.talk(p, "make it calmer", provider=ai.FakeProvider({}))
+    since = seen["user"].split("CHANGED ON THE TIMELINE SINCE THIS SCRIPT", 1)[1].split("REQUEST FROM THE PERSON", 1)[0]
+    assert f'"scene": "{first.id}", "change": "edited"' in since and f'"tone": {first.tone}' in since
+    assert f'"scene": "{last.id}", "change": "removed by the person' in since
+    assert "the person has changed some scenes since" in seen["user"]
+
+
+def test_a_scene_keeps_a_shot_the_video_already_has(ref, monkeypatch):
+    """The director's answer may name a shot the video already has (shots/<id>/) without writing it again; before, the repair left it out."""
+    from vt import shots as SH
+    from vt.project import Project
+
+    p = Project("reference")
+    cur = _stick(p)
+    want = cur.model_dump(by_alias=True, exclude_none=True)
+    want["scenes"][0]["shot"] = "steps"
+    monkeypatch.setattr(SH, "list_shots", lambda p: [{"id": "steps"}])
+    got = {}
+
+    def fake(user, schema, images=None, repair=None, check=None, **k):
+        data = repair(copy.deepcopy(want))
+        got["errors"] = check(data)
+        got["shot"] = data["scenes"][0].get("shot")
+        return data
+
+    monkeypatch.setattr(ai, "complete_json", fake)
+    monkeypatch.setattr("vt.pipeline.compose_all", lambda p: None)
+    monkeypatch.setattr("vt.script.service.apply_script", lambda *a, **k: {"ok": True})
+    try:
+        chat.talk(p, "keep it", provider=ai.FakeProvider({}))
+    except Exception:
+        pass                                                                    # what happens after the answer is not this test's
+    assert got["shot"] == "steps" and not [e for e in got["errors"] if "shot" in e]

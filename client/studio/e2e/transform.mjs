@@ -6,10 +6,10 @@
 //   VT_URL=http://127.0.0.1:5177 node e2e/transform.mjs [out dir]
 import fs from "node:fs";
 import { chromium } from "playwright-core";
-import { chromePath } from "./common.mjs";
+import { chromePath, ownCopy } from "./common.mjs";
 
 const base = process.env.VT_URL || "http://127.0.0.1:5177";
-const pid = process.env.VT_PROJECT || "reference";
+const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const out = process.argv[2] || "e2e/out/transform";
 fs.mkdirSync(out, { recursive: true });
 let pass = 0, fail = 0;

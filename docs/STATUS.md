@@ -38,12 +38,12 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | ComfyUI workflow assets | breeze_clone.json, breeze_design.json, breeze_direction.json, klein_t2i.json, ltx23_i2v.json, omnivoice_clone.json, omnivoice_design.json, qwen21_t2i.json, wan22_5b_i2v.json, wan22_i2v.json, zimage_t2i.json |
 | MCP tools / prompts | 52, 4 |
 | REST API | api routes: 284, methods: 288 |
-| downloadable models (vt/models.py) | 3 |
-| python source | files: 265, lines: 51450 |
+| downloadable models (vt/models.py) | 4 |
+| python source | files: 266, lines: 51770 |
 | renderer runtime (js+css) lines | 4757 |
-| studio source | files: 354, lines: 46385, pages: AIAssistants, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
-| browser suites (studio/e2e, not helpers) | 91 |
-| pytest files | 201 |
+| studio source | files: 354, lines: 46444, pages: AIAssistants, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| browser suites (studio/e2e, not helpers) | 92 |
+| pytest files | 203 |
 <!-- facts:end -->
 
 ## Known gaps (honest list)

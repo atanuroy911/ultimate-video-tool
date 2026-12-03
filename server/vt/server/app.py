@@ -130,7 +130,42 @@ def change_event(p: Project, state: dict[str, dict]) -> dict:
     if age < 4:
         ev["by"] = f"mcp:{seen.get('client', 'assistant')}"
         ev["what"] = str(seen.get("tool", "")).replace("_", " ")
+    else:
+        mark = _writers.get(p.id)
+        if mark and (mark[1] is None or _time.time() < mark[1]):
+            ev["by"] = mark[0]
     return ev
+
+
+_writers: dict[str, tuple[str, float | None]] = {}       # project -> (who, until): who saved through this server, for the watcher's event (W14)
+WRITER_SECONDS = 4.0
+
+
+def note_writer(pid: str, by: str) -> None:
+    import time as _time
+    _writers[pid] = (by, _time.time() + WRITER_SECONDS)
+
+
+class writing:
+    """`with writing(pid, "director"):` every save the watcher sees while the work runs (and just after) is said to be the director's."""
+    def __init__(self, pid: str, by: str):
+        self.pid, self.by = pid, by
+
+    def __enter__(self):
+        _writers[self.pid] = (self.by, None)
+        return self
+
+    def __exit__(self, *exc):
+        note_writer(self.pid, self.by)
+        return False
+
+
+def as_director(pid: str, work):
+    """A job's work whose saves are the director's (planning, auto-fixing, rebuilding a scene)."""
+    def run(cb):
+        with writing(pid, "director"):
+            return work(cb)
+    return run
 
 
 async def _watch_files() -> None:
@@ -213,7 +248,11 @@ def proj(pid: str) -> Project:
 
 
 def changed(pid: str, by: str = "person") -> None:
-    """A project changed through the API: by the person (the Studio), or by the director (W14.1). Agents' changes come from the file watcher."""
+    """A project changed through the API: by the person (the Studio), or by the director (W14.1). Agents' changes come from the file watcher.
+    The watcher's event for the same save (the one that names the scenes) says who too."""
+    mark = _writers.get(pid)
+    if not (mark and mark[1] is None):                      # a running `writing` block keeps its own mark
+        note_writer(pid, by)
     hub.emit({"type": "changed", "project": pid, "by": by})
 
 
@@ -860,7 +899,7 @@ def generate_script(pid: str, kind: str = "") -> dict:
             raise RuntimeError("; ".join(res.get("errors", [])[:3]))
         changed(pid)
         return {"how": how, **res}
-    return jobs.submit("plan", pid, "Direct the video", work, when_busy="reuse").public()
+    return jobs.submit("plan", pid, "Direct the video", as_director(pid, work), when_busy="reuse").public()
 
 
 @app.get("/api/projects/{pid}/script")
@@ -992,7 +1031,7 @@ def autofix_project(pid: str) -> dict:
         changed(pid)
         return {"ok": True, "before": old_risk, "after": card2["risk"], "fixed_scenes": fixed, "card": card2}
 
-    return jobs.submit("autofix", pid, "Auto-fixing suggestions", work, when_busy="reuse").public()
+    return jobs.submit("autofix", pid, "Auto-fixing suggestions", as_director(pid, work), when_busy="reuse").public()
 
 
 @app.get("/api/mcp/connect")
@@ -1553,6 +1592,29 @@ def director_view(pid: str) -> dict:
     return {"report": read_json(p.dir / "director.json"), "messages": chat.history(p)}
 
 
+def region_pictures(p: Project, refs, say=lambda m: None) -> list[bytes]:
+    """The picture under each region reference (at most 3), in the order of the references; one that cannot be made is left out (the region
+    still goes as numbers). Only when the chosen AI can look at pictures."""
+    from .. import ai
+    from ..assistant_refs import clean
+    from .shot_routes import region_picture
+
+    regions = [r for r in clean(refs) if r["kind"] == "region" and r.get("box") and r.get("t") is not None][:3]
+    try:
+        if not regions or not ai.current_provider().supports_images:
+            return []
+    except Exception:
+        return []
+    say("Looking at the part of the picture you pointed at")
+    out: list[bytes] = []
+    for r in regions:
+        try:
+            out.append(region_picture(p, r["t"], **r["box"]))
+        except Exception as e:                                     # not put together yet, or no frame: the numbers are enough
+            log.info("no picture for a region at %s: %s", r["t"], e)
+    return out
+
+
 @app.post("/api/projects/{pid}/director/chat")
 def director_chat(pid: str, body: DirectorMessage) -> dict:
     """Ask the director for a change in plain words. A job: the AI rewrites the script, the critic checks it, the plan is applied
@@ -1571,7 +1633,9 @@ def director_chat(pid: str, body: DirectorMessage) -> dict:
 
     def work(cb):
         try:
-            res = chat.talk(p, with_refs(body.message, body.refs), say=lambda f, m: cb("director", 0.6 * f, m))
+            pictures = region_pictures(p, body.refs, lambda m: cb("director", 0.02, m))
+            with writing(pid, "director"):
+                res = chat.talk(p, with_refs(body.message, body.refs), say=lambda f, m: cb("director", 0.6 * f, m), images=pictures)
         except ai.AIUnavailable as e:
             raise RuntimeError(f"No AI could answer ({e}). Choose one in Settings > AI.") from e
         changed(pid, by="director")
@@ -1709,8 +1773,29 @@ def delete_project(pid: str) -> dict:
     p = proj(pid)
     if jobs.active_for(pid):
         raise HTTPException(409, "a job is running for this project")
-    shutil.rmtree(p.dir)
+    if not remove_folder(p.dir):
+        raise HTTPException(409, "Some of this project's files are still open (a picture being shown or drawn). Try again in a moment.")
     return {"ok": True}
+
+
+def remove_folder(path: Path, tries: int = 12, pause: float = 0.5) -> bool:
+    """Delete a folder on Windows too, where a file still open for a moment (a picture the page is loading) stops a delete halfway:
+    try again for a few seconds, clearing read-only marks, so a project is never left half removed."""
+    def writable(func, target, _exc):
+        try:
+            os.chmod(target, 0o700)
+            func(target)
+        except OSError:
+            pass
+    for attempt in range(tries):
+        try:
+            shutil.rmtree(path, onerror=writable)
+        except OSError:
+            pass
+        if not path.exists():
+            return True
+        time.sleep(pause)
+    return not path.exists()
 
 
 class RunBody(BaseModel):

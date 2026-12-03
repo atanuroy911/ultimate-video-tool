@@ -50,7 +50,7 @@ export function LogRow({ entry, start, showTechnical }: { entry: LogEntry; start
         <span className="muted small log-at">{clock(Math.max(0, at))}</span>
         <span className="log-plain">{entry.plain || entry.module}</span>
         <span className="muted small">
-          {[who(entry), seconds !== undefined ? took(seconds) : ""].filter(Boolean).join(" · ")}
+          {[who(entry), seconds !== undefined ? took(seconds) : "", (entry.cost?.waited ?? 0) >= 1 ? `waited ${took(entry.cost!.waited)} first` : ""].filter(Boolean).join(" · ")}
           {entry.cached ? " · reused" : ""}
         </span>
         <ChevronRight size={13} className="log-chev" aria-hidden />

@@ -5,9 +5,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "reference";
+const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "vt-lm-"));
 
 // a 64x36 blue PNG and a 2 s 440 Hz WAV, written by hand so the test needs no files

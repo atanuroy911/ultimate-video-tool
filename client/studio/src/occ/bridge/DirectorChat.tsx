@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import '../../assistant/assistant.css';
 import { get, post } from '../../api';
 import { sceneDrop } from '../../assistant/dragRef';
+import { addTo, useMention } from '../../assistant/mention';
 import '../occ.css';
 import { ChatMessage } from '../src/components/chat/ChatMessage';
 import { ChatRunStatus } from '../src/components/chat/ChatRunStatus.tsx';
@@ -44,6 +45,8 @@ export default function DirectorChat({ projectId, onStarted, onChanged, onRunnin
   const [said, setSaid] = useState<Said[]>([]);
   const [draft, setDraft] = useState('');
   const [refs, setRefs] = useState<{ kind: string; label?: string }[]>([]);      // W13: what the person pointed at with Ctrl+L
+  const box = useRef<HTMLTextAreaElement>(null);
+  const mention = useMention(draft, setDraft, (r) => addTo(refs, setRefs, r as { kind: string; label?: string }));
   useEffect(() => {
     const on = (e: Event) => { const r = (e as CustomEvent).detail; if (r?.kind) setRefs((all) => (all.some((x) => JSON.stringify(x) === JSON.stringify(r)) ? all : [...all, r].slice(-8))); };
     window.addEventListener('vt-ask-director', on);
@@ -178,9 +181,12 @@ export default function DirectorChat({ projectId, onStarted, onChanged, onRunnin
       {refs.length > 0 && <div className="agent-pills agent-pills-draft" aria-label="What you are pointing at">{refs.map((r, j) => (
         <span key={j} className="agent-pill">[{j + 1}] {r.label || r.kind}<button type="button" aria-label={`Remove ${r.label || r.kind}`} onClick={() => setRefs((all) => all.filter((_, k) => k !== j))}>×</button></span>))}</div>}
       <form className="occ-chat-compose" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-        <textarea {...sceneDrop()} value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label="Message to the director" data-cc-shortcut-surface="agent-input"
-          placeholder={running ? 'The director is working…' : 'Tell the director what to change'} disabled={running}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} />
+        <div className="mention-anchor">
+          {mention.menu(box.current)}
+          <textarea ref={box} {...sceneDrop()} value={draft} onChange={(e) => { setDraft(e.target.value); mention.read(e.target); }} onBlur={() => mention.close()} rows={3} aria-label="Message to the director" data-cc-shortcut-surface="agent-input"
+            placeholder={running ? 'The director is working…' : 'Tell the director what to change · @ points at a scene or picture'} disabled={running}
+            onKeyDown={(e) => { if (mention.onKeyDown(e)) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} />
+        </div>
         <button type="submit" className="btn primary" disabled={running || !draft.trim()}>{running ? 'Working…' : 'Send'}</button>
       </form>
     </section>

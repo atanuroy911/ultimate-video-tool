@@ -855,3 +855,13 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - **Reloading only the changed scenes (W14.2) is not needed:** measured on the 137-scene talk (scratch/c10, beetle-claude): project 65 ms 8 KB,
   scenes 75 ms 191 KB, transcript 44 ms 387 KB, audio 9 to 27 ms after its first call (1.8 s once). Plan W13.3, W14.1 and W14.2 ticked.
 - **Released:** pull request #5 merged into main at the owner's request; the release workflow builds 0.6.1.
+
+## 2026-12-03 (W10.3: @ in the message boxes)
+- Typing @ in the Director's or Claude Code's message box opens a menu of the video's scenes (with their times) and its pictures and clips
+  (Review fills it: assistant/mention.tsx setMentionItems). Up/Down, Enter or Tab choose, Esc closes; choosing adds the same pill as Ctrl+L
+  and puts "[n] " where the @ was. Built on our plain text boxes instead of porting Lexical (the plan's suggestion): the pills already live
+  above the box, so a rich editor would add a dependency for no new behaviour. The cursor is put back in a layout effect (a frame later, typed
+  letters landed in the wrong place: "make [1] rcalme").
+- Checked: unit tests tests/mention.test.mjs (3, in test:workbench), e2e/ask-drag.mjs 11/11, assistant-agent 31/31, screenshots of the menu in
+  dark and light; raw colours unchanged (233), docs facts regenerated.
+- Not done from W10.3: the box growing to 8 lines, the attach button, elements and captions in the menu.

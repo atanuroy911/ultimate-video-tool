@@ -1,5 +1,5 @@
 // W13.3: drag a scene row into the Director's message box -> a scene pill; the media bin's "Ask the assistant about this" -> a media pill;
-// both go to the Director with the message. Reads only (the Director's answer is stopped in the browser).
+// typing @ in the box and choosing a scene adds a pill and its number; all go to the Director with the message. Reads only (the Director's answer is stopped in the browser).
 //   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix node e2e/ask-drag.mjs
 import { chromium } from "playwright-core";
 import { base, chromePath } from "./common.mjs";
@@ -42,6 +42,23 @@ await page.keyboard.press("Enter");
 await page.waitForTimeout(800);
 const refs = posted?.refs ?? [];
 check("the Director gets the scene and the media", refs.some((r) => r.kind === "scene" && r.scene === sid) && refs.some((r) => r.kind === "media" && r.media), JSON.stringify(refs));
+// W10.3: @ in the message box
+await box.fill("");
+await box.click();
+await page.keyboard.type("make @scen");
+const menu = page.getByRole("listbox", { name: "Point at" });
+check("@ opens a menu of the video's scenes and pictures", await menu.isVisible().catch(() => false) && (await menu.getByRole("option").count()) >= 2);
+await page.keyboard.press("ArrowDown");
+await page.keyboard.press("Enter");
+await page.keyboard.type("calmer");
+await page.waitForTimeout(300);
+const text = await box.inputValue();
+check("Enter puts the pill's number where the @ was", /^make \[\d\] calmer$/.test(text), text);
+check("and the pill is there", (await pills()).some((p) => /Scene 2/.test(p)), (await pills()).join(" | "));
+check("the menu closes", !(await menu.isVisible().catch(() => false)));
+await page.keyboard.type(" @zzzzqq");
+check("no menu when nothing matches", !(await menu.isVisible().catch(() => false)));
+await page.keyboard.press("Escape");
 check("no page errors", errors.length === 0, errors.join(" | "));
 await browser.close();
 console.log(`${pass} passed, ${fail} failed`);

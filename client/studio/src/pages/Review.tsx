@@ -11,6 +11,7 @@ import Workbench from "../workbench/Workbench";
 import { paneAction } from "../workbench/shortcuts";
 import { useCatalogue, useFetch, useIconPack } from "../hooks";
 import { changer, onChangeDetail, toast, useChanged } from "../store";
+import { setMentionItems } from "../assistant/mention";
 import AIPanel from "../review/AIPanel";
 import ChatAssistant from "../review/ChatAssistant";
 import CommandPalette, { SHORTCUTS, type Command } from "../review/CommandPalette";
@@ -198,6 +199,18 @@ function ReviewEditor() {
   const [extracting,setExtracting]=useState(false);
   const [selLayer, setSelLayer] = useState<string | null>(null);
   const mediaList = useFetch<MediaItem[]>(`/api/projects/${id}/media`);
+  useEffect(() => {                                                      // W10.3: what @ offers in the message boxes: the scenes, then the media
+    const c = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+    const scenes = (r.plan?.scenes ?? []).flatMap((s) => {
+      const ref = askRef.current(s.id);
+      const t = r.timing.scenes.find((x) => x.id === s.id);
+      return ref ? [{ key: `scene:${s.id}`, group: "Scene", label: String(ref.label), hint: t ? `${c(t.start)}–${c(t.end)}` : undefined, ref }] : [];
+    });
+    const media = (mediaList.data ?? []).map((m) => ({ key: `media:${m.id}`, group: m.kind === "image" ? "Picture" : "Clip", label: (m.caption || m.id).slice(0, 80),
+      ref: { kind: "media", media: m.id, label: (m.caption || m.id).slice(0, 120) } }));
+    setMentionItems([...scenes, ...media]);
+    return () => setMentionItems([]);
+  }, [r.plan, r.timing.scenes, mediaList.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const soundList = useFetch<MediaItem[]>(`/api/projects/${id}/sounds`);
   useChanged(id, () => { mediaList.refetch(); soundList.refetch(); });
   const mediaMap = useMemo(() => new Map([...(mediaList.data ?? []), ...(soundList.data ?? [])].map((m) => [m.id, m])), [mediaList.data, soundList.data]);

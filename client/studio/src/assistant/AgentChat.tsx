@@ -26,7 +26,7 @@ export type AgentEvent =
   | { type: "error"; kind: "limit" | "login" | "other"; message: string };
 
 interface Step { id: string; title: string; status: string }
-export interface AgentRef { kind: string; scene?: string; index?: number; t?: number; from?: number; to?: number; label?: string; box?: { x: number; y: number; w: number; h: number } }
+export interface AgentRef { kind: string; media?: string; scene?: string; index?: number; t?: number; from?: number; to?: number; label?: string; box?: { x: number; y: number; w: number; h: number } }
 interface Turn { role: "me" | "agent"; text: string; steps: Step[]; refs?: AgentRef[]; began?: number; took?: number }
 interface Card { requestId: string; what: string; title: string; detail: string }
 

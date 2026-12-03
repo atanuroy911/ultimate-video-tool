@@ -8,7 +8,7 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_REFS = 50;
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const CHOICES = ["once", "chat", "deny"];
-const REF_KINDS = ["scene", "time", "range", "element", "word", "region", "layer"];
+const REF_KINDS = ["scene", "time", "range", "element", "word", "region", "layer", "media"];
 
 const fail = (message) => { throw new Error(message); };
 
@@ -36,7 +36,7 @@ function refs(v) {
   return v.map((r) => {
     if (!r || typeof r !== "object" || !REF_KINDS.includes(r.kind)) fail("A reference is not valid.");
     const out = { kind: r.kind };
-    for (const key of ["scene", "element", "layer", "word"]) if (r[key] != null) out[key] = String(r[key]).slice(0, 64);
+    for (const key of ["scene", "element", "layer", "word", "media"]) if (r[key] != null) out[key] = String(r[key]).slice(0, 64);
     for (const key of ["t", "from", "to", "index"]) if (r[key] != null) { if (!Number.isFinite(r[key])) fail("A reference is not valid."); out[key] = r[key]; }
     if (r.label != null) out.label = String(r.label).slice(0, 200);
     if (r.box != null) {                                                  // a region of the frame, in video pixels (W13.3 Alt-drag)

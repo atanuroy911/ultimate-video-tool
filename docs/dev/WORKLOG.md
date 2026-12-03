@@ -850,3 +850,8 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - **A dragged scene start survives a Director answer:** apply_script(keep_timing_from=the plan before) gives a scene with the same id and
   sentences back the exact start the person set (the script format has none), only when the plan still validates with it. Test in
   test_director_chat; script, story, stick, director and API suites green.
+- **Media pills reach Claude Code:** the desktop app's reference validator (client/desktop/acp-validate.js) did not know the media kind and would
+  have refused the message; added, with a test in test-acp-agents.js.
+- **Reloading only the changed scenes (W14.2) is not needed:** measured on the 137-scene talk (scratch/c10, beetle-claude): project 65 ms 8 KB,
+  scenes 75 ms 191 KB, transcript 44 ms 387 KB, audio 9 to 27 ms after its first call (1.8 s once). Plan W13.3, W14.1 and W14.2 ticked.
+- **Released:** pull request #5 merged into main at the owner's request; the release workflow builds 0.6.1.

@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
-import { chromePath, ownCopy, openAssistant } from "./common.mjs";
+import { chromePath, ownCopy, openAssistant, showDirector } from "./common.mjs";
 
 const base = process.env.VT_URL || "http://localhost:5291";
 const pid = process.env.VT_PROJECT ? await ownCopy(process.env.VT_PROJECT, base) : null;   // its own copy of the project named
@@ -25,7 +25,7 @@ page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await page.getByTestId("occ-timeline").waitFor({ timeout: 20000 });
 await openAssistant(page);
-await page.getByRole("tab", { name: "Director" }).click();                // the Director is a tab of the Assistant pane (W10.4)
+await showDirector(page);                // the Director is a tab of the Assistant pane (W10.4)
 const chat = page.getByTestId("director-chat");
 await chat.waitFor();
 check("the Director tab opens the chat beside the preview and the timeline", await page.getByTestId("occ-timeline").isVisible());

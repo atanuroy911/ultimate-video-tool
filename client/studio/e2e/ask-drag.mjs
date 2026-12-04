@@ -3,7 +3,7 @@
 // picture to the media bin and points at it; the box grows to 8 lines. Works on its own copy (the attached picture); the Director's answer is stopped.
 //   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix node e2e/ask-drag.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath, ownCopy, openAssistant } from "./common.mjs";
+import { base, chromePath, ownCopy, openAssistant, showDirector } from "./common.mjs";
 
 const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
 let pass = 0, fail = 0;
@@ -19,7 +19,7 @@ await page.route("**/director/chat**", async (route) => { posted = route.request
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await page.waitForSelector(".wb .wb-viewer", { timeout: 45000 });
 await openAssistant(page);
-await page.getByRole("tab", { name: "Director" }).click();
+await showDirector(page);
 await page.waitForTimeout(800);
 const box = page.getByLabel("Message to the director");
 const row = page.locator(".scene-card[data-scene]").nth(1);

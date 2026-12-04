@@ -3,7 +3,8 @@
 import { sceneDrop } from "./dragRef";
 import { addTo, useMention } from "./mention";
 import { AttachButton, useGrow } from "./attach";
-import { Plus, Square, Send } from "lucide-react";
+import { MoreHorizontal, Square, Send } from "lucide-react";
+import { MenuItem, MenuLabel, MenuSep, Popover } from "../ds";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pieces, type VtLink } from "./links";
 import { blocks, type Inline } from "./markdown";
@@ -76,7 +77,7 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
   const [card, setCard] = useState<Card | null>(null);
   const [problem, setProblem] = useState<{ kind: string; message: string } | null>(null);
   const [status, setStatus] = useState<{ found: boolean; logged_in: boolean; reason: string } | null>(null);
-  const [earlier, setEarlier] = useState<{ sessionId: string; title: string } | null>(null);
+  const [earlier, setEarlier] = useState<{ sessionId: string; title: string }[]>([]);          // W10.1: this video's earlier conversations, newest first
   const [note, setNote] = useState("");
   const [model, setModel] = useState("");
   const [refs, setRefs] = useState<AgentRef[]>([]);                  // what the person pointed at (Ctrl+L), sent as numbered references
@@ -112,7 +113,7 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
   useEffect(() => {
     if (!bridge) return;
     bridge.status("claude").then(setStatus).catch(() => setStatus({ found: false, logged_in: false, reason: `${WHO} could not be checked.` }));
-    bridge.list(projectId).then((l) => setEarlier(l[0] ? { sessionId: l[0].sessionId, title: l[0].title } : null)).catch(() => {});
+    bridge.list(projectId).then((l) => setEarlier(l.slice(0, 8))).catch(() => {});
   }, [bridge, projectId]);
 
   const patchAgent = useCallback((fn: (t: Turn) => Turn) => setTurns((all) => {
@@ -158,6 +159,12 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
       setProblem({ kind: "other", message: String(e?.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, "") });
     }
   };
+  const fresh = () => { conv.current = ""; setTurns([]); setRefs([]); setProblem(null); setNote(""); };
+  const resume = async (sessionId: string) => {
+    fresh();
+    try { await begin(sessionId); } catch (e: any) { setProblem({ kind: "other", message: String(e?.message || e) }); }
+  };
+  const MODELS: [string, string][] = [["", "Claude's own default"], ["sonnet", "Sonnet: faster, lighter on your limit"], ["opus", "Opus: best, uses more of your limit"], ["haiku", "Haiku: fastest, for simple changes"]];
   const answer = async (choice: "once" | "chat" | "deny") => {
     const c = card; setCard(null);
     if (c) await bridge.permission(conv.current, c.requestId, choice).catch(() => {});
@@ -165,16 +172,22 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
 
   return (
     <div className="agent-chat">
-      {turns.length > 0 && !running && (                                  /* W10.1: start over with a fresh conversation (the old one stays in Claude Code's history) */
-        <div className="agent-bar"><button type="button" className="btn sm ghost" onClick={() => { conv.current = ""; setTurns([]); setRefs([]); setProblem(null); setNote(""); }}><Plus size={13} /> New conversation</button></div>)}
+      {!running && (                                                     /* W10.1, uncluttered: the rare controls fold into one menu */
+        <div className="agent-bar">
+          <Popover label="Conversation" buttonLabel="Conversation options" buttonClass="btn ghost icon sm" align="right" trigger={<MoreHorizontal size={16} />}>
+            {turns.length > 0 && <MenuItem onClick={fresh}>New conversation</MenuItem>}
+            {earlier.length > 0 && <><MenuLabel>Earlier conversations</MenuLabel>
+              {earlier.map((c) => <MenuItem key={c.sessionId} onClick={() => resume(c.sessionId)}>{c.title.length > 40 ? c.title.slice(0, 40) + "…" : c.title || "Untitled"}</MenuItem>)}</>}
+            {!conv.current && <><MenuSep /><MenuLabel>Model for the next conversation</MenuLabel>
+              {MODELS.map(([v, l]) => <MenuItem key={v || "default"} checked={model === v} onClick={() => setModel(v)}>{l}</MenuItem>)}</>}
+            {bridge.openInCode && <><MenuSep /><MenuItem onClick={() => bridge.openInCode?.(projectId).catch((e: any) => setProblem({ kind: "other", message: String(e?.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, "") }))}>Open in VS Code</MenuItem></>}
+          </Popover>
+        </div>)}
       <div className="agent-log" role="log" aria-live="polite">
         {!turns.length && <div className="agent-empty"><strong>{WHO}</strong>
           <p>Ask for a change in your own words. It works on this video through Video Tool's own tools, and asks you before it does anything else.</p>
           <div className="agent-starters">{STARTERS.map((s) => <button key={s} type="button" className="btn sm ghost" onClick={() => { setDraft(s); box.current?.focus(); }}>{s}</button>)}</div>
-          {earlier && <button className="btn sm" onClick={async () => { setProblem(null); try { await begin(earlier.sessionId); } catch (e: any) { setProblem({ kind: "other", message: String(e?.message || e) }); } }}>Continue “{earlier.title.slice(0, 40)}”</button>}</div>}
-        {!conv.current && !running && <label className="agent-model small muted">Model <select value={model} onChange={(e) => setModel(e.target.value)} aria-label="Claude model">
-          <option value="">Claude's own default</option><option value="sonnet">Sonnet (faster, lighter on your limit)</option><option value="opus">Opus (best, uses more of your limit)</option><option value="haiku">Haiku (fastest, simple changes)</option></select></label>}
-        {bridge.openInCode && <button className="btn sm agent-vscode" title="Open this video's agent folder in your own VS Code" onClick={() => bridge.openInCode?.(projectId).catch((e: any) => setProblem({ kind: "other", message: String(e?.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, "") }))}>Open in VS Code</button>}
+          {earlier[0] && <button className="btn sm" onClick={() => resume(earlier[0].sessionId)}>Continue “{earlier[0].title.slice(0, 40)}”</button>}</div>}
         {note && <p className="small muted agent-note">{note}</p>}
         {turns.map((t, i) => (
           <div key={i} className={`agent-turn ${t.role}`}>

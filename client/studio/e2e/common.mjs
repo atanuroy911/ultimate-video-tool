@@ -87,5 +87,11 @@ export async function openAssistant(page) {
   await page.getByTestId("topbar").waitFor({ timeout: 45000 });
   const toggle = page.getByTestId("topbar").getByRole("button", { name: "Assistant", exact: true });
   if ((await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
-  await page.getByRole("tablist", { name: "Who to talk to" }).waitFor({ timeout: 10000 });
+  await page.locator(".wb-assistant-body").waitFor({ timeout: 10000 });
+}
+
+/** Show the Director in the Assistant pane. Its Director / Claude Code tabs exist only in the desktop app (Claude Code cannot run in a plain browser). */
+export async function showDirector(page) {
+  const tab = page.getByRole("tab", { name: "Director" });
+  if (await tab.count()) await tab.click();
 }

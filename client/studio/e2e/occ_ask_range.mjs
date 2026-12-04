@@ -3,7 +3,7 @@
 // Reads only (the Director's answer is stopped in the browser).
 //   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix node e2e/occ_ask_range.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath, openAssistant } from "./common.mjs";
+import { base, chromePath, openAssistant, showDirector } from "./common.mjs";
 
 const pid = process.env.VT_PROJECT || "c2-mix";
 let pass = 0, fail = 0;
@@ -19,7 +19,7 @@ await page.route("**/director/chat**", async (route) => { posted = route.request
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await page.waitForSelector(".cc-timeline-ruler", { timeout: 45000 });
 await openAssistant(page);
-await page.getByRole("tab", { name: "Director" }).click();
+await showDirector(page);
 await page.waitForTimeout(800);
 const ruler = await page.locator(".cc-timeline-ruler").boundingBox();
 const y = ruler.y + ruler.height / 2;

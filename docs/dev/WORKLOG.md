@@ -1013,3 +1013,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Checked: client desktop tests and server desktop tests pass. The clipboard fix reaches the installed app with the next release.
 - W9 is done (W9.3 Linux skipped by the owner). Next: W10 (the Assistant pane).
 
+## 2026-12-04 (W10.1 finished, uncluttered)
+
+- The scheduled prompt still lists O1–O8, W15.3 and W15.6. They stay superseded: the owner chose one editor with HyperFrames' parts inside (E1–E5, 2026-12-02), stopped matrix runs (2026-11-24), and PR #6 replaced PR #3 and was merged at the owner's word (0.6.2). Work goes on in PLAN-WORKBENCH.
+- **W10.1.** The Claude Code chat's rare controls fold into one ⋯ "Conversation options" menu: New conversation (only once there is one), Earlier conversations (the history, up to 8), Model for the next conversation, Open in VS Code. "Continue <latest>" stays in the empty chat as the one shortcut. No agent chip: the tabs already choose who you talk to. Outside the desktop app the tabs are gone and the pane says "Director" (Claude Code cannot run there; it used to show a tab that only said so).
+- e2e: new helper `showDirector(page)` in common.mjs; `openAssistant` waits for the pane, not the tabs.
+- Checked: tsc, build, raw colours 212; e2e assistant-agent 35/35 (new: no clutter up front, ⋯ lists history, model reaches the agent), ask-drag 16, occ_ask_range 9, occ_director_chat 22, workbench 23, editor 28, agent-toast 10, context 5.
+- Next: W10.2 (what is left: the visual check in both themes), then W11.
+

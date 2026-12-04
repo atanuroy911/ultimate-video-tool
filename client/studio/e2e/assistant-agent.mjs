@@ -14,10 +14,9 @@ const plain = await ctx.newPage();
 await plain.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
 await plain.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await openAssistant(plain);
-await plain.getByRole("tab", { name: "Claude Code" }).click();
-check("in a plain browser the tab says it needs the desktop app", await plain.getByText("Available in the desktop app").waitFor({ timeout: 5000 }).then(() => true, () => false));
+check("in a plain browser there is no Claude Code tab (it runs only in the desktop app); the pane is the Director's",
+  (await plain.getByRole("tab", { name: "Claude Code" }).count()) === 0 && await plain.locator(".wb-assistant-title", { hasText: "Director" }).isVisible());
 // W13: in a plain browser Ctrl+L points the Director at the selected scene, and the reference goes with the message.
-await plain.getByRole("tab", { name: "Director" }).click();
 let posted = null;
 await plain.route("**/director/chat**", async (route) => { posted = route.request().postDataJSON(); await route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ detail: "test stops here" }) }); });
 await plain.evaluate(() => window.dispatchEvent(new CustomEvent("vt-select-scene", { detail: "s2" })));
@@ -74,7 +73,11 @@ await page.locator(".agent-starters button").first().click();
 check("an empty conversation offers starters, and one fills the message box", (await page.locator(".agent-starters button").count()) === 3 && (await box.inputValue()) === "Tighten the opening");
 await box.fill("");
 
-await page.getByLabel("Claude model").selectOption("sonnet");
+check("the chat shows no model list or VS Code button until asked (uncluttered)", (await page.getByLabel("Claude model").count()) === 0 && (await page.getByRole("button", { name: "Open in VS Code" }).count()) === 0);
+await page.getByRole("button", { name: "Conversation options" }).click();
+check("the ⋯ menu lists the earlier conversations", await page.getByRole("menuitem", { name: "Make the title bigger" }).isVisible());
+check("the ⋯ menu has no New conversation while the chat is empty", (await page.getByRole("menuitem", { name: "New conversation" }).count()) === 0);
+await page.getByRole("menuitem", { name: /^Sonnet/ }).click();
 await box.fill("Make the title bigger");
 await page.keyboard.press("Enter");
 await page.getByText("Making it bigger in").waitFor({ timeout: 5000 });
@@ -164,7 +167,9 @@ await page.keyboard.press("Enter");
 await page.waitForFunction(() => window.__calls.some((c) => c[0] === "send" && c[1] === "tighten [1]"), null, { timeout: 15000 }).catch(() => {});
 const rangeSent = (await page.evaluate(() => window.__calls)).filter((c) => c[0] === "send" && c[1] === "tighten [1]").pop();
 check("the stretch goes as a range with its times", rangeSent && rangeSent[2][0].kind === "range" && rangeSent[2][0].to - rangeSent[2][0].from > 1, JSON.stringify(rangeSent && rangeSent[2]));
-await page.getByRole("button", { name: "New conversation" }).click();
+check("the chosen model opened the conversation", (await page.evaluate(() => window.__calls)).some((c) => c[0] === "open" && c[4] === "sonnet"));
+await page.getByRole("button", { name: "Conversation options" }).click();
+await page.getByRole("menuitem", { name: "New conversation" }).click();
 check("New conversation clears the chat and the next message opens a fresh one", (await page.locator(".agent-turn").count()) === 0 && (await page.locator(".agent-starters button").count()) === 3);
 await page.getByRole("tab", { name: "Director" }).click();
 check("the Director conversation is still there", await page.getByPlaceholder(/Tell the director/i).isVisible().catch(() => false));

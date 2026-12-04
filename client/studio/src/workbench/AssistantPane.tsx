@@ -19,14 +19,17 @@ export default function AssistantPane({ r, tab, onTab, onClose, seek, pickScene,
   const id = p.id;
   const { setSelEl } = useSelection();
   const [removedScenes, setRemovedScenes] = useState<string[]>([]);
+  const desktop = !!(window as any).vtDesktop?.agents;
+  if (!desktop && tab === "claude") tab = "director";
   const opening = (what: string) => <div className="row muted" style={{ padding: 12 }}><Spinner /> {what}</div>;
   return (
     <div className="wb-assistant-body" aria-label="Assistant">
       <div className="wb-pane-heading">
-        <div className="wb-assistant-tabs" role="tablist" aria-label="Who to talk to">
-          <button role="tab" aria-selected={tab === "director"} className={tab === "director" ? "on" : ""} onClick={() => onTab("director")}>Director</button>
-          <button role="tab" aria-selected={tab === "claude"} className={tab === "claude" ? "on" : ""} onClick={() => onTab("claude")}>Claude Code</button>
-        </div>
+        {desktop ? (                                                  /* W10.1: who you talk to; Claude Code runs only in the desktop app, so a browser shows the Director alone */
+          <div className="wb-assistant-tabs" role="tablist" aria-label="Who to talk to">
+            <button role="tab" aria-selected={tab === "director"} className={tab === "director" ? "on" : ""} onClick={() => onTab("director")}>Director</button>
+            <button role="tab" aria-selected={tab === "claude"} className={tab === "claude" ? "on" : ""} onClick={() => onTab("claude")}>Claude Code</button>
+          </div>) : <h2 className="wb-assistant-title">Director</h2>}
         <span className="grow" />
         <button className="btn ghost icon sm" aria-label="Close the assistant" onClick={onClose}><X size={16} /></button>
       </div>

@@ -1,0 +1,50 @@
+# Plan: a slow move to Rust, led by memory (2026-12-05)
+
+The owner, 2026-12-05: "I think it's necessary to slowly transition to Rust. For one, the memory usage is too much."
+
+This plan moves to Rust step by step, measuring before and after each step. Python stays where the AI work is (torch, Whisper,
+transformers live there). Rust takes the parts where it wins: the desktop shells, and hot paths once they are measured.
+Each step ships on its own, is tested on this PC (Windows), and must build for Linux too. Branch `workbench`.
+
+## What uses the memory (measured 2026-12-05 on this PC, 12 cores)
+
+| Part | Now | Why |
+|---|---|---|
+| Server (Python), idle, just started | **420 MB** | numpy's maths library (OpenBLAS) reserves ~30 MB of buffers per core when it loads. With one thread: **67 MB**. Fixed in R0. |
+| Server after real work (the scratch server after today's tests) | **1.9 GB** | Jobs run on a thread *inside* the server (`server/vt/server/jobs.py`), so torch, Whisper, the sound listener and the picture embedder load into the server and stay. R1. |
+| Server manager window (Electron, 4 processes) | ~190 MB | A whole Chromium plus Node for one status page. R2. |
+| Client shell (Electron), window closed | 66 MB | Electron's main process. R3. |
+| The editor page itself (Chromium, dev build, c2-mix open) | renderer 389 MB, JS heap 104 MB; + browser, GPU and utility processes ~80 MB | Our page: React, the timeline, the composition frame. A Rust shell keeps a Chromium-based web view on Windows (WebView2), so this part does not shrink by changing the shell. R5. |
+
+So the biggest wins are not where a rewrite would go first: R0 and R1 are Python fixes (one done), R2 and R3 are Rust shells,
+R5 is our own page.
+
+## Steps
+
+- [x] **R0 Measure; numpy's threads.** `server/vt/__init__.py` sets `OPENBLAS_NUM_THREADS=1` unless the person set it (our numpy
+  work is element-wise or small lookups; torch and ctranslate2 keep their own threads). Idle server 420 → 67 MB. Test:
+  `tests/test_memory_defaults.py`.
+- [ ] **R1 Heavy jobs in a worker process that exits.** The jobs thread starts each heavy job (speech recognition, voice, sound
+  listening, picture matching, language detection) in a child process; the models load there and are freed when it exits. The
+  server stays near 70 MB between jobs. Keep: progress events, cancel, the graphics-card fence (`gpu allow`), logs. Measure the cost
+  of loading models per job (Whisper ~2-5 s) and keep a warm worker for a few minutes if a person runs jobs back to back.
+  Test: memory of the server after a full run returns under 150 MB.
+- [ ] **R2 The server manager in Rust (Tauri 2).** First Rust code, small and self-contained: the status window, start/stop the
+  server, copy the address, the graphics-card choice. Its page is plain HTML already (`server/vt/server/management.html`). Target
+  under 40 MB. Windows installer (NSIS/MSI from `tauri build`) and a Linux AppImage/deb, built in CI. Keep the Electron one until
+  the Rust one passes the same checks, then remove it.
+- [ ] **R3 The client shell in Rust (Tauri 2).** The editor page stays as it is (React). What moves: the window, menus, updates,
+  the server connection, and the agent bridge (`client/desktop/acp-agents.js`, `mcp-bridge.js`) — rewritten in Rust or run as a
+  small Node helper started only while the Claude Code chat is open. Risk: Linux uses WebKitGTK, not Chromium; the timeline and the
+  composition frame must be checked there (and on macOS WebKit). All client e2e suites must pass in the Tauri window on Windows
+  before the switch. Expected saving: the Electron main and browser processes (~100 MB).
+- [ ] **R4 Rust inside the server where measured.** Only for code that profiling shows is slow or memory-heavy (candidates: audio
+  peaks and levels, building the composition data, piping frames to the encoder), as Python modules built with PyO3/maturin, one
+  at a time, each with a before/after number and the same tests.
+- [ ] **R5 The editor page's own memory.** Measure the production build (not the dev build); find what holds memory (timeline
+  thumbnails and waveforms, the composition frame, undo history) with a heap snapshot; cut what is not needed.
+
+## Not doing
+
+- Rewriting the Python server in Rust: the AI work needs Python's libraries, and R0 + R1 bring the server down to ~70 MB anyway.
+- Changing the editor's web UI to a native Rust UI: the editor (timeline, HyperFrames parts, inspector) is web code and stays.

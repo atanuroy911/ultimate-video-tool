@@ -1037,3 +1037,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Suites moved to the new timeline: layers 20/20, layers_media 11/11, sounds 5/5, stick 9/9, undo-while-saving 3/3; also editor 23, occ_timeline 40, occ_timeline_save 6, workbench 23, scroll 8, ask-drag 16, assistant-agent 35; unit 33; tsc; build; contrast 66.
 - Scratch data: the e2e-sounds sample had been listened to by an older run; its `sounds_events.json` moved to `E:/UltimateVideoTool/scratch/sounds_events.e2e-sounds.bak`.
 - Next: the owner asked to move slowly to Rust because of memory use: measure first, then a plan (docs/plans/PLAN-RUST.MD).
+
+## 2026-12-05 (PLAN-RUST R0: memory measured; idle server 420 → 67 MB)
+
+- The owner asked to move slowly to Rust because of memory. Measured first (docs/plans/PLAN-RUST.MD has the table): the idle server's 420 MB was numpy's maths library reserving buffers for 12 cores; `vt/__init__.py` now sets `OPENBLAS_NUM_THREADS=1` unless set → 67 MB (test: tests/test_memory_defaults.py). After real work the server grows to ~1.9 GB because jobs run on a thread inside it and the models stay loaded (R1: a worker process that exits). The Electron server manager is ~190 MB for one status page (R2: first Rust step, Tauri 2). The editor page's renderer is ~390 MB in the dev build; a Rust shell does not shrink that (R5).
+- Checked: tests/test_memory_defaults.py, test_layers, test_speakers, test_designer (all pass).
+- Next: R1.

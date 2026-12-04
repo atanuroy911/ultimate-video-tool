@@ -192,14 +192,13 @@
 .cc-tx-word.editable:hover { background:#7a2f2f88; }
 .cc-tx-word.del { text-decoration:line-through; opacity:0.38; }
 
-
 /* Video Tool: the panel that holds the ported timeline on our editor page */
 .occ-host { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--cc-bg); color: var(--cc-text); }
 .occ-host > section, .occ-host > .cc-timeline { flex: 1; min-height: 0; }
-/* the save status sits beside the Classic / New switch: it never covers the timeline or moves it under the pointer */
+/* the save status sits in the timeline toolbar row: it never covers the timeline or moves it under the pointer */
 .occ-host { position: relative; }
 .occ-status { position: absolute; z-index: 6; top: -32px; left: 236px; right: 12px; margin: 0; padding: 4px 0; font-size: 12.5px; color: var(--muted);
-  pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* in the row of the Classic / New switch */
+  pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* in the toolbar row */
 .occ-status.saved { color: var(--ok); }
 .occ-status.ignored, .occ-status.error { color: var(--warn); }
 

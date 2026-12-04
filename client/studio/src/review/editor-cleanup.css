@@ -26,22 +26,10 @@
 .scene-thumbnail img.pending { visibility: hidden; }
 .scene-thumbnail-skeleton { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(110deg, var(--fill) 25%, var(--panel) 45%, var(--fill) 65%); background-size: 250% 100%; animation: scene-thumbnail-loading 1.5s linear infinite; color: var(--muted); }
 .scene-thumbnail.failed .scene-thumbnail-skeleton { animation: none; background: var(--fill); }
-.tl-clip .scene-thumbnail { height: 100%; aspect-ratio: 9/16; border-radius: 3px; }
-.tl-clip .scene-thumbnail img { aspect-ratio: auto; }
 @keyframes scene-thumbnail-loading { to { background-position: -250% 0; } }
 @media (prefers-reduced-motion: reduce) { .scene-thumbnail-skeleton { animation: none; } }
 
-.tl-chip.tl-element { display: flex; align-items: center; gap: 4px; padding: 0 8px; color: var(--accent-text); }
-.tl-chip.tl-element.sel { color: var(--accent-ink); }
-.tl-element > svg { flex: 0 0 auto; }
-.tl-element-name { overflow: hidden; text-overflow: ellipsis; }
-.tl-chip.tl-element.narrow { padding: 0 3px; justify-content: center; }
-.tl-element.narrow .tl-element-name { display: none; }
-@media (max-width: 799px) {
-  .tl-chip.tl-element { font-size: 12px; }
-}
-
-/* W14.2: a scene an agent or the Director just changed glows for a moment (Classic timeline and scene list). */
+/* W14.2: a scene an agent or the Director just changed glows for a moment (the scene list; the timeline does it itself). */
 .vt-changed { outline: 2px solid var(--ok); outline-offset: -2px; animation: vt-changed 900ms ease-in-out 3; }
 @keyframes vt-changed { 50% { outline-color: color-mix(in srgb, var(--ok) 40%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .vt-changed { animation: none; } }
@@ -51,4 +39,3 @@
 .ed-panel-actions .btn.selected { background: var(--bg-selected); color: var(--fg); border-color: transparent; box-shadow: none; }
 .ed-panel-actions .btn { border-color: transparent; }
 .vt-region-box { position: fixed; z-index: 9999; border: 2px dashed var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; }
-.tl-ask-range { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 25%, transparent); border-left: 2px solid var(--accent); border-right: 2px solid var(--accent); pointer-events: none; }

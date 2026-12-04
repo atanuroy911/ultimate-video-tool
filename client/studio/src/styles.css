@@ -507,7 +507,6 @@ pre.code { background: var(--panel-2); border-radius: 12px; padding: 10px 12px; 
 }
 /* contrast fixes (axe, WCAG AA) */
 [data-theme="dark"] .dash-filters button.on, [data-theme="dark"] button[role="radio"][aria-checked="true"]:not(.seg button) { background: var(--accent); color: var(--on-accent); }
-[data-theme="dark"] .tl-chip { color: var(--accent); }
 [data-theme="dark"] .chip { color: #c4c4c9; }
 .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .catalog-card { gap: 6px; }
@@ -679,7 +678,6 @@ pre.code { background: var(--panel-2); border-radius: 12px; padding: 10px 12px; 
 .style-card-check { color: var(--accent); }
 @media (max-width: 640px) { .style-cards-grid { grid-template-columns: 1fr; } }
 
-
 /* The director's log (Details sheet) */
 .log-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .log-row { border-bottom: 1px solid var(--line, rgba(128, 128, 128, 0.2)); }
@@ -701,7 +699,6 @@ pre.code { background: var(--panel-2); border-radius: 12px; padding: 10px 12px; 
 .log-live { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 6px; animation: log-pulse 1.2s infinite; }
 @keyframes log-pulse { 50% { opacity: 0.3; } }
 @media (prefers-reduced-motion: reduce) { .log-live { animation: none; } .log-chev, .log-bar i { transition: none; } }
-
 
 /* Settings, Engines */
 .engine-card { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--panel-2); }
@@ -1049,8 +1046,6 @@ select option, select optgroup { background-color: var(--panel); }
 /* the switch between the classic timeline and the ported OpenChatCut one (src/occ) */
 .ed-timeline.occ-switchable { display: flex; flex-direction: column; }
 .ed-timeline.occ-switchable > :not(.occ-switch) { flex: 1; min-height: 0; }
-.occ-classic { display: flex; flex-direction: column; }
-.occ-classic > * { flex: 1; min-height: 0; }
 .occ-switch { --n: 2; align-self: flex-start; margin: 4px 8px; flex: none; }
 .occ-switch button.on { background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / .14); }
 

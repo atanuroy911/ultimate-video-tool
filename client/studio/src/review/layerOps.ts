@@ -56,6 +56,20 @@ export function place(d: LDoc, clip: Omit<LClip, "track" | "start"> & { start: n
 
 export const round = (v: number) => Math.round(v * 1000) / 1000;
 
+/** Clips that are new in `after` (pasted or duplicated on the timeline) and land on top of another clip go to the next free stretch,
+ *  as `place` does: the clips of one track never overlap (server/vt/layers.py refuses that). */
+export function fitNew(before: LDoc, after: LDoc, total: number): LDoc {
+  const known = new Set(before.clips.map((c) => c.id));
+  let doc: LDoc = { ...after, clips: after.clips.filter((c) => known.has(c.id)) };
+  for (const c of after.clips.filter((x) => !known.has(x.id))) {
+    const hit = clipsOn(doc, c.track).some((o) => c.start < endOf(o) - 1e-6 && endOf(c) > o.start + 1e-6);
+    if (!hit && endOf(c) <= total + 1e-6) { doc = { ...doc, clips: [...doc.clips, c] }; continue; }
+    const kind = trackOf(doc, c.track)?.kind ?? (c.type === "audio" ? "audio" : "visual");
+    doc = place(doc, c, kind, total, c.track).doc;
+  }
+  return doc;
+}
+
 export function newText(start: number, text = "Your text"): Omit<LClip, "track"> {
   return { id: uid("c"), type: "text", start, dur: 3, fade_in: 0.25, fade_out: 0.25, text, x: 0.5, y: 0.72, w: 0.8, h: null, opacity: 1, fit: "cover",
     style: { size: 0.065, color: "#ffffff", bg: "#111111", weight: 800, align: "center" } };

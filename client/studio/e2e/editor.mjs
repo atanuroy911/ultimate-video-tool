@@ -11,7 +11,7 @@ const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const ctx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
 const page = await ctx.newPage();
-await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
+await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "new"); } catch {} });
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
 page.on("console", (m) => m.type() === "error" && errors.push("console: " + m.text()));
@@ -85,50 +85,13 @@ check("clicking an element on the canvas opens its card", (await page.locator(".
 check("an outline is drawn around the selection", (await page.locator(".sel-box").count()) === 1 || await page.locator(".hf-canvas .border-studio-accent").first().isVisible().catch(() => false));
 await page.screenshot({ path: out + "/e1-canvas-select.png" });
 
-// timeline
-const clips = page.locator(".tl-clip");
-check("timeline lists the scenes", (await clips.count()) === planNow.plan.scenes.length);
-check("timeline shows elements and words", (await page.locator(".tl-chip").count()) >= 5 && (await page.locator(".tl-word").count()) >= 20);
-await clips.nth(1).click();
+// timeline (the new timeline; its editing, saving, scene edges and undo are e2e/occ_timeline.mjs and occ_timeline_save.mjs)
+const tl = page.locator(".ed-timeline");
+const sceneClips = tl.locator(".cc-timeline-clip").filter({ hasText: /^Scene \d/ });
+check("timeline lists the scenes", (await sceneClips.count()) === planNow.plan.scenes.length, `${await sceneClips.count()} of ${planNow.plan.scenes.length}`);
+await sceneClips.nth(1).click();
 await page.waitForTimeout(500);
-check("clicking a clip selects the scene", await page.locator(".scene-card.sel").nth(0).innerText().then((t) => t.startsWith("2")));
-const zoomBefore = await page.locator(".tl-inner").evaluate((e) => e.getBoundingClientRect().width);
-await page.getByRole("button", { name: "Zoom in" }).click();
-await page.getByRole("button", { name: "Zoom in" }).click();
-await page.waitForTimeout(200);
-const zoomAfter = await page.locator(".tl-inner").evaluate((e) => e.getBoundingClientRect().width);
-check("zoom widens the timeline", zoomAfter > zoomBefore * 1.5, `${zoomBefore} -> ${zoomAfter}`);
-await page.getByRole("button", { name: "Zoom out" }).click();
-await page.getByRole("button", { name: "Zoom out" }).click();
-await page.getByRole("button", { name: "Zoom out" }).click();
-await page.waitForTimeout(200);
-
-// drag the boundary between scene 2 and 3 earlier: the scene change moves freely in time (it is not tied to a sentence)
-const c2 = await clips.nth(1).boundingBox();
-const timing = (await api(`/api/projects/${pid}/scenes`)).timing.scenes;
-const pps = c2.width / (timing[1].end - timing[1].start);
-const grab = await page.getByRole("button", { name: "Boundary between scenes 2 and 3" }).boundingBox();
-// the sample as it was, even when the undo below fails or a step stops the test: scene 2 ends where it ended
-const putEdgeBack = async () => {
-  const now = (await api(`/api/projects/${pid}/scenes`)).timing.scenes;
-  if (Math.abs(now[1].end - timing[1].end) >= 0.05)
-    await fetch(base + `/api/projects/${pid}/scenes/${timing[1].id}/edge`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: timing[1].end }) });
-};
-try {
-await page.mouse.move(grab.x + grab.width / 2, grab.y + grab.height / 2);
-await page.mouse.down();
-await page.mouse.move(grab.x + grab.width / 2 - 1.5 * pps, grab.y + grab.height / 2, { steps: 8 });
-check("a line shows where the scene will end while dragging", (await page.locator(".tl-snap.land").count()) === 1);
-await page.mouse.up();
-// a plan change can wait for a shot to be drawn again (after its edits changed): wait for the result, not a fixed time
-const until = async (ok, ms = 60000) => { const t0 = Date.now(); let v; do { v = (await api(`/api/projects/${pid}/scenes`)).timing.scenes; if (ok(v)) return v; await page.waitForTimeout(500); } while (Date.now() - t0 < ms); return v; };
-let moved = await until((v) => v[1].end < timing[1].end - 1);
-check("dragging the boundary moved the scene change earlier", moved[1].end < timing[1].end - 1 && Math.abs(moved[2].start - moved[1].end) < 0.05, JSON.stringify(moved.map((s) => [s.start, s.end])));
-await page.locator(".busy-layer").waitFor({ state: "detached", timeout: 60000 }).catch(() => {});
-await page.keyboard.press("Control+z");
-moved = await until((v) => Math.abs(v[1].end - timing[1].end) < 0.05);
-check("undo puts it back", Math.abs(moved[1].end - timing[1].end) < 0.05, `${moved[1].end} vs ${timing[1].end}`);
-} finally { await putEdgeBack().catch(() => {}); }
+check("clicking a scene on the timeline shows it in the inspector", /^Scene 2 /.test(await page.locator(".wb-inspector-title").textContent()));
 
 // menus + command palette
 await page.getByRole("button", { name: "App menu" }).click();

@@ -10,7 +10,7 @@ let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
-await ctx.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });     // the scene list sits beside the Classic timeline
+await ctx.addInitScript(() => { try { localStorage.setItem("vt-timeline", "new"); } catch {} });
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));

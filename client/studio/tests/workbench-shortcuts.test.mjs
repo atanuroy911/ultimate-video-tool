@@ -20,6 +20,8 @@ test('typing is never interrupted, except by the two keys meant for it', () => {
   for (const [k, mods] of [['b', 'cs'], ['b', 'ca'], ['j', 'c'], ['i', 'ca']]) assert.equal(paneAction(key(k, mods), true), null, `${k} ${mods}`);
   assert.equal(paneAction(key('l', 'c'), true), 'focus-assistant');
   assert.equal(paneAction(key('p', 'cs'), true), 'palette');
+  assert.equal(paneAction(key('k', 'c'), false), 'palette', 'Ctrl+K, as the Edit menu says');
+  assert.equal(paneAction(key('k', 'c'), true), null, 'not while typing');
 });
 
 test('other keys and other chords are left alone', () => {

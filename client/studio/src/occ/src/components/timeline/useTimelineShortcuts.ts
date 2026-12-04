@@ -317,10 +317,25 @@ export function useTimelineShortcuts(deps: ShortcutDeps): { zoneIn: number | nul
             effects: src.effects?.map((e) => ({ ...e, overrides: e.overrides ? { ...e.overrides } : undefined })),
           };
         });
-        const newIds = newItems.map((it) => it.id);
+        // Video Tool: a paste on top of a clip (the playhead usually sits on the one just copied) goes to the next free spot on its
+        // track; the same-track overlap guard would otherwise refuse it without a word.
+        const placed: TimelineItem[] = [];
+        for (const it of newItems) {
+          let start = it.startFrame;
+          for (let moved = true; moved;) {
+            moved = false;
+            for (const o of [...state.items, ...placed]) {
+              if (o.track === it.track && start < o.startFrame + o.durationInFrames && start + it.durationInFrames > o.startFrame) {
+                start = o.startFrame + o.durationInFrames; moved = true;
+              }
+            }
+          }
+          placed.push({ ...it, startFrame: start });
+        }
+        const newIds = placed.map((it) => it.id);
         commands.applyState({
           ...state,
-          items: [...state.items, ...newItems],
+          items: [...state.items, ...placed],
           selectedIds: newIds,
           selectedId: newIds[newIds.length - 1] ?? null,
         });

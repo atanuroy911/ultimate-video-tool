@@ -2,6 +2,12 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-05 (W11.2)
+
+- **Scrubbing the playhead on the timeline is slower than the target.** e2e/perf_timeline.mjs on c2-mix: p95 33 ms per scrub step (target 25), 17 long tasks, the longest 76 ms. Zoom and scroll are within target. Medium.
+- **A test script once started a real Director job.** A trial script sent a chat message without stubbing `**/director/chat**`; it was cancelled and the sample put back. Any script that types into the Director chat must stub that route. Process note, closed.
+- Not on the new timeline: dragging across the narration to pick a range (split at both ends instead) and dragging a narration edge back over a cut (double-click the cut mark instead). Low; the owner may want them back.
+
 ## 2026-12-05 (W10.2)
 
 - **A drawn shot's title runs over its picture.** In the scratch project c6-shot, scene 2 (a shot Claude drew), the words "Always-on display" cross the battery's body (docs/dev/shots/w10-2-assistant-light.png). The editor shows the shot as it is; this is the shot's own layout. Per the "AI directs" rule the fix is teaching the shot-drawing prompt to keep text off the main drawing (and the frame check to flag overlapping text), not code that moves it. Open.

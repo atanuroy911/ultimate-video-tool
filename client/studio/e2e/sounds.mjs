@@ -6,7 +6,7 @@ import { base, chromePath, ownCopy } from "./common.mjs";
 const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const page = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
-await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
+await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "new"); } catch {} });
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
 let pass = 0, fail = 0;
@@ -19,12 +19,12 @@ check("the API says whether the listener is available", typeof st.available === 
 if (!st.available) { console.log("  skip: the listener (torch + transformers) is not installed"); process.exit(0); }
 check("a new project has not been listened to", st.analyzed === false);
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
-await page.waitForSelector(".tl-clip", { timeout: 45000 });
-const btn = page.getByRole("button", { name: /Listen for laughter/ });
-check("the Sounds lane offers to listen", await btn.isVisible());
+await page.waitForSelector(".ed-timeline .cc-timeline-clip", { timeout: 45000 });
+const btn = page.getByRole("button", { name: "Listen for sounds" });
+check("the timeline offers to listen", await btn.isVisible());
 await btn.click();
 await page.getByText(/No sounds other than speech were found/).waitFor({ timeout: 240000 }).catch(() => {});
-check("after listening the lane reports what it found", await page.getByText(/No sounds other than speech were found/).isVisible());
+check("after listening it says what it found", await page.getByText(/No sounds other than speech were found/).isVisible());
 const after = await api(`/api/projects/${pid}/sound-events`);
 check("and the result is stored", after.analyzed === true && Array.isArray(after.events));
 

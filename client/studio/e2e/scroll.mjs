@@ -12,13 +12,13 @@ if (!list.some((p) => p.id === id)) { console.log(`skip: project ${id} not found
 
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu", "--autoplay-policy=no-user-gesture-required"] });
 const page = await (await browser.newContext({ viewport: { width: 1500, height: 900 } })).newPage();
-await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
+await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "new"); } catch {} });
 let pass = 0, fail = 0;
 const check = (n, c, x = "") => { c ? (pass++, console.log("  ok  ", n)) : (fail++, console.log("  FAIL", n, x)); };
 
 await page.goto(`${base}/p/${id}`, { waitUntil: "networkidle" });
 await page.waitForSelector(".scene-card");
-await page.getByRole("button", { name: "Script", exact: true }).click(); await page.getByRole("button", { name: "Captions", exact: true }).click();   // the words are in Library → Script → Captions (W8.3)
+{ const lib = page.locator(".wb-library"); await lib.getByRole("button", { name: "Script", exact: true }).click(); await lib.getByRole("button", { name: "Captions", exact: true }).click(); }   // the words are in Library → Script → Captions (W8.3)
 await page.waitForTimeout(1500);
 const phone0 = await page.locator(".phone").boundingBox();
 const wrap = page.locator(".transcript-wrap");
@@ -36,7 +36,7 @@ for (let i = 0; i < 24; i++) {                   // ~12 s: crosses at least two 
   await page.waitForTimeout(500);
   const b = await page.locator(".phone").boundingBox();
   maxShift = Math.max(maxShift, Math.abs(b.y - phone0.y));
-  scenesSeen.add(await page.locator(".tl-clip.sel").getAttribute("aria-label"));
+  scenesSeen.add((await page.locator(".wb-inspector-title").textContent()).split(" · ")[0]);          // the Inspector follows the playing scene
 }
 const m1 = await metrics();
 await page.getByRole("toolbar", { name: "Playback" }).getByRole("button", { name: /^(Play|Pause)$/ }).click();           // pause

@@ -11,7 +11,7 @@ const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`$
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
 const plain = await ctx.newPage();
-await plain.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
+await plain.addInitScript(() => { try { localStorage.setItem("vt-timeline", "new"); } catch {} });
 await plain.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await openAssistant(plain);
 check("in a plain browser there is no Claude Code tab (it runs only in the desktop app); the pane is the Director's",
@@ -32,7 +32,7 @@ check("the Director gets the reference with the message", posted?.refs?.[0]?.sce
 await plain.close();
 
 const page = await ctx.newPage();
-await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
+await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "new"); } catch {} });
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
 await page.addInitScript(() => {
@@ -153,7 +153,8 @@ const rb = regionSent && regionSent[2] && regionSent[2][0] && regionSent[2][0].b
 check("the region goes with its box in video pixels", rb && rb.w > 600 && rb.h > 200 && rb.y > 1000, JSON.stringify(regionSent && regionSent[2]));
 check("and with the picture under it", regionSent && regionSent[3] && regionSent[3].length === 1 && /^image\/png:\d{3,}/.test(regionSent[3][0]), JSON.stringify(regionSent && regionSent[3]));
 // W13.3: Shift-drag on the timeline's ruler: a stretch of time
-const ruler = await page.locator(".tl-ruler").boundingBox();
+await page.waitForLoadState("networkidle"); await page.waitForTimeout(800);          // the reply's reload rebuilds the new timeline; drag once it has settled
+const ruler = await page.locator(".cc-timeline-ruler").boundingBox();
 await page.keyboard.down("Shift");
 await page.mouse.move(ruler.x + ruler.width * 0.2, ruler.y + ruler.height / 2);
 await page.mouse.down();

@@ -34,6 +34,8 @@ export interface LibraryPaneProps {
   onQuery: (q: string) => void;
   onAddMedia: () => void;
   onAddElement: () => void;
+  /** a text layer at the playhead (on a track of its own) */
+  onAddText: () => void;
   onClose: () => void;
   children: ReactNode;
 }
@@ -51,6 +53,7 @@ export default function LibraryPane(p: LibraryPaneProps) {
         ) : <strong className="wb-library-title">Library</strong>}
         <Popover label="Add" buttonLabel="Add to the video" buttonClass="btn ghost icon sm" align="right" trigger={<Plus size={16} />}>
           <MenuItem onClick={p.onAddMedia}>Add media…</MenuItem>
+          <MenuItem onClick={p.onAddText}>Add text</MenuItem>
           <MenuItem onClick={p.onAddElement}>Add element</MenuItem>
         </Popover>
         <button type="button" className="btn ghost icon sm" aria-label="Close the library" onClick={p.onClose}><X size={16} /></button>

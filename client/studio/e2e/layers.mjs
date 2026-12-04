@@ -6,7 +6,7 @@ import { base, chromePath, ownCopy } from "./common.mjs";
 const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const page = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
-await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
+await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "new"); } catch {} });
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
 page.on("response", (r) => r.status() >= 500 && errors.push(r.status() + " " + r.url()));
@@ -19,17 +19,18 @@ const frame = () => page.frames().find((f) => f.url().includes("/composition/9x1
 
 console.log("Layers on the timeline");
 await page.goto(`${base}/p/${pid}/pro`, { waitUntil: "networkidle" });
-await page.waitForSelector(".tl-clip");
+await page.waitForSelector(".ed-timeline .cc-timeline-clip");
 await settle(800);
 const start = await doc();
 check("a project starts with no extra tracks", start.tracks.length === 0 && start.clips.length === 0);
 
 // ---- add a text layer at the playhead
-await page.getByRole("button", { name: "Add a text layer" }).click();
+const addText = async () => { await page.getByRole("button", { name: "App menu" }).click(); await page.getByRole("menuitem", { name: /Add text at the playhead/ }).click(); };
+await addText();
 await settle();
 let d = await doc();
 check("adding text makes a track and a clip", d.tracks.length === 1 && d.clips.length === 1 && d.clips[0].type === "text", JSON.stringify(d.clips));
-check("the clip shows in a lane of its own", (await page.locator(".tl-lclip.text").count()) === 1);
+check("the clip shows in a lane of its own", (await page.locator('.ed-timeline .cc-timeline-clip[data-item-id^="layer:"]').count()) === 1);
 check("the inspector offers the text", await page.getByRole("heading", { name: "Text layer" }).isVisible());
 
 // ---- edit the words
@@ -48,18 +49,15 @@ const shown = await frame().evaluate(() => [...document.querySelectorAll(".lyr-t
 check("the preview shows the text at its time", shown.some(([t, o]) => t === "Hello layers" && o > 0.5), JSON.stringify(shown));
 
 // ---- drag the clip to the right
-const clip = page.locator(".tl-lclip.text").first();
+const clip = page.locator('.ed-timeline .cc-timeline-clip[data-item-id^="layer:"]').first();
 const b0 = await clip.boundingBox();
 const s0 = d.clips[0].start;
 await page.mouse.move(b0.x + b0.width / 2, b0.y + b0.height / 2);
 await page.mouse.down();
 for (let i = 1; i <= 12; i++) { await page.mouse.move(b0.x + b0.width / 2 + i * 12, b0.y + b0.height / 2); await page.waitForTimeout(25); }
 const bMid = await clip.boundingBox();
-// near a scene edge the clip's start or end snaps to it (a dashed guide shows where): then that edge sits on the guide, else it follows the pointer
-const guide = await page.locator(".tl-snap").first().boundingBox().catch(() => null);
-const onGuide = guide && Math.min(Math.abs(bMid.x - guide.x), Math.abs(bMid.x + bMid.width - guide.x)) <= 2;
-check("while dragging, the clip follows the pointer (or snaps to the guide shown)", Math.abs(bMid.x - (b0.x + 144)) <= 3 || (onGuide && Math.abs(bMid.x - (b0.x + 144)) <= 12),
-  `${bMid.x} vs ${b0.x + 144}${guide ? `, guide at ${guide.x}` : ""}`);
+// near a scene edge the clip may snap to it, so it follows the pointer within a snap's distance
+check("while dragging, the clip follows the pointer", Math.abs(bMid.x - (b0.x + 144)) <= 14, `${bMid.x} vs ${b0.x + 144}`);
 await page.mouse.up();
 await settle();
 d = await doc();
@@ -67,8 +65,7 @@ check("the new place is saved", d.clips[0].start > s0 + 0.5, `${s0} -> ${d.clips
 
 // ---- trim the end
 const b1 = await clip.boundingBox();
-const edge = clip.locator(".tl-ledge.r");
-const eb = await edge.boundingBox();
+const eb = { x: b1.x + b1.width - 7, y: b1.y, height: b1.height };      // the 8 px handle at the clip's right end
 const dur0 = d.clips[0].dur;
 await page.mouse.move(eb.x + 4, eb.y + eb.height / 2);
 await page.mouse.down();
@@ -80,7 +77,7 @@ check("dragging the end makes the clip longer", d.clips[0].dur > dur0 + 0.3, `${
 
 // ---- a second text at the same time never overlaps the first
 await page.evaluate((t) => window.__vtSeekFromTest && window.__vtSeekFromTest(t), d.clips[0].start + 0.5).catch(() => {});
-await page.getByRole("button", { name: "Add a text layer" }).click();
+await addText();
 await settle();
 d = await doc();
 const overlaps = (doc) => doc.tracks.some((t) => { const c = doc.clips.filter((x) => x.track === t.id).sort((a, b) => a.start - b.start); return c.some((x, i) => i && x.start < c[i - 1].start + c[i - 1].dur - 0.001); });
@@ -105,7 +102,7 @@ await settle();
 check("and Ctrl+Shift+Z brings it back", (await doc()).clips.some((c) => c.fade_in === 0.5));
 
 // ---- copy and paste a layer clip with the keyboard
-await page.locator(".tl-lclip.text").first().click();
+await clip.click();
 await page.keyboard.press("Control+c");
 const countBefore = (await doc()).clips.length;
 await page.keyboard.press("Control+v");
@@ -123,15 +120,17 @@ check("the chosen motion is saved for the text layer", (await doc()).clips.some(
 
 // ---- delete with the keyboard
 const nBeforeDelete = (await doc()).clips.length;
-await page.locator(".tl-lclip.text").first().click();
+await clip.click();
 await page.keyboard.press("Delete");
 await settle();
 d = await doc();
 check("Delete removes the selected clip", d.clips.length === nBeforeDelete - 1, String(d.clips.length));
 
 // ---- tracks: hide and delete through the track menu
-await page.getByRole("button", { name: /^Options for / }).first().click();
-await page.getByRole("button", { name: "Hide", exact: true }).click();
+// the track's own head (the row beside the first text clip): its eye hides it, its bin deletes it
+const head = async () => { const cb = await clip.boundingBox(); const heads = page.locator(".ed-timeline .cc-track-head");
+  for (let i = 0; i < await heads.count(); i++) { const hb = await heads.nth(i).boundingBox(); if (hb && hb.y <= cb.y + cb.height / 2 && cb.y + cb.height / 2 <= hb.y + hb.height) return heads.nth(i); } return heads.first(); };
+await (await head()).locator('button[title="Hide track"]').click();
 await settle();
 d = await doc();
 check("a track can be hidden", d.tracks.some((t) => t.hidden));
@@ -139,8 +138,7 @@ await frame().evaluate((t) => window.__vt.seek(t), d.clips[0].start + 0.8);
 await page.waitForTimeout(400);
 const hiddenShown = await frame().evaluate(() => [...document.querySelectorAll(".lyr-text")].length);
 check("a hidden track is not drawn", hiddenShown === 0, String(hiddenShown));
-await page.getByRole("button", { name: /^Options for / }).first().click();
-await page.getByRole("button", { name: /Delete the track/ }).click();
+await (await head()).locator('button[title="Delete track"]').click();
 await settle();
 d = await doc();
 check("deleting a track removes its clips", d.tracks.length === 0 || d.clips.every((c) => d.tracks.some((t) => t.id === c.track)));

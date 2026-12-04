@@ -1,4 +1,4 @@
-// The OpenChatCut timeline ported into our editor (docs/plans/PLAN-OPENCHATCUT.MD, phase 1): the switch, our project on its tracks, our
+// The OpenChatCut timeline ported into our editor (docs/plans/PLAN-OPENCHATCUT.MD, phase 1): our project on its tracks, our
 // preview driving its playhead, selection, the save status, light and dark. Reads only (every write is refused here).
 //   VT_PROJECT=<a video with scene elements> VT_PICTURES=<a video with pictures> node e2e/occ_timeline.mjs
 import fs from "node:fs";
@@ -24,20 +24,18 @@ for (const pid of projects) {
   for (const scheme of ["dark", "light"]) {
     console.log(`${pid} (${scheme})`);
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme });
-    await ctx.addInitScript((th) => { try { localStorage.setItem("vt-theme", th); localStorage.setItem("vt-timeline", "classic"); } catch {} }, scheme);
+    await ctx.addInitScript((th) => { try { localStorage.setItem("vt-theme", th); } catch {} }, scheme);
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     // reads only: any write to the project is refused, so nothing here can change it
     await page.route("**/api/projects/**", (r) => (["GET", "HEAD"].includes(r.request().method()) || r.request().url().includes("/thumbnails") ? r.continue() : r.fulfill({ json: {} })));
     await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
-    const timelineMenu = async () => { await page.getByRole("button", { name: "App menu" }).click(); await page.getByRole("menuitem", { name: "Classic timeline" }).click(); };   // the switch is in ☰ (one row less on screen)
     await page.getByTestId("topbar").waitFor({ timeout: 45000 });
-    await timelineMenu();
     const tl = page.getByTestId("occ-timeline");
     await tl.waitFor({ timeout: 20000 });
     await page.waitForTimeout(1500);
-    check("the switch opens the new timeline and remembers it", (await page.evaluate(() => localStorage.getItem("vt-timeline"))) === "new");
+    check("there is one timeline: no Classic switch in the menu", await (async () => { await page.getByRole("button", { name: "App menu" }).click(); const n = await page.getByRole("menuitem", { name: /Classic timeline/ }).count(); await page.getByRole("button", { name: "App menu" }).click(); return n === 0; })());
     const heads = await tl.locator(".cc-track-head, [data-track-id]").allInnerTexts().catch(() => []);
     const names = await tl.locator(".cc-track-name").evaluateAll((els) => els.map((e) => e.getAttribute("title") || "").join(" | "));   // a track's name is in its chip's tooltip (W11.3)
     const text = `${await tl.innerText()} ${names}`;
@@ -66,9 +64,6 @@ for (const pid of projects) {
     check("after a change, it says it is saving or saved", /Saving|Saved|Not saved/.test(await tl.getByTestId("occ-status").innerText().catch(() => "")));
     check("the status does not move the timeline", Math.abs((await ruler.boundingBox()).y - top) < 1);
     await page.screenshot({ path: path.join(out, `${pid.slice(-24)}-${scheme}.png`) });
-    await timelineMenu();
-    await page.waitForTimeout(500);
-    check("Classic brings the classic timeline back", (await tl.count()) === 0 && (await page.locator(".ed-timeline .tl, .ed-timeline [aria-label='Timeline']").count()) >= 0);
     check("no page errors", !errors.length, errors.join(" | ").slice(0, 300));
     await ctx.close();
   }

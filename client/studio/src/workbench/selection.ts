@@ -1,7 +1,9 @@
 // What is selected in the editor, shared by its panes (docs/plans/PLAN-WORKBENCH.MD W8.6), so a pane reads the selection itself instead of
 // being handed ten props. One editor is open at a time: the page resets it when it opens a video.
 import { useSyncExternalStore } from "react";
-import type { Sel } from "../review/Timeline";
+
+/** A stretch of the voice, in seconds of the finished video. */
+export interface Sel { o0: number; o1: number }
 
 export interface Selection {
   /** the scene the inspector shows */

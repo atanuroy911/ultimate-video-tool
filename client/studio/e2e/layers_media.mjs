@@ -30,7 +30,7 @@ fs.writeFileSync(path.join(tmp, "tone.wav"), wav(2, 440));
 
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const page = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
-await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
+await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "new"); } catch {} });
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
 let pass = 0, fail = 0;
@@ -41,23 +41,26 @@ const settle = (ms = 1800) => page.waitForTimeout(ms);
 
 console.log("Layers from the media bin");
 await page.goto(`${base}/p/${pid}/pro`, { waitUntil: "networkidle" });
-await page.waitForSelector(".tl-clip");
-await page.getByRole("button", { name: "Add a picture, video or sound" }).click();
+await page.waitForSelector(".ed-timeline .cc-timeline-clip");
+const openBin = async () => { await page.getByRole("button", { name: "Add to the video" }).click(); await page.getByRole("menuitem", { name: "Add media…" }).click(); };
+await openBin();
 await page.getByRole("dialog").locator('input[type=file][accept*="image"]').setInputFiles(path.join(tmp, "blue.png"));
 await settle(2500);
 check("the picture is in the media bin", (await api(`/api/projects/${pid}/media`)).some((m) => m.id === "blue"));
-const mediaClipsBefore = await page.locator(".tl-lclip.media").count();
+const layerClips = () => page.locator('.ed-timeline .cc-timeline-clip[data-item-id^="layer:"]');
+const mediaClipsBefore = await layerClips().count();
 await page.getByRole("button", { name: "Select blue", exact: true }).click();          // a picture is selected first, then put on the timeline
 await page.getByRole("button", { name: "Put blue on the timeline" }).click();
 await settle();
 let d = await doc();
 const pic = d.clips.find((c) => c.media === "blue");
 check("Add to timeline puts the picture on a picture track", !!pic && d.tracks.find((t) => t.id === pic.track)?.kind === "visual", JSON.stringify(d));
-check("and shows it in the timeline", (await page.locator(".tl-lclip.media").count()) === mediaClipsBefore + 1);   // one more clip (earlier runs may have left theirs)
+check("and shows it in the timeline", (await layerClips().count()) === mediaClipsBefore + 1);   // one more clip (earlier runs may have left theirs)
 await page.getByRole("tab", { name: "Position", exact: true }).click();
 check("the inspector offers place and opacity", await page.getByRole("slider", { name: "Opacity" }).first().isVisible());
 
-await page.getByRole("button", { name: "Add a picture, video or sound" }).click();
+await page.keyboard.press("Escape");
+await openBin();
 await page.getByRole("button", { name: "Audio", exact: true }).click();                 // sounds have their own tab in the media bin
 await page.getByRole("dialog").locator('input[type=file][accept*="audio"]').setInputFiles(path.join(tmp, "tone.wav"));
 await settle(3000);
@@ -67,17 +70,17 @@ await settle();
 d = await doc();
 const snd = d.clips.find((c) => c.media === "tone");
 check("Add to timeline puts the sound on a sound track", !!snd && d.tracks.find((t) => t.id === snd.track)?.kind === "audio");
-check("below the voice, in its own lane", (await page.locator(".tl-lane.layer.audio .tl-lclip.audio").count()) === 1);
+check("below the voice, in its own lane", (await page.locator(`.ed-timeline .cc-timeline-clip[data-item-id="layer:${snd?.id}"][data-clip-kind="audio"]`).count()) === 1);
 check("the sound is as long as the file (about 2 s)", snd && snd.dur > 1.8 && snd.dur < 2.3, String(snd?.dur));
 
 // trimming the start of a sound keeps its place in the file: `in` moves with it
-const c = page.locator(".tl-lclip.audio").first();
+const c = page.locator(`.ed-timeline .cc-timeline-clip[data-item-id="layer:${snd.id}"]`);
 await c.scrollIntoViewIfNeeded();                    // the timeline has several lanes now: bring the sound lane into view
 await page.waitForTimeout(300);
-const le = await c.locator(".tl-ledge.l").boundingBox();
-await page.mouse.move(le.x + 4, le.y + le.height / 2);
+const le = await c.boundingBox();                      // the 8 px trim handle at the clip's left end
+await page.mouse.move(le.x + 3, le.y + le.height / 2);
 await page.mouse.down();
-for (let i = 1; i <= 6; i++) { await page.mouse.move(le.x + 4 + i * 6, le.y + le.height / 2); await page.waitForTimeout(25); }
+for (let i = 1; i <= 6; i++) { await page.mouse.move(le.x + 3 + i * 6, le.y + le.height / 2); await page.waitForTimeout(25); }
 await page.mouse.up();
 await settle();
 d = await doc();

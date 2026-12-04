@@ -13,18 +13,19 @@ const timing = async () => (await (await fetch(`${base}/api/projects/${pid}/scen
 const until = async (ok, ms = 60000) => { const t0 = Date.now(); let v; do { v = await timing(); if (ok(v)) return v; await page.waitForTimeout(300); } while (Date.now() - t0 < ms); return v; };
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await page.waitForSelector(".wb .wb-viewer", { timeout: 45000 });
-await page.getByRole("button", { name: "Classic" }).click().catch(() => {});        // the classic timeline has the boundary handles
+await page.waitForSelector(".ed-timeline .cc-timeline-clip", { timeout: 45000 });
 await page.waitForTimeout(1500);
 const before = await timing();
 const putBack = () => fetch(`${base}/api/projects/${pid}/scenes/${before[1].id}/edge`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ t: before[1].end }) });
 
 const drag = async () => {
-  const grab = await page.getByRole("button", { name: "Boundary between scenes 2 and 3" }).boundingBox();
-  const clip = await page.locator(".tl-clip").nth(1).boundingBox();
+  // the boundary between scenes 2 and 3 is scene 2's end edge on the timeline (an 8 px handle)
+  const clip = await page.locator(`.ed-timeline .cc-timeline-clip[data-item-id="scene:${before[1].id}"]`).boundingBox();
   const pps = clip.width / (before[1].end - before[1].start);
-  await page.mouse.move(grab.x + grab.width / 2, grab.y + grab.height / 2);
+  const x = clip.x + clip.width - 3, y = clip.y + clip.height / 2;
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(grab.x + grab.width / 2 - 1.5 * pps, grab.y + grab.height / 2, { steps: 6 });
+  await page.mouse.move(x - 1.5 * pps, y, { steps: 6 });
   await page.mouse.up();
 };
 try {

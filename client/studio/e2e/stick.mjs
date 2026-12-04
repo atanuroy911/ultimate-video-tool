@@ -11,7 +11,7 @@ const pid = process.env.VT_PROJECT;
 if (!pid) { console.log("skip: set VT_PROJECT to a stick-figure project"); process.exit(0); }
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const page = await (await browser.newContext({ viewport: { width: 1500, height: 950 } })).newPage();
-await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
+await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "new"); } catch {} });
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
 page.on("response", (r) => r.status() >= 500 && errors.push(r.status() + " " + r.url()));
@@ -24,7 +24,7 @@ await page.goto(`${base}/p/${pid}/pro`, { waitUntil: "networkidle" });
 await page.waitForSelector(".scene-card");
 const plan0 = (await api(`/api/projects/${pid}/scenes`)).plan.scenes;
 check("the plan has stick-figure scenes", plan0.every((s) => s.stick && s.stick.actions.length > 0));
-check("the timeline has an Actions lane with chips", (await page.getByRole("group", { name: "Actions" }).getByRole("button").count()) >= 3);
+check("the timeline shows the actions as clips", (await page.locator('.ed-timeline .cc-timeline-clip[data-item-id^="act:"]').count()) >= 3);
 { const t = page.locator('.inspector [data-section="characters"] .wb-sec-toggle');          // characters and their actions have their own section (W8.4)
   if ((await t.getAttribute("aria-expanded")) !== "true") await t.click(); }
 check("stick actions are listed in the inspector", (await page.getByText(/Actions & Poses \(\d+\)/).count()) === 1);
@@ -44,17 +44,18 @@ await page.waitForTimeout(1500);
 cast = (await api(`/api/projects/${pid}/scenes`)).plan.scenes[0].stick.cast.find((c) => c.id === cid);
 check("undo restores the look", cast.style.accessory === (plan0[0].stick.cast.find((c) => c.id === cid).style.accessory ?? "none"), JSON.stringify(cast));
 
-// drag the first action chip of scene 1 to a later word
-const chip = page.getByRole("group", { name: "Actions" }).getByRole("button").first();
+// re-time the first action of scene 1: drag its start edge later (actions sit back to back, so a whole move would land on the next one)
+const chip = page.locator(`.ed-timeline .cc-timeline-clip[data-item-id="act:${plan0[0].id}:0"]`);
+await chip.scrollIntoViewIfNeeded();
 const b = await chip.boundingBox();
-await page.mouse.move(b.x + 4, b.y + b.height / 2);
+await page.mouse.move(b.x + 3, b.y + b.height / 2);
 await page.mouse.down();
-await page.mouse.move(b.x + 160, b.y + b.height / 2, { steps: 8 });
+await page.mouse.move(b.x + 3 + Math.min(160, b.width * 0.6), b.y + b.height / 2, { steps: 8 });
 await page.mouse.up();
 await page.waitForTimeout(1500);
 const plan1 = (await api(`/api/projects/${pid}/scenes`)).plan.scenes;
 const before = plan0[0].stick.actions[0], after = plan1[0].stick.actions.find((a) => a.do === before.do && a.who === before.who);
-check("dragging an action chip re-timed it to a later word", after && after.start > before.start + 0.2, `${before.start} -> ${after && after.start}`);
+check("dragging an action's start edge re-times it later", after && after.start > before.start + 0.2, `${before.start} -> ${after && after.start}`);
 await page.keyboard.press("Control+z");
 await page.waitForTimeout(1500);
 const plan2 = (await api(`/api/projects/${pid}/scenes`)).plan.scenes;

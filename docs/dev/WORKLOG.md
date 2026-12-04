@@ -1029,3 +1029,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Checked: tsc, unit 33/33, contrast 66, e2e assistant-agent 35/35.
 - Next: W11 (one timeline, quieter).
 
+
+## 2026-12-05 (W11.2: the Classic timeline is removed)
+
+- Gone: the Classic/New switch, `src/review/Timeline.tsx`, `LayerLanes.tsx`, `pointerDrag.ts`, their CSS (~120 rules; raw colours 212 → 186, baseline lowered), `e2e/timeline2.mjs`, `timeline3.mjs` and the `e2e:timeline*` scripts. `useEditorKeys` keeps only Ctrl+Enter (export) and Escape (clear the selection, then the video settings); every other timeline key is the new timeline's own (Ctrl+K opens the palette). The keyboard sheet lists the new timeline's keys.
+- Parity gaps closed on the way: "Add text" in the Library's ＋ menu and "Add text at the playhead" in the Edit menu; selecting a piece of the narration opens its exact times in the Inspector, selecting an action opens its card (`onSelectItem` in OccTimeline); Ctrl+V of a clip goes to the next free spot (the timeline used to refuse it silently: it never lets clips overlap); **Ctrl+Z pressed while an edit is still saving now takes it back** (before, it undid only the screen and the save brought it back); "Listen for sounds" says what it found.
+- Suites moved to the new timeline: layers 20/20, layers_media 11/11, sounds 5/5, stick 9/9, undo-while-saving 3/3; also editor 23, occ_timeline 40, occ_timeline_save 6, workbench 23, scroll 8, ask-drag 16, assistant-agent 35; unit 33; tsc; build; contrast 66.
+- Scratch data: the e2e-sounds sample had been listened to by an older run; its `sounds_events.json` moved to `E:/UltimateVideoTool/scratch/sounds_events.e2e-sounds.bak`.
+- Next: the owner asked to move slowly to Rust because of memory use: measure first, then a plan (docs/plans/PLAN-RUST.MD).

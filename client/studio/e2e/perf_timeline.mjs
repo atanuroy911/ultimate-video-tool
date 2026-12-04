@@ -10,14 +10,13 @@ const slow = Number((process.argv.find((a) => a.startsWith("--cpu-slowdown=")) |
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const ctx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
 const page = await ctx.newPage();
-await page.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
 const cdp = await ctx.newCDPSession(page);
 await cdp.send("Performance.enable");
 if (slow > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: slow });   // an older laptop
 const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
 let mark = null;
 await page.goto(`${base}/p/${pid}/pro`, { waitUntil: "networkidle" });
-await page.waitForSelector(".tl-clip", { timeout: 30000 });
+await page.waitForSelector(".cc-timeline-clip", { timeout: 30000 });
 await page.waitForTimeout(800);
 
 await page.evaluate(() => {
@@ -42,12 +41,12 @@ const stats = (p) => {
            jank: +(100 * f.filter((x) => x > 33.4).length / Math.max(1, f.length)).toFixed(1), longTasks: p.long.length, longest: +Math.max(0, ...p.long).toFixed(0), ...(p.cost || {}) };
 };
 const results = {};
-const area = await page.locator(".tl-clip").first().boundingBox();
+const area = await page.locator(".cc-timeline-clip").first().boundingBox();
 const lane = { x: area.x, y: area.y + area.height / 2 };
 
 // 1. scrub the playhead across the timeline (the ruler above the clips)
 await take();
-const ruler = page.locator('[aria-label="Timeline ruler"], .tl-ruler').first();
+const ruler = page.locator('.cc-timeline-ruler').first();
 const rb = (await ruler.count()) ? await ruler.boundingBox() : { x: lane.x, y: lane.y - 30, width: 1100, height: 20 };
 await page.mouse.move(rb.x + 5, rb.y + rb.height / 2);
 await page.mouse.down();
@@ -57,18 +56,18 @@ results.scrub = stats(await take());
 
 // 2. zoom in and out
 for (let r = 0; r < 3; r++) {
-  for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: "Zoom in" }).click(); await page.waitForTimeout(60); }
-  for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: "Zoom out" }).click(); await page.waitForTimeout(60); }
+  for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: /^Zoom in timeline/ }).click(); await page.waitForTimeout(60); }
+  for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: /^Zoom out timeline/ }).click(); await page.waitForTimeout(60); }
 }
 results.zoom = stats(await take());
 
 // 3. scroll the zoomed timeline sideways
-for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Zoom in" }).click();
+for (let i = 0; i < 4; i++) await page.getByRole("button", { name: /^Zoom in timeline/ }).click();
 await page.mouse.move(lane.x + 300, lane.y);
 for (let i = 0; i < 40; i++) { await page.mouse.wheel(60, 0); await page.waitForTimeout(16); }
 for (let i = 0; i < 40; i++) { await page.mouse.wheel(-60, 0); await page.waitForTimeout(16); }
 results.scroll = stats(await take());
-await page.getByRole("button", { name: "Fit the whole video" }).click().catch(() => {});
+await page.getByRole("button", { name: /^Fit to view/ }).click().catch(() => {});
 
 // 4. play for five seconds (the playhead and the preview move together)
 await page.keyboard.press("Space");
@@ -76,7 +75,6 @@ await page.waitForTimeout(5000);
 await page.keyboard.press("Space");
 results.play = stats(await take());
 
-const dom = await page.evaluate(() => ({ nodes: document.getElementsByTagName("*").length, clips: document.querySelectorAll(".tl-clip").length,
-  chips: document.querySelectorAll(".tl-chip").length }));
+const dom = await page.evaluate(() => ({ nodes: document.getElementsByTagName("*").length, clips: document.querySelectorAll(".cc-timeline-clip").length }));
 console.log(JSON.stringify({ project: pid, cpuSlowdown: slow, dom, ...results }, null, 1));
 await browser.close();

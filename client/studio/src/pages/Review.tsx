@@ -13,7 +13,7 @@ import TopBar from "../workbench/TopBar";
 import EditorNotices from "../workbench/EditorNotices";
 import EditorDialogs, { useDialogs } from "../workbench/EditorDialogs";
 import AssistantPane from "../workbench/AssistantPane";
-import TimelinePane, { CANVAS, useTimelineChoice } from "../workbench/TimelinePane";
+import TimelinePane, { CANVAS } from "../workbench/TimelinePane";
 import ViewerPane from "../workbench/ViewerPane";
 import LibraryPane, { useLibraryTab } from "../workbench/LibraryPane";
 import LibraryContent, { type ScriptView } from "../workbench/LibraryContent";
@@ -25,7 +25,6 @@ import { selection, useSelection } from "../workbench/selection";
 import type { InspectorHandle } from "../review/Inspector";
 import type { PlayerHandle } from "../review/Preview";
 import Requests from "../review/Requests";
-import type { Sel, Tool } from "../review/Timeline";
 import { timeStore } from "../review/timeStore";
 import { useReview } from "../review/useReview";
 import { useLayers } from "../review/useLayers";
@@ -46,8 +45,6 @@ function ReviewEditor() {
   const inspector = useRef<InspectorHandle>(null);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [tool, setTool] = useState<Tool>("select");
-  const [snap, setSnap] = useState(true);
   const [safe, setSafe] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const dialogs = useDialogs();
@@ -72,7 +69,6 @@ function ReviewEditor() {
   const soundList = useFetch<MediaItem[]>(`/api/projects/${id}/sounds`);
   useChanged(id, () => { mediaList.refetch(); soundList.refetch(); });
   const mediaMap = useMemo(() => new Map([...(mediaList.data ?? []), ...(soundList.data ?? [])].map((m) => [m.id, m])), [mediaList.data, soundList.data]);
-  const clipboard = useRef<LClip | null>(null);                                  // a copied layer clip (Ctrl+C), pasted at the playhead (Ctrl+V)
   const layerClip: LClip | null = selLayer ? layers.doc.clips.find((c) => c.id === selLayer) ?? null : null;
   useEffect(() => { if (selLayer && !layers.doc.clips.some((c) => c.id === selLayer)) setSelLayer(null); }, [layers.doc, selLayer]);
   /** Put a picture, clip or sound from the bin on the timeline at the playhead. */
@@ -85,6 +81,12 @@ function ReviewEditor() {
     setInspector(true);
     dialogs.set.bin(false);
   };
+  /** A text layer at the playhead, on a track of its own; it opens in the Inspector (Classic's "Text" button, kept when Classic went, W11.2). */
+  const addText = () => {
+    const made = LOps.place(layers.doc, LOps.newText(timeStore.t) as any, "visual", r.timing.duration || 0);
+    layers.commit(made.doc);
+    selectLayer(made.clip.id);
+  };
   const tabAsked = new URLSearchParams(location.search).get("tab");              // ?tab=words|script|media opens the Library there
   const [tab, setTab] = useLibraryTab(id, tabAsked === "words" || tabAsked === "script" ? "script" : tabAsked === "media" ? "media" : null);
   const [scriptView, setScriptView] = useState<ScriptView>(tabAsked === "words" ? "captions" : "lines");
@@ -92,7 +94,6 @@ function ReviewEditor() {
   const [directorRunning, setDirectorRunning] = useState(false);
   const [changedScenes, setChangedScenes] = useState<string[]>([]);
   useEffect(() => onChangeDetail((d) => { if (d.project === id && changer(d.by) && d.scenes.length) setChangedScenes(d.scenes); }), [id]);
-  const [newTimeline, chooseTimeline] = useTimelineChoice();
   const resetSizes = () => window.dispatchEvent(new Event("vt-workbench-reset"));   // the panes go back to their first sizes
   useEffect(() => { timeStore.set(0); timeStore.playing = false; }, []);
   useEffect(() => { selection.reset(); return () => selection.reset(); }, []);           // a fresh selection for each video opened
@@ -145,18 +146,13 @@ function ReviewEditor() {
     setSelectedWord(null); setSelLayer(clipId); setSel(null); setSelEl(null); setVideoSel(false);
     if (clipId) setInspector(true);
   }, [setInspector]);
-  const selectVoice = useCallback((range: Sel | null) => {
-    setSelectedWord(null); setSel(range); setSelLayer(null); setSelEl(null); setVideoSel(false);
-    if (range) setInspector(true);
-  }, [setInspector]);
 
-  useEditorKeys({ r, layers, directorRunning, newTimeline, layerClip, clipboard, player, curWord, scene, idx, seek, goScene, exportNow, selectLayer,
-    setPalette: dialogs.set.palette, setTool, setSnap, setShowBrowser: setLibrary, setTab, setScriptView, setEditingId });
+  useEditorKeys({ directorRunning, exportNow });
   const sceneIndexById = useMemo(() => Object.fromEntries(scenes.map((s, i) => [s.id, i])), [scenes]);
   const { set } = dialogs;
-  const commands = useMemo(() => editorCommands({ r, id, kind, nav, player, playing, safe, snap, scene, scenes, idx, timeOf, seek, goScene, pickScene, exportNow, progress,
-    setTool, setSnap, setSafe, setBin: set.bin, setChat: set.chat, setConfirmDel: set.del, setKeys: set.keys, setRedoOpen: set.redo, setToolsOpen: set.tools, resetSizes }),
-  [r.canUndo, r.canRedo, safe, playing, scene, scenes, idx, kind, id, snap, sel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const commands = useMemo(() => editorCommands({ r, id, kind, nav, player, playing, safe, scene, scenes, idx, timeOf, seek, goScene, pickScene, exportNow, progress,
+    setSafe, setBin: set.bin, setChat: set.chat, setConfirmDel: set.del, setKeys: set.keys, setRedoOpen: set.redo, setToolsOpen: set.tools, resetSizes }),
+  [r.canUndo, r.canRedo, safe, playing, scene, scenes, idx, kind, id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (r.project.error) return <div className="page-inner"><div className="banner err">Could not open this video: {r.project.error}. <Link to="/">Back to projects</Link></div></div>;
   if (!p || r.sc.loading) return <div className="page-inner"><div className="row muted"><Spinner /> Opening your video…</div></div>;
@@ -179,15 +175,15 @@ function ReviewEditor() {
           <MenuItem onClick={r.undo} disabled={!r.canUndo} keys="Ctrl+Z">Undo</MenuItem>
           <MenuItem onClick={r.redo} disabled={!r.canRedo} keys="Ctrl+Shift+Z">Redo</MenuItem>
           <MenuItem onClick={() => set.bin(true)}>Add pictures, video or sound…</MenuItem>
-          <MenuItem onClick={() => goScene(-1)} keys="J" disabled={idx <= 0}>Previous scene</MenuItem>
-          <MenuItem onClick={() => goScene(1)} keys="K" disabled={idx >= scenes.length - 1}>Next scene</MenuItem>
+          <MenuItem onClick={addText}>Add text at the playhead</MenuItem>
+          <MenuItem onClick={() => goScene(-1)} disabled={idx <= 0}>Previous scene</MenuItem>
+          <MenuItem onClick={() => goScene(1)} disabled={idx >= scenes.length - 1}>Next scene</MenuItem>
           <MenuItem onClick={() => scene && r.mergeNext(scene.id)} disabled={!scene || idx >= scenes.length - 1}>Merge with next scene</MenuItem>
           <MenuItem onClick={() => set.del(true)} disabled={!scene || scenes.length < 2}>Delete this scene…</MenuItem>
           <MenuItem onClick={() => setSafe(!safe)} checked={safe}>Phone safe area</MenuItem>
           <MenuItem onClick={toggleFocus} keys="Ctrl+Alt+F">Focus on the picture</MenuItem>
           <MenuItem onClick={resetSizes}>Reset panel sizes</MenuItem>
           <MenuItem onClick={() => nav(`/p/${id}/shorts`)}>Make short clips from this video…</MenuItem>
-          <MenuItem onClick={() => chooseTimeline(!newTimeline)} checked={!newTimeline}>Classic timeline</MenuItem>
           <MenuItem onClick={() => set.palette(true)} keys="Ctrl+K">Find any command…</MenuItem>
         </>}
         moreMenu={<>
@@ -205,7 +201,7 @@ function ReviewEditor() {
       <div className="ed-body">
         <Workbench layoutKey="editor" shown={shown} panes={{
           library: (<LibraryPane tab={tab} onTab={(t) => { setTab(t); if (t === "elements") { setSelectedWord(null); setSel(null); setSelLayer(null); setVideoSel(false); } }}
-            query={libQuery} onQuery={setLibQuery} onAddMedia={() => set.bin(true)} onAddElement={() => setTab("elements")} onClose={() => setLibrary(false)}>
+            query={libQuery} onQuery={setLibQuery} onAddMedia={() => set.bin(true)} onAddText={addText} onAddElement={() => setTab("elements")} onClose={() => setLibrary(false)}>
             <LibraryContent r={r} tab={tab} scriptView={scriptView} setScriptView={setScriptView} query={libQuery} time={time} playing={playing} seek={seek} pickScene={pickScene}
               editingId={editingId} setEditingId={setEditingId} cat={cat} scene={scene} idx={idx} inspector={inspector} media={mediaList.data ?? []}
               onAddToTimeline={addToTimeline} onOpenBin={() => set.bin(true)} onApplied={progress} onShowInspector={showInspector} />
@@ -216,9 +212,8 @@ function ReviewEditor() {
             scene={scene} idx={idx} timeOf={timeOf} curWord={curWord} cat={cat} inspector={inspector} onSoundsChanged={() => soundList.refetch()} selectLayer={selectLayer}
             onShowInspector={showInspector} onRepace={(pace, from) => set.repace({ pace, from })} onRedirect={progress}
             onAsk={() => pointAssistant(askRef.current())} onClose={() => setInspector(false)} />),
-          timeline: (<TimelinePane r={r} layers={layers} mediaMap={mediaMap} dur={dur} player={player} playing={playing} seek={seek} pickScene={pickScene}
-            selectLayer={selectLayer} selectVoice={selectVoice} tool={tool} setTool={setTool} snap={snap} setSnap={setSnap} isNew={newTimeline}
-            directorRunning={directorRunning} changedScenes={changedScenes} onAddMedia={() => set.bin(true)} onShowInspector={showInspector} />),
+          timeline: (<TimelinePane r={r} layers={layers} mediaMap={mediaMap} dur={dur} player={player} playing={playing} pickScene={pickScene}
+            selectLayer={selectLayer} directorRunning={directorRunning} changedScenes={changedScenes} onShowInspector={showInspector} />),
           assistant: (<AssistantPane r={r} tab={assistantTab} onTab={setAssistantTab} onClose={() => setAssistant(false)} seek={seek} pickScene={pickScene}
             onShowInspector={showInspector} onDirectorRunning={setDirectorRunning} changedScenes={changedScenes} onDirectorChanged={setChangedScenes} />),
         }} />

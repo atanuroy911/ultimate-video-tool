@@ -14,6 +14,12 @@ import ScenePictures from "../review/ScenePictures";
 import VideoTools from "../review/VideoTools";
 import type { Review } from "../review/useReview";
 import type { MediaItem, Scene } from "../types";
+import { SHORTCUT_CATALOG, SHORTCUT_GROUPS } from "../occ/src/shortcuts/catalog";
+
+/** The timeline keys that do something in this editor (markers are not saved here; version saving, its own full screen and AI chat are ours elsewhere). */
+const TIMELINE_KEYS = SHORTCUT_GROUPS.filter((g) => g.id !== "markers" && g.id !== "ai").map((g) => ({ label: g.label,
+  rows: SHORTCUT_CATALOG.filter((a) => a.group === g.id && !["save-version", "fullscreen", "keyboard-shortcuts", "ask-ai"].includes(a.id)).map((a) => [a.keys.replace(/Mod/g, "Ctrl"), a.label] as [string, string]) }))
+  .filter((g) => g.rows.length);
 
 export interface Dialogs { bin: boolean; chat: boolean; ai: boolean; tools: boolean; redo: boolean; palette: boolean; keys: boolean; del: boolean; repace: { pace: string; from: string } | null }
 const CLOSED: Dialogs = { bin: false, chat: false, ai: false, tools: false, redo: false, palette: false, keys: false, del: false, repace: null };
@@ -49,7 +55,10 @@ export default function EditorDialogs({ r, id, kind, title, scene, dialogs: { op
     {open.redo && <RedoModal id={id} title={title} open onClose={() => set.redo(false)} />}
     {open.keys && (
       <Sheet title="Keyboard shortcuts" onClose={() => set.keys(false)}>
-        <table className="table"><tbody>{SHORTCUTS.map(([k, d]) => <tr key={k}><td style={{ width: 170 }}><span className="kbd">{k}</span></td><td>{d}</td></tr>)}</tbody></table>
+        {[{ label: "Editor", rows: SHORTCUTS }, ...TIMELINE_KEYS.map((g) => ({ ...g, label: `Timeline: ${g.label.toLowerCase()}` }))].map((g) => (
+          <section key={g.label} className="keys-group"><h3 className="ds-menu-label">{g.label}</h3>
+            <table className="table"><tbody>{g.rows.map(([k, d]) => <tr key={k + d}><td style={{ width: 190 }}><span className="kbd">{k}</span></td><td>{d}</td></tr>)}</tbody></table>
+          </section>))}
       </Sheet>
     )}
     {open.del && scene && (

@@ -81,3 +81,11 @@ export async function ownCopy(pid, server = base) {
   console.log(`(working on ${made}, a copy of ${pid})`);
   return made;
 }
+
+/** The editor's Assistant pane starts closed on a laptop-sized window (2026-12-04, the picture first): open it from the top bar when it is not shown. */
+export async function openAssistant(page) {
+  await page.getByTestId("topbar").waitFor({ timeout: 45000 });
+  const toggle = page.getByTestId("topbar").getByRole("button", { name: "Assistant", exact: true });
+  if ((await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
+  await page.getByRole("tablist", { name: "Who to talk to" }).waitFor({ timeout: 10000 });
+}

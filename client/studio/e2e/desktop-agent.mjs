@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { _electron as electron } from "playwright-core";
-import { closeDesktop, ownCopy, repo } from "./common.mjs";
+import { closeDesktop, ownCopy, repo, openAssistant } from "./common.mjs";
 
 const server = process.env.VT_SERVER || "http://127.0.0.1:8791", pid = await ownCopy(process.env.VT_PROJECT || "c2-mix", server);
 const desktop = path.join(repo, "desktop");      // repo here is the client folder
@@ -31,6 +31,7 @@ try {
   await page.evaluate(() => localStorage.setItem("vt-open-in-hyperframes", "off"));   // this suite tests Video Tool's own editor (videos open in HyperFrames otherwise)
   await page.goto(`${origin}/p/${pid}`, { waitUntil: "load" });
   await page.waitForSelector(".wb .wb-assistant-body", { timeout: 60000 });
+  await openAssistant(page);
   await page.getByRole("tab", { name: "Claude Code" }).click();
   const box = page.getByLabel("Message to Claude Code");
   await box.waitFor({ timeout: 15000 });

@@ -1,24 +1,30 @@
 import VideoTools from "../review/VideoTools";
 import CaptionInspector from "../review/CaptionInspector";
-import { Sparkles, X } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { del, get, post } from "../api";
+import { get, post } from "../api";
 import { fmtTime } from "../api";
 import { DirectorLogButton } from "../log/DirectorLog";
 import { MenuItem, MenuSep, Sheet, useSize } from "../ds";
 import Workbench from "../workbench/Workbench";
 import TopBar from "../workbench/TopBar";
+import EditorNotices from "../workbench/EditorNotices";
+import AssistantPane from "../workbench/AssistantPane";
+import { ELEMENT_NAME, usePointing } from "../workbench/pointing";
+import { editorCommands, useEditorKeys } from "../workbench/editorKeys";
+import VoiceSelection from "../workbench/VoiceSelection";
 import LibraryPane, { MediaGrid, useLibraryTab } from "../workbench/LibraryPane";
 import InspectorPane, { type InspectorKind } from "../workbench/InspectorPane";
 import Section from "../workbench/Section";
+import { selection, useSelection } from "../workbench/selection";
 import { paneAction } from "../workbench/shortcuts";
 import { useCatalogue, useFetch, useIconPack } from "../hooks";
 import { changer, onChangeDetail, toast, useChanged } from "../store";
 import { setMentionItems } from "../assistant/mention";
 import AIPanel from "../review/AIPanel";
 import ChatAssistant from "../review/ChatAssistant";
-import CommandPalette, { SHORTCUTS, type Command } from "../review/CommandPalette";
+import CommandPalette, { SHORTCUTS } from "../review/CommandPalette";
 import Inspector, { type InspectorHandle } from "../review/Inspector";
 import ComponentLibrary from "../review/ComponentLibrary";
 import ModeSwitch from "../review/ModeSwitch";
@@ -33,14 +39,12 @@ import Timeline, { type Sel, type Tool } from "../review/Timeline";
 import { timeStore } from "../review/timeStore";
 // OpenChatCut's timeline, ported into ours (docs/plans/PLAN-OPENCHATCUT.MD); loaded only when switched on
 const OccTimeline = lazy(() => import("../occ/bridge/OccTimeline"));
-const DirectorChat = lazy(() => import("../occ/bridge/DirectorChat"));
-const ELEMENT_NAME: Record<string, string> = { value_card: "Value card", big_number: "Number", icon_row: "Icons", bar_chart: "Bar chart", media_frame: "Picture or video", speaker_card: "Speaker", cartoon: "Cartoon", story: "Story cartoon" };
 const CANVAS: Record<string, { width: number; height: number }> = { "9:16": { width: 1080, height: 1920 }, "16:9": { width: 1920, height: 1080 }, "1:1": { width: 1080, height: 1080 } };
 import CaptionLook from "../review/CaptionLook";
 import TranscriptPanel from "../review/TranscriptPanel";
 import ScenePictures from "../review/ScenePictures";
 import VideoInspector from "../review/VideoInspector";
-import { useReview, type DirectorState } from "../review/useReview";
+import { useReview } from "../review/useReview";
 import type { LClip, MediaItem, SoundEvents, UseCase } from "../types";
 import LayerInspector from "../review/LayerInspector";
 import * as LOps from "../review/layerOps";
@@ -50,7 +54,6 @@ import PictureTools from "../editor/PictureTools";
 import SoundPanel from "../editor/SoundPanel";
 import HookCard from "../editor/HookCard";
 const ShotEditor = lazy(() => import("../review/ShotEditor"));
-const AgentChat = lazy(() => import("../assistant/AgentChat"));
 
 
 /** The editing window: title bar with menus, browser (scenes, words, media), canvas, context-aware inspector, and a timeline. */
@@ -77,71 +80,6 @@ function ReviewEditor() {
     if (claude) setAssistantTab("claude");
     setTimeout(() => window.dispatchEvent(new CustomEvent(claude ? "vt-ask-about" : "vt-ask-director", { detail: ref })), 250);
   };
-  const regionNow = useRef({ t: 0, scene: "" as string, w: 1080, h: 1920 });
-  useEffect(() => {                                                      // W13.3: hold Alt and drag on the picture to point the assistant at a region
-    const down = (e: PointerEvent) => {
-      if (!e.altKey || e.button !== 0) return;
-      const phone = (e.target as HTMLElement | null)?.closest?.(".ed-canvas .phone") as HTMLElement | null;
-      if (!phone) return;
-      e.preventDefault(); e.stopPropagation();
-      const r0 = phone.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
-      const box = document.createElement("div");
-      box.className = "vt-region-box";
-      document.body.appendChild(box);
-      const place = (x1: number, y1: number) => Object.assign(box.style, { left: `${Math.min(x0, x1)}px`, top: `${Math.min(y0, y1)}px`, width: `${Math.abs(x1 - x0)}px`, height: `${Math.abs(y1 - y0)}px` });
-      place(x0, y0);
-      const move = (ev: PointerEvent) => place(ev.clientX, ev.clientY);
-      const up = (ev: PointerEvent) => {
-        window.removeEventListener("pointermove", move, true); window.removeEventListener("pointerup", up, true); box.remove();
-        const { t, scene, w, h } = regionNow.current;
-        const fx = (x: number) => Math.max(0, Math.min(1, (x - r0.left) / Math.max(1, r0.width))), fy = (y: number) => Math.max(0, Math.min(1, (y - r0.top) / Math.max(1, r0.height)));
-        const bx = Math.round(Math.min(fx(x0), fx(ev.clientX)) * w), by = Math.round(Math.min(fy(y0), fy(ev.clientY)) * h);
-        const bw = Math.round(Math.abs(fx(ev.clientX) - fx(x0)) * w), bh = Math.round(Math.abs(fy(ev.clientY) - fy(y0)) * h);
-        if (bw < 8 || bh < 8) return;
-        const clock = `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
-        pointAssistant({ kind: "region", scene, t: +t.toFixed(2), box: { x: bx, y: by, w: bw, h: bh }, label: `Region at ${clock}` });
-      };
-      window.addEventListener("pointermove", move, true); window.addEventListener("pointerup", up, true);
-    };
-    window.addEventListener("pointerdown", down, true);
-    return () => window.removeEventListener("pointerdown", down, true);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {                                                      // Shift-drag on the timeline's ruler: a stretch of time
-    const on = (e: Event) => {
-      const { from, to } = (e as CustomEvent<{ from: number; to: number }>).detail;
-      const c = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
-      pointAssistant({ kind: "range", from: +from.toFixed(2), to: +to.toFixed(2), label: `${c(from)}–${c(to)}` });
-    };
-    window.addEventListener("vt-ask-range", on);
-    return () => window.removeEventListener("vt-ask-range", on);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {                                                      // the New timeline's "Add to AI chat" on a clip: the same pill as Ctrl+L
-    const on = (e: Event) => {
-      const ref = (e as CustomEvent<{ kind: string; name?: string; metadata?: { itemId?: string; fps?: number; timelineFrameStart?: number; timelineFrameEnd?: number } }>).detail;
-      const m = ref?.metadata;
-      if (!m) return;
-      const id = m.itemId ?? "";
-      const scene = /^scene:(.+)$/.exec(id), el = /^el:(.+):(\d+)$/.exec(id);
-      if (scene) { pointAssistant(askRef.current(scene[1])); return; }
-      const fps = m.fps || 30, from = (m.timelineFrameStart ?? 0) / fps, to = (m.timelineFrameEnd ?? m.timelineFrameStart ?? 0) / fps;
-      if (el) {
-        const sc = askRef.current(el[1]);
-        const n = (r.plan?.scenes ?? []).findIndex((s) => s.id === el[1]) + 1;
-        if (sc) pointAssistant({ kind: "element", scene: el[1], index: +el[2], from: +from.toFixed(2), to: +to.toFixed(2), label: `${ref.name || "element"} in scene ${n}`.slice(0, 120) });
-        return;
-      }
-      if (to - from < 0.05) return;
-      const c = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
-      pointAssistant({ kind: "range", from: +from.toFixed(2), to: +to.toFixed(2), label: `${ref.name ? `${ref.name}, ` : ""}${c(from)}–${c(to)}`.slice(0, 120) });
-    };
-    window.addEventListener("cc:selection-ref", on);
-    return () => window.removeEventListener("cc:selection-ref", on);
-  }, [r.plan]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {                                                      // "Ask the assistant about this" from a scene's menu
-    const on = (e: Event) => pointAssistant(askRef.current((e as CustomEvent<string>).detail));
-    window.addEventListener("vt-ask-scene", on);
-    return () => window.removeEventListener("vt-ask-scene", on);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   assistantTabRef.current = assistantTab;
   const [shotEdit, setShotEdit] = useState<string | null>(null);
   const lastT = useRef(0);
@@ -168,14 +106,8 @@ function ReviewEditor() {
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
-  const [sel, setSel] = useState<Sel | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [selEl, setSelEl] = useState<{ scene: string; index: number } | null>(null);
-  const askRef = useRef<(sid?: string) => Record<string, unknown> | null>(() => null);
-  const [selAction,setSelAction]=useState<{scene:string;index:number}|null>(null);
-  const [selectedWord,setSelectedWord]=useState<string|null>(null);
+  const { sel, setSel, selected, setSelected, selEl, setSelEl, selAction, setSelAction, selectedWord, setSelectedWord, videoSel, setVideoSel, selLayer, setSelLayer } = useSelection();   // W8.6: shared by the panes
   const captionWord=r.words.find(w=>w.id===selectedWord);
-  const [videoSel, setVideoSel] = useState(false);
   const soundEvents = useFetch<SoundEvents>(`/api/projects/${id}/sound-events`);
   useChanged(id, () => soundEvents.refetch());
   const [listening, setListening] = useState(false);
@@ -199,30 +131,7 @@ function ReviewEditor() {
   };
   const layers = useLayers(id, r.noteLayers);
   useEffect(() => { r.setLayerHistory({ undo: layers.undo, redo: layers.redo }); return () => r.setLayerHistory(null); }, [layers.undo, layers.redo]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [extracting,setExtracting]=useState(false);
-  const [selLayer, setSelLayer] = useState<string | null>(null);
   const mediaList = useFetch<MediaItem[]>(`/api/projects/${id}/media`);
-  useEffect(() => {                                                      // W10.3: what @ offers in the message boxes: the scenes, the media, then each scene's elements
-    const c = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
-    const scenes = (r.plan?.scenes ?? []).flatMap((s) => {
-      const ref = askRef.current(s.id);
-      const t = r.timing.scenes.find((x) => x.id === s.id);
-      return ref ? [{ key: `scene:${s.id}`, group: "Scene", label: String(ref.label), hint: t ? `${c(t.start)}–${c(t.end)}` : undefined, ref }] : [];
-    });
-    const media = (mediaList.data ?? []).map((m) => ({ key: `media:${m.id}`, group: m.kind === "image" ? "Picture" : "Clip", label: (m.caption || m.id).slice(0, 80),
-      ref: { kind: "media", media: m.id, label: (m.caption || m.id).slice(0, 120) } }));
-    const elements = (r.plan?.scenes ?? []).flatMap((s, n) => {           // then what is on screen in each scene, found by its words or its scene
-      const t = r.timing.scenes.find((x) => x.id === s.id);
-      return (s.elements ?? []).map((el, index) => {
-        const e = el as { type?: string; text?: string };
-        const name = String(e.text || ELEMENT_NAME[e.type ?? ""] || (e.type ?? "element").replace(/_/g, " ").replace(/^./, (ch) => ch.toUpperCase())).slice(0, 80);
-        return { key: `el:${s.id}:${index}`, group: "On screen", label: name, hint: `Scene ${n + 1}`,
-          ref: { kind: "element", scene: s.id, index, ...(t ? { from: +t.start.toFixed(2), to: +t.end.toFixed(2) } : {}), label: `${name} in scene ${n + 1}`.slice(0, 120) } };
-      });
-    });
-    setMentionItems([...scenes, ...media, ...elements]);
-    return () => setMentionItems([]);
-  }, [r.plan, r.timing.scenes, mediaList.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const soundList = useFetch<MediaItem[]>(`/api/projects/${id}/sounds`);
   useChanged(id, () => { mediaList.refetch(); soundList.refetch(); });
   const mediaMap = useMemo(() => new Map([...(mediaList.data ?? []), ...(soundList.data ?? [])].map((m) => [m.id, m])), [mediaList.data, soundList.data]);
@@ -266,7 +175,6 @@ function ReviewEditor() {
   const [tab, setTab] = useLibraryTab(id, tabAsked === "words" || tabAsked === "script" ? "script" : tabAsked === "media" ? "media" : null);
   const [scriptView, setScriptView] = useState<"lines" | "captions">(tabAsked === "words" ? "captions" : "lines");
   const [libQuery, setLibQuery] = useState("");
-  const [directorMounted, setDirectorMounted] = useState(true);          // the assistant pane keeps the director conversation and its job poll alive
   const [showAssistant, setShowAssistant] = useState(() => {               // the picture comes first: on a laptop the assistant opens when asked (top bar, Ctrl+Alt+B, Ctrl+L), and then stays as the person left it
     try { const v = localStorage.getItem("vt.editor.assistant"); if (v != null) return v === "1" && window.innerWidth >= 1180; } catch { /* private window */ }
     return window.innerWidth >= 1680;
@@ -322,7 +230,6 @@ function ReviewEditor() {
     const t = window.setTimeout(() => els.forEach((e) => e.classList.remove("vt-changed")), 7000);
     return () => { window.clearTimeout(t); els.forEach((e) => e.classList.remove("vt-changed")); };
   }, [directorChangedScenes, r.rev]);   // W14.2: an agent's change glows like the Director's
-  const [directorRemovedScenes, setDirectorRemovedScenes] = useState<string[]>([]);
   const [newTimeline, setNewTimeline] = useState(() => { try { return localStorage.getItem("vt-timeline") !== "classic"; } catch { return true; } });   // W11.2: the New timeline is the default; Classic stays one click away until it is removed
   // edits made on the new timeline, as our own edit calls (src/occ/bridge/toProject.ts); one after the other, then the page reloads
   const saveTimeline = async (ops: import("../occ/bridge/toProject").SaveOp[]) => {
@@ -347,6 +254,7 @@ function ReviewEditor() {
   const [right, setRight] = useSize("right", 350, 280, 560);
   const [tlH, setTlH] = useSize("timeline", 260, 180, 520);
   useEffect(() => { timeStore.set(0); timeStore.playing = false; }, []);
+  useEffect(() => { selection.reset(); return () => selection.reset(); }, []);           // a fresh selection for each video opened
 
   const p = r.project.data;
   const plan = r.plan;
@@ -363,19 +271,7 @@ function ReviewEditor() {
     if (!selected || !scenes.some((s) => s.id === selected)) setSelected(scenes[0].id);
   }, [scenes, selected]);
   const timeOf = useMemo(() => new Map(r.timing.scenes.map((s) => [s.id, s])), [r.timing.scenes]);
-  { const c = p?.canvas ?? CANVAS[p?.aspect ?? "9:16"] ?? CANVAS["9:16"]; regionNow.current = { t: time, scene: r.timing.scenes.find((s) => time >= s.start && time < s.end)?.id ?? "", w: c.width, h: c.height }; }
-  askRef.current = (only?: string) => {                      // what Ctrl+L points at: the selected element, else the selected scene (or the scene a menu named)
-    const sid = only ?? selEl?.scene ?? selected;
-    if (!sid) return null;
-    const t = timeOf.get(sid) as { start?: number; end?: number } | undefined;
-    const span = t && t.start != null && t.end != null ? { from: +t.start.toFixed(2), to: +t.end.toFixed(2) } : {};
-    const n = (r.plan?.scenes ?? []).findIndex((s) => s.id === sid) + 1;
-    if (selEl && !only) {
-      const el = (r.plan?.scenes ?? []).find((s) => s.id === sid)?.elements?.[selEl.index] as { type?: string; text?: string } | undefined;
-      return { kind: "element", scene: sid, index: selEl.index, ...span, label: `${el?.text || ELEMENT_NAME[el?.type ?? ""] || el?.type || "element"} in scene ${n}`.slice(0, 120) };
-    }
-    return { kind: "scene", scene: sid, ...span, label: `Scene ${n}` };
-  };
+  const askRef = usePointing({ r, media: mediaList.data, time, canvas: p?.canvas ?? CANVAS[p?.aspect ?? "9:16"] ?? CANVAS["9:16"], timeOf, point: pointAssistant });
   useEffect(() => {
     const cur = r.timing.scenes.find((s) => time >= s.start && time < s.end);
     if (playing && !selEl && !selLayer && !selAction && !videoSel && cur && cur.id !== selected) {
@@ -474,144 +370,14 @@ function ReviewEditor() {
     return () => window.removeEventListener("keydown", onPaneKey);
   }, [showBrowser, showInspector, showTimeline, showAssistant, toggleFocus]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (directorRunning) return;                              // the gradient shield owns the timeline until the Director commits or fails
-      if (newTimeline) return;                                // the new timeline has its own shortcuts (src/occ/src/shortcuts); one owner per key
-      const el = e.target as HTMLElement;
-      if (e.defaultPrevented || el?.closest('[role="dialog"], [role="menu"]')) return;
-      const mod = e.ctrlKey || e.metaKey;
-      const typing = el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
-      if (mod && e.key.toLowerCase() === "c" && layerClip && !typing) { clipboard.current = layerClip; toast("Copied", "ok", 1200); return; }
-      if (mod && e.key.toLowerCase() === "v" && clipboard.current && !typing) {
-        e.preventDefault();
-        const src = clipboard.current;
-        const kind = layers.doc.tracks.find((t) => t.id === src.track)?.kind ?? (src.type === "audio" ? "audio" : "visual");
-        const made = LOps.place(layers.doc, { ...src, id: LOps.uid("c"), start: timeStore.t } as any, kind, r.timing.duration || 0, src.track);
-        layers.commit(made.doc);
-        setSelLayer(made.clip.id);
-        return;
-      }
-      if (mod && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setPalette(true);
-        return;
-      }
-      if (typing) return;
-      if (mod && e.key.toLowerCase() === "z") {
-        e.preventDefault();
-        e.shiftKey ? r.redo() : r.undo();
-      } else if (mod && e.key.toLowerCase() === "y") {
-        e.preventDefault();
-        r.redo();
-      } else if (mod && e.key === "Enter") {
-        e.preventDefault();
-        exportNow();
-      } else if (mod && e.key.toLowerCase() === "b") {
-        e.preventDefault();
-        if(selEl) {r.patchElement(selEl.scene,selEl.index,{split:timeStore.t});return;}
-        const sp = layerClip ? LOps.split(layers.doc, layerClip.id, timeStore.t) : null;
-        if (layerClip) { if (sp) { layers.commit(sp.doc); selectLayer(sp.ids[1]); } }
-        else r.audioEdit("split", { t: timeStore.t });
-      } else if (mod || e.altKey) return;
-      else if (e.key === "Escape") {
-        if (layerClip) { setSelLayer(null); return; }
-        if (sel) { setSel(null); return; }
-        setSelEl(null);
-        setVideoSel(true);
-      } else if (e.key === "Delete" || e.key === "Backspace") {
-        if(selEl) {e.preventDefault();r.patchElement(selEl.scene,selEl.index,{delete:true});setSelEl(null);return;}
-        if (layerClip) { e.preventDefault(); layers.commit(LOps.remove(layers.doc, layerClip.id)); setSelLayer(null); return; }
-        if (sel && sel.o1 - sel.o0 > 0.03) { e.preventDefault(); r.audioEdit("cut", { start: sel.o0, end: sel.o1 }); setSel(null); }
-      } else if (e.key.toLowerCase() === "m" && sel) {
-        const muted = !!r.audio?.mutes.some((q) => q.o0 <= sel.o0 + 0.01 && q.o1 >= sel.o1 - 0.01);
-        r.audioEdit("mute", { start: sel.o0, end: sel.o1, on: !muted });
-      } else if (e.key.toLowerCase() === "v") setTool("select");
-      else if (e.key.toLowerCase() === "b" || e.key.toLowerCase() === "c") setTool("blade");
-      else if (e.key.toLowerCase() === "n") setSnap((x) => !x);
-      else if (e.key === "\\") window.dispatchEvent(new Event("vt-tl-fit"));
-      else if (e.key === " ") {
-        e.preventDefault();
-        player.current?.toggle();
-      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-        e.preventDefault();
-        const kept = r.words.filter((w) => !w.cut);
-        const i = kept.findIndex((w) => w.id === curWord?.id);
-        const n = kept[Math.max(0, Math.min(kept.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)))];
-        if (n) seek(n.start);
-      } else if (e.key.toLowerCase() === "j") goScene(-1);
-      else if (e.key.toLowerCase() === "k") goScene(1);
-      else if (e.key.toLowerCase() === "e" && curWord) {
-        e.preventDefault();
-        setShowBrowser(true);
-        setTab("script"); setScriptView("captions");
-        setEditingId(curWord.id);
-      } else if (e.key.toLowerCase() === "h" && curWord && scene) {
-        const list = scene.caption.highlight_words;
-        r.patchScene(scene.id, { caption: { highlight_words: list.includes(curWord.id) ? list.filter((x) => x !== curWord.id) : [...list, curWord.id].slice(-3) } });
-      } else if (e.key.toLowerCase() === "r" && scene) {
-        r.askClaude("scene", scene.id, "", 1).then(() => toast(`Asked the AI to redo scene ${idx + 1}`, "ok"));
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
+  useEditorKeys({ r, layers, directorRunning, newTimeline, layerClip, clipboard, player, curWord, scene, idx, seek, goScene, exportNow, selectLayer,
+    setPalette, setTool, setSnap, setShowBrowser, setTab, setScriptView, setEditingId });
 
   const sceneIndexById = useMemo(() => Object.fromEntries(scenes.map((s, i) => [s.id, i])), [scenes]);
-  /* W14.3: what an assistant changed while this editor was closed (vt/agent_undo.py): offered once, Undo or Keep */
-  const [awayChange, setAwayChange] = useState<{ by: string; last: number; changed: string[]; removed: string[] } | null>(null);
-  useEffect(() => {
-    const key = `vt-open-${id}`;
-    let seen = 0;
-    try { seen = Number(localStorage.getItem(key) || 0); } catch { /* private window */ }
-    get<{ by?: string; last?: number; changed?: string[]; removed?: string[] }>(`/api/projects/${id}/agent-change`)
-      .then((c) => { if (c?.by && (c.last ?? 0) * 1000 > seen) setAwayChange({ by: c.by, last: c.last!, changed: c.changed ?? [], removed: c.removed ?? [] }); })
-      .catch(() => {});
-    const mark = () => { try { localStorage.setItem(key, String(Date.now())); } catch { /* private window */ } };
-    mark();
-    const t = window.setInterval(mark, 15000);
-    const off = onChangeDetail((d) => { if (d.project === id) mark(); });          // a change seen here is in the editor's own undo
-    window.addEventListener("beforeunload", mark);
-    return () => { mark(); off(); window.clearInterval(t); window.removeEventListener("beforeunload", mark); };
-  }, [id]);
 
-  const commands: Command[] = useMemo(() => {
-    const c: Command[] = [
-      { id: "video-tools", title: "Browse all video tools", group: "Tools", run: () => setToolsOpen(true) },
-      { id: "export", title: "Export the video", group: "File", keys: "Ctrl+Enter", run: exportNow },
-      { id: "projects", title: "Go to all projects", group: "File", run: () => nav("/") },
-      { id: "media", title: "Open the media bin", group: "File", run: () => setBin(true) },
-      { id: "undo", title: "Undo", group: "Edit", keys: "Ctrl+Z", run: r.undo, enabled: r.canUndo },
-      { id: "redo", title: "Redo", group: "Edit", keys: "Ctrl+Shift+Z", run: r.redo, enabled: r.canRedo },
-      { id: "safe", title: safe ? "Hide the phone safe area" : "Show the phone safe area", group: "View", run: () => setSafe((s) => !s) },
-      { id: "reset", title: "Reset the panel sizes", group: "View", run: () => { setLeft(-1); setRight(-1); setTlH(-1); } },
-      { id: "blade", title: "Timeline: blade tool", group: "Timeline", keys: "B", run: () => setTool("blade") },
-      { id: "selecttool", title: "Timeline: select tool", group: "Timeline", keys: "V", run: () => setTool("select") },
-      { id: "snap", title: snap ? "Timeline: turn snapping off" : "Timeline: turn snapping on", group: "Timeline", keys: "N", run: () => setSnap((x) => !x) },
-      { id: "splitv", title: "Voice: split at the playhead", group: "Timeline", run: () => r.audioEdit("split", { t: timeStore.t }), enabled: !r.audioSaving },
-      { id: "cutv", title: "Voice: cut out the selection", group: "Timeline", keys: "Delete", run: () => sel && r.audioEdit("cut", { start: sel.o0, end: sel.o1 }).then(() => setSel(null)), enabled: !!sel },
-      { id: "fit", title: "Timeline: fit the whole video", group: "Timeline", keys: "\\", run: () => window.dispatchEvent(new Event("vt-tl-fit")) },
-      { id: "play", title: playing ? "Pause" : "Play", group: "Playback", keys: "Space", run: () => player.current?.toggle() },
-      { id: "next", title: "Next scene", group: "Playback", keys: "K", run: () => goScene(1) },
-      { id: "prev", title: "Previous scene", group: "Playback", keys: "J", run: () => goScene(-1) },
-      { id: "redo_ai", title: "Director: direct this video again…", group: "AI", run: () => setRedoOpen(true) },
-      { id: "again", title: "AI: direct the whole video again", group: "AI", run: () => post(`/api/projects/${id}/script/generate?kind=${kind}`).then(progress).catch((e: any) => toast(e.message, "err")) },
-        { id: "assistant", title: "AI: plan with Codex or Claude (MCP)", group: "AI", run: () => r.askClaude("full", null, "", 1).then((x) => x && toast("Request queued for your assistant", "ok")) },
-      { id: "chat", title: "AI: ask a chat assistant", group: "AI", run: () => setChat(true) },
-      { id: "qa", title: "AI: check the frames", group: "AI", run: () => post(`/api/projects/${id}/qa`).then(progress).catch((e: any) => toast(e.message, "err")) },
-      { id: "auto", title: "AI: auto-design every scene", group: "AI", run: () => r.replanAuto().then(progress).catch((e: any) => toast(e.message, "err")) },
-      { id: "stick", title: "Make it a stick-figure video", group: "Style", run: () => post(`/api/projects/${id}/script/generate?kind=stick`).then(progress).catch((e: any) => toast(e.message, "err")), enabled: kind !== "stick" },
-      { id: "pics", title: "Make it a pictures and graphics video", group: "Style", run: () => post(`/api/projects/${id}/script/generate?kind=explainer`).then(progress).catch((e: any) => toast(e.message, "err")), enabled: kind !== "explainer" },
-      { id: "emoji", title: "Make it an emoji video", group: "Style", run: () => post(`/api/projects/${id}/script/generate?kind=emoji`).then(progress).catch((e: any) => toast(e.message, "err")), enabled: kind !== "emoji" },
-      { id: "keys", title: "Show keyboard shortcuts", group: "Help", run: () => setKeys(true) },
-    ];
-    if (scene) {
-      c.push({ id: "merge", title: "Merge this scene with the next", group: "Scene", run: () => r.mergeNext(scene.id), enabled: idx < scenes.length - 1 });
-      c.push({ id: "delete", title: "Delete this scene", group: "Scene", run: () => setConfirmDel(true), enabled: scenes.length > 1 });
-    }
-    scenes.forEach((s, i) => c.push({ id: `go-${s.id}`, title: `Go to scene ${i + 1}`, group: "Go to", run: () => { pickScene(s.id); const t = timeOf.get(s.id); if (t) seek(t.start); } }));
-    return c;
-  }, [r.canUndo, r.canRedo, safe, playing, scene, scenes, idx, kind, id, snap, sel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const commands = useMemo(() => editorCommands({ r, id, kind, nav, player, playing, safe, snap, scene, scenes, idx, timeOf, seek, goScene, pickScene, exportNow, progress,
+    setTool, setSnap, setSafe, setBin, setChat, setConfirmDel, setKeys, setRedoOpen, setToolsOpen, resetSizes: () => { setLeft(-1); setRight(-1); setTlH(-1); } }),
+  [r.canUndo, r.canRedo, safe, playing, scene, scenes, idx, kind, id, snap, sel]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the timeline is the heaviest part of the page: it is rebuilt when what it shows changes, not on every tick of the clock while playing
   // (its playhead follows timeStore by itself; measured with e2e/perf_timeline.mjs)
@@ -666,38 +432,7 @@ function ReviewEditor() {
       {genScene && <ScenePictures projectId={id} sceneId={genScene} sceneLabel={String(r.timing.scenes.findIndex((s) => s.id === genScene) + 1 || genScene)}
         onClose={() => setGenScene(null)} onUsed={r.reloadAll} />}
 
-      {p.plan_notice && (
-        <div className="banner warn" style={{ margin: "8px 12px 0" }}>
-          <div className="grow"><strong>Your scene plan was replaced</strong><div className="small muted">{p.plan_notice.message}</div></div>
-          <button className="btn sm" onClick={() => del(`/api/projects/${id}/plan-notice`).then(r.reloadAll)}>Got it</button>
-        </div>
-      )}
-      {p.ai_notice && (
-        <div className="banner warn" style={{ margin: "8px 12px 0" }}>
-          <div className="grow"><strong>The built-in rules directed this video</strong><div className="small muted">{p.ai_notice.message} Try AI → Direct the whole video again, or check the AI in Settings. Details → AI conversations shows what it answered.</div></div>
-          <Link className="btn sm" to="/settings">Settings</Link>
-        </div>
-      )}
-      {!!p.notices?.length && (
-        <div className="banner" role="status" style={{ margin: "8px 12px 0" }}>
-          <div className="grow"><strong>{p.notices.length === 1 ? "One extra was skipped" : `${p.notices.length} extras were skipped`}</strong>
-            <ul className="small muted" style={{ margin: "4px 0 0", paddingLeft: 18 }}>{p.notices.map((n, i) => <li key={i} title={n.error}>{n.message}</li>)}</ul></div>
-          <button className="btn sm" onClick={() => del(`/api/projects/${id}/notices`).then(r.reloadAll)}>Got it</button>
-        </div>
-      )}
-      {awayChange && (() => {
-        const who = changer(`mcp:${awayChange.by}`) ?? "An assistant";
-        const n = awayChange.changed.length + awayChange.removed.length;
-        const what = n === 1 ? `scene ${(sceneIndexById[awayChange.changed[0]] ?? -1) + 1 || awayChange.changed[0] || awayChange.removed[0]}` : `${n} scenes`;
-        const when = new Date(awayChange.last * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-        return (
-          <div className="banner" role="status" style={{ margin: "8px 12px 0" }} data-testid="away-change">
-            <div className="grow"><strong>{who} changed {what} while the editor was closed</strong><div className="small muted">Last change at {when}. Undo puts the video back as it was before {who === "An assistant" ? "it" : who} started.</div></div>
-            <button className="btn sm" onClick={() => post(`/api/projects/${id}/agent-change/undo`).then(() => { setAwayChange(null); toast(`Undid ${who}'s change`, "ok"); r.reloadAll(); }).catch((e) => toast(e.message, "err"))}>Undo {who}'s change</button>
-            <button className="btn sm ghost" onClick={() => post(`/api/projects/${id}/agent-change/keep`).then(() => setAwayChange(null)).catch(() => setAwayChange(null))}>Keep</button>
-          </div>
-        );
-      })()}
+      <EditorNotices r={r} sceneIndexById={sceneIndexById} />
       <Requests r={r} sceneIndexById={sceneIndexById} />
 
       <div className="ed-body">
@@ -766,37 +501,7 @@ function ReviewEditor() {
 
           inspector: (<InspectorPane kind={inspectorKind} title={inspectorKind === "scene" && scene ? `Scene ${idx + 1}` : undefined}
             detail={inspectorKind === "scene" && scene && timeOf.get(scene.id) ? (({ start, end }) => `${fmtTime(start)}–${fmtTime(end)} · ${(end - start).toFixed(1)} s`)(timeOf.get(scene.id)!) : undefined} onClose={() => setShowInspector(false)} onAsk={inspectorKind === "video" || inspectorKind === "voice" ? undefined : () => pointAssistant(askRef.current())}>
-            {inspectorKind === "voice" && sel ? <div className="ed-selection-card">
-              <h2>Voice selection</h2><p className="small muted">Removing this range shortens the video. Muting keeps its length.</p>
-              <div className="ed-time-fields">
-                {(["o0", "o1"] as const).map(edge => <label key={edge}>{edge === "o0" ? "Start" : "End"} (seconds)<input
-                  key={`${sel.o0}-${sel.o1}-${edge}`} aria-label={`Voice selection ${edge === "o0" ? "start" : "end"}`} type="number"
-                  min={edge === "o0" ? 0 : sel.o0 + 0.03} max={edge === "o0" ? sel.o1 - 0.03 : dur} step={0.001} defaultValue={sel[edge].toFixed(3)}
-                  onKeyDown={e => { if(e.key === "Enter") e.currentTarget.blur(); }} onBlur={e => {
-                    const n = Number(e.currentTarget.value);
-                    const value = e.currentTarget.value.trim() && Number.isFinite(n)
-                      ? edge === "o0" ? Math.max(0,Math.min(n,sel.o1 - 0.03)) : Math.min(dur,Math.max(n,sel.o0 + 0.03)) : sel[edge];
-                    e.currentTarget.value = value.toFixed(3); setSel({...sel,[edge]:value});
-                  }} /></label>)}
-              </div><strong>{(sel.o1-sel.o0).toFixed(3)} seconds selected</strong>
-              <button className="btn" onClick={() => seek(sel.o0)}>Preview from start</button>
-              <button className="btn danger" disabled={r.audioSaving} onClick={async () => { const result = await r.audioEdit("cut",{start:sel.o0,end:sel.o1}); if(result) { seek(Math.min(sel.o0,result.duration)); setSel(null); } }}>Remove selected time</button>
-              <button className="btn" disabled={extracting || r.audioSaving || layers.saving} onClick={async()=>{
-                if(!sel) return; setExtracting(true);
-                try {
-                  const m=await post<MediaItem>(`/api/projects/${id}/audio/extract`,{start:sel.o0,end:sel.o1});
-                  await soundList.refetch();
-                  const {clip,kind}=LOps.newFromMedia(m,sel.o0);
-                  const made=LOps.place(layers.doc,{...clip,dur:sel.o1-sel.o0} as any,kind,dur);
-                  if(!await layers.saveNow(made.doc)) return;
-                  const muted=await r.audioEdit("mute",{start:sel.o0,end:sel.o1,on:true});
-                  if(!muted) {await layers.undo();toast("Could not separate the original audio; the added clip was rolled back.","err");return;}
-                  selectLayer(made.clip.id);
-                } catch(e:any) {toast(e.message,"err");} finally {setExtracting(false);}
-              }}>{extracting?"Separating audio…":"Make a separate sound clip"}</button>
-              <p className="small muted">Separate it to move, trim, duplicate, change volume or add fades independently. This lifts the whole selected recording, including any speech mixed with the sound.</p>
-              <button className="btn ghost" onClick={() => setSel(null)}>Clear selection</button>
-            </div> : inspectorKind === "layer" && layerClip ? (
+            {inspectorKind === "voice" && sel ? <VoiceSelection r={r} layers={layers} dur={dur} seek={seek} onSoundsChanged={() => soundList.refetch()} onLayer={selectLayer} /> : inspectorKind === "layer" && layerClip ? (
               <LayerInspector key={layerClip.id} layers={layers} clip={layerClip} media={mediaMap} total={dur} onSelect={setSelLayer} seek={seek} time={time} />
             ) : inspectorKind === "caption" && captionWord ? (
               <CaptionInspector key={captionWord.id} word={captionWord} r={r} total={dur} seek={seek}/>
@@ -839,20 +544,8 @@ function ReviewEditor() {
           </div>}
         </section>),
 
-          assistant: (<div className="wb-assistant-body" aria-label="Assistant">
-            <div className="wb-pane-heading"><div className="wb-assistant-tabs" role="tablist" aria-label="Who to talk to"><button role="tab" aria-selected={assistantTab === "director"} className={assistantTab === "director" ? "on" : ""} onClick={() => setAssistantTab("director")}>Director</button><button role="tab" aria-selected={assistantTab === "claude"} className={assistantTab === "claude" ? "on" : ""} onClick={() => setAssistantTab("claude")}>Claude Code</button></div><span className="grow" /><button className="btn ghost icon sm" aria-label="Close the assistant" onClick={() => setShowAssistant(false)}><X size={16} /></button></div>
-            <div className="wb-assistant-scroll">{assistantTab === "claude" && <Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening…</div>}><AgentChat projectId={id} title={p.title || id} onChanged={r.reloadAll} onLink={(l) => { if (l.kind === "time") seek(l.t); else if (l.kind === "range") seek(l.from); else if (l.kind === "scene") { pickScene(l.scene); const s = r.timing.scenes.find((x) => x.id === l.scene); if (s) seek(s.start); } else { pickScene(l.scene); setSelEl({ scene: l.scene, index: l.index }); setShowInspector(true); } }} /></Suspense>}{directorMounted && <div style={{ height: "100%", display: assistantTab === "director" ? undefined : "none" }}><Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening the chat…</div>}><DirectorChat projectId={id}
-                onStarted={r.beginDirectorChange}
-                onRunningChange={setDirectorRunning}
-                onChanged={async (result, token) => {
-                  r.finishDirectorChange(token, result?.ok ? result.previous_state as unknown as DirectorState | null | undefined : null);
-                  setDirectorChangedScenes(result?.ok ? result.changed_scenes ?? [] : []);
-                  setDirectorRemovedScenes(result?.ok ? result.removed_scenes ?? [] : []);
-                  await r.reloadAll();
-                }}
-                director={p.director?.who} historyAction={r.directorHistory} onHistoryAction={r.toggleDirectorChange}
-                changedScenes={directorChangedScenes} removedScenes={directorRemovedScenes} /></Suspense></div>}</div>
-          </div>),
+          assistant: (<AssistantPane r={r} tab={assistantTab} onTab={setAssistantTab} onClose={() => setShowAssistant(false)} seek={seek} pickScene={pickScene}
+            onShowInspector={() => setShowInspector(true)} onDirectorRunning={setDirectorRunning} changedScenes={directorChangedScenes} onDirectorChanged={setDirectorChangedScenes} />),
         }} />
       </div>
 

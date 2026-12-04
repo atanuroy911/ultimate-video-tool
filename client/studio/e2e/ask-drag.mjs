@@ -3,7 +3,7 @@
 // picture to the media bin and points at it; the box grows to 8 lines. Works on its own copy (the attached picture); the Director's answer is stopped.
 //   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix node e2e/ask-drag.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath, ownCopy } from "./common.mjs";
+import { base, chromePath, ownCopy, openAssistant } from "./common.mjs";
 
 const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
 let pass = 0, fail = 0;
@@ -18,6 +18,7 @@ let posted = null;
 await page.route("**/director/chat**", async (route) => { posted = route.request().postDataJSON(); await route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ detail: "test stops here" }) }); });
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await page.waitForSelector(".wb .wb-viewer", { timeout: 45000 });
+await openAssistant(page);
 await page.getByRole("tab", { name: "Director" }).click();
 await page.waitForTimeout(800);
 const box = page.getByLabel("Message to the director");
@@ -34,7 +35,7 @@ await page.keyboard.press("Control+k");
 await page.getByLabel("Search commands").fill("media bin");
 await page.keyboard.press("Enter");
 await page.locator(".media-card .media-select").first().click();
-await page.getByRole("button", { name: "Ask the assistant about this" }).click();
+await page.getByRole("dialog").getByRole("button", { name: "Ask the assistant about this" }).click();   // the media bin's (the inspector has one too)
 await page.waitForTimeout(700);
 check("the media bin closes", (await page.getByRole("dialog", { name: "Media" }).count()) === 0);
 check("and the Director has a pill for the picture", (await pills()).length >= 2, (await pills()).join(" | "));

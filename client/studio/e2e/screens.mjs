@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright-core";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, openAssistant } from "./common.mjs";
 
 const pid = process.env.VT_PROJECT || "c6-shot", out = process.env.VT_OUT || "screens";
 fs.mkdirSync(out, { recursive: true });
@@ -42,6 +42,7 @@ for (const [w, h] of [[1440, 900], [1280, 720]]) {
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("vt-select-scene", { detail: "s2" })));
     await page.waitForTimeout(1200);
     await page.screenshot({ path: name("scene") }); shots.push(name("scene"));
+    await openAssistant(page);
     await page.getByRole("tab", { name: "Claude Code" }).click();
     const box = page.getByLabel("Message to Claude Code");
     await box.waitFor({ timeout: 10000 });

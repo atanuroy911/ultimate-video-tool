@@ -2,7 +2,7 @@
 // (the real bridge needs the desktop app; the runner behind it is tested by client/desktop/test-acp-agents.js).
 //   VT_URL=http://localhost:5174 VT_PROJECT=<project id> node e2e/assistant-agent.mjs
 import { chromium } from "playwright-core";
-import { base, chromePath, ownCopy } from "./common.mjs";
+import { base, chromePath, ownCopy, openAssistant } from "./common.mjs";
 
 const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
 let pass = 0, fail = 0;
@@ -13,7 +13,7 @@ const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } }
 const plain = await ctx.newPage();
 await plain.addInitScript(() => { try { localStorage.setItem("vt-timeline", "classic"); } catch {} });          // this suite tests the Classic timeline (the New one is the default since W11.2)
 await plain.goto(`${base}/p/${pid}`, { waitUntil: "load" });
-await plain.waitForSelector(".wb .wb-assistant-body", { timeout: 45000 });
+await openAssistant(plain);
 await plain.getByRole("tab", { name: "Claude Code" }).click();
 check("in a plain browser the tab says it needs the desktop app", await plain.getByText("Available in the desktop app").waitFor({ timeout: 5000 }).then(() => true, () => false));
 // W13: in a plain browser Ctrl+L points the Director at the selected scene, and the reference goes with the message.
@@ -64,7 +64,7 @@ await page.addInitScript(() => {
   } };
 });
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
-await page.waitForSelector(".wb .wb-assistant-body", { timeout: 45000 });
+await openAssistant(page);
 check("the Director is the default tab", await page.getByRole("tab", { name: "Director", selected: true }).isVisible());
 await page.getByRole("tab", { name: "Claude Code" }).click();
 const box = page.getByLabel("Message to Claude Code");
@@ -128,7 +128,7 @@ await page.waitForTimeout(500);
 check("a failed reply offers Try again, which sends the same message", (await page.evaluate(() => window.__calls)).filter((c) => c[0] === "send" && c[1] === "please break").length === sendsBefore + 1);
 // W13.3: a scene's menu points the assistant at it, like Ctrl+L
 await page.getByRole("button", { name: "Scene 3 actions" }).click();
-await page.getByRole("button", { name: /Ask the assistant about this/ }).click();
+await page.getByRole("menu").getByRole("button", { name: /Ask the assistant about this/ }).click();   // the scene menu's (the inspector has one too)
 await page.waitForTimeout(600);
 check("a scene's menu points Claude Code at that scene", /Scene 3/.test(await page.locator(".agent-pills-draft .agent-pill").first().textContent().catch(() => "")));
 await page.locator(".agent-pills-draft button").first().click();

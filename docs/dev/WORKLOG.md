@@ -917,3 +917,19 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
   the scratch projects folder (their helper reads the project from disk).
 - Left: the items waiting on the owner (live crash-restart test, local planner's words, long non-talk renders); PLAN-WORKBENCH W3.7, W6.4,
   W8.x, W11.3. Everything since 0.6.1 is on workbench only until the owner asks for a merge.
+
+## 2026-12-04 (W6.4: the base controls on the tokens)
+- **Buttons** (styles.css .btn): flat, 28 px (--h-control), radius --r-sm, 13 px weight 500, 16 px icons with a 6 px gap. Kinds: primary (ink,
+  --primary / --on-primary), plain .btn is the secondary (--bg-field), ghost, danger (red text). No gradients (the AI button is the accent), no
+  spring press. Icon buttons 28 x 28 in --text-muted, --text on hover, --bg-selected + --accent-text when pressed. .sm 24 px, .lg 36 px.
+- **Fields:** --bg-field, a border only on hover, the --focus-ring on focus. **Segmented control:** --bg-field track, the picked segment raised
+  (--bg-raised, --shadow-sm) in --text (the dark theme's orange picked segment is gone). **Switch:** on = --switch-on (the accent).
+- **Tooltip, menus, sheets, command palette:** --bg-raised, --shadow-lg, token radii; menu rows 28 px with a quiet --bg-hover, not a solid orange.
+- --ease-spring is no longer used by the chrome. Raw colours 233 -> 212 (baseline lowered).
+- **Contrast:** light --ok #1f8a4c -> #186c3b, light --accent-text #a83d06 -> #9e3906, --err #d1342f -> #b42c28 (light) and #f2665f ->
+  #f5847e (dark), each the least change that gives 4.5:1 on its own tint; chips, the script page's role tags and the job states use them.
+  axe (e2e/a11y.mjs, AXE=axe.min.js from axe-core 4.10.2): 32 serious problems before, none left except the timeline's clip colours (W11.3,
+  ISSUES) and two seen only while a page loads. check_contrast 66/66.
+- Verified: editor 20/20, ask-drag 16/16, occ_timeline 22/22, hf-design 11/11, shot-editor 27/27, agent-toast 10/10, unit 30 + 60, build.
+  Screenshots before/after: docs/dev/shots/w6-*.png; e2e/w6-controls-shots.mjs takes them.
+- Found (ISSUES): two automatic looks in the scratch data with captions at 1.13:1; the timeline's colours below 4.5:1.

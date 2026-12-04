@@ -29,7 +29,7 @@
 .sr-scene.open .sr-say { white-space: normal; }
 .sr-tags { display: flex; gap: 6px; flex: 0 0 auto; }
 .sr-tags i { font-style: normal; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--fill); color: var(--muted); }
-.sr-tags i.role { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.sr-tags i.role { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text); }
 .sr-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 22px; padding: 4px 16px 16px; }
 .sr-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .sr-block.wide { grid-column: 1 / -1; }

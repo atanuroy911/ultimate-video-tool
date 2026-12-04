@@ -367,7 +367,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   | `--accent-soft` | `color-mix(in srgb, var(--accent) 12%, transparent)` | `… 14% …` |
   | `--on-accent` | `#ffffff` | `#1f0d00` |
   | `--focus-ring` | `0 0 0 2px var(--accent)` | same |
-  | `--ok` / `--warn` / `--err` | `#1f8a4c` / `#b25e00` / `#d1342f` | `#4cc27a` / `#f0b03c` / `#f2665f` |
+  | `--ok` / `--warn` / `--err` | `#186c3b` (darkened 2026-12-04 for 4.5:1 on its tints) / `#b25e00` / `#b42c28` | `#4cc27a` / `#f0b03c` / `#f5847e` (err darkened/lightened 2026-12-04 for 4.5:1 on its tints) |
 
   **Timeline clips by kind** (one quiet colour each, one lightness, white labels):
 
@@ -413,7 +413,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   When the report shows only exempt files, switch the CI check to failing mode.
   Check: CI check passing. The distinct-colour count, outside exempt files, is 0. Screenshots of every main page in light and dark go to `docs/dev/shots/w6-*.png`. Look at each and fix anything unreadable before ticking.
 
-- [ ] **W6.4 Base controls.** In `client/studio/src/ds/` (the existing design-system components, `ds/index.tsx` + `ds.css`), restyle to the tokens:
+- [x] (2026-12-04: buttons, fields, segmented control, switch, icon buttons, tooltip, menus, sheets and the command palette on the tokens; no spring presses; --ok, --err and light --accent-text adjusted to pass 4.5:1 on their tints; a11y serious problems 32 -> 0 outside the timeline and pages still loading; shots docs/dev/shots/w6-*.png. The shortcut in a tooltip is not shown in a fainter colour: the tooltip is one CSS text) **W6.4 Base controls.** In `client/studio/src/ds/` (the existing design-system components, `ds/index.tsx` + `ds.css`), restyle to the tokens:
   - **Button**: kinds `primary` (ink background `--primary`, text `--on-primary`), `secondary` (`--bg-field`, hover `--bg-hover`), `ghost` (transparent, hover `--bg-hover`), `danger` (text `--err`). Height `--h-control`, radius `--r-sm`, `--fs-13`, weight 500, icon 16px with 6px gap. No gradients, and no "springy" scale presses (remove `--ease-spring` use in the app's chrome).
   - **Input / Select / Textarea**: `--bg-field` background, no border until hover (`--border`), focus ring `--focus-ring`.
   - **Segmented control** (tabs): a `--bg-field` track. The picked segment uses `--bg-raised` with `--shadow-sm`, its text `--text`; the others `--text-muted`.

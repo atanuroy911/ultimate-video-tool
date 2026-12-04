@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The server manager's own window: its page may listen for progress and call this app's commands (state, act).",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

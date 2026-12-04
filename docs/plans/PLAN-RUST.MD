@@ -24,12 +24,22 @@ R5 is our own page.
 - [x] **R0 Measure; numpy's threads.** `server/vt/__init__.py` sets `OPENBLAS_NUM_THREADS=1` unless the person set it (our numpy
   work is element-wise or small lookups; torch and ctranslate2 keep their own threads). Idle server 420 → 67 MB. Test:
   `tests/test_memory_defaults.py`.
-- [ ] **R1 Heavy jobs in a worker process that exits.** The jobs thread starts each heavy job (speech recognition, voice, sound
+- [x] **R1a Let go of the models when idle** (2026-12-05). `server/vt/idle.py`: once no job has run for 3 minutes the job worker drops
+  the cached models (sound listener, picture embedder, MMS and Kokoro voices) and frees what torch holds; back-to-back jobs still
+  find them warm. Measured: sound listener + embedder loaded 1837 MB → 743 MB after letting go (what stays is torch's own
+  libraries, ~170 MB, and allocator leftovers). Whisper is not cached (each job loads and drops it). Tests: `tests/test_idle.py`.
+- [ ] **R1b Heavy jobs in a worker process that exits** (only if R1a leaves too much: torch's libraries stay loaded once imported). The jobs thread starts each heavy job (speech recognition, voice, sound
   listening, picture matching, language detection) in a child process; the models load there and are freed when it exits. The
   server stays near 70 MB between jobs. Keep: progress events, cancel, the graphics-card fence (`gpu allow`), logs. Measure the cost
   of loading models per job (Whisper ~2-5 s) and keep a warm worker for a few minutes if a person runs jobs back to back.
   Test: memory of the server after a full run returns under 150 MB.
-- [ ] **R2 The server manager in Rust (Tauri 2).** First Rust code, small and self-contained: the status window, start/stop the
+- [~] (2026-12-05: **R2.1 done**: `server/desktop-rs/` starts, watches and stops the Python server, the same page through a small
+  bridge, tray menu, start at sign-in (same Run entry name), one instance, crash restarts. 3.7 MB program. Measured: window open
+  ~180 MB (5 MB ours + WebView2, about the same as Electron); **window closed 6 MB** (Electron ~184 MB). Shot:
+  docs/dev/shots/r2-1-rust-server-manager.png. **R2.2 done** the same day: the first-run setup in Rust
+  (`src/bootstrap.rs`, same folders and stamp as bootstrap.js; the source hash is checked equal to the JavaScript one), tested from an
+  empty folder: uv, Python 3.11, packages, Node, renderer in ~2 min, server ready; a second start skips it (ready in 10 s). Left: R2.3
+  updates, R2.4 installers in CI (with ffmpeg/ffprobe bundled) and the switch) **R2 The server manager in Rust (Tauri 2).** First Rust code, small and self-contained: the status window, start/stop the
   server, copy the address, the graphics-card choice. Its page is plain HTML already (`server/vt/server/management.html`). Target
   under 40 MB. Windows installer (NSIS/MSI from `tauri build`) and a Linux AppImage/deb, built in CI. Keep the Electron one until
   the Rust one passes the same checks, then remove it.

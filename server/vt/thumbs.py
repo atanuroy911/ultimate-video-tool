@@ -10,6 +10,20 @@ from .project import Project
 from .render.hyperframes import snapshot
 from .util import read_json, write_json
 
+# Shown at most a few hundred pixels tall (the scene list, the timeline's scene clips, a video's cover on the home page). Full 1080x1920
+# frames cost ~8 MB each once decoded in the editor (PLAN-RUST.MD R5: 40 MB for five scenes); 640 px on the long side is enough for 2x screens.
+MAX_SIDE = 640
+FORMAT_VERSION = "2"                      # part of the cache key: older full-size PNG thumbnails are made again once
+
+
+def _shrink(src: Path, dst: Path) -> None:
+    from PIL import Image
+
+    with Image.open(src) as im:
+        im = im.convert("RGB")
+        im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
+        im.save(dst, "JPEG", quality=85, optimize=True)
+
 
 def thumbs_dir(project: Project, aspect: str) -> Path:
     return project.dir / "thumbs" / FORMATS[aspect]["tag"]
@@ -19,7 +33,7 @@ def make_thumbnails(project: Project, aspect: str) -> dict:
     """Return {"hash": str, "scenes": {scene_id: filename}}. Skips work when scenes/theme/transcript are unchanged."""
     index = compose_project(project, aspect)
     data = read_json(index.parent / "data.json")
-    sig = hashlib.sha1((index.parent / "data.json").read_bytes()).hexdigest()[:12]
+    sig = hashlib.sha1(FORMAT_VERSION.encode() + (index.parent / "data.json").read_bytes()).hexdigest()[:12]
     out = thumbs_dir(project, aspect)
     manifest = read_json(out / "manifest.json")
     if manifest and manifest.get("hash") == sig:
@@ -41,11 +55,11 @@ def make_thumbnails(project: Project, aspect: str) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     mapping: dict[str, str] = {}
     for sc, f in zip(data["scenes"], files):
-        name = f"{sc['id']}-{sig}.png"
-        shutil.move(str(f), out / name)
+        name = f"{sc['id']}-{sig}.jpg"
+        _shrink(Path(f), out / name)
         mapping[sc["id"]] = name
     shutil.rmtree(tmp, ignore_errors=True)
-    for old in out.glob("*.png"):
+    for old in [*out.glob("*.png"), *out.glob("*.jpg")]:
         if old.name not in mapping.values():
             old.unlink()
     manifest = {"hash": sig, "scenes": mapping}

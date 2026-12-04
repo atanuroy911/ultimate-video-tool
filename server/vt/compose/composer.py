@@ -816,14 +816,22 @@ _HTML = """<!doctype html>
 <script src="runtime/vt-world.js"></script>
 <script src="runtime/vt-story.js"></script>
 <script type="module">
-import * as THREE from './runtime/three.module.js';
-window.THREE = THREE;
-window.VTX.start();
+__THREE__window.VTX.start();
 window.__timelines = window.__timelines || {}; window.__timelines["root"] = window.__vt.timeline();
 </script>
 </body>
 </html>
 """
+
+
+def _uses_3d(node) -> bool:
+    """A 3D set behind a cartoon (`world: "3d"`, runtime/vt-world.js) is the only user of three.js: ~2 MB of code that the preview and
+    the render otherwise parse for nothing (PLAN-RUST.MD R5: the editor's preview frame was ~70 MB)."""
+    if isinstance(node, dict):
+        return node.get("world") == "3d" or any(_uses_3d(v) for v in node.values())
+    if isinstance(node, list):
+        return any(_uses_3d(v) for v in node)
+    return False
 
 
 def write_composition(out_dir: Path, data: dict, theme: Theme, title: str = "Video", all_fonts: bool = False) -> Path:
@@ -851,7 +859,8 @@ def write_composition(out_dir: Path, data: dict, theme: Theme, title: str = "Vid
             .replace("__DURATION__", str(data["duration"]))
             .replace("__W__", str(data["format"]["width"]))
             .replace("__H__", str(data["format"]["height"]))
-            .replace("__DATA__", payload))
+            .replace("__DATA__", payload)
+            .replace("__THREE__", "import * as THREE from './runtime/three.module.js';\nwindow.THREE = THREE;\n" if _uses_3d(data) else ""))
     if any(item.get('kind')=='video' for item in data.get('media',{}).values()):
         # HyperFrames detects runtime-created media by scanning inline scripts.
         # With only external factories and a known duration it skips discovery,

@@ -1085,3 +1085,7 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 
 - The first R1a version (each job worker let go of the models on its own idle spell) crashed the full Python suite (Windows access violation); without it the suite passed (2083). With the whole-server idle count it passes: 2088 passed, 15 skipped, 35 min. Noted in ISSUES (closed).
 - CI started by hand on `workbench` (no pull request open since 0.6.2 merged): the Rust server manager builds and passes its tests on Windows and Linux. Two failures fixed: `tests/timeline-editing.test.mjs` still imported `pointerDrag.ts`, removed with the Classic timeline in W11.2 (its four tests went with it; `npm run test:timeline` 56/56), and docs/STATUS.md's facts table (rewritten by check_docs --fix-facts).
+
+## 2026-12-05 (W15.1 ticked: screenshots retaken)
+
+- W11.2 was already done (3a4aed2). Next open step taken: W15.1. Its five layout points were fixed earlier or went with the Classic timeline; the twelve screenshots were retaken on the current editor (e2e/screens.mjs against the scratch server, c6-shot) and read: one top bar, one timeline toolbar row at 1280x720, the assistant beside the inspector. README screenshots `docs/assets/screens/editor.png`, `editor-dark.png`, `assistant.png` replaced.

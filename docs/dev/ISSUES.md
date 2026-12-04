@@ -2,6 +2,12 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-04 (W8.6)
+
+- **Short windows give the timeline too much.** At 1280×720 the timeline takes about 300 of 720 px and the picture is ~290 px tall (docs/dev/shots/w8-6-1280-editor-dark.png). Apple principle "the picture first": the default timeline height should follow the window height. Open.
+- **e2e/context.mjs "the panel shows the topic" fails now and then.** It works on the shared c2-mix project, so another suite's edit can be in its way; it passes on rerun (twice in a row on 2026-12-04). Give it its own copy of the project. Open.
+- **e2e/stick.mjs needs a stick-figure project**: run it with `VT_PROJECT=e2e-stick` on the scratch server (c2-mix has no characters section, so it times out). Not a bug; written down so nobody chases it.
+
 ## 2026-12-03 (the Director and the person's timeline edits)
 - **Two automatic looks give unreadable captions** (e2e/contrast.mjs on c2-mix: auto-026-10-31-lab-mixed-wide and auto-026-11-22-ui-upload-test,
   caption words 1.13:1 on their background). The automatic look maker should check caption text against its background (3:1 at least) before

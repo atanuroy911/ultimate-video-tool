@@ -23,7 +23,7 @@ import { ZOOM_SHAPE_LABELS } from '../../editor/types';
 import { useT } from '../../i18n/locale';
 import { hasOperationalTranscript } from '../../transcript/types';
 import {
-  CLIP_COLOR, fmt, intersectFrameRange, visibleTimelineItems, waveformPath,
+  CLIP_COLOR, intersectFrameRange, visibleTimelineItems, waveformPath,
   type EditMode, type TimelineFrameWindow, type TimelineIndexes,
 } from './timelineUtil';
 import { ClipMediaLayers } from './ClipMediaLayers';
@@ -177,7 +177,8 @@ export function TrackLane({
       data-caption-selection-region="timeline"
       style={{
         // locked lane: slightly dimmed (the background color of the locked lane is dimmed; the lock icon is highlighted at the same time)
-        flex: 1, position: 'relative', background: locked ? `color-mix(in srgb, ${theme.bg} 70%, ${themeAlpha.shadow(1)})` : undefined, opacity: hidden ? 0.4 : locked ? 0.75 : 1,
+        flex: 1, position: 'relative', // a locked lane is striped; its clips stay at full strength so their words stay readable (the captions track is always locked)
+        background: locked ? 'repeating-linear-gradient(135deg, transparent 0 6px, var(--bg-hover) 6px 12px), var(--tl-lane)' : undefined, opacity: hidden ? 0.4 : 1,
         outline: libDropTarget === `track:${trackId}` ? '0.5px dashed #6a9fd8' : undefined,
         outlineOffset: -2,
         cursor: pickMode ? 'crosshair' : undefined,
@@ -367,7 +368,7 @@ export function TrackLane({
               // The video thumbnail frame bar is drawn by ClipMediaLayers (CSS background cannot load mp4); the image still uses itself as the background
               backgroundImage: it.kind === 'image' && it.src ? `linear-gradient(90deg, transparent 0%, rgba(0,0,0,.4) 78%), url(${it.src})` : undefined,
               backgroundSize: 'auto 100%', backgroundRepeat: 'no-repeat',
-              borderRadius: 3, color: '#fff', fontSize: 11,
+              borderRadius: 4, color: 'var(--on-clip)', fontSize: 11,
               display: 'flex', alignItems: 'flex-end', padding: '0 8px 5px', gap: 6, overflow: 'hidden', whiteSpace: 'nowrap',
               transform: dragging && dragOffsetY ? `translate3d(0, ${dragOffsetY}px, 0)` : undefined,
               zIndex: dragging ? 10 : undefined,
@@ -408,7 +409,6 @@ export function TrackLane({
                 </svg>
               );
             })()}
-            <span className="cc-clip-duration" data-cc-live-duration={dur}>{fmt(dur, state.fps)}</span>
             <ClipEffectBadges item={it} inTransition={indexes.transitionByIncomingId.get(it.id) ?? null} />
             {/* pen mode: keyframe rubber band on the selected clip (vertical = value; audio = volume 0..2, rest = transparency 0..1)*/}
             {editMode === 'pen' && selected && (() => {
@@ -459,7 +459,7 @@ export function TrackLane({
             {/* trim handles (hidden in blade / pen / selection-pick modes) */}
             {showHandles && <div onPointerDown={(e) => startDrag(e, it.id, 'trim-left', it.startFrame, it.durationInFrames, it.track, it.srcInFrame ?? 0)}
               style={{ position: 'absolute', left: 0, top: 0, width: 8, height: '100%', cursor: 'ew-resize', background: editMode === 'trim' || editMode === 'rate-stretch' ? themeAlpha.accent(0.5) : selected ? themeAlpha.shadow(0.25) : 'transparent' }} />}
-            <span className={`cc-clip-label${it.kind === 'audio' ? ' audio' : ''}`}>{it.name}</span>
+            <span className={`cc-clip-label${it.kind === 'audio' ? ' audio' : ''}`} data-cc-live-duration={dur}>{it.name} · {(dur / state.fps).toFixed(1)} s</span>
             {showHandles && <div onPointerDown={(e) => startDrag(e, it.id, 'trim-right', it.startFrame, it.durationInFrames, it.track, it.srcInFrame ?? 0)}
               style={{ position: 'absolute', right: 0, top: 0, width: 8, height: '100%', cursor: 'ew-resize', background: editMode === 'trim' || editMode === 'rate-stretch' ? themeAlpha.accent(0.5) : selected ? themeAlpha.shadow(0.25) : 'transparent' }} />}
           </div>

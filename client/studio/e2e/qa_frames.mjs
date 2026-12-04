@@ -22,7 +22,7 @@ for (const [w, h, scheme] of [[1280, 900, "light"], [400, 860, "dark"]]) {
     : r.continue());
   await page.route("**/api/projects/reference/qa/frame/**", (r) => { frameAsked = r.request().url(); r.fulfill({ body: png, contentType: "image/png" }); });
   await page.goto(`${base}/p/reference`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "AI assistant" }).click();
+  await page.getByRole("button", { name: "More actions" }).click(); await page.getByRole("menuitem", { name: "AI tools and checks…" }).click();
   const img = page.locator("img.qa-frame");
   await img.first().waitFor({ timeout: 8000 }).catch(() => {});
   check(`${tag}: the scene that needs a look shows its frame`, (await img.count()) === 1 && /qa\/frame\/s1\.png/.test(frameAsked), frameAsked);

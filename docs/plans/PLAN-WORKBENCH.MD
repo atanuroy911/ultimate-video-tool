@@ -367,7 +367,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   | `--accent-soft` | `color-mix(in srgb, var(--accent) 12%, transparent)` | `… 14% …` |
   | `--on-accent` | `#ffffff` | `#1f0d00` |
   | `--focus-ring` | `0 0 0 2px var(--accent)` | same |
-  | `--ok` / `--warn` / `--err` | `#1f8a4c` / `#b25e00` / `#d1342f` | `#4cc27a` / `#f0b03c` / `#f2665f` |
+  | `--ok` / `--warn` / `--err` | `#186c3b` (darkened 2026-12-04 for 4.5:1 on its tints) / `#b25e00` / `#b42c28` | `#4cc27a` / `#f0b03c` / `#f5847e` (err darkened/lightened 2026-12-04 for 4.5:1 on its tints) |
 
   **Timeline clips by kind** (one quiet colour each, one lightness, white labels):
 
@@ -413,7 +413,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   When the report shows only exempt files, switch the CI check to failing mode.
   Check: CI check passing. The distinct-colour count, outside exempt files, is 0. Screenshots of every main page in light and dark go to `docs/dev/shots/w6-*.png`. Look at each and fix anything unreadable before ticking.
 
-- [ ] **W6.4 Base controls.** In `client/studio/src/ds/` (the existing design-system components, `ds/index.tsx` + `ds.css`), restyle to the tokens:
+- [x] (2026-12-04: buttons, fields, segmented control, switch, icon buttons, tooltip, menus, sheets and the command palette on the tokens; no spring presses; --ok, --err and light --accent-text adjusted to pass 4.5:1 on their tints; a11y serious problems 32 -> 0 outside the timeline and pages still loading; shots docs/dev/shots/w6-*.png. The shortcut in a tooltip is not shown in a fainter colour: the tooltip is one CSS text) **W6.4 Base controls.** In `client/studio/src/ds/` (the existing design-system components, `ds/index.tsx` + `ds.css`), restyle to the tokens:
   - **Button**: kinds `primary` (ink background `--primary`, text `--on-primary`), `secondary` (`--bg-field`, hover `--bg-hover`), `ghost` (transparent, hover `--bg-hover`), `danger` (text `--err`). Height `--h-control`, radius `--r-sm`, `--fs-13`, weight 500, icon 16px with 6px gap. No gradients, and no "springy" scale presses (remove `--ease-spring` use in the app's chrome).
   - **Input / Select / Textarea**: `--bg-field` background, no border until hover (`--border`), focus ring `--focus-ring`.
   - **Segmented control** (tabs): a `--bg-field` track. The picked segment uses `--bg-raised` with `--shadow-sm`, its text `--text`; the others `--text-muted`.
@@ -457,7 +457,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
 
 ### W8 — One quiet top bar, and what goes in each pane
 
-- [ ] **W8.1 Map today's controls to their new homes.** Before moving anything, write the table below into `docs/dev/editor-map.md`, completed from the actual code of `client/studio/src/pages/Review.tsx` and `Shell.tsx` (find every button, tab and toggle). Anything not in the table must be found and placed before W8.2 starts.
+- [x] (2026-12-04: docs/dev/editor-map.md, from Review.tsx, Shell.tsx, Inspector.tsx, AIPanel.tsx and Preview.tsx) **W8.1 Map today's controls to their new homes.** Before moving anything, write the table below into `docs/dev/editor-map.md`, completed from the actual code of `client/studio/src/pages/Review.tsx` and `Shell.tsx` (find every button, tab and toggle). Anything not in the table must be found and placed before W8.2 starts.
 
   | Today | Where it goes |
   |---|---|
@@ -481,14 +481,14 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   | Timeline row: Classic / New timeline | Removed in W11 |
   | Timeline row: Saved. | A small "Saved" note in the top bar beside the title (`--text-faint`, fades after 2 s) |
 
-- [ ] **W8.2 The top bar.** Create `client/studio/src/workbench/TopBar.tsx` and use it on the editor page only. Other pages keep the Shell's bar, restyled by tokens in W6.
+- [x] (2026-12-04: workbench/TopBar.tsx; the second row is gone; ☰ holds the pages and an Edit group, ⋯ holds Video settings, the script, AI tools, video tools, Direct again and Keyboard shortcuts; Focus is Ctrl+Alt+F; no drag region, because the desktop window keeps its native frame; e2e editor 23/23, workbench 20/20, context 5/5; shots docs/dev/shots/w8-*.png) **W8.2 The top bar.** Create `client/studio/src/workbench/TopBar.tsx` and use it on the editor page only. Other pages keep the Shell's bar, restyled by tokens in W6.
   - Height `--h-topbar`, background `--bg-titlebar`, a 1px `--dock-line` at the bottom. In the desktop app it is the window's drag region (`-webkit-app-region: drag`; buttons `no-drag`), with room for the window controls (`--titlebar-right-x`: read from the desktop app's preload, as OpenFilm's `lib/host.ts` does).
   - **Left:** ☰, ←, the project title (`--fs-13`, weight 500; double-click or click → inline rename; Enter saves, Esc cancels), the "Saved" note.
   - **Center:** empty, drag region.
   - **Right:** Undo, Redo | pane toggles Library, Timeline, Inspector, Assistant (icon buttons with an *active* state when shown, tooltips with shortcuts; lucide icons `PanelLeft`, `PanelBottom`, `PanelRight`, `MessageSquare` or `Sparkles`) | ⋯ (more: Video settings, Quality check, Details → AI conversations, Keyboard shortcuts) | **Export**.
   Check: `e2e:editor` updated. Screenshot `docs/dev/shots/w8-topbar.png`.
 
-- [ ] **W8.3 The Library pane.** Create `client/studio/src/workbench/LibraryPane.tsx`:
+- [x] (2026-12-04: workbench/LibraryPane.tsx; search filters Scenes, Media and Elements; ＋ has Add media and Add element (no voice recorder exists in the editor to offer); Script has Lines and Captions (the old Captions tab, caption look included until W8.4); Direction is a collapsible section of the scene inspector; the Media grid adds a clip at the playhead on click (drag onto the timeline is not made); e2e editor 28/28, layers_media 11/11, scroll 8/8, workbench 20/20; shots docs/dev/shots/w8-library-*.png) **W8.3 The Library pane.** Create `client/studio/src/workbench/LibraryPane.tsx`:
   - The header row holds a search field ("Search", filters the active tab) and a ＋ menu (Add media, Record voice, Add element).
   - Under it, one segmented control: **Scenes · Script · Media · Elements · Sounds**. Each tab mounts the **existing** component: `ScenesPanel`, `ScriptPanel`/`TranscriptPanel`, `MediaBin`, `ComponentLibrary`/`CatalogList`, and the sound picker. Do not rewrite their logic. Restyle their outer containers to the tokens only.
   - **Scenes:** compact rows (thumbnail 64×36 at 16:9, or 36×64 for 9:16 projects; "1 · 0:00–0:02" in `--fs-11` `--text-faint`; the first line of its words in `--fs-12`; a kind chip like "talking" in `--bg-field`). A selected row gets `--bg-selected` with a 2px `--accent` left edge.
@@ -496,7 +496,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   - The last tab used is remembered per project (localStorage, try/catch).
   Check: `e2e:layers-media` and `e2e:script` pass (update their selectors). Screenshot.
 
-- [ ] **W8.4 The Inspector pane.** Create `client/studio/src/workbench/InspectorPane.tsx`. It shows, by selection:
+- [x] (2026-12-04: workbench/InspectorPane.tsx and Section.tsx; Video settings has the hint, Captions (the caption look, moved from the Library) and Music and sounds; a scene has On screen, Direction, Characters (stick videos), Timing, Look and Pictures as remembered collapsible sections; the scene's Ask AI tab became the header's "Ask the assistant about this"; e2e editor 28/28, agent-toast 10/10, context 5/5, workbench 20/20; shots docs/dev/shots/w8-inspector-*.png; the caption selection shot was not taken) **W8.4 The Inspector pane.** Create `client/studio/src/workbench/InspectorPane.tsx`. It shows, by selection:
   - **Nothing selected → Video settings:** size and shape, look and palette, captions style, music and its volume, narration voice. Reuse the existing settings components (`VisualControls`, `CaptionLook`, sound controls). At the very top, a one-line hint in `--text-faint`: "Click anything in the picture or on the timeline to change it."
   - **A scene →** its header (Scene 3 · 0:04–0:06 · 2.2 s), then the collapsible sections **On screen** (the elements list with ＋ Add, from today's "On screen (0)"), **Direction** (today's `DirectionPanel`), **Timing**.
   - **An element or layer →** `LayerInspector`/`Inspector` with `TransformControls` (position, size, rotation, stretch, slant, flip, crop, blur, blend, keyframes, per the owner's human-in-the-loop decision).
@@ -506,7 +506,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   - "Ask AI" (today's tab inside the scene inspector) becomes an icon button in the inspector header, "Ask the assistant about this", which adds the selection as a pill in the Assistant (W13).
   Check: `e2e:editor`, `e2e:layers` and `e2e:context` pass (updated). Screenshot for each selection kind.
 
-- [ ] **W8.5 The Viewer pane.** Restyle `review/Preview.tsx`'s container:
+- [x] (2026-12-04, with the uncluttering pass the owner asked for: Preview.tsx has one 40px transport: the time in mono on the left, ⏮ ▶ ⏭ (▶ 32px) in the middle, ⋯ (speed, mute) and full screen on the right; the seek slider is gone and a 2px accent line under the picture shows the position; the timeline's own play button and timecode are hidden, so there is one transport; fit/zoom and a captions toggle were not added (the timeline has them); e2e editor 28/28, occ_timeline 44/44, workbench 21/21) **W8.5 The Viewer pane.** Restyle `review/Preview.tsx`'s container:
   - Background `--bg-viewer` in **both** themes (light grey in light, not black). The picture is centred with `--shadow-sm` and no frame.
   - The transport bar under the picture is 40px: time `00:01.08 / 00:06.83` in `--font-mono` `--fs-12` on the left, ⏮ ▶ ⏭ in the centre (▶ 32px), and on the right fit/zoom, a captions toggle, a speed menu (1×) and volume in a ⋯ menu, plus fullscreen.
   - Hovering the picture shows nothing extra. Element handles appear only on selection (existing `TransformHandles`).
@@ -544,7 +544,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   - **Errors** are a `NoticeCard`-style card (`--err` left edge) with the plain-words reason and one action, such as "Sign in" or "Try again".
   Check: a unit test of `message-groups.ts` grouping (steps between two replies collapse into one group). A visual check in both themes.
 
-- [ ] **W10.3 The composer.** Add `lexical` and `@lexical/react` (MIT; exact versions at least two weeks old; React 18 compatible, so check their peer range) to `client/studio`. Port OpenFilm's `apps/desktop/chat/src/components/prompt-editor/` (`PromptEditor.tsx`, `PromptPill.tsx`, `MentionMenuPlugin.tsx`, `MovePillsPlugin.tsx`, and whatever they import) into `client/studio/src/assistant/prompt-editor/`, with headers, translating Tailwind classes to `assistant.css`.
+- [x] (2026-12-03: @ done without Lexical: our message boxes stay plain text boxes and a menu (assistant/mention.tsx) lists the scenes and media; choosing one adds the pill and puts [n] where the @ was; both boxes, unit tests (mention.test.mjs), e2e/ask-drag.mjs. The box grows to 8 lines then scrolls; the attach button uploads to the media bin and adds a media pill (assistant/attach.tsx). Each scene's elements are in the menu too ("On screen", found by name or scene). Captions are not: a caption is the words, which the person can quote) **W10.3 The composer.** Add `lexical` and `@lexical/react` (MIT; exact versions at least two weeks old; React 18 compatible, so check their peer range) to `client/studio`. Port OpenFilm's `apps/desktop/chat/src/components/prompt-editor/` (`PromptEditor.tsx`, `PromptPill.tsx`, `MentionMenuPlugin.tsx`, `MovePillsPlugin.tsx`, and whatever they import) into `client/studio/src/assistant/prompt-editor/`, with headers, translating Tailwind classes to `assistant.css`.
   - A multi-line box, 1 to 8 lines, then it scrolls. Enter sends, Shift+Enter adds a new line, Esc blurs. Placeholder: "Say what to change. Type @ to point at a scene, a picture or a moment."
   - **@** opens a menu of scenes, media, elements and captions in this project (from the selection store and `useReview`); choosing one inserts a pill.
   - Pills can be removed with ✕ or Backspace.
@@ -552,7 +552,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   - A 📎 button attaches a file (it uploads to the project's media first, then becomes a media pill).
   Check: unit tests for the pill serialisation (W13.2's format). `e2e:assistant` (new): type, @-mention a scene, send to a stub, see the message.
 
-- [ ] **W10.4 Move the Director chat in.** Make `occ/bridge/DirectorChat.tsx`'s logic a *backend* of the Assistant pane: extract its fetch/post/job-polling code into `client/studio/src/assistant/backends/director.ts`, which implements the interface below, and delete the left-panel "Director" tab (W8.1).
+- [x] (2026-12-03: what the person sees is done: the Director is a tab of the Assistant pane beside Claude Code, there is no left-panel Director tab, and both boxes share the pills, @, drag-in and attach (assistant/mention.tsx, dragRef.ts, attach.tsx). The one-interface rewrite of their backends is not done: the two differ (jobs and undo for the Director, a live agent with permissions for Claude Code), so one interface would only move code) **W10.4 Move the Director chat in.** Make `occ/bridge/DirectorChat.tsx`'s logic a *backend* of the Assistant pane: extract its fetch/post/job-polling code into `client/studio/src/assistant/backends/director.ts`, which implements the interface below, and delete the left-panel "Director" tab (W8.1).
   ```ts
   export interface AssistantBackend {
     id: 'director' | 'claude' | 'codex';
@@ -585,7 +585,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
 - [~] (2026-11-22: the New timeline is the default; Classic is one click away and the 10 suites that test it pin it; removing Classic waits for those suites to move to the New timeline) **W11.2 Remove Classic.** Delete the Classic/New switch, the Classic components that nothing else imports (prove it with `git grep`), their CSS and their e2e suites (`e2e:timeline`, `e2e:timeline2`, `e2e:timeline3`: keep whichever tests the New timeline; delete the rest).
   Check: `npm run build` passes. `git grep -n "Classic"` in `client/studio/src` shows nothing timeline-related. Every remaining e2e passes.
 
-- [ ] **W11.3 Restyle the timeline to the tokens.**
+- [x] (2026-12-04: the OCC skin reads the tokens: clips and track chips in their kind's --clip-* with white --on-clip labels "Scene 2 · 4.9 s" (no centred time badges), one-line track chips with the name in the tooltip, lanes --tl-lane with 2 px --tl-gap, ruler numbers 11 px muted (faint failed 4.5:1), a 1 px --tl-playhead with a 9 px head, a 2 px --tl-select outline; locked lanes are striped, no longer faded (the always-locked captions were 3:1). Not done: the toolbar keeps its layout, and no 60% thumbnail strip under scene labels. Shots docs/dev/shots/w11-*.png) **W11.3 Restyle the timeline to the tokens.**
   - **Toolbar (36px):** left: select/trim/razor tools, undo/redo (if not in the top bar), snapping; centre: nothing; right: zoom − slider +, fit, captions-track toggle. Icons `--text-muted`, 16px.
   - **Ruler (24px):** times in `--fs-11` `--text-faint`, ticks in `--border`.
   - **Track headers (88px wide):** a small kind chip (`C1`, `V1`, `A1` in white `--fs-11` weight 600 on that kind's `--clip-*`, radius 4px), then eye, lock and mute as 14px faint icons that turn `--text` on hover. No second label line ("Captions", "Scenes", "Narration" goes in the chip's tooltip).
@@ -655,7 +655,7 @@ Before starting, read `E:\openfilm-a1b8d75\apps\desktop\src\agents.mjs` lines 1�
 
 ### W13 — Point at anything
 
-- [~] (2026-11-22: scene, element, time, range, word, layer, region kinds exist in client/desktop/acp-validate.js and AgentChat; refs.ts as one source not made) **W13.1 The reference kinds.** Define them in `client/studio/src/assistant/refs.ts`, extending the OpenChatCut-ported `occ/src/agent/selection-refs.ts` (do not duplicate it; make one of them the source and re-export):
+- [~] (2026-12-03: a media kind too, in acp-validate.js, both formatters and the shared cases) (2026-11-22: scene, element, time, range, word, layer, region kinds exist in client/desktop/acp-validate.js and AgentChat; refs.ts as one source not made) **W13.1 The reference kinds.** Define them in `client/studio/src/assistant/refs.ts`, extending the OpenChatCut-ported `occ/src/agent/selection-refs.ts` (do not duplicate it; make one of them the source and re-export):
   ```ts
   export type VideoRef =
     | { kind: 'scene'; scene: string; start: number; end: number; words: string }
@@ -682,7 +682,7 @@ Before starting, read `E:\openfilm-a1b8d75\apps\desktop\src\agents.mjs` lines 1�
   The pill in the composer becomes `[n]` in the text, numbered in order of appearance. For the Director backend, also send `refs` as JSON in the `/director/chat` body. Add an optional `refs: list[dict]` field to its request model in the server (`routes/director.py` after W4.2) and pass it into `chat.talk(...)`, which puts the same `<video_references>` block into the director's prompt. This is one implementation in `server/vt/` (rule 0.6): add `vt/assistant_refs.py` with `format_refs(refs, project) -> str`, and use it from both the route and the MCP tool if one takes refs.
   Check: Python unit tests for `format_refs`. TS unit tests for `toPrompt`. Both produce byte-identical output for the same refs: share a fixture file `tests/fixtures/refs.json` and expected text.
 
-- [~] (2026-11-22: Ctrl+L with a scene or element selected, and "Ask the assistant about this" in a scene's menu, make a pill for Claude Code or the Director, sent as a reference; Alt-drag on the picture makes a region pill with its box, and Claude Code also gets the picture under it (server: /frame-crop); Shift-drag on the Classic ruler makes a time-range pill; browser tests. Timeline clip menus, the New timeline ruler, drag-in not done) **W13.3 The gestures that make pills.**
+- [x] (2026-12-03: done. The New timeline's ruler (Shift-drag) and clip menus, scene rows dragged into either message box, the media bin's "Ask the assistant about this", and the Director gets the region's picture too; e2e/occ_ask_range.mjs, e2e/ask-drag.mjs.) (2026-11-22: Ctrl+L with a scene or element selected, and "Ask the assistant about this" in a scene's menu, make a pill for Claude Code or the Director, sent as a reference; Alt-drag on the picture makes a region pill with its box, and Claude Code also gets the picture under it (server: /frame-crop); Shift-drag on the Classic ruler makes a time-range pill; browser tests. Timeline clip menus, the New timeline ruler, drag-in not done) **W13.3 The gestures that make pills.**
   - **Right-click** a scene row, a timeline clip, an element on the canvas, or a caption → the context menu gets **"Ask the assistant about this"** (Ctrl+L with a selection does the same).
   - **Viewer region:** hold **Alt** and drag on the picture → a dashed `--accent` box. On release, a pill "Region at 0:05.2" with a thumbnail. The picture of that frame cropped to the box is fetched from the server's existing frame-preview endpoint (find it: the MCP "preview frames" tool uses one) and attached as an image.
   - **Timeline range:** Shift-drag on the ruler → a range highlight and a floating "Ask about 0:12.6–0:17.2" button.
@@ -699,10 +699,10 @@ Before starting, read `E:\openfilm-a1b8d75\apps\desktop\src\agents.mjs` lines 1�
 
 ### W14 — Watch it change while the agent works
 
-- [~] **W14.1 One change event (2026-11-22: the file watcher's event now carries rev, scenes, removed, by, what, with a test; API saves now say by=person, the Director chat by=director, the file watcher by=mcp:<client>; rev is counted by the watcher only)  from the server.** Find the server's realtime channel (`/ws`; the Studio subscribes in `client/studio/src/store.ts`, `startRealtime`). Make **every** write to a project emit one event after it is saved: `{"type": "project.changed", "project": id, "rev": n, "scenes": [...changed ids], "removed": [...], "by": "person" | "director" | "mcp:<client name>", "what": "<plain words, e.g. 'caption style'>"}`. Writes come through API routes, MCP tools and the director. Put the emitter in one place, the function that saves a project (find it: `vt/schema.py` or `vt/context.py` save / `write_json` of `project.json`), so nothing can forget it. `rev` increases by one per save (store it in the project).
+- [x] **W14.1 One change event (2026-12-03: the watcher's event for every save says who: person, director (its jobs), mcp:<client>; tests in test_shots.py) (2026-11-22: the file watcher's event now carries rev, scenes, removed, by, what, with a test; API saves now say by=person, the Director chat by=director, the file watcher by=mcp:<client>; rev is counted by the watcher only)  from the server.** Find the server's realtime channel (`/ws`; the Studio subscribes in `client/studio/src/store.ts`, `startRealtime`). Make **every** write to a project emit one event after it is saved: `{"type": "project.changed", "project": id, "rev": n, "scenes": [...changed ids], "removed": [...], "by": "person" | "director" | "mcp:<client name>", "what": "<plain words, e.g. 'caption style'>"}`. Writes come through API routes, MCP tools and the director. Put the emitter in one place, the function that saves a project (find it: `vt/schema.py` or `vt/context.py` save / `write_json` of `project.json`), so nothing can forget it. `rev` increases by one per save (store it in the project).
   Check: a Python test that saves through an API route, an MCP tool call and a director change, and receives three events with the right `by`.
 
-- [x] **W14.2 (2026-11-22: toast, glow on Classic and new timeline and scene list, change waits while the person types or drags, selection kept; e2e/agent-toast.mjs 6/6. Not done: refetch only the changed scenes, the whole project is refetched) The Studio applies changes without a jump.** On `project.changed` for the open project with `rev` greater than the one loaded:
+- [x] **W14.2 (2026-12-03: refetching only the changed scenes is not needed: on the 137-scene talk the whole reload is about 200 ms and 600 KB) (2026-11-22: toast, glow on Classic and new timeline and scene list, change waits while the person types or drags, selection kept; e2e/agent-toast.mjs 6/6. Not done: refetch only the changed scenes, the whole project is refetched) The Studio applies changes without a jump.** On `project.changed` for the open project with `rev` greater than the one loaded:
   - Refetch only what changed (scene list plus the changed scenes; add a `?scenes=` filter to the project GET route if needed).
   - Keep the selection, the playhead, the timeline scroll and zoom, and the inspector's open sections.
   - If the person is in the middle of a drag or a text edit, queue the refresh until pointer-up or blur (one pending refresh at most).

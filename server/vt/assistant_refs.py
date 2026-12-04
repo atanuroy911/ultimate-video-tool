@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-KINDS = ("scene", "time", "range", "element", "word", "region", "layer")
+KINDS = ("scene", "time", "range", "element", "word", "region", "layer", "media")
 
 
 def _num(x: Any) -> str:
@@ -41,6 +41,8 @@ def _line(r: dict, i: int) -> str:
         where = f"word {r.get('word')}"
     elif k == "layer":
         where = f"layer {r.get('layer')}"
+    elif k == "media":
+        where = f"media {r.get('media')} · vt://media/{r.get('media')}"
     else:
         b = r.get("box")
         box = f" · box x={b['x']} y={b['y']} w={b['w']} h={b['h']}" if b else ""
@@ -56,7 +58,7 @@ def clean(refs: Any) -> list[dict]:
         if not isinstance(r, dict) or r.get("kind") not in KINDS:
             continue
         c: dict = {"kind": r["kind"]}
-        for key in ("scene", "element", "layer", "word"):
+        for key in ("scene", "element", "layer", "word", "media"):
             if r.get(key) is not None:
                 c[key] = str(r[key])[:64]
         for key in ("t", "from", "to", "index"):

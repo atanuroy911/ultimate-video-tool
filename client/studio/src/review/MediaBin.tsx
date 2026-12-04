@@ -1,4 +1,4 @@
-import { AudioLines, Eraser, Film, Image as ImageIcon, Layers as LayersIcon, Search, Trash2, Upload } from "lucide-react";
+import { AudioLines, Eraser, Film, Image as ImageIcon, Layers as LayersIcon, MessageSquare, Search, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { del, get, patch, post } from "../api";
 import { useFetch } from "../hooks";
@@ -20,7 +20,8 @@ interface StockHit {
 }
 
 /** The project's pictures, GIFs and clips (your own, or free stock). The planner places them; Show as lets you choose how. */
-export default function MediaBin({ id, onClose, onChange, onAddToTimeline }: { id: string; onClose: () => void; onChange: () => void; onAddToTimeline?: (m: MediaItem) => void }) {
+export default function MediaBin({ id, onClose, onChange, onAddToTimeline, onAsk }: { id: string; onClose: () => void; onChange: () => void; onAddToTimeline?: (m: MediaItem) => void;
+  /** W13.3: point the assistant at the selected picture or clip */ onAsk?: (ref: { kind: "media"; media: string; label: string }) => void }) {
   const media = useFetch<MediaItem[]>(`/api/projects/${id}/media`);
   const sounds = useFetch<MediaItem[]>(`/api/projects/${id}/sounds`);
   const soundIn = useRef<HTMLInputElement>(null);
@@ -170,7 +171,7 @@ export default function MediaBin({ id, onClose, onChange, onAddToTimeline }: { i
           {media.data && media.data.length === 0 && <div className="muted small" style={{ gridColumn: "1 / -1" }}>Add pictures or video clips to get started.</div>}
         </div>
 
-        {picked&&<div className="media-selection col"><div className="row wrap"><strong className="grow">{picked.caption||picked.id}</strong>{onAddToTimeline&&<button className="btn primary" aria-label={`Put ${picked.id} on the timeline`} onClick={()=>onAddToTimeline(picked)}><LayersIcon size={14}/> Add to timeline</button>}</div>
+        {picked&&<div className="media-selection col"><div className="row wrap"><strong className="grow">{picked.caption||picked.id}</strong>{onAddToTimeline&&<button className="btn primary" aria-label={`Put ${picked.id} on the timeline`} onClick={()=>onAddToTimeline(picked)}><LayersIcon size={14}/> Add to timeline</button>}{onAsk&&<button className="btn" onClick={()=>{onAsk({kind:"media",media:picked.id,label:(picked.caption||picked.id).slice(0,120)});onClose();}}><MessageSquare size={14}/> Ask the assistant about this</button>}</div>
           <label className="field">Description<input key={picked.id+picked.caption} defaultValue={picked.caption} placeholder="What is in this picture?" onBlur={e=>{if(e.target.value!==picked.caption)patch(`/api/projects/${id}/media/${picked.id}`,{caption:e.target.value}).then(refresh).catch(e=>toast(e.message,'err'));}}/></label>
           <div className="row wrap">{picked.kind==='image'&&<button className="btn sm" disabled={cutting!==null} onClick={()=>cutOut(picked)}>{cutting===picked.id?<Spinner/>:<Eraser size={14}/>} Remove background</button>}<button className="btn sm ghost" onClick={()=>del(`/api/projects/${id}/media/${picked.id}`).then(()=>{setSelected(null);refresh();}).catch(e=>toast(e.message,'err'))}><Trash2 size={14}/> Remove file</button>{picked.credit&&<span className="small muted">© {picked.credit} · {picked.source}</span>}</div>
         </div>}

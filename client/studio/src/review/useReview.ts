@@ -47,21 +47,41 @@ export function useReview(id: string) {
   const mutationQueue = useRef(Promise.resolve());
   const saving = useRef(0);                                 // saves still on their way: their undo step is recorded when the server answers
 
+  const reloading = useRef(0);                              // reloads under way, and the last one's promise
+  const lastReload = useRef<Promise<unknown>>(Promise.resolve());
+  const serverPlan = useRef<Plan | null>(null);             // the plan as the server last sent it
+  const agentRecording = useRef<Promise<void>>(Promise.resolve());   // an agent step still waiting for that plan: Undo waits for it
+  const agentWaiting = useRef(0);
   const reloadAll = useCallback(async () => {
-    await Promise.all([project.refetch(), tr.refetch(), sc.refetch(), rq.refetch(), aud.refetch()]);
+    reloading.current += 1;
+    const run = Promise.all([project.refetch(), tr.refetch(), sc.refetch(), rq.refetch(), aud.refetch()]);
+    lastReload.current = run.catch(() => undefined);
+    try {
+      const [, , scd] = await run;
+      const got = (scd as { plan?: Plan } | undefined)?.plan;
+      if (got) serverPlan.current = got;
+    } finally {
+      reloading.current -= 1;
+    }
     setRev((r) => r + 1);
   }, [project.refetch, tr.refetch, sc.refetch, rq.refetch, aud.refetch]); // eslint-disable-line react-hooks/exhaustive-deps
   useChanged(id, reloadAll);
   /* W14.3: an agent's change is a step in the same undo history, so Ctrl+Z takes it back and says so. */
   const agentSteps = useRef(new WeakMap<Plan, string>());
   useEffect(() => onChangeDetail((d) => {
-    const before = planRef.current;
-    if (d.project !== id || !d.by.startsWith("mcp:") || !before) return;
-    agentSteps.current.set(before, d.by === "mcp:claude" ? "Claude" : d.by === "mcp:codex" ? "Codex" : "the assistant");
-    setPast((p) => [...p.slice(-49), before]);
-    setFuture([]);
-    setOrder((o) => [...o.slice(-99), "plan"]);
-    setOfut([]);
+    if (d.project !== id || !d.by.startsWith("mcp:")) return;
+    const record = (before: Plan | null) => {
+      if (!before) return;
+      agentSteps.current.set(before, d.by === "mcp:claude" ? "Claude" : d.by === "mcp:codex" ? "Codex" : "the assistant");
+      setPast((p) => [...p.slice(-49), before]);
+      setFuture([]);
+      setOrder((o) => [...o.slice(-99), "plan"]);
+      setOfut([]);
+    };
+    if (!reloading.current) { record(planRef.current); return; }
+    // An earlier change (often the person's own, held while they typed) is still loading: the plan the agent changed is the one it brings.
+    agentWaiting.current += 1;
+    agentRecording.current = lastReload.current.then(() => record(serverPlan.current ?? planRef.current)).finally(() => { agentWaiting.current -= 1; });
   }), [id]);
 
   const plan = sc.data?.plan ?? null;
@@ -292,7 +312,14 @@ export function useReview(id: string) {
     await new Promise((r) => setTimeout(r, 0));                   // the render that records the step
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
   };
-  const undoAfterSaves = async () => { if (saving.current > 0) await settled(); return latest.current.undo(); };
+  const undoAfterSaves = async () => {
+    if (saving.current > 0) await settled();
+    if (agentWaiting.current > 0) {                          // the step is recorded, then drawn, before this undo reads the history
+      await agentRecording.current;
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    }
+    return latest.current.undo();
+  };
   const redoAfterSaves = async () => { if (saving.current > 0) await settled(); return latest.current.redo(); };
 
   return {

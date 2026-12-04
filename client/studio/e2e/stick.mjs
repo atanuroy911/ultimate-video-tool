@@ -25,7 +25,8 @@ await page.waitForSelector(".scene-card");
 const plan0 = (await api(`/api/projects/${pid}/scenes`)).plan.scenes;
 check("the plan has stick-figure scenes", plan0.every((s) => s.stick && s.stick.actions.length > 0));
 check("the timeline has an Actions lane with chips", (await page.getByRole("group", { name: "Actions" }).getByRole("button").count()) >= 3);
-await page.locator(".inspector").getByText(/^Characters/).click();          // characters and their actions have their own tab
+{ const t = page.locator('.inspector [data-section="characters"] .wb-sec-toggle');          // characters and their actions have their own section (W8.4)
+  if ((await t.getAttribute("aria-expanded")) !== "true") await t.click(); }
 check("stick actions are listed in the inspector", (await page.getByText(/Actions & Poses \(\d+\)/).count()) === 1);
 await page.locator(".cast-head").first().click();
 

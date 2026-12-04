@@ -43,7 +43,7 @@ console.log("Layers from the media bin");
 await page.goto(`${base}/p/${pid}/pro`, { waitUntil: "networkidle" });
 await page.waitForSelector(".tl-clip");
 await page.getByRole("button", { name: "Add a picture, video or sound" }).click();
-await page.locator('input[type=file][accept*="image"]').setInputFiles(path.join(tmp, "blue.png"));
+await page.getByRole("dialog").locator('input[type=file][accept*="image"]').setInputFiles(path.join(tmp, "blue.png"));
 await settle(2500);
 check("the picture is in the media bin", (await api(`/api/projects/${pid}/media`)).some((m) => m.id === "blue"));
 const mediaClipsBefore = await page.locator(".tl-lclip.media").count();
@@ -59,7 +59,7 @@ check("the inspector offers place and opacity", await page.getByRole("slider", {
 
 await page.getByRole("button", { name: "Add a picture, video or sound" }).click();
 await page.getByRole("button", { name: "Audio", exact: true }).click();                 // sounds have their own tab in the media bin
-await page.locator('input[type=file][accept*="audio"]').setInputFiles(path.join(tmp, "tone.wav"));
+await page.getByRole("dialog").locator('input[type=file][accept*="audio"]').setInputFiles(path.join(tmp, "tone.wav"));
 await settle(3000);
 check("the sound is in the bin", (await api(`/api/projects/${pid}/sounds`)).some((m) => m.id === "tone"));
 await page.getByRole("button", { name: "Put tone on the timeline" }).click();

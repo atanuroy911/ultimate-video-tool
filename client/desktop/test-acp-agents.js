@@ -27,6 +27,7 @@ assert.throws(() => V.images(Array(7).fill({ mime: "image/png", data: png })), /
 assert.throws(() => V.images([{ mime: "image/png", data: "A".repeat(7 * 1024 * 1024) }]), /5 MB/);
 assert.throws(() => V.images([{ mime: "image/png", data: "not base64!" }]), /not valid/);
 assert.deepEqual(V.refs([{ kind: "scene", scene: "s3", evil: "x" }]), [{ kind: "scene", scene: "s3" }], "unknown fields are dropped");
+assert.deepEqual(V.refs([{ kind: "media", media: "m7", label: "harbour", path: "secret" }]), [{ kind: "media", media: "m7", label: "harbour" }], "a media reference keeps its id and label only");
 assert.throws(() => V.refs([{ kind: "file", path: "C:\\secret" }]), /not valid/);
 assert.throws(() => V.refs(Array(51).fill({ kind: "scene", scene: "s1" })), /At most 50/);
 assert.throws(() => V.refs([{ kind: "time", t: "NaN" }]), /not valid/);

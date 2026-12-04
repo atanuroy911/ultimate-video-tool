@@ -1,16 +1,21 @@
 import VideoTools from "../review/VideoTools";
 import CaptionInspector from "../review/CaptionInspector";
-import { MessageSquareText, ChevronLeft, Download, Image as ImageIcon, Pause, Play, Redo2, Scissors, Sparkles, Undo2, Wand2, Menu, PanelLeftClose, PanelRightClose, Maximize2, MessageSquare, PanelBottomClose, X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { del, get, post } from "../api";
 import { fmtTime } from "../api";
 import { DirectorLogButton } from "../log/DirectorLog";
-import { Button, MenuItem, MenuSep, Popover, Sheet, Splitter, Tooltip, useSize } from "../ds";
+import { MenuItem, MenuSep, Sheet, useSize } from "../ds";
 import Workbench from "../workbench/Workbench";
+import TopBar from "../workbench/TopBar";
+import LibraryPane, { MediaGrid, useLibraryTab } from "../workbench/LibraryPane";
+import InspectorPane, { type InspectorKind } from "../workbench/InspectorPane";
+import Section from "../workbench/Section";
 import { paneAction } from "../workbench/shortcuts";
 import { useCatalogue, useFetch, useIconPack } from "../hooks";
 import { changer, onChangeDetail, toast, useChanged } from "../store";
+import { setMentionItems } from "../assistant/mention";
 import AIPanel from "../review/AIPanel";
 import ChatAssistant from "../review/ChatAssistant";
 import CommandPalette, { SHORTCUTS, type Command } from "../review/CommandPalette";
@@ -40,14 +45,13 @@ import type { LClip, MediaItem, SoundEvents, UseCase } from "../types";
 import LayerInspector from "../review/LayerInspector";
 import * as LOps from "../review/layerOps";
 import { useLayers } from "../review/useLayers";
-import { Modal, Spinner, StatusChip } from "../ui";
+import { Modal, Seg, Spinner, StatusChip } from "../ui";
 import PictureTools from "../editor/PictureTools";
 import SoundPanel from "../editor/SoundPanel";
 import HookCard from "../editor/HookCard";
 const ShotEditor = lazy(() => import("../review/ShotEditor"));
 const AgentChat = lazy(() => import("../assistant/AgentChat"));
 
-type LeftTab = "chat" | "scenes" | "elements" | "direction" | "script" | "words" | "media" | "sound";
 
 /** The editing window: title bar with menus, browser (scenes, words, media), canvas, context-aware inspector, and a timeline. */
 export default function ReviewPage() {
@@ -198,6 +202,27 @@ function ReviewEditor() {
   const [extracting,setExtracting]=useState(false);
   const [selLayer, setSelLayer] = useState<string | null>(null);
   const mediaList = useFetch<MediaItem[]>(`/api/projects/${id}/media`);
+  useEffect(() => {                                                      // W10.3: what @ offers in the message boxes: the scenes, the media, then each scene's elements
+    const c = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+    const scenes = (r.plan?.scenes ?? []).flatMap((s) => {
+      const ref = askRef.current(s.id);
+      const t = r.timing.scenes.find((x) => x.id === s.id);
+      return ref ? [{ key: `scene:${s.id}`, group: "Scene", label: String(ref.label), hint: t ? `${c(t.start)}–${c(t.end)}` : undefined, ref }] : [];
+    });
+    const media = (mediaList.data ?? []).map((m) => ({ key: `media:${m.id}`, group: m.kind === "image" ? "Picture" : "Clip", label: (m.caption || m.id).slice(0, 80),
+      ref: { kind: "media", media: m.id, label: (m.caption || m.id).slice(0, 120) } }));
+    const elements = (r.plan?.scenes ?? []).flatMap((s, n) => {           // then what is on screen in each scene, found by its words or its scene
+      const t = r.timing.scenes.find((x) => x.id === s.id);
+      return (s.elements ?? []).map((el, index) => {
+        const e = el as { type?: string; text?: string };
+        const name = String(e.text || ELEMENT_NAME[e.type ?? ""] || (e.type ?? "element").replace(/_/g, " ").replace(/^./, (ch) => ch.toUpperCase())).slice(0, 80);
+        return { key: `el:${s.id}:${index}`, group: "On screen", label: name, hint: `Scene ${n + 1}`,
+          ref: { kind: "element", scene: s.id, index, ...(t ? { from: +t.start.toFixed(2), to: +t.end.toFixed(2) } : {}), label: `${name} in scene ${n + 1}`.slice(0, 120) } };
+      });
+    });
+    setMentionItems([...scenes, ...media, ...elements]);
+    return () => setMentionItems([]);
+  }, [r.plan, r.timing.scenes, mediaList.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const soundList = useFetch<MediaItem[]>(`/api/projects/${id}/sounds`);
   useChanged(id, () => { mediaList.refetch(); soundList.refetch(); });
   const mediaMap = useMemo(() => new Map([...(mediaList.data ?? []), ...(soundList.data ?? [])].map((m) => [m.id, m])), [mediaList.data, soundList.data]);
@@ -237,9 +262,23 @@ function ReviewEditor() {
   const [palette, setPalette] = useState(false);
   const [keys, setKeys] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
-  const [tab, setTab] = useState<LeftTab>(() => { const q = new URLSearchParams(location.search).get("tab"); return q === "words" || q === "script" || q === "media" ? q : "scenes"; });
+  const tabAsked = new URLSearchParams(location.search).get("tab");              // ?tab=words|script|media opens the Library there
+  const [tab, setTab] = useLibraryTab(id, tabAsked === "words" || tabAsked === "script" ? "script" : tabAsked === "media" ? "media" : null);
+  const [scriptView, setScriptView] = useState<"lines" | "captions">(tabAsked === "words" ? "captions" : "lines");
+  const [libQuery, setLibQuery] = useState("");
   const [directorMounted, setDirectorMounted] = useState(true);          // the assistant pane keeps the director conversation and its job poll alive
-  const [showAssistant, setShowAssistant] = useState(() => window.innerWidth >= 1180);
+  const [showAssistant, setShowAssistant] = useState(() => {               // the picture comes first: on a laptop the assistant opens when asked (top bar, Ctrl+Alt+B, Ctrl+L), and then stays as the person left it
+    try { const v = localStorage.getItem("vt.editor.assistant"); if (v != null) return v === "1" && window.innerWidth >= 1180; } catch { /* private window */ }
+    return window.innerWidth >= 1680;
+  });
+  const assistantFirst = useRef(showAssistant), assistantChosen = useRef(false);   // only the person's own choice is kept, not the first default
+  useEffect(() => {
+    if (!assistantChosen.current && showAssistant === assistantFirst.current) return;
+    assistantChosen.current = true;
+    try { localStorage.setItem("vt.editor.assistant", showAssistant ? "1" : "0"); } catch { /* not kept */ }
+  }, [showAssistant]);
+  const showBrowserRef = useRef(showBrowser), showInspectorRef = useRef(showInspector), showAssistantRef = useRef(showAssistant);
+  showBrowserRef.current = showBrowser; showInspectorRef.current = showInspector; showAssistantRef.current = showAssistant;
   const [genScene, setGenScene] = useState<string | null>(null);            // G1: the scene whose pictures panel is open
   useEffect(() => {                                                      // S2 / G1: from a scene's menu
     const pics = (e: Event) => setGenScene(String((e as CustomEvent).detail || ""));
@@ -252,6 +291,17 @@ function ReviewEditor() {
     return () => { window.removeEventListener("vt-scene-pictures", pics); window.removeEventListener("vt-scene-shot", shotOf); };
   }, [r.timing.scenes, r.plan]);
   const [showTimeline, setShowTimeline] = useState(true);
+  /** Focus (Ctrl+Alt+F): hide the library, the inspector and the assistant; the second press brings back the ones that were open */
+  const focusKept = useRef<{ library: boolean; inspector: boolean; assistant: boolean } | null>(null);
+  const toggleFocus = useCallback(() => {
+    if (focusKept.current) {
+      const k = focusKept.current; focusKept.current = null;
+      showBrowserState(k.library); showInspectorState(k.inspector); setShowAssistant(k.assistant);
+      return;
+    }
+    focusKept.current = { library: showBrowserRef.current, inspector: showInspectorRef.current, assistant: showAssistantRef.current };
+    showBrowserState(false); showInspectorState(false); setShowAssistant(false);
+  }, []);
   const { data: useCases } = useFetch<UseCase[]>("/api/usecases");
   const [playing, setPlaying] = useState(false);
   const [directorRunning, setDirectorRunning] = useState(false);
@@ -383,6 +433,7 @@ function ReviewEditor() {
   const progress = () => nav(`/p/${id}/progress`);
   const kind = p?.video_kind ?? "explainer";
   const dur = r.timing.duration || p?.duration || 0;
+  const inspectorKind: InspectorKind = videoSel ? "video" : sel ? "voice" : layerClip ? "layer" : captionWord ? "caption" : scene ? "scene" : "video";
   useEffect(() => { setSel(null); }, [JSON.stringify(r.audio?.keep)]);
   useEffect(() => {
     if (r.audioSaving && player.current?.isPlaying()) player.current.toggle();
@@ -412,6 +463,7 @@ function ReviewEditor() {
       else if (act === "timeline") setShowTimeline(!showTimeline);
       else if (act === "assistant") setShowAssistant(!showAssistant);
       else if (act === "palette") setPalette(true);
+      else if (act === "focus") toggleFocus();
       else if (act === "focus-assistant") {
         setShowAssistant(true);
         pointAssistant(askRef.current());                               // W13.3: Ctrl+L with something selected points the assistant at it
@@ -420,7 +472,7 @@ function ReviewEditor() {
     };
     window.addEventListener("keydown", onPaneKey);
     return () => window.removeEventListener("keydown", onPaneKey);
-  }, [showBrowser, showInspector, showTimeline, showAssistant]);
+  }, [showBrowser, showInspector, showTimeline, showAssistant, toggleFocus]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -492,7 +544,7 @@ function ReviewEditor() {
       else if (e.key.toLowerCase() === "e" && curWord) {
         e.preventDefault();
         setShowBrowser(true);
-        setTab("words");
+        setTab("script"); setScriptView("captions");
         setEditingId(curWord.id);
       } else if (e.key.toLowerCase() === "h" && curWord && scene) {
         const list = scene.caption.highlight_words;
@@ -506,6 +558,22 @@ function ReviewEditor() {
   });
 
   const sceneIndexById = useMemo(() => Object.fromEntries(scenes.map((s, i) => [s.id, i])), [scenes]);
+  /* W14.3: what an assistant changed while this editor was closed (vt/agent_undo.py): offered once, Undo or Keep */
+  const [awayChange, setAwayChange] = useState<{ by: string; last: number; changed: string[]; removed: string[] } | null>(null);
+  useEffect(() => {
+    const key = `vt-open-${id}`;
+    let seen = 0;
+    try { seen = Number(localStorage.getItem(key) || 0); } catch { /* private window */ }
+    get<{ by?: string; last?: number; changed?: string[]; removed?: string[] }>(`/api/projects/${id}/agent-change`)
+      .then((c) => { if (c?.by && (c.last ?? 0) * 1000 > seen) setAwayChange({ by: c.by, last: c.last!, changed: c.changed ?? [], removed: c.removed ?? [] }); })
+      .catch(() => {});
+    const mark = () => { try { localStorage.setItem(key, String(Date.now())); } catch { /* private window */ } };
+    mark();
+    const t = window.setInterval(mark, 15000);
+    const off = onChangeDetail((d) => { if (d.project === id) mark(); });          // a change seen here is in the editor's own undo
+    window.addEventListener("beforeunload", mark);
+    return () => { mark(); off(); window.clearInterval(t); window.removeEventListener("beforeunload", mark); };
+  }, [id]);
 
   const commands: Command[] = useMemo(() => {
     const c: Command[] = [
@@ -565,49 +633,38 @@ function ReviewEditor() {
   return (
     <div className="ed">
       <h1 className="sr-only">{p.title}</h1>
-      <header className="ed-title">
-        <Button size="sm" variant="ghost" onClick={() => window.dispatchEvent(new Event("vt-app-menu"))} aria-label="Open app navigation"><Menu size={16} /></Button>
-        <Tooltip text="Your videos"><Link to="/" className="btn ghost icon sm" aria-label="Your videos"><ChevronLeft size={18} /></Link></Tooltip>
-        <input type="text" className="name bn" defaultValue={p.title} key={p.title} aria-label="Title" onBlur={(e) => e.target.value.trim() && e.target.value !== p.title && r.patchProject({ title: e.target.value })} />
-        <Popover label="Editor commands" trigger="Edit ▾">
+      <TopBar title={p.title} onRename={(t) => r.patchProject({ title: t })} saving={!!(r.audioSaving || layers.saving)}
+        canUndo={r.canUndo} canRedo={r.canRedo} onUndo={r.undo} onRedo={r.redo}
+        shown={{ library: showBrowser, timeline: showTimeline, inspector: showInspector, assistant: showAssistant }}
+        onToggle={(pane) => pane === "library" ? setShowBrowser(!showBrowser) : pane === "timeline" ? setShowTimeline(!showTimeline)
+          : pane === "assistant" ? setShowAssistant(!showAssistant) : (videoSel ? (setVideoSel(false), setShowInspector(true)) : setShowInspector(!showInspector))}
+        onExport={exportNow}
+        editMenu={<>
           <MenuItem onClick={r.undo} disabled={!r.canUndo} keys="Ctrl+Z">Undo</MenuItem>
           <MenuItem onClick={r.redo} disabled={!r.canRedo} keys="Ctrl+Shift+Z">Redo</MenuItem>
           <MenuItem onClick={() => setBin(true)}>Add pictures, video or sound…</MenuItem>
-          <MenuSep />
           <MenuItem onClick={() => goScene(-1)} keys="J" disabled={idx <= 0}>Previous scene</MenuItem>
           <MenuItem onClick={() => goScene(1)} keys="K" disabled={idx >= scenes.length - 1}>Next scene</MenuItem>
           <MenuItem onClick={() => scene && r.mergeNext(scene.id)} disabled={!scene || idx >= scenes.length - 1}>Merge with next scene</MenuItem>
           <MenuItem onClick={() => setConfirmDel(true)} disabled={!scene || scenes.length < 2}>Delete this scene…</MenuItem>
-          <MenuSep />
-          <MenuItem onClick={() => setRedoOpen(true)}>Direct this video again…</MenuItem>
-          <MenuItem onClick={() => nav(`/p/${id}/shorts`)}>Make short clips…</MenuItem>
           <MenuItem onClick={() => setSafe(!safe)} checked={safe}>Phone safe area</MenuItem>
+          <MenuItem onClick={toggleFocus} keys="Ctrl+Alt+F">Focus on the picture</MenuItem>
           <MenuItem onClick={() => { setLeft(-1); setRight(-1); setTlH(-1); }}>Reset panel sizes</MenuItem>
-          <MenuSep />
+          <MenuItem onClick={() => nav(`/p/${id}/shorts`)}>Make short clips from this video…</MenuItem>
+          <MenuItem onClick={() => chooseTimeline(!newTimeline)} checked={!newTimeline}>Classic timeline</MenuItem>
           <MenuItem onClick={() => setPalette(true)} keys="Ctrl+K">Find any command…</MenuItem>
+        </>}
+        moreMenu={<>
+          <MenuItem onClick={() => { setVideoSel(true); setShowInspector(true); }} checked={videoSel && showInspector}>Video settings</MenuItem>
+          <MenuItem onClick={() => nav(`/p/${id}/script`)}>Director's script</MenuItem>
+          <MenuItem onClick={() => setAiOpen(true)}>AI tools and checks…</MenuItem>
+          <MenuItem onClick={() => setToolsOpen(true)}>All video tools…</MenuItem>
+          <MenuItem onClick={() => setRedoOpen(true)}>Direct this video again…</MenuItem>
+          <MenuSep />
           <MenuItem onClick={() => setKeys(true)}>Keyboard shortcuts</MenuItem>
-        </Popover>
-        <div className="ed-history">
-          <Tooltip text="Undo" keys="Ctrl+Z"><Button icon variant="ghost" size="sm" onClick={r.undo} disabled={!r.canUndo} aria-label="Undo"><Undo2 size={16}/></Button></Tooltip>
-          <Tooltip text="Redo" keys="Ctrl+Shift+Z"><Button icon variant="ghost" size="sm" onClick={r.redo} disabled={!r.canRedo} aria-label="Redo"><Redo2 size={16}/></Button></Tooltip>
-        </div>
-        <Button size="sm" onClick={() => nav(`/p/${id}/script`)} aria-label="Director's script"><MessageSquareText size={15}/> Script</Button>
-        <Button size="sm" onClick={() => setAiOpen(true)} aria-label="AI assistant"><Sparkles size={15}/> AI</Button>
-        <Button size="sm" variant="primary" onClick={exportNow}><Download size={15}/> Export</Button>
-      </header>
+        </>} />
       {genScene && <ScenePictures projectId={id} sceneId={genScene} sceneLabel={String(r.timing.scenes.findIndex((s) => s.id === genScene) + 1 || genScene)}
         onClose={() => setGenScene(null)} onUsed={r.reloadAll} />}
-      <div className="ed-workspace-bar">
-        <div className="ed-panel-actions">
-          <button className={`btn sm ${showBrowser ? "selected" : ""}`} aria-pressed={showBrowser} onClick={() => setShowBrowser(!showBrowser)}><PanelLeftClose size={15}/> Tools</button>
-          <button className={`btn sm ${showInspector ? "selected" : ""}`} aria-pressed={showInspector} onClick={() => { if(videoSel) { setVideoSel(false); setShowInspector(true); } else setShowInspector(!showInspector); }}><PanelRightClose size={15}/> Details</button>
-          <button className={`btn sm ${showAssistant ? "selected" : ""}`} aria-pressed={showAssistant} title="Assistant (Ctrl+Alt+B)" onClick={() => setShowAssistant(!showAssistant)}><MessageSquare size={15}/> Assistant</button>
-          <button className={`btn sm ${showTimeline ? "selected" : ""}`} aria-pressed={showTimeline} title="Timeline (Ctrl+J)" onClick={() => setShowTimeline(!showTimeline)}><PanelBottomClose size={15}/> Timeline</button>
-          <button className="btn ghost sm" title="Give the video all the available space" onClick={() => { const show = !showBrowser && !showInspector; setShowBrowser(show); if(!compact || !show) setShowInspector(show); }}><Maximize2 size={15}/> {!showBrowser && !showInspector ? "Show panels" : "Focus"}</button>
-        </div>
-        <span className="ed-save-status small muted" role="status">{r.audioSaving || layers.saving ? "Saving…" : "Preview updates as you edit"}</span>
-        <button className={`btn sm ${videoSel ? "primary" : ""}`} aria-pressed={videoSel && showInspector} onClick={() => { setVideoSel(v => !v); setShowInspector(true); }}>Video settings</button>
-      </div>
 
       {p.plan_notice && (
         <div className="banner warn" style={{ margin: "8px 12px 0" }}>
@@ -628,37 +685,42 @@ function ReviewEditor() {
           <button className="btn sm" onClick={() => del(`/api/projects/${id}/notices`).then(r.reloadAll)}>Got it</button>
         </div>
       )}
+      {awayChange && (() => {
+        const who = changer(`mcp:${awayChange.by}`) ?? "An assistant";
+        const n = awayChange.changed.length + awayChange.removed.length;
+        const what = n === 1 ? `scene ${(sceneIndexById[awayChange.changed[0]] ?? -1) + 1 || awayChange.changed[0] || awayChange.removed[0]}` : `${n} scenes`;
+        const when = new Date(awayChange.last * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        return (
+          <div className="banner" role="status" style={{ margin: "8px 12px 0" }} data-testid="away-change">
+            <div className="grow"><strong>{who} changed {what} while the editor was closed</strong><div className="small muted">Last change at {when}. Undo puts the video back as it was before {who === "An assistant" ? "it" : who} started.</div></div>
+            <button className="btn sm" onClick={() => post(`/api/projects/${id}/agent-change/undo`).then(() => { setAwayChange(null); toast(`Undid ${who}'s change`, "ok"); r.reloadAll(); }).catch((e) => toast(e.message, "err"))}>Undo {who}'s change</button>
+            <button className="btn sm ghost" onClick={() => post(`/api/projects/${id}/agent-change/keep`).then(() => setAwayChange(null)).catch(() => setAwayChange(null))}>Keep</button>
+          </div>
+        );
+      })()}
       <Requests r={r} sceneIndexById={sceneIndexById} />
 
       <div className="ed-body">
         <Workbench layoutKey="editor" shown={{ library: showBrowser, inspector: showInspector, timeline: showTimeline, assistant: showAssistant }} panes={{
-          library: (<aside className="ed-left" aria-label="Editing tools panel">
-            <div className="ed-panel-heading"><strong>Build your video</strong><button className="btn ghost icon sm" aria-label="Close tools panel" onClick={() => setShowBrowser(false)}><X size={16}/></button></div>
-            <nav className="ed-tool-grid" aria-label="Editing tools">
-              {([ ["scenes", "Scenes", "Arrange the story"], ["direction", "Direction", "Edit instructions and regenerate a scene"], ["elements", "Elements", "Add text, shapes and diagrams"], ["script", "Script", "Read and correct lines"], ["words", "Captions", "Fix individual words"], ["media", "Pictures", "Add or replace pictures and clips"], ["sound", "Sound", "Voice, music and effects"] ] as const).map(([value, label, hint]) => <button key={value} title={hint} aria-pressed={tab === value} className={tab === value ? "on" : ""} onClick={() => { setTab(value); if(value === "elements") { setSelectedWord(null); setSel(null); setSelLayer(null); setVideoSel(false); } }}>{label}</button>)}
-            </nav>
-            <div className={`scroll ${tab === "words" || tab === "script" || tab === "chat" ? "fill" : ""}`}>
-              {tab === "elements" && <ComponentLibrary catalogue={cat} disabled={!scene}
+          library: (<LibraryPane tab={tab} onTab={(t) => { setTab(t); if (t === "elements") { setSelectedWord(null); setSel(null); setSelLayer(null); setVideoSel(false); } }}
+            query={libQuery} onQuery={setLibQuery} onAddMedia={() => setBin(true)} onAddElement={() => setTab("elements")} onClose={() => setShowBrowser(false)}>
+              {tab === "elements" && <ComponentLibrary catalogue={cat} disabled={!scene} query={libQuery}
                 reason={!scene ? "Select a scene in the timeline first." : `Adding to scene ${idx + 1}`}
                 onAdd={spec => {
                   const added = inspector.current?.add(spec);
                   if(added != null && scene) { setSelectedWord(null); setSelEl({scene:scene.id,index:added}); setShowInspector(true); }
                 }}/>}
-              {tab === "scenes" && <ScenesPanel r={r} selected={selected} onSelect={pickScene} seek={seek} />}
-              {tab === "direction" && (scene?<DirectionPanel key={scene.id} r={r} sid={scene.id} onElement={index=>{setSelectedWord(null);setSel(null);setSelLayer(null);setVideoSel(false);setSelEl({scene:scene.id,index});setShowInspector(true);if(compact)setShowBrowser(false);}}/>:<p className="small muted" style={{padding:16}}>Select a scene in the timeline.</p>)}
-              {tab === "script" && <><HookCard pid={id} onApplied={progress} /><ScriptPanel r={r} time={time} playing={playing} seek={seek} /></>}
-              {tab === "sound" && <div style={{padding:16}}><SoundPanel r={r} /></div>}
-              {tab === "words" && <CaptionLook r={r} />}
-              {tab === "words" && <TranscriptPanel r={r} time={time} playing={playing} seek={seek} selected={selected} onSelectScene={pickScene} editingId={editingId} setEditingId={setEditingId} />}
+              {tab === "scenes" && <ScenesPanel r={r} selected={selected} onSelect={pickScene} seek={seek} query={libQuery} />}
+              {tab === "script" && <div className="wb-library-sub"><Seg<"lines" | "captions"> label="Script view" value={scriptView} onChange={setScriptView} options={[{ value: "lines", label: "Lines" }, { value: "captions", label: "Captions" }]} /></div>}
+              {tab === "script" && scriptView === "lines" && <><HookCard pid={id} onApplied={progress} /><ScriptPanel r={r} time={time} playing={playing} seek={seek} /></>}
+              {tab === "script" && scriptView === "captions" && <><TranscriptPanel r={r} time={time} playing={playing} seek={seek} selected={selected} onSelectScene={pickScene} editingId={editingId} setEditingId={setEditingId} /></>}
+              {tab === "sounds" && <div style={{padding:16}}><SoundPanel r={r} /></div>}
               {tab === "media" && (
-                <div className="col" style={{ padding: 14 }}>
-                  <p className="small muted" style={{ margin: 0 }}>Your pictures, GIFs and clips ({p.media?.length ?? 0}). The planner places them; “Show as” lets you choose how.</p>
-                  <Button onClick={() => setBin(true)}><ImageIcon size={15} /> Open the media bin</Button>
-                  {scene && <PictureTools key={scene.id} pid={id} sid={scene.id} media={mediaList.data ?? []} onChanged={r.reloadAll} />}
+                <div className="col" style={{ padding: 12, gap: 12 }}>
+                  <MediaGrid items={mediaList.data ?? []} query={libQuery} onOpenBin={() => setBin(true)} onAdd={addToTimeline} />
                 </div>
               )}
-            </div>
-          </aside>),
+          </LibraryPane>),
 
           viewer: (<section className="ed-canvas" aria-label="Canvas">
             {shotEdit ? (
@@ -702,10 +764,9 @@ function ReviewEditor() {
             </>}
           </section>),
 
-          inspector: (<aside className="ed-right" aria-label="Selection details">
-            <div className="ed-panel-heading"><div><strong>{videoSel ? "Whole video" : captionWord ? "Selected caption" : sel ? "Selected voice" : layerClip ? "Selected clip" : "Selected scene"}</strong><span>{videoSel ? "Changes here apply to the whole video." : captionWord ? "Edit the word and when it appears." : sel ? "Only this voice range will change." : layerClip ? "Change its content, timing and appearance." : "Choose a scene or a visual in the timeline."}</span></div><button className="btn ghost icon sm" aria-label="Close details panel" onClick={() => setShowInspector(false)}><X size={16}/></button></div>
-            {videoSel && <button className="btn ghost sm" onClick={() => setVideoSel(false)}>← Back to selection</button>}
-            {!videoSel && sel ? <div className="ed-selection-card">
+          inspector: (<InspectorPane kind={inspectorKind} title={inspectorKind === "scene" && scene ? `Scene ${idx + 1}` : undefined}
+            detail={inspectorKind === "scene" && scene && timeOf.get(scene.id) ? (({ start, end }) => `${fmtTime(start)}–${fmtTime(end)} · ${(end - start).toFixed(1)} s`)(timeOf.get(scene.id)!) : undefined} onClose={() => setShowInspector(false)} onAsk={inspectorKind === "video" || inspectorKind === "voice" ? undefined : () => pointAssistant(askRef.current())}>
+            {inspectorKind === "voice" && sel ? <div className="ed-selection-card">
               <h2>Voice selection</h2><p className="small muted">Removing this range shortens the video. Muting keeps its length.</p>
               <div className="ed-time-fields">
                 {(["o0", "o1"] as const).map(edge => <label key={edge}>{edge === "o0" ? "Start" : "End"} (seconds)<input
@@ -735,25 +796,25 @@ function ReviewEditor() {
               }}>{extracting?"Separating audio…":"Make a separate sound clip"}</button>
               <p className="small muted">Separate it to move, trim, duplicate, change volume or add fades independently. This lifts the whole selected recording, including any speech mixed with the sound.</p>
               <button className="btn ghost" onClick={() => setSel(null)}>Clear selection</button>
-            </div> : !videoSel && layerClip ? (
+            </div> : inspectorKind === "layer" && layerClip ? (
               <LayerInspector key={layerClip.id} layers={layers} clip={layerClip} media={mediaMap} total={dur} onSelect={setSelLayer} seek={seek} time={time} />
-            ) : !videoSel && captionWord ? (
+            ) : inspectorKind === "caption" && captionWord ? (
               <CaptionInspector key={captionWord.id} word={captionWord} r={r} total={dur} seek={seek}/>
-            ) : videoSel || !scene ? (
-              <><div className="ed-project-info"><StatusChip status={p.status}/><ModeSwitch r={r}/><DirectorLogButton pid={p.id}/></div><VideoInspector r={r} p={p} useCases={useCases ?? []} onRedirect={progress} onRepace={(pace, from) => setRepaceAsk({ pace, from })} /></>
+            ) : inspectorKind === "video" || !scene ? (
+              <><div className="ed-project-info"><StatusChip status={p.status}/><ModeSwitch r={r}/><DirectorLogButton pid={p.id}/></div><VideoInspector r={r} p={p} useCases={useCases ?? []} onRedirect={progress} onRepace={(pace, from) => setRepaceAsk({ pace, from })} />
+                <Section id="video-captions" title="Captions"><CaptionLook r={r} /></Section>
+                <Section id="video-sound" title="Music and sounds" defaultOpen={false}><SoundPanel r={r} /></Section></>
             ) : (
               <>{agentTouched && agentTouched.scene === scene.id && <div className="banner vt-agent-touched" role="status">{agentTouched.who} just changed this.
                 <button className="btn sm" onClick={async () => { setAgentTouched(null); await r.undo(); }}>Undo</button>
                 <button className="btn sm ghost" aria-label="Dismiss" onClick={() => setAgentTouched(null)}>OK</button></div>}
-              <Inspector seek={seek} focusAction={selAction?.scene===scene.id?selAction.index:null} ref={inspector} key={scene.id} r={r} scene={scene} index={idx} time={timeOf.get(scene.id)} words={sceneWords.length ? sceneWords : r.words.filter(w=>!w.cut)} playheadWord={curWord?.id ?? null} cat={cat} icons={icons} focusEl={selEl && selEl.scene === scene.id ? selEl.index : null} /></>
+              <Inspector bare seek={seek} focusAction={selAction?.scene===scene.id?selAction.index:null} ref={inspector} key={scene.id} r={r} scene={scene} index={idx} time={timeOf.get(scene.id)} words={sceneWords.length ? sceneWords : r.words.filter(w=>!w.cut)} playheadWord={curWord?.id ?? null} cat={cat} icons={icons} focusEl={selEl && selEl.scene === scene.id ? selEl.index : null}
+                direction={<DirectionPanel key={scene.id} r={r} sid={scene.id} onElement={index=>{setSelectedWord(null);setSel(null);setSelLayer(null);setVideoSel(false);setSelEl({scene:scene.id,index});setShowInspector(true);}}/>} />
+              {scene && <Section id="pictures" title="Pictures" defaultOpen={false}><PictureTools key={scene.id} pid={id} sid={scene.id} media={mediaList.data ?? []} onChanged={r.reloadAll} /></Section>}</>
             )}
-          </aside>),
+          </InspectorPane>),
 
           timeline: (<section className="ed-timeline occ-switchable" aria-label="Timeline panel" aria-busy={directorRunning}>
-          <div className="seg occ-switch" role="group" aria-label="Which timeline">
-            <button type="button" className={newTimeline ? "" : "on"} aria-pressed={!newTimeline} onClick={() => chooseTimeline(false)}>Classic</button>
-            <button type="button" className={newTimeline ? "on" : ""} aria-pressed={newTimeline} onClick={() => chooseTimeline(true)}>New timeline</button>
-          </div>
           {newTimeline && soundEvents.data?.available && !soundEvents.data.analyzed && (            /* W11.1: the classic Sounds lane's button */
             <button type="button" className="btn sm ghost occ-listen" onClick={listen} disabled={listening} title="Find laughter, applause, music and other sounds in the voice">
               {listening ? "Listening…" : "Listen for sounds"}</button>)}
@@ -779,7 +840,7 @@ function ReviewEditor() {
         </section>),
 
           assistant: (<div className="wb-assistant-body" aria-label="Assistant">
-            <div className="wb-pane-heading"><strong>Assistant</strong><div className="wb-assistant-tabs" role="tablist" aria-label="Who to talk to"><button role="tab" aria-selected={assistantTab === "director"} className={assistantTab === "director" ? "on" : ""} onClick={() => setAssistantTab("director")}>Director</button><button role="tab" aria-selected={assistantTab === "claude"} className={assistantTab === "claude" ? "on" : ""} onClick={() => setAssistantTab("claude")}>Claude Code</button></div><span className="grow" /><button className="btn ghost icon sm" aria-label="Close the assistant" onClick={() => setShowAssistant(false)}><X size={16} /></button></div>
+            <div className="wb-pane-heading"><div className="wb-assistant-tabs" role="tablist" aria-label="Who to talk to"><button role="tab" aria-selected={assistantTab === "director"} className={assistantTab === "director" ? "on" : ""} onClick={() => setAssistantTab("director")}>Director</button><button role="tab" aria-selected={assistantTab === "claude"} className={assistantTab === "claude" ? "on" : ""} onClick={() => setAssistantTab("claude")}>Claude Code</button></div><span className="grow" /><button className="btn ghost icon sm" aria-label="Close the assistant" onClick={() => setShowAssistant(false)}><X size={16} /></button></div>
             <div className="wb-assistant-scroll">{assistantTab === "claude" && <Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening…</div>}><AgentChat projectId={id} title={p.title || id} onChanged={r.reloadAll} onLink={(l) => { if (l.kind === "time") seek(l.t); else if (l.kind === "range") seek(l.from); else if (l.kind === "scene") { pickScene(l.scene); const s = r.timing.scenes.find((x) => x.id === l.scene); if (s) seek(s.start); } else { pickScene(l.scene); setSelEl({ scene: l.scene, index: l.index }); setShowInspector(true); } }} /></Suspense>}{directorMounted && <div style={{ height: "100%", display: assistantTab === "director" ? undefined : "none" }}><Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening the chat…</div>}><DirectorChat projectId={id}
                 onStarted={r.beginDirectorChange}
                 onRunningChange={setDirectorRunning}
@@ -796,7 +857,7 @@ function ReviewEditor() {
       </div>
 
       {chat && <ChatAssistant id={id} kind={kind} onClose={() => setChat(false)} onApplied={r.reloadAll} />}
-      {bin && <MediaBin id={id} onClose={() => setBin(false)} onChange={() => { r.reloadAll(); mediaList.refetch(); soundList.refetch(); }} onAddToTimeline={addToTimeline} />}
+      {bin && <MediaBin id={id} onClose={() => setBin(false)} onChange={() => { r.reloadAll(); mediaList.refetch(); soundList.refetch(); }} onAddToTimeline={addToTimeline} onAsk={pointAssistant} />}
       {toolsOpen && <VideoTools id={id} onClose={()=>setToolsOpen(false)} onChanged={()=>r.reloadAll()}/> }
       {aiOpen && <AIPanel r={r} id={id} scene={scene} kind={kind} onClose={() => setAiOpen(false)} onChat={() => setChat(true)} onTools={() => {setAiOpen(false);setToolsOpen(true);}} goProgress={progress} />}
       {palette && <CommandPalette commands={commands} onClose={() => setPalette(false)} />}

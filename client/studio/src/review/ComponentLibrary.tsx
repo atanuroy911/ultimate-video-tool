@@ -16,10 +16,11 @@ function Sample({spec}: {spec:ComponentSpec}) {
   </div>;
 }
 
-export default function ComponentLibrary({catalogue,onAdd,disabled,reason}: {
+export default function ComponentLibrary({catalogue,onAdd,disabled,reason,query:outer}: {
   catalogue:Catalogue|null; onAdd:(spec:ComponentSpec)=>void; disabled?:boolean; reason?:string;
+  /** the Library pane's search field, when it has one (its own field is then not shown) */ query?:string;
 }) {
-  const [query,setQuery]=useState(""); const [category,setCategory]=useState("All");
+  const [own,setQuery]=useState(""); const query=outer ?? own; const [category,setCategory]=useState("All");
   const [example,setExample]=useState<ComponentSpec|null>(null);
   const [hover,setHover]=useState<{spec:ComponentSpec;left:number;top:number}|null>(null);
   const timer=useRef(0);
@@ -31,9 +32,9 @@ export default function ComponentLibrary({catalogue,onAdd,disabled,reason}: {
   const choices=all.filter(s=>(category === "All" || s.category === category) &&
     `${s.name} ${s.type} ${s.category} ${s.use_when}`.toLowerCase().includes(query.toLowerCase()));
   return <div className="component-library">
-    <label className="component-search"><Search size={16}/><input type="search" aria-label="Search elements" placeholder="Search text, shapes, charts…" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+    {outer === undefined && <label className="component-search"><Search size={16}/><input type="search" aria-label="Search elements" placeholder="Search text, shapes, charts…" value={query} onChange={e=>setQuery(e.target.value)}/></label>}
     <div className="component-categories" role="group" aria-label="Element categories">{categories.map(c=><button key={c} className={c===category?"on":""} aria-pressed={c===category} onClick={()=>setCategory(c)}>{c}</button>)}</div>
-    <p className="small muted">Hover for an animated example, or tap Preview. Add it, then make it yours in Details.</p>
+    <p className="small muted">Hover for an animated example, or tap Preview. Add it, then make it yours in the Inspector.</p>
     {reason && <p className="banner small" role="status">{reason}</p>}
     {!catalogue ? <p role="status">Loading elements…</p> : !choices.length ? <p role="status">No matches. Try another word or choose All.</p> :
       <div className="component-grid">{choices.map(spec=><div key={spec.variant??spec.type} className="component-card" onMouseEnter={e=>show(spec,e.currentTarget)} onMouseLeave={hide}>

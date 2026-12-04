@@ -73,7 +73,7 @@ SCRIPT_PLAN = "video_script.plan.json"   # what the current script compiled to, 
 
 
 def apply_script(p: Project, data: dict, *, planner: str = "claude", compose: bool = True, strict: bool = False,
-                 expected_plan: Optional[dict] = None) -> dict[str, Any]:
+                 expected_plan: Optional[dict] = None, keep_hand_from: Optional[ScenesFile] = None) -> dict[str, Any]:
     """Repair, validate and compile `data`; on success it becomes the project's plan. Returns {ok, errors, repaired, repairs}.
 
     Nothing the repair does is silent (repair_script's notes). With `strict` (a director that can answer: Claude or Codex over MCP) every repair that changes what it wrote (a word
@@ -117,6 +117,12 @@ def apply_script(p: Project, data: dict, *, planner: str = "claude", compose: bo
         logging.getLogger(__name__).warning("scrims could not be refreshed; the plan keeps its old ones: %s", _e, exc_info=True)
         pass
     errs = validate_scenes(sf, tr, beats, icons, media)
+    if not errs and keep_hand_from is not None:           # the person's hand settings (a dragged start, an element moved, turned, styled)
+        from .keep import keep_person_edits                  # are not in the script format: carried from the plan before (vt/script/keep.py),
+                                                             # when the plan stays valid with them
+        kept = keep_person_edits(sf, keep_hand_from)
+        if kept != sf and not validate_scenes(kept, tr, beats, icons, media):
+            sf = kept
     if errs:
         return {"ok": False, "errors": errs[:12]}
     # Compare and commit the plan plus both script sidecars under the same per-project lock. Every save_scenes caller participates,

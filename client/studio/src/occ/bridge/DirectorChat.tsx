@@ -5,6 +5,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import '../../assistant/assistant.css';
 import { get, post } from '../../api';
+import { sceneDrop } from '../../assistant/dragRef';
+import { addTo, useMention } from '../../assistant/mention';
+import { AttachButton, useGrow } from '../../assistant/attach';
 import '../occ.css';
 import { ChatMessage } from '../src/components/chat/ChatMessage';
 import { ChatRunStatus } from '../src/components/chat/ChatRunStatus.tsx';
@@ -43,6 +46,9 @@ export default function DirectorChat({ projectId, onStarted, onChanged, onRunnin
   const [said, setSaid] = useState<Said[]>([]);
   const [draft, setDraft] = useState('');
   const [refs, setRefs] = useState<{ kind: string; label?: string }[]>([]);      // W13: what the person pointed at with Ctrl+L
+  const box = useRef<HTMLTextAreaElement>(null);
+  const mention = useMention(draft, setDraft, (r) => addTo(refs, setRefs, r as { kind: string; label?: string }));
+  useGrow(box, draft);
   useEffect(() => {
     const on = (e: Event) => { const r = (e as CustomEvent).detail; if (r?.kind) setRefs((all) => (all.some((x) => JSON.stringify(x) === JSON.stringify(r)) ? all : [...all, r].slice(-8))); };
     window.addEventListener('vt-ask-director', on);
@@ -142,13 +148,9 @@ export default function DirectorChat({ projectId, onStarted, onChanged, onRunnin
 
   return (
     <section className="occ-chat" aria-label="Talk to the director" data-testid="director-chat">
-      <header className="occ-chat-head">
-        <strong>Director</strong>
-        <span className="small muted">{director ? `${directorName(director)} directs this video` : 'Tell it what to change; it edits the video and says what it did.'}</span>
-      </header>
       <div className="occ-chat-list" ref={list} role="log" aria-live="polite">
         {!shown.length && !running && (
-          <p className="occ-chat-empty">Ask for a change in your own words, for example “make the second scene calmer” or “show a dog instead of the cat”. You can keep editing the timeline while it works.</p>
+          <p className="occ-chat-empty">{director ? `${directorName(director)} directs this video. ` : ''}Ask for a change in your own words, like “make the second scene calmer”.</p>
         )}
         {shown.map((m, i) => <ChatMessage key={i} msg={m} running={running} />)}
         <ChatRunStatus running={running} liveTool={running && steps.length ? { name: 'director', partial: steps[steps.length - 1] } : null}
@@ -177,10 +179,16 @@ export default function DirectorChat({ projectId, onStarted, onChanged, onRunnin
       {refs.length > 0 && <div className="agent-pills agent-pills-draft" aria-label="What you are pointing at">{refs.map((r, j) => (
         <span key={j} className="agent-pill">[{j + 1}] {r.label || r.kind}<button type="button" aria-label={`Remove ${r.label || r.kind}`} onClick={() => setRefs((all) => all.filter((_, k) => k !== j))}>×</button></span>))}</div>}
       <form className="occ-chat-compose" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label="Message to the director" data-cc-shortcut-surface="agent-input"
-          placeholder={running ? 'The director is working…' : 'Tell the director what to change'} disabled={running}
-          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} />
-        <button type="submit" className="btn primary" disabled={running || !draft.trim()}>{running ? 'Working…' : 'Send'}</button>
+        <div className="mention-anchor">
+          {mention.menu(box.current)}
+          <textarea ref={box} {...sceneDrop()} value={draft} onChange={(e) => { setDraft(e.target.value); mention.read(e.target); }} onBlur={() => mention.close()} rows={3} aria-label="Message to the director" data-cc-shortcut-surface="agent-input"
+            placeholder={running ? 'The director is working…' : 'Tell the director what to change · @ points at a scene or picture'} disabled={running}
+            onKeyDown={(e) => { if (mention.onKeyDown(e)) return; if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void send(); } }} />
+        </div>
+        <div className="occ-chat-compose-row">
+          <AttachButton projectId={projectId} disabled={running} onAdded={(r) => { addTo(refs, setRefs, r); box.current?.focus(); }} />
+          <button type="submit" className="btn primary" disabled={running || !draft.trim()}>{running ? 'Working…' : 'Send'}</button>
+        </div>
       </form>
     </section>
   );

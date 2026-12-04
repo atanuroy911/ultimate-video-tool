@@ -3,7 +3,6 @@ import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { captionPages } from './exportCaptions';
 import { timelineTrackIds, trackKind, type TimelineState, type TrackId } from '../editor/types';
 import type { CaptionPage, CaptionsData } from './types';
-import { theme, themeAlpha } from '../theme';
 import { useT } from '../i18n/locale';
 import { resizedManualCueTiming, type ManualCueEdge } from './manualCaptions';
 import { findCaptionPreviewTarget } from './captionPreviewTarget';
@@ -283,8 +282,9 @@ export function CaptionTrackLane({
   };
   return (
     <div className="cc-caption-track-lane" data-caption-selection-region="timeline" style={{
-      background: locked ? `color-mix(in srgb, ${theme.bg} 70%, ${themeAlpha.shadow(1)})` : theme.bg,
-      opacity: hidden ? 0.4 : locked ? 0.75 : 1,
+      // striped when locked, as other lanes; the words keep full strength (our captions track is always locked)
+      background: locked ? 'repeating-linear-gradient(135deg, transparent 0 6px, var(--bg-hover) 6px 12px), var(--tl-lane)' : 'var(--tl-lane)',
+      opacity: hidden ? 0.4 : 1,
       overflow: move.drag || selectionMove.drag ? 'visible' : undefined,
       zIndex: move.drag || selectionMove.drag ? 20 : undefined,
     }}

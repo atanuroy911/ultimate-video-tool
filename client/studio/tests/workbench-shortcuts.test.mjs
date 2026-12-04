@@ -9,6 +9,8 @@ test('the pane keys do what VS Code people expect', () => {
   assert.equal(paneAction(key('b', 'ca'), false), 'assistant');
   assert.equal(paneAction(key('j', 'c'), false), 'timeline');
   assert.equal(paneAction(key('i', 'ca'), false), 'inspector');
+  assert.equal(paneAction(key('f', 'ca'), false), 'focus');
+  assert.equal(paneAction(key('f', 'ca'), true), null);
   assert.equal(paneAction(key('l', 'c'), false), 'focus-assistant');
   assert.equal(paneAction(key('P', 'cs'), false), 'palette');
   assert.equal(paneAction(key('b', 'ms'), false), 'library', 'Cmd works as Ctrl on a Mac');

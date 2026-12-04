@@ -64,9 +64,9 @@ def restore_director_state(p: Project, raw: dict) -> None:
         raise ValueError("The Director history entry has an invalid project status.")
 
     p.save_scenes(plan)
-    files = {
-        p.dir / "video_script.json": script.model_dump(by_alias=True, exclude_none=True) if script else None,
-        p.dir / SCRIPT_PLAN: script_plan.model_dump(exclude_none=True) if script_plan else None,
+    files = {                                   # validated above, written back exactly as kept (a model dump adds defaults such as "shots": [])
+        p.dir / "video_script.json": raw["script"] if script else None,
+        p.dir / SCRIPT_PLAN: raw["script_plan"] if script_plan else None,
         p.dir / "director.json": report,
     }
     for path, value in files.items():
@@ -239,7 +239,7 @@ def talk(p: Project, message: str, provider: Optional[ai.Provider] = None, say: 
         new = toonify(new)
     who = (provider or ai.current_provider()).name
     res = apply_script(p, new.model_dump(by_alias=True, exclude_none=True), planner="claude" if who in ("anthropic", "claude_cli") else "llm",
-                       expected_plan=previous_plan.model_dump(exclude_none=True) if previous_plan else None)
+                       expected_plan=previous_plan.model_dump(exclude_none=True) if previous_plan else None, keep_hand_from=previous_plan)
     touched: list[str] = []
     removed: list[str] = []
     if not res.get("ok"):

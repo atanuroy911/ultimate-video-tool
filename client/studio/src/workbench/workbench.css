@@ -71,3 +71,97 @@
 .scene-pics-idea { display: flex; flex-direction: column; gap: 4px; }
 .scene-pics-idea textarea { width: 100%; resize: vertical; font-size: 12px; }
 .scene-pics-setup > * { flex: none; }
+
+/* the editor's top bar (TopBar.tsx, W8.2): one quiet row; Export is its only filled button */
+.wb-topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); height: var(--h-topbar); flex: 0 0 auto; padding: 0 var(--sp-2);
+  background: var(--bg-titlebar); border-bottom: 1px solid var(--dock-line); min-width: 0; }
+.wb-topbar-left, .wb-topbar-right { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.wb-topbar-left { flex: 1 1 auto; }
+.wb-topbar-right { flex: 0 0 auto; }
+.wb-topbar-right .btn.primary { margin-left: var(--sp-2); }
+.wb-topbar-sep { width: 1px; height: 16px; background: var(--border-strong); margin: 0 var(--sp-1); }
+.wb-topbar-title { min-width: 0; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: var(--h-control); padding: 0 var(--sp-2);
+  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text); font: 500 var(--fs-13)/1 var(--font-sans); cursor: text; }
+.wb-topbar-title:hover { background: var(--bg-hover); }
+.wb-topbar-title:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wb-topbar-title-input { width: 280px; min-width: 0; height: var(--h-control); font-size: var(--fs-13); font-weight: 500; }
+.wb-topbar-saved { font-size: var(--fs-12); color: var(--text-faint); white-space: nowrap; transition: opacity var(--t-pane) var(--ease); margin-left: var(--sp-1); }
+.wb-topbar-saved.gone { opacity: 0; }
+.wb-topbar .btn.icon[aria-pressed="true"] { background: var(--bg-selected); color: var(--accent-text); }
+@media (max-width: 700px) { .wb-topbar-sep, .wb-topbar-saved { display: none; } .wb-topbar-title { max-width: 140px; } }
+
+/* the Library pane (LibraryPane.tsx, W8.3) */
+.wb-library-head { display: flex; align-items: center; gap: var(--sp-1); height: var(--h-pane-header); padding: 0 var(--sp-2) 0 var(--sp-3); flex: 0 0 auto; border-bottom: 1px solid var(--border); }
+.wb-library-title { flex: 1; font-size: var(--fs-12); font-weight: 500; color: var(--text-muted); }
+.wb-library-search { flex: 1; display: flex; align-items: center; gap: var(--sp-1); height: 26px; padding: 0 var(--sp-2); border-radius: var(--r-sm); background: var(--bg-field); color: var(--text-faint); min-width: 0; }
+.wb-library-search:focus-within { box-shadow: var(--focus-ring); }
+.wb-library-search input { flex: 1; min-width: 0; height: 24px; border: 0; padding: 0; background: transparent; box-shadow: none; font-size: var(--fs-12); color: var(--text); }
+.wb-library-search input:focus { box-shadow: none; outline: none; }
+.wb-library-tabs, .wb-library-sub { padding: var(--sp-2) var(--sp-2) var(--sp-1); flex: 0 0 auto; }
+.wb-library-tabs .seg, .wb-library-sub .seg { width: 100%; }
+.wb-library-tabs .seg button, .wb-library-sub .seg button { font-size: var(--fs-12); padding: 0 2px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wb-library-tabs { padding-left: 6px; padding-right: 6px; }
+.wb-library-tabs .seg button { font-size: var(--fs-11); font-weight: 500; padding: 0; }
+.wb-library .panel-head { display: none; }
+
+/* scenes as compact rows: a small picture, "1 · 0:00–0:02", the first words, one kind chip */
+.wb-library .scene-card { grid-template-columns: auto 1fr; gap: var(--sp-2); padding: 6px var(--sp-2); margin: 2px var(--sp-1); border-radius: var(--r-sm); background: transparent; align-items: center; contain-intrinsic-size: auto 52px; }
+.wb-library .scene-card:hover { background: var(--bg-hover); }
+.wb-library .scene-card:active { transform: none; }
+.wb-library .scene-card.sel { background: var(--bg-selected); box-shadow: inset 2px 0 0 var(--accent); }
+.wb-library .scene-thumb { width: 36px; height: 64px; aspect-ratio: auto; border-radius: 4px; }
+.wb-library .scene-thumb.wide { width: 64px; height: 36px; }
+.wb-library .scene-thumb.square { width: 48px; height: 48px; }
+.wb-library .scene-meta { gap: 2px; }
+.wb-library .scene-meta .row { gap: var(--sp-1); min-height: 20px; }
+.wb-library .scene-meta .row .btn.icon { width: 22px; height: 22px; opacity: 0; }
+.wb-library .scene-card:hover .row .btn.icon, .wb-library .scene-card:focus-within .row .btn.icon, .wb-library .scene-card.sel .row .btn.icon { opacity: 1; }
+.scene-when { font-size: var(--fs-11); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.scene-when strong { color: var(--text); font-weight: 600; }
+.scene-words { font-size: var(--fs-12); color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wb-library .scene-types .chip { height: 18px; padding: 0 6px; font-size: var(--fs-11); background: var(--bg-field); color: var(--text-muted); }
+
+/* the Media tab: two tiles to a row */
+.wb-media { display: flex; flex-direction: column; gap: var(--sp-2); }
+.wb-media-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--sp-2); }
+.wb-media-tile { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 0; border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; border-radius: var(--r-md); }
+.wb-media-tile:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wb-media-thumb { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: var(--r-md); overflow: hidden; background: var(--bg-field); }
+.wb-media-thumb img, .wb-media-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wb-media-tile:hover .wb-media-thumb { box-shadow: 0 0 0 2px var(--border-strong); }
+.wb-media-dur { position: absolute; right: 4px; bottom: 4px; padding: 1px 5px; border-radius: 4px; background: var(--scrim); color: var(--on-clip); font: 500 var(--fs-11)/1.4 var(--font-mono); }
+.wb-media-name { font-size: var(--fs-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* a collapsible section of the inspector (Direction, W8.3; the rest in W8.4) */
+
+/* the Inspector pane (InspectorPane.tsx, W8.4) and its collapsible sections (Section.tsx) */
+.wb-inspector { display: flex; flex-direction: column; }
+.wb-inspector-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3); }
+.wb-inspector-hint { margin: 0; font-size: var(--fs-12); color: var(--text-faint); }
+.wb-sec { border-top: 1px solid var(--border); }
+.wb-inspector-body > .wb-sec:first-child, .inspector > .wb-sec:first-of-type { border-top: 0; }
+.wb-sec-head { display: flex; align-items: center; gap: var(--sp-1); height: 32px; }
+.wb-sec-toggle { flex: 1; display: flex; align-items: center; gap: 4px; height: 32px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  font: 600 var(--fs-12)/1 var(--font-sans); color: var(--text-muted); text-align: left; }
+.wb-sec-toggle:hover { color: var(--text); }
+.wb-sec-toggle:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--r-sm); }
+.wb-sec-chev { transition: transform var(--t-fast) var(--ease); flex: 0 0 auto; }
+.wb-sec.open .wb-sec-chev { transform: rotate(90deg); }
+.wb-sec-actions { display: flex; align-items: center; gap: 2px; }
+.wb-sec-body { padding: 2px 0 var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
+.wb-inspector-title { margin: 0; font-size: var(--fs-13); font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-inspector-detail { font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+/* the Viewer's transport (Preview.tsx, W8.5): time left, ⏮ ▶ ⏭ in the middle, options and full screen right; a 2 px progress line under the picture */
+.vt-progress { height: 2px; margin-top: -8px; border-radius: 1px; background: var(--border); overflow: hidden; flex: none; }
+.vt-progress i { display: block; height: 100%; background: var(--accent); }
+.vt-transport { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; height: 40px; padding: 0 var(--sp-2); flex: none; }
+.vt-transport-time { font: 400 var(--fs-12)/1 var(--font-mono); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vt-transport-main { display: flex; align-items: center; gap: var(--sp-1); }
+.vt-transport-side { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
+.vt-transport-play { width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: var(--on-primary); border: 0; }
+.vt-transport-play:hover:not(:disabled) { background: var(--primary-hover); }
+.preview-stage:fullscreen { background: var(--bg-viewer); justify-content: center; }
+/* inside the Inspector pane the scene's parts sit flush under the header: the pane already pads and names it */
+.wb-inspector-body > .inspector { padding: 0; gap: 0; }
+.wb-inspector-body > .inspector > .wb-sec:first-child { border-top: 0; }

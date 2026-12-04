@@ -1,4 +1,5 @@
 import { ArrowDown, Copy, GitMerge, MessageSquare, Clapperboard, ImagePlus, MoreHorizontal, Trash2 } from "lucide-react";
+import { dragScene } from "../assistant/dragRef";
 import { useEffect, useRef, useState } from "react";
 import { fmtTime } from "../api";
 import { Menu, Modal } from "../ui";
@@ -10,7 +11,8 @@ const TYPE_LABEL: Record<string, string> = {
   list: "list", equation: "equation", quote: "quote", bar_chart: "bars", icon: "icon",
 };
 
-export default function ScenesPanel({ r, selected, onSelect, seek }: { r: Review; selected: string | null; onSelect: (id: string) => void; seek: (t: number) => void }) {
+export default function ScenesPanel({ r, selected, onSelect, seek, query = "" }: { r: Review; selected: string | null; onSelect: (id: string) => void; seek: (t: number) => void;
+  /** the Library's search: a scene's number or any of its words */ query?: string }) {
   const [menu, setMenu] = useState<{ x: number; y: number; sid: string } | null>(null);
   const [splitFor, setSplitFor] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
@@ -27,19 +29,26 @@ export default function ScenesPanel({ r, selected, onSelect, seek }: { r: Review
   const wide = r.aspect === "16:9";
   const scenes = r.plan?.scenes ?? [];
   const beatById = new Map(r.beats.map((b) => [b.id, b]));
+  const words = (s: (typeof scenes)[number]) => s.beats.map((b) => beatById.get(b)?.text).filter(Boolean).join(" ");
+  const q = query.trim().toLowerCase();
+  const match = (s: (typeof scenes)[number], i: number) => !q || String(i + 1) === q || words(s).toLowerCase().includes(q) || s.elements.some((e) => (TYPE_LABEL[e.type] || e.type).includes(q));
 
   return (
     <div ref={panel}>
       <div className="panel-head">
         <h3 className="grow">Scenes</h3>
-        <span className="small muted">{scenes.length}</span>
+        <span className="small muted">{q ? `${scenes.filter(match).length} of ${scenes.length}` : scenes.length}</span>
       </div>
       {scenes.map((s, i) => {
+        if (!match(s, i)) return null;
         const t = timing.get(s.id);
         return (
           <div
             key={s.id}
             data-scene={s.id}
+            draggable
+            onDragStart={(e) => dragScene(e, s.id)}
+            title="Drag into the assistant's message to ask about this scene"
             className={`scene-card ${selected === s.id ? "sel" : ""}`}
             onClick={() => {
               onSelect(s.id);
@@ -63,8 +72,7 @@ export default function ScenesPanel({ r, selected, onSelect, seek }: { r: Review
             <SceneThumbnail src={thumbs[s.id]} className={`scene-thumb ${wide ? "wide" : r.aspect === "1:1" ? "square" : ""}`} label={`Scene ${i + 1} preview`} lazy />
             <div className="scene-meta">
               <div className="row">
-                <strong>{i + 1}</strong>
-                <span className="small muted grow">{t ? `${fmtTime(t.start)}–${fmtTime(t.end)}` : ""}</span>
+                <span className="scene-when grow"><strong>{i + 1}</strong>{t ? ` · ${fmtTime(t.start)}–${fmtTime(t.end)}` : ""}</span>
                 <button
                   className="btn ghost icon sm"
                   aria-label={`Scene ${i + 1} actions`}
@@ -77,15 +85,11 @@ export default function ScenesPanel({ r, selected, onSelect, seek }: { r: Review
                   <MoreHorizontal size={15} />
                 </button>
               </div>
+              <span className="scene-words bn">{words(s)}</span>
               <div className="scene-types">
-                {s.elements.length === 0 && <span className="chip">talking</span>}
-                {s.elements.map((e, k) => (
-                  <span key={k} className="chip accent">{TYPE_LABEL[e.type] || e.type}</span>
-                ))}
+                <span className="chip" title={s.elements.map((e) => TYPE_LABEL[e.type] || e.type).join(", ") || undefined}>
+                  {s.elements.length === 0 ? "talking" : (TYPE_LABEL[s.elements[0].type] || s.elements[0].type) + (s.elements.length > 1 ? ` +${s.elements.length - 1}` : "")}</span>
               </div>
-              <span className="small muted bn" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {s.beats.map((b) => beatById.get(b)?.text).filter(Boolean).join(" ")}
-              </span>
             </div>
           </div>
         );

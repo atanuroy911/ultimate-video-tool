@@ -931,7 +931,7 @@ def script_paste(pid: str, body: dict[str, Any]) -> dict:
         except ValueError:
             return {"ok": False, "errors": ["That is not valid JSON. Paste the assistant's whole answer."]}
     p = proj(pid)
-    res = service.apply_script(p, raw, planner="manual")
+    res = service.apply_script(p, raw, planner="manual", keep_hand_from=p.scenes())
     if res.get("ok"):
         changed(pid)
     return res
@@ -1773,12 +1773,15 @@ def delete_project(pid: str) -> dict:
     p = proj(pid)
     if jobs.active_for(pid):
         raise HTTPException(409, "a job is running for this project")
+    for j in jobs.snapshot():                                   # its background chores (thumbnails) stop too, and a queued one never starts
+        if j.project == pid and j.status in ("queued", "running"):
+            jobs.cancel(j.id)
     if not remove_folder(p.dir):
         raise HTTPException(409, "Some of this project's files are still open (a picture being shown or drawn). Try again in a moment.")
     return {"ok": True}
 
 
-def remove_folder(path: Path, tries: int = 12, pause: float = 0.5) -> bool:
+def remove_folder(path: Path, tries: int = 12, pause: float = 0.5, last: str = "project.json") -> bool:
     """Delete a folder on Windows too, where a file still open for a moment (a picture the page is loading) stops a delete halfway:
     try again for a few seconds, clearing read-only marks, so a project is never left half removed."""
     def writable(func, target, _exc):
@@ -1787,15 +1790,30 @@ def remove_folder(path: Path, tries: int = 12, pause: float = 0.5) -> bool:
             func(target)
         except OSError:
             pass
+    def gone() -> bool:                                         # an empty folder Windows will not let go of yet is as good as gone: no
+        return not path.exists() or not any(path.iterdir())    # project is listed without its project.json
     for attempt in range(tries):
-        try:
-            shutil.rmtree(path, onerror=writable)
-        except OSError:
-            pass
-        if not path.exists():
+        if path.exists():
+            for child in list(path.iterdir()):                  # everything but the project's own record first: when a file stays open, the
+                if child.name == last:                          # project is still there (listed, and deleting it again works), never half gone
+                    continue
+                try:
+                    if child.is_dir() and not child.is_symlink():
+                        shutil.rmtree(child, onerror=writable)
+                    else:
+                        writable(os.unlink, child, None)
+                except OSError:
+                    pass
+            if all(c.name == last for c in path.iterdir()):
+                try:
+                    (path / last).unlink(missing_ok=True)
+                    path.rmdir()
+                except OSError:
+                    pass
+        if gone():
             return True
         time.sleep(pause)
-    return not path.exists()
+    return gone()
 
 
 class RunBody(BaseModel):
@@ -2393,6 +2411,36 @@ def edit_element(pid: str, sid: str, index: int, body: dict[str, Any]) -> dict:
     p = proj(pid)
     sf = edit_scenes(p, lambda sf: apply_element(sf, sid, index, body, _element_times(p)))
     return {"plan": sf.model_dump(exclude_none=True)}
+
+
+@app.get("/api/projects/{pid}/agent-change")
+def agent_change(pid: str) -> dict:
+    """What an assistant changed in its last session, when the plan still differs from before it (vt/agent_undo.py); {} when nothing."""
+    from .. import agent_undo
+
+    return agent_undo.pending(proj(pid)) or {}
+
+
+@app.post("/api/projects/{pid}/agent-change/undo")
+def undo_agent_change(pid: str) -> dict:
+    """Put the video back as it was before the assistant's session; the plan now is kept as scenes.prev.json, so it can be had back."""
+    from .. import agent_undo
+
+    p = proj(pid)
+    before = agent_undo.plan_before(p)
+    if before is None or agent_undo.pending(p) is None:
+        raise HTTPException(409, "There is no assistant change to undo.")
+    save_and_compose(p, before)                                # keeps the plan now as scenes.prev.json and tells the editor
+    agent_undo.forget(p)
+    return {"ok": True}
+
+
+@app.post("/api/projects/{pid}/agent-change/keep")
+def keep_agent_change(pid: str) -> dict:
+    from .. import agent_undo
+
+    agent_undo.forget(proj(pid))
+    return {"ok": True}
 
 
 @app.put("/api/projects/{pid}/scenes")

@@ -36,14 +36,14 @@
   --on-primary: #ffffff;
 
   --accent: #c2480a;
-  --accent-text: #a83d06;
+  --accent-text: #9e3906;
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --on-accent: #ffffff;
   --focus-ring: 0 0 0 2px var(--accent);
 
-  --ok: #1f8a4c;
+  --ok: #186c3b;
   --warn: #9a5200;
-  --err: #d1342f;
+  --err: #b42c28;
   --ok-soft: rgb(31 138 76 / 0.13);
   --warn-soft: rgb(154 82 0 / 0.14);
   --err-soft: rgb(209 52 47 / 0.12);
@@ -87,7 +87,7 @@
   --bg-selected: color-mix(in srgb, var(--accent) 16%, transparent);
 
   --text: #f0f0f0;
-  --text-muted: #a3a3a3;
+  --text-muted: #aaaaaa;
   --text-faint: #8a8a90;
 
   --border: rgb(240 240 255 / 0.075);
@@ -105,7 +105,7 @@
 
   --ok: #4cc27a;
   --warn: #f0b03c;
-  --err: #f2665f;
+  --err: #f5847e;
   --ok-soft: rgb(76 194 122 / 0.16);
   --warn-soft: rgb(240 176 60 / 0.18);
   --err-soft: rgb(242 102 95 / 0.16);
@@ -156,6 +156,8 @@
   --r-lg: 12px;
 
   --h-control: 28px;
+  --scrim: rgb(0 0 0 / 0.72);       /* a dark chip over a picture (a clip's length on a media tile) */
+  --on-clip: #ffffff;              /* words on a timeline clip, either theme: check_contrast tests it on every --clip-* */
   --h-topbar: 40px;
   --h-pane-header: 36px;
 

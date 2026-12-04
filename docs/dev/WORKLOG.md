@@ -835,3 +835,157 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - Tests: test_director_chat (region pictures, blind AI, edits since the script, a known shot), test_script_repairs (ids kept); script, story,
   stick, director, shots and API suites green. The scratch server's AI was set to Claude for the runs and set back to auto.
 - New issue: `start` and `edited` are not in the script format (ISSUES).
+
+## 2026-12-03 (W13.3 finished: drag a scene into the message box; ask about a picture from the media bin)
+- **Merged at the owner's request:** pull request #5 (workbench → main) with the work since 0.6.0; the docs facts table was regenerated first
+  (CI's docs check would have failed on the new browser suite).
+- **Drag-in:** a scene row (the list beside the Classic timeline) is draggable; dropped on the Director's or Claude Code's message box it makes
+  the same pill as the scene menu (assistant/dragRef.ts sends `vt-ask-scene`). The media bin is a dialog over the page, so a picture is not
+  dragged out of it: its selected item has "Ask the assistant about this", which closes the bin and makes a media pill.
+- **A media reference kind** (`{kind: "media", media, label}`) reads the same in both formatters (client/desktop/acp-instructions.js and
+  server/vt/assistant_refs.py; a new case in tests/fixtures/refs.json): "media m7 · vt://media/m7".
+- **Claude Code's opening instructions** still sent it to the HyperFrames Studio tools (studio_selection, studio_part, studio_edit), removed with
+  the separate Studio (E5); that line is gone.
+- Tests: e2e/ask-drag.mjs 6/6, assistant-agent 31/31, test_assistant_refs, test-acp-agents.
+- **A dragged scene start survives a Director answer:** apply_script(keep_timing_from=the plan before) gives a scene with the same id and
+  sentences back the exact start the person set (the script format has none), only when the plan still validates with it. Test in
+  test_director_chat; script, story, stick, director and API suites green.
+- **Media pills reach Claude Code:** the desktop app's reference validator (client/desktop/acp-validate.js) did not know the media kind and would
+  have refused the message; added, with a test in test-acp-agents.js.
+- **Reloading only the changed scenes (W14.2) is not needed:** measured on the 137-scene talk (scratch/c10, beetle-claude): project 65 ms 8 KB,
+  scenes 75 ms 191 KB, transcript 44 ms 387 KB, audio 9 to 27 ms after its first call (1.8 s once). Plan W13.3, W14.1 and W14.2 ticked.
+- **Released:** pull request #5 merged into main at the owner's request; the release workflow builds 0.6.1.
+
+## 2026-12-03 (W10.3: @ in the message boxes)
+- Typing @ in the Director's or Claude Code's message box opens a menu of the video's scenes (with their times) and its pictures and clips
+  (Review fills it: assistant/mention.tsx setMentionItems). Up/Down, Enter or Tab choose, Esc closes; choosing adds the same pill as Ctrl+L
+  and puts "[n] " where the @ was. Built on our plain text boxes instead of porting Lexical (the plan's suggestion): the pills already live
+  above the box, so a rich editor would add a dependency for no new behaviour. The cursor is put back in a layout effect (a frame later, typed
+  letters landed in the wrong place: "make [1] rcalme").
+- Checked: unit tests tests/mention.test.mjs (3, in test:workbench), e2e/ask-drag.mjs 11/11, assistant-agent 31/31, screenshots of the menu in
+  dark and light; raw colours unchanged (233), docs facts regenerated.
+- Not done from W10.3: the box growing to 8 lines, the attach button, elements and captions in the menu.
+- **The box grows and takes attachments:** both message boxes grow with the text to 8 lines, then scroll (assistant/attach.tsx useGrow); the
+  attach button uploads pictures or clips to the media bin (the bin's own upload route) and adds a media pill for each. e2e/ask-drag.mjs now
+  works on its own copy: 14/14; assistant-agent 31/31.
+- **A deleted project's folder came back** with only `thumbs/` in it: a thumbnail job still drawing when the copy was deleted made it again.
+  thumbs.make_thumbnails now checks the project is still there after drawing and leaves nothing (test in test_project_delete.py); the two empty
+  leftovers in the scratch projects removed.
+- **@ finds what is on screen:** each scene's elements are in the menu ("On screen", their text or kind, hint "Scene n"), so "@bar" points
+  at the bar chart in scene 5. e2e/ask-drag.mjs 16/16. W10.3 ticked (captions left out: they are the spoken words, quoted in the message).
+- **0.6.1 published** (release run 47126011352, all jobs green: installers for Windows and Linux, the engine package and Docker image). The
+  installed apps update themselves from it. In it: everything up to the merge of pull request #5 (a6fd621). Not in it yet (on workbench since):
+  the dragged scene start kept, drag-in, media pills, @ in the message boxes, attach, the growing box, the thumbnails-after-delete fix.
+
+## 2026-12-03 (a Director answer keeps everything the person set by hand)
+- **Found:** the script format has no place for an element's hand settings, so a Director answer reset every element the person had moved,
+  sized, turned, faded, given motion points or Design-panel looks or exact times (decision 9's per-element editing) to the defaults.
+- **Fixed:** vt/script/keep.py keep_person_edits, used by apply_script(keep_timing_from=...) from the Director chat: on the same scene (id and
+  sentences) and the same element (kind and word, or kind and text) the person's settings come back; the Director's choices (which elements,
+  what they say) are untouched; only when the plan stays valid. Replaces the start-only carry. Test with every setting (fails with the carry off);
+  script, story, stick, director, API suites green. With Claude on a copy of c2-mix: the only difference in the whole plan was the tone asked
+  for (s2 1 → 5); every `edited` mark and start stayed.
+- **A half-finished delete hid the project:** remove_folder removed project.json early; when a file stayed open the project vanished but its
+  folder stayed, and a second delete said "not found". project.json now goes last (test). Two leftover folders removed.
+- **The same for Claude Code and pasted answers:** the MCP tool submit_script (Claude Code, Codex) and the "paste an assistant's answer" route
+  apply a script over the person's edits too; both now pass keep_hand_from=the current plan (option renamed from keep_timing_from). A fresh
+  "Direct the video" stays a clean start. Test in test_script_repairs.py.
+
+## 2026-12-03 (W14.3: undo an assistant's change made while the editor was closed)
+- Every project tool call through the MCP server notes the plan as it was when that assistant's session began (vt/agent_undo.py,
+  agent_change.json; one note per project, kept while the same assistant's calls are less than 30 minutes apart). GET
+  /api/projects/{pid}/agent-change says what the session changed when the plan still differs; POST …/undo puts the plan back (the plan then is
+  kept in scenes.prev.json), …/keep forgets the note.
+- The editor, when it opens, shows "Claude changed scene 1 while the editor was closed · Last change at … · Undo Claude's change · Keep", only for
+  changes after it was last open in this browser (it notes the time on opening, every 15 s, on each change it sees live, and on leaving).
+- Tests: tests/test_agent_undo.py (session noted, undo to before the whole session, 409 when nothing, keep, a new session after a pause, a
+  read-only call offers nothing); e2e/away-change.mjs 8/8 (no notice, notice, Undo, Keep, not offered again, a change seen live not offered).
+  Route table updated.
+- Found: agent-toast.mjs's inspector Undo check is flaky (2 of 4 runs), an older race in how the editor records an agent step (ISSUES).
+- **The flaky agent Undo, found and fixed:** change events held while the person types are delivered together; the agent's step was recorded
+  from the plan on screen while the reload from the person's own edit was still under way (so Undo brought back the agent's own result, "4 -> 5"),
+  and the inspector's Undo could run before the step was recorded ("4 -> 3", the step before). Now (useReview): an agent step waits for a
+  reload already under way and records the plan the server sent (useFetch.refetch returns its data); Undo waits for such a step and one redraw;
+  store.deliver runs the detail handlers before the reload this change starts. agent-toast 10/10 in 6 runs out of 6; undo-while-saving 3/3,
+  editor 20/20, occ_timeline_save 6/6, away-change 8/8, ask-drag 16/16, unit tests 90.
+
+## 2026-12-04 (deleting a project stops its chores)
+- **Deleting a project now cancels its background chores** (thumbnails): a queued one never starts on the deleted project, a running one is told
+  to stop (and, finishing anyway, leaves no folder, as before). Test: tests/test_project_delete.py (fails without the change).
+- **Test copies:** ownCopy's cleanup child had 40 s for up to 20 deletes of up to 6 s each; it now has 180 s. ask-drag, away-change,
+  agent-toast and occ_ask_range run back to back (16, 8, 10, 9 passed) left no copy. Note: away-change and agent-toast need VT_PROJECTS set to
+  the scratch projects folder (their helper reads the project from disk).
+- Left: the items waiting on the owner (live crash-restart test, local planner's words, long non-talk renders); PLAN-WORKBENCH W3.7, W6.4,
+  W8.x, W11.3. Everything since 0.6.1 is on workbench only until the owner asks for a merge.
+
+## 2026-12-04 (W6.4: the base controls on the tokens)
+- **Buttons** (styles.css .btn): flat, 28 px (--h-control), radius --r-sm, 13 px weight 500, 16 px icons with a 6 px gap. Kinds: primary (ink,
+  --primary / --on-primary), plain .btn is the secondary (--bg-field), ghost, danger (red text). No gradients (the AI button is the accent), no
+  spring press. Icon buttons 28 x 28 in --text-muted, --text on hover, --bg-selected + --accent-text when pressed. .sm 24 px, .lg 36 px.
+- **Fields:** --bg-field, a border only on hover, the --focus-ring on focus. **Segmented control:** --bg-field track, the picked segment raised
+  (--bg-raised, --shadow-sm) in --text (the dark theme's orange picked segment is gone). **Switch:** on = --switch-on (the accent).
+- **Tooltip, menus, sheets, command palette:** --bg-raised, --shadow-lg, token radii; menu rows 28 px with a quiet --bg-hover, not a solid orange.
+- --ease-spring is no longer used by the chrome. Raw colours 233 -> 212 (baseline lowered).
+- **Contrast:** light --ok #1f8a4c -> #186c3b, light --accent-text #a83d06 -> #9e3906, --err #d1342f -> #b42c28 (light) and #f2665f ->
+  #f5847e (dark), each the least change that gives 4.5:1 on its own tint; chips, the script page's role tags and the job states use them.
+  axe (e2e/a11y.mjs, AXE=axe.min.js from axe-core 4.10.2): 32 serious problems before, none left except the timeline's clip colours (W11.3,
+  ISSUES) and two seen only while a page loads. check_contrast 66/66.
+- Verified: editor 20/20, ask-drag 16/16, occ_timeline 22/22, hf-design 11/11, shot-editor 27/27, agent-toast 10/10, unit 30 + 60, build.
+  Screenshots before/after: docs/dev/shots/w6-*.png; e2e/w6-controls-shots.mjs takes them.
+- Found (ISSUES): two automatic looks in the scratch data with captions at 1.13:1; the timeline's colours below 4.5:1.
+
+## 2026-12-04 (W11.3: the timeline on the tokens; Director undo kept an old script exactly)
+- **The timeline's skin** (occ/occ.css) now reads the tokens: every --cc-* colour points at a token (the skin's accent RGB was still the old
+  blue, so the hover guide was blue on an orange theme). Clips and track chips take their kind's --clip-* (scenes, pictures, elements,
+  captions, narration, music) with white words (--on-clip, new token; check_contrast tests it on every clip colour).
+- **Clips:** the label says "Scene 2 · 4.9 s"; the centred time badges are gone; radius 4 px; a selected clip has a 2 px --tl-select outline.
+  **Track chips:** one line ("C1", "V1", "A1"); the name ("Captions") is in the tooltip. **Lanes:** --tl-lane with 2 px --tl-gap between
+  tracks. **Ruler:** 11 px numbers in the muted colour (the plan's faint colour gave 4.42:1). **Playhead:** 1 px --tl-playhead, 9 px head.
+- **Locked lanes are striped, not faded:** the captions track is always locked, and the fade put caption words at 3:1. Dark --text-muted
+  #a3a3a3 -> #aaaaaa (the Design card's tabs were 4.37:1). axe on the editor: nothing in light or dark.
+- **Director undo wrote the script back through the model**, which added "shots": [] to a script saved before shots existed, so after
+  Ctrl+Z the script was not the one from before (occ_director_chat.mjs). It now writes back what was kept, after validating it. Test:
+  test_undo_puts_back_an_older_script_exactly_as_it_was (fails without the fix).
+- **Out-of-date tests fixed:** occ_director_chat.mjs opened a "Director" button removed in W10.4 (it opens the Assistant's Director tab now);
+  occ_timeline.mjs reads track names from the chips' tooltips.
+- Verified: occ_timeline 22/22, occ_timeline_save 6/6, occ_ask_range 9/9, occ_director_chat 22/22 twice (real Director), hf-motion 13/13,
+  timeline-words, timeline-cuts 4/4, editor 20/20, agent-toast 10/10; unit 60 + 30; tsc; test_director_chat. Shots docs/dev/shots/w11-*.png.
+- Next: W8.x (the editor re-layout), in plan order.
+
+## 2026-12-04 (W8.1 and W8.2: the control map and the editor's one top bar)
+
+- **W8.1:** `docs/dev/editor-map.md` lists every button, tab, toggle and menu entry of the editor (Review.tsx, Shell.tsx, the scene inspector, the AI sheet, the player bar) and where each goes in the W8 layout.
+- **W8.2:** `client/studio/src/workbench/TopBar.tsx` replaces the editor's two rows. Left: ☰ (the pages, an Edit group, light or dark, server and AI status), ←, the title (click to rename; Enter saves, Esc cancels), "Saving…/Saved" (fades after 2 s). Right: Undo, Redo, toggles for Library, Timeline, Inspector, Assistant (pressed when shown), ⋯ "More actions" (Video settings, Director's script, AI tools and checks, All video tools, Direct again, Keyboard shortcuts), and Export, the only filled button. New: Ctrl+Alt+F Focus (hides the side panes; again brings back the ones that were open). `Popover` takes a button label; `MenuLabel` heads a menu group. The Shell flips the theme on `vt-theme-toggle`. No window drag region: the desktop window keeps its native frame.
+- **Tests:** e2e editor 23/23, workbench 20/20, context 5/5 (updated to the new bar); plan, plan_undo and qa_frames updated (they need the "reference" project, not on this scratch server; transform too). Unit 30/30, tsc, build, raw colours 212/212, contrast 66/66. a11y: the editor has no serious problems in either theme; the only serious one is the Look page's banner caught mid fade-in.
+- **Shots:** `docs/dev/shots/w8-topbar-*.png`, `w8-editor-*.png`, `w8-appmenu-*.png`, `w8-more-*.png` (e2e/w8-topbar-shots.mjs).
+- Next: W8.3 (the Library pane: Scenes · Script · Media · Elements · Sounds), then W8.4, W8.5, W8.6.
+
+## 2026-12-04 (W8.3: the Library pane)
+
+- `client/studio/src/workbench/LibraryPane.tsx`: a header with a search field (filters Scenes by number, words or kind; Media by name; Elements, whose own field then hides) and a ＋ menu (Add media, Add element); one row of tabs **Scenes · Script · Media · Elements · Sounds**, remembered per video (`vt.library.tab.<id>`); the existing panels inside.
+- Scenes are compact rows: a 36×64 picture (64×36 for wide videos), "1 · 0:00–0:08", the first words, one kind chip ("card +1", "talking"); the selected row is tinted with an accent edge. The class names stay (`.scene-card`), so the suites that use them still work.
+- Script has **Lines** and **Captions** (the old Captions tab). Media is a grid of tiles (a clip's length bottom-right; click puts it at the playhead) with the media bin button and the scene's picture tools under it. Direction left the library: a collapsible **Direction** section under the scene inspector (open or closed is remembered).
+- New token `--scrim` (the dark chip over a picture). The URL `?tab=words` opens Script → Captions.
+- Found and fixed: `e2e/layers_media.mjs` had failed since the assistant got its own "attach a file" input (two file inputs on the page); it now uses the media bin's own.
+- Tests: e2e editor 28/28 (new library checks: the tabs, search by number, clearing it, the tab remembered after a reload), layers_media 11/11, scroll 8/8, workbench 20/20; unit 30/30; tsc; build; raw colours 212/212; contrast 66/66; axe contrast on the editor clean in both themes. quality.mjs updated (needs the "reference" project).
+- Next: W8.4 (the Inspector pane by selection, with collapsible sections and "Ask the assistant about this").
+
+## 2026-12-04 (merge for 0.6.2 requested; W8.4: the Inspector pane)
+
+- **Merge:** at the owner's request, pull request #6 (workbench → main, 22 commits since 0.6.1) was opened; it is merged once CI's Python tests pass, and the release workflow then publishes 0.6.2.
+- **Reinstall queued:** `E:\UltimateVideoTool\builds\reinstall-release.ps1 -Pr 6` runs detached (log `E:\UltimateVideoTool\builds\reinstall-pr6.log`). It waits for the merge and its release run, downloads the Windows client and server installers, checks them against SHA256SUMS, waits until the installed server has no pipeline or export job running, closes both apps, installs with `/S /currentuser` over E:\UVT-Client and E:\UVT-Server (data kept), and starts both again.
+- **W8.4:** `workbench/InspectorPane.tsx` names the selection in its header (Video settings, Scene, Clip, Caption, Voice) with "Ask the assistant about this" and close. `workbench/Section.tsx`: collapsible sections with a chevron, open or closed remembered per section. The scene inspector's tabs became sections (On screen with ＋ Add, Direction, Characters, Timing, Look) plus Pictures; its Ask AI tab is the header button (the queued-request form for one scene stays in the AI tools sheet: "Redo this scene"). Video settings: a one-line hint, then the video's settings, **Captions** (the caption look, moved out of the Library) and **Music and sounds**. The element tabs' text is one size smaller so the five fit.
+- Tests: e2e editor 28/28, agent-toast 10/10, workbench 20/20, context 5/5 (one earlier run failed "the panel shows the topic" and passed again; it works on the shared c2-mix, not a copy); quality and stick updated (they need other projects). Unit 30/30, tsc, build, raw colours 212/212, contrast 66/66, axe contrast on the editor clean in both themes.
+- Next: W8.5 (the Viewer: transport bar, no big scrubber, a 2 px progress line), then W8.6.
+
+## 2026-12-04 (an uncluttered editor, at the owner's word; W8.5)
+
+The owner: "I think UI is becoming cluttered.. we want apple design principles in UI." (memory: ui-apple-uncluttered). One pass on the editor, before and after in `docs/dev/shots/declutter-{before,after}-editor-{light,dark}.png`:
+- **The picture first:** the assistant opens by itself only on windows 1680 px or wider; on a laptop it opens when asked (top bar, Ctrl+Alt+B, Ctrl+L) and then stays as the person left it (`vt.editor.assistant`, saved only after a real change).
+- **One row less:** the Classic / New timeline switch moved into ☰ ("Classic timeline", a check item).
+- **One transport (W8.5):** the viewer's bar is time · ⏮ ▶ ⏭ · ⋯ (speed, mute) · full screen, with a 2 px progress line under the picture; the seek slider and the timeline's second play button and timecode are gone from view.
+- **One name per thing:** the inspector's header says "Scene 1 · 0:00–0:08 · 8.9 s" and the scene inspector no longer repeats it (no "edited" chip); the assistant pane lost its "Assistant" label and the Director chat its "Director" heading and description (who directs is one line in the empty chat).
+- **Nothing that cannot be used:** the timeline hides the microphone (off in our editor), the speed box (until a clip with a speed is selected), the frame rate and the shape picker (our videos are 30 fps; the shape is in Video settings). Character counters show only near the limit.
+- Tests: e2e editor 28/28, workbench 21/21 (a new check: at 1440 px the assistant starts closed), occ_timeline 44/44 (reads the hidden timecode's text); unit 30/30; tsc; build; raw colours 212/212; contrast 66/66; axe contrast clean in both themes.
+- Pull request #6: CI's Python job failed only on the docs facts table (W8.4 landed after the last refresh); refreshed in this commit. It is merged when CI is green; the queued reinstall (E:\UltimateVideoTool\builds\reinstall-release.ps1, one copy running) waits for that.
+- Next: W8.6 (compose Review.tsx from the panes with a small selection store, under 250 lines).

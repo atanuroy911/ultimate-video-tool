@@ -1,7 +1,7 @@
 /* Design-system layer: tokens come from styles.css (--panel, --fill, --accent ...). 13 px UI text and hairline separators in the editor. */
 .ds-tip { position: relative; display: inline-flex; }
 .ds-tip::after { content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); white-space: pre; z-index: 60; pointer-events: none;
-  background: #1d1d1f; color: #fff; font-size: 11.5px; font-weight: 500; padding: 4px 8px; border-radius: 6px; opacity: 0; transition: opacity .15s .35s; }
+  background: var(--bg-raised); color: var(--text); box-shadow: var(--shadow-lg); font-size: var(--fs-12); font-weight: 500; padding: 4px 8px; border-radius: var(--r-sm); opacity: 0; transition: opacity .15s .35s; }
 .ds-tip:hover::after, .ds-tip:focus-within::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ds-tip::after { transition: none; } }
 
@@ -23,19 +23,20 @@
 .ds-slider { width: 100%; accent-color: var(--accent); }
 
 .ds-pop { position: relative; display: inline-flex; }
-.ds-pop-btn { height: 28px; padding: 0 10px; font-size: 13px; }
-.ds-menu { position: absolute; top: calc(100% + 4px); z-index: 50; min-width: 210px; padding: 5px; border-radius: 10px; background: var(--glass); backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px); box-shadow: var(--shadow-pop); animation: menu-in .14s var(--ease-ios); display: flex; flex-direction: column; }
+.ds-pop-btn { height: var(--h-control); padding: 0 10px; font-size: var(--fs-13); }
+.ds-menu { position: absolute; top: calc(100% + 4px); z-index: 50; min-width: 210px; padding: 4px; border-radius: var(--r-md); background: var(--bg-raised); border: 0.5px solid var(--border);
+  box-shadow: var(--shadow-lg); animation: menu-in .14s var(--ease); display: flex; flex-direction: column; }
 .ds-menu.left { left: 0; } .ds-menu.right { right: 0; }
 .ds-menu.fixed { position: fixed; z-index: 90; }       /* drawn at the top of the page (Popover portal): never clipped by a card */
-.ds-item { display: flex; align-items: center; gap: 12px; padding: 6px 10px; border: 0; background: none; border-radius: 6px; font-size: 13px; color: var(--text); text-align: left; cursor: pointer; }
-.ds-item:hover:not(:disabled), .ds-item:focus-visible { background: var(--accent); color: #fff; }
-.ds-item:hover:not(:disabled) .kbd { color: #fff; border-color: rgb(255 255 255 / .5); background: transparent; }
+.ds-item { display: flex; align-items: center; gap: 12px; min-height: 28px; padding: 0 10px; border: 0; background: none; border-radius: var(--r-sm); font-size: var(--fs-13); color: var(--text); text-align: left; cursor: pointer; }
+.ds-item:hover:not(:disabled), .ds-item:focus-visible { background: var(--bg-hover); color: var(--text); outline: none; }
+.ds-item .kbd { color: var(--text-faint); }
 .ds-item:disabled { opacity: .4; cursor: default; }
-.ds-menu-sep { height: 1px; background: var(--border-strong); margin: 4px 6px; }
+.ds-menu-sep { height: 1px; background: var(--border); margin: 4px 6px; }
+.ds-menu-label { padding: 6px 10px 2px; font-size: var(--fs-11); font-weight: 600; color: var(--text-muted); }
 
 .ds-sheet-back { position: fixed; inset: 0; z-index: 80; background: rgb(0 0 0 / .28); animation: fade-in .2s; display: flex; justify-content: flex-end; }
-.ds-sheet { width: min(420px, 100vw); height: 100%; background: var(--panel); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; animation: sheet-side .3s var(--ease-ios); outline: none; }
+.ds-sheet { width: min(420px, 100vw); height: 100%; background: var(--bg-raised); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; animation: sheet-side .3s var(--ease-ios); outline: none; }
 .ds-sheet.left { margin-right: auto; }
 .ds-sheet > header { display: flex; align-items: center; padding: 12px 14px 12px 18px; border-bottom: 0.5px solid var(--border); }
 .ds-sheet-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 18px 24px; display: flex; flex-direction: column; gap: 14px; }
@@ -121,11 +122,11 @@ body.ds-resizing iframe { pointer-events: none; }
 
 /* ---------- command palette ---------- */
 .cmdk-back { position: fixed; inset: 0; z-index: 90; background: rgb(0 0 0 / .3); display: flex; justify-content: center; align-items: flex-start; padding-top: 14vh; animation: fade-in .15s; }
-.cmdk { width: min(560px, 94vw); background: var(--panel); border-radius: 14px; box-shadow: var(--shadow-pop); overflow: hidden; animation: pop .2s var(--ease-ios); }
+.cmdk { width: min(560px, 94vw); background: var(--bg-raised); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); overflow: hidden; animation: pop .2s var(--ease-ios); }
 .cmdk input { width: 100%; border: 0; border-bottom: 0.5px solid var(--border); border-radius: 0; height: 48px; padding: 0 18px; font-size: 16px; background: transparent; outline: none; }
 .cmdk ul { list-style: none; margin: 0; padding: 6px; max-height: 340px; overflow: auto; }
-.cmdk li button { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 9px 12px; border-radius: 8px; font-size: 14px; color: var(--text); text-align: left; cursor: pointer; }
-.cmdk li button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.cmdk li button { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0 12px; min-height: 32px; border-radius: var(--r-sm); font-size: var(--fs-13); color: var(--text); text-align: left; cursor: pointer; }
+.cmdk li button[aria-selected="true"] { background: var(--bg-selected); color: var(--text); }
 .cmdk li small { color: inherit; opacity: .65; margin-left: auto; }
 .cmdk .grp { padding: 8px 12px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .ed-left > .scroll.fill { display: flex; flex-direction: column; overflow: hidden; }
@@ -211,7 +212,7 @@ body.tl-scrubbing iframe { pointer-events: none; }
 
 /* Steps sheet (Apple setup-assistant pattern) */
 .ios-back { position: fixed; inset: 0; z-index: 85; background: rgb(0 0 0 / .32); display: grid; place-items: center; animation: fade-in .2s; padding: 16px; }
-.ios-sheet { width: min(560px, 100%); max-height: min(760px, calc(100vh - 32px)); background: var(--bg); border-radius: 14px; box-shadow: var(--shadow-pop); display: flex; flex-direction: column; overflow: hidden; animation: ios-up .35s var(--ease-ios); }
+.ios-sheet { width: min(560px, 100%); max-height: min(760px, calc(100vh - 32px)); background: var(--bg-raised); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden; animation: ios-up .35s var(--ease-ios); }
 @keyframes ios-up { from { transform: translateY(24px); opacity: 0; } }
 .ios-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 12px 16px; border-bottom: 0.5px solid var(--border); background: var(--panel); }
 .ios-nav-title { font-weight: 600; font-size: 14px; }
@@ -296,7 +297,7 @@ input[type="checkbox"].ios-switch::after {
 }
 .ios-switch:checked,
 input[type="checkbox"].ios-switch:checked {
-  background: var(--ok);
+  background: var(--switch-on);
 }
 .ios-switch:checked::after,
 input[type="checkbox"].ios-switch:checked::after {
@@ -381,7 +382,7 @@ input[type="checkbox"].ios-switch:disabled {
 }
 
 /* Menus must be readable over video and complex timelines. */
-select, select option, select optgroup, .menu, .ds-menu, [role="listbox"] { background-color: var(--panel); color: var(--text); backdrop-filter: none; -webkit-backdrop-filter: none; }
+select, select option, select optgroup, .menu, .ds-menu, [role="listbox"] { background-color: var(--bg-raised); color: var(--text); backdrop-filter: none; -webkit-backdrop-filter: none; }
 
 .tl-editable { height: 22px; padding: 2px 9px; touch-action: none; cursor: grab; }
 .clip-grip { position: absolute; top:0; bottom:0; width:8px; cursor:ew-resize; touch-action:none; z-index:2; border-radius:3px; }

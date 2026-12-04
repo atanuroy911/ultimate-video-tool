@@ -92,6 +92,12 @@ def tool(fn):
         # Validate before even logging a failed call: an invalid id must not
         # create ai_talk.jsonl in an existing directory outside the project store.
         folder, began = _proj(str(project)).dir, time.time()
+        try:                                                   # the plan before this assistant's session, for "Undo" in the editor (vt/agent_undo.py)
+            from .. import agent_undo
+
+            agent_undo.note_before(_proj(str(project)), os.environ.get("VT_MCP_CLIENT", "assistant").strip().lower() or "assistant", fn.__name__)
+        except Exception:                                      # noqa: BLE001  a help, never a reason for a tool to fail
+            pass
         asked = {"tool": fn.__name__.removesuffix("_tool"), "arguments": arguments}
         try:
             out = fn(*a, **kw)
@@ -651,7 +657,8 @@ def submit_script(project: str, script: dict[str, Any]) -> dict:
 
     p = _proj(project)
     script = {k: v for k, v in script.items() if k != "edits_since_this_script"}     # get_current_script's note, not part of a script
-    res = service.apply_script(p, script, planner="assistant" if os.environ.get("VT_MCP_CLIENT") == "codex" else "claude", strict=True)
+    res = service.apply_script(p, script, planner="assistant" if os.environ.get("VT_MCP_CLIENT") == "codex" else "claude", strict=True,
+                               keep_hand_from=p.scenes())        # the person's hand settings on the scenes and elements the script keeps (script/keep.py)
     if res.get("ok"):                                          # the editor's verdict comes back with every accepted script
         res["director_notes"] = get_director_notes(project)
     return res

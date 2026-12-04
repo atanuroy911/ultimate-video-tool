@@ -53,6 +53,11 @@ export default function Shell() {
   // Subscribe to settings changes — used for lang and to re-fetch AI status so the pill stays in sync
   const settings = useStore(settingsStore);
   const [dark, setDark] = useDark();
+  useEffect(() => {                                               // the editor's top bar asks for the other theme from its app menu
+    const flip = () => setDark((d) => !d);
+    window.addEventListener("vt-theme-toggle", flip);
+    return () => window.removeEventListener("vt-theme-toggle", flip);
+  }, [setDark]);
   useEffect(() => {
     startRealtime();
   }, []);

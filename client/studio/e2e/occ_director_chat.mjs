@@ -24,7 +24,7 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await page.getByTestId("occ-timeline").waitFor({ timeout: 20000 });
-await page.getByRole("button", { name: "Director", exact: true }).click();
+await page.getByRole("tab", { name: "Director" }).click();                // the Director is a tab of the Assistant pane (W10.4)
 const chat = page.getByTestId("director-chat");
 await chat.waitFor();
 check("the Director tab opens the chat beside the preview and the timeline", await page.getByTestId("occ-timeline").isVisible());
@@ -63,7 +63,9 @@ check("the timeline is there and shows the video after the change", (await page.
     await page.waitForFunction(async ({ base, pid, before }) => JSON.stringify((await (await fetch(`${base}/api/projects/${pid}/scenes`)).json()).plan) === before,
       { base, pid, before: planBefore }, { timeout: 30000 });
     check("Ctrl+Z undoes the Director as one editor step", await planOf() === planBefore);
-    check("undo restores the Director script with the plan", await scriptOf() === scriptBefore);
+    const where = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return `at ${i}: ${a.slice(Math.max(0, i - 80), i + 120)}  ||  ${b.slice(Math.max(0, i - 80), i + 120)}`; };
+    const scriptUndone = await scriptOf();
+    check("undo restores the Director script with the plan", scriptUndone === scriptBefore, scriptUndone === scriptBefore ? "" : where(scriptUndone, scriptBefore));
     await history.filter({ hasText: "Redo" }).waitFor({ timeout: 10000 });
     await history.click();
     await page.waitForFunction(async ({ base, pid, after }) => JSON.stringify((await (await fetch(`${base}/api/projects/${pid}/scenes`)).json()).plan) === after,

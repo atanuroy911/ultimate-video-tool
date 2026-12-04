@@ -96,6 +96,21 @@ def test_director_state_round_trip_restores_the_script_and_plan_together(ref, mo
     assert chat.director_state(p) == after
 
 
+def test_undo_puts_back_an_older_script_exactly_as_it_was(ref):
+    """A script saved before 'shots' existed came back from Undo with "shots": [] added (e2e/occ_director_chat.mjs saw the two differ)."""
+    from vt.project import Project
+    from vt.util import read_json, write_json
+
+    p = Project("reference")
+    old = _stick(p).model_dump(by_alias=True, exclude_none=True)
+    old.pop("shots", None)
+    write_json(p.dir / "video_script.json", old)
+    kept = chat.director_state(p)
+    write_json(p.dir / "video_script.json", {**old, "planner": "someone else"})
+    chat.restore_director_state(p, kept)
+    assert read_json(p.dir / "video_script.json") == old
+
+
 def test_compiled_plan_change_markers_include_reorders_globals_and_removals(ref):
     from vt.project import Project
 
@@ -276,3 +291,42 @@ def test_a_scene_keeps_a_shot_the_video_already_has(ref, monkeypatch):
     except Exception:
         pass                                                                    # what happens after the answer is not this test's
     assert got["shot"] == "steps" and not [e for e in got["errors"] if "shot" in e]
+
+
+def test_a_scene_start_the_person_dragged_survives_a_director_answer(ref, monkeypatch):
+    """The script has no place for a scene's exact start; a scene the director kept on the same sentences keeps the start the person set."""
+    from vt.project import Project
+
+    p = Project("reference")
+    cur = _stick(p)
+    sf = p.scenes()
+    second = sf.scenes[1]
+    first_beat = next(b for b in p.beats().beats if b.id == second.beats[0])
+    moved = round(first_beat.start + 0.05, 3)
+    p.save_scenes(sf.model_copy(update={"scenes": [sf.scenes[0], second.model_copy(update={"start": moved})] + sf.scenes[2:]}))
+    monkeypatch.setattr(ai, "complete_json", lambda user, schema, **k: cur.model_dump(by_alias=True, exclude_none=True))
+    monkeypatch.setattr("vt.pipeline.compose_all", lambda p: None)
+    res = chat.talk(p, "keep it as it is", provider=ai.FakeProvider({}))
+    assert res["ok"] and p.scenes().scenes[1].start == moved
+
+
+def test_an_element_placed_by_hand_keeps_its_place_and_look_after_a_director_answer(ref, monkeypatch):
+    """Decision 9: the person moves, sizes, turns and styles an element on the canvas; a Director answer that keeps the element keeps all of it
+    (the script has no place for these, so before they went back to the defaults)."""
+    from vt.project import Project
+
+    p = Project("reference")
+    cur = _stick(p)
+    sf = p.scenes()
+    i, sc = next((i, s) for i, s in enumerate(sf.scenes) if s.elements)
+    hand = {"edited": True, "x": 0.31, "y": 0.62, "scale": 1.4, "rotation": -8.0, "opacity": 0.8, "css": {"color": "#ff0000"}}
+    moved = sc.elements[0].model_copy(update=hand)
+    scenes = list(sf.scenes)
+    scenes[i] = sc.model_copy(update={"elements": [moved] + list(sc.elements[1:])})
+    p.save_scenes(sf.model_copy(update={"scenes": scenes}))
+    monkeypatch.setattr(ai, "complete_json", lambda user, schema, **k: cur.model_dump(by_alias=True, exclude_none=True))
+    monkeypatch.setattr("vt.pipeline.compose_all", lambda p: None)
+    assert chat.talk(p, "keep it as it is", provider=ai.FakeProvider({}))["ok"]
+    el = p.scenes().scenes[i].elements[0]
+    assert {k: getattr(el, k) for k in hand} == hand
+    assert all(not e.edited for e in p.scenes().scenes[i].elements[1:])        # only the element the person touched

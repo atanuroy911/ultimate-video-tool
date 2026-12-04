@@ -31,26 +31,27 @@ for (const pid of projects) {
     // reads only: any write to the project is refused, so nothing here can change it
     await page.route("**/api/projects/**", (r) => (["GET", "HEAD"].includes(r.request().method()) || r.request().url().includes("/thumbnails") ? r.continue() : r.fulfill({ json: {} })));
     await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
-    const sw = page.getByRole("group", { name: "Which timeline" });
-    await sw.waitFor();
-    await sw.getByRole("button", { name: "New timeline" }).click();
+    const timelineMenu = async () => { await page.getByRole("button", { name: "App menu" }).click(); await page.getByRole("menuitem", { name: "Classic timeline" }).click(); };   // the switch is in ☰ (one row less on screen)
+    await page.getByTestId("topbar").waitFor({ timeout: 45000 });
+    await timelineMenu();
     const tl = page.getByTestId("occ-timeline");
     await tl.waitFor({ timeout: 20000 });
     await page.waitForTimeout(1500);
     check("the switch opens the new timeline and remembers it", (await page.evaluate(() => localStorage.getItem("vt-timeline"))) === "new");
     const heads = await tl.locator(".cc-track-head, [data-track-id]").allInnerTexts().catch(() => []);
-    const text = await tl.innerText();
+    const names = await tl.locator(".cc-track-name").evaluateAll((els) => els.map((e) => e.getAttribute("title") || "").join(" | "));   // a track's name is in its chip's tooltip (W11.3)
+    const text = `${await tl.innerText()} ${names}`;
     check("captions, scenes and narration have their tracks", /Captions/.test(text) && /Scenes/.test(text) && /Narration/.test(text), heads.join(" | ").slice(0, 200));
     if (elements) check("scene elements have a track of their own", /Elements/.test(text));
     const clips = await tl.locator(".cc-timeline-clip").count();
     check(`every scene is a clip (${scenes} scenes, ${clips} clips)`, clips >= scenes + 1, String(clips));
     // our preview drives its playhead
     const tc = tl.locator(".cc-timeline-timecode");
-    const before = await tc.innerText();
+    const before = await tc.textContent();                           // the timeline's own transport is hidden in our editor (one transport: the viewer's)
     await page.getByRole("button", { name: "Play" }).first().click();
     await page.waitForTimeout(1600);
     await page.getByRole("button", { name: "Pause" }).first().click().catch(() => {});
-    const after = await tc.innerText();
+    const after = await tc.textContent();
     check("playing our preview moves its playhead and timecode", before !== after, `${before} -> ${after}`);
     // select a scene clip
     await tl.locator(".cc-timeline-clip").filter({ hasText: "Scene 1" }).first().click();
@@ -65,7 +66,7 @@ for (const pid of projects) {
     check("after a change, it says it is saving or saved", /Saving|Saved|Not saved/.test(await tl.getByTestId("occ-status").innerText().catch(() => "")));
     check("the status does not move the timeline", Math.abs((await ruler.boundingBox()).y - top) < 1);
     await page.screenshot({ path: path.join(out, `${pid.slice(-24)}-${scheme}.png`) });
-    await sw.getByRole("button", { name: "Classic" }).click();
+    await timelineMenu();
     await page.waitForTimeout(500);
     check("Classic brings the classic timeline back", (await tl.count()) === 0 && (await page.locator(".ed-timeline .tl, .ed-timeline [aria-label='Timeline']").count()) >= 0);
     check("no page errors", !errors.length, errors.join(" | ").slice(0, 300));

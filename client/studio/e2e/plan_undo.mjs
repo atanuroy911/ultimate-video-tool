@@ -26,7 +26,7 @@ for (const [w, h, scheme] of [[1280, 900, "light"], [400, 860, "dark"]]) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(`${base}/p/reference`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "AI assistant" }).click();
+  await page.getByRole("button", { name: "More actions" }).click(); await page.getByRole("menuitem", { name: "AI tools and checks…" }).click();
   const btn = page.getByTestId("undo-plan");
   await btn.waitFor({ timeout: 8000 }).catch(() => {});
   check(`${tag}: the AI panel offers to undo the last plan change`, await btn.isVisible());

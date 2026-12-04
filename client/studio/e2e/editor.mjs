@@ -33,6 +33,21 @@ check("the second row of buttons is gone", (await page.locator(".ed-workspace-ba
 await bar.getByRole("button", { name: "More actions" }).click();
 check("More holds the director's script", (await page.getByRole("menuitem", { name: "Director's script" }).count()) === 1);
 await bar.getByRole("button", { name: "More actions" }).click();                 // closed again by its own button
+// the Library pane (W8.3): one row of tabs, a search that filters the scenes, the tab remembered for this video
+const lib = page.getByRole("complementary", { name: "Library" });
+check("the library has one row of tabs: Scenes, Script, Media, Elements, Sounds", (await lib.getByRole("group", { name: "Library" }).getByRole("button").allInnerTexts()).join(",") === "Scenes,Script,Media,Elements,Sounds");
+const allRows = await lib.locator(".scene-card").count();
+await lib.getByRole("searchbox", { name: "Search scenes" }).fill("2");
+check("searching a number leaves that scene", (await lib.locator(".scene-card").count()) === 1 && (await lib.locator(".scene-card").first().innerText()).startsWith("2"), String(await lib.locator(".scene-card").count()));
+await lib.getByRole("searchbox", { name: "Search scenes" }).fill("");
+check("and clearing it brings every scene back", (await lib.locator(".scene-card").count()) === allRows);
+await lib.getByRole("button", { name: "Media", exact: true }).click();
+check("Media shows the media bin button", await lib.getByRole("button", { name: /Open the media bin/ }).isVisible());
+await page.reload({ waitUntil: "load" });
+await page.waitForSelector("[data-scene]", { timeout: 45000 }).catch(() => {});
+check("the library opens on the tab last used in this video", (await page.getByRole("complementary", { name: "Library" }).getByRole("button", { name: "Media", exact: true }).getAttribute("aria-pressed")) === "true");
+await page.getByRole("complementary", { name: "Library" }).getByRole("button", { name: "Scenes", exact: true }).click();
+await page.waitForSelector("[data-scene]", { timeout: 45000 });
 check("nothing is selected at first: scene inspector shows the first scene", await page.getByRole("heading", { name: "Scene 1" }).isVisible());
 
 // Escape -> the video inspector

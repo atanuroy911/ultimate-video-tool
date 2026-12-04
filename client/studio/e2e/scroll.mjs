@@ -18,7 +18,7 @@ const check = (n, c, x = "") => { c ? (pass++, console.log("  ok  ", n)) : (fail
 
 await page.goto(`${base}/p/${id}`, { waitUntil: "networkidle" });
 await page.waitForSelector(".scene-card");
-await page.getByRole("button", { name: "Captions", exact: true }).click();
+await page.getByRole("button", { name: "Script", exact: true }).click(); await page.getByRole("button", { name: "Captions", exact: true }).click();   // the words are in Library → Script → Captions (W8.3)
 await page.waitForTimeout(1500);
 const phone0 = await page.locator(".phone").boundingBox();
 const wrap = page.locator(".transcript-wrap");

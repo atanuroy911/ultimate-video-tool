@@ -156,6 +156,7 @@
   --r-lg: 12px;
 
   --h-control: 28px;
+  --scrim: rgb(0 0 0 / 0.72);       /* a dark chip over a picture (a clip's length on a media tile) */
   --on-clip: #ffffff;              /* words on a timeline clip, either theme: check_contrast tests it on every --clip-* */
   --h-topbar: 40px;
   --h-pane-header: 36px;

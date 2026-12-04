@@ -55,10 +55,10 @@ unless the row says "Removed" and why.
 | Today | Where it goes |
 |---|---|
 | Scenes | Library → **Scenes** |
-| Direction | Inspector → a scene's **Direction** section |
+| Direction | Inspector → a scene's **Direction** section (done in W8.3, a collapsible section under the scene inspector) |
 | Elements (`ComponentLibrary`) | Library → **Elements** |
 | Script (`HookCard` + `ScriptPanel`) | Library → **Script** |
-| Captions (`CaptionLook` + `TranscriptPanel`) | Words → Library **Script** tab (word editing lives next to the lines); caption look → Video settings; one caption → Inspector (`CaptionInspector`) |
+| Captions (`CaptionLook` + `TranscriptPanel`) | Done in W8.3: Library → **Script** → **Captions** (look and words together until W8.4 moves the look). Planned: words → Library **Script** tab (word editing lives next to the lines); caption look → Video settings; one caption → Inspector (`CaptionInspector`) |
 | Pictures (open media bin, `PictureTools` for the scene) | Library → **Media** (the bin inline as a grid; the scene's `PictureTools` → Inspector, scene, **Pictures** section) |
 | Sound (`SoundPanel`) | Library → **Sounds** |
 | Close (✕) | Pane header ✕ (Workbench) |

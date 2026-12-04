@@ -959,3 +959,13 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - **Tests:** e2e editor 23/23, workbench 20/20, context 5/5 (updated to the new bar); plan, plan_undo and qa_frames updated (they need the "reference" project, not on this scratch server; transform too). Unit 30/30, tsc, build, raw colours 212/212, contrast 66/66. a11y: the editor has no serious problems in either theme; the only serious one is the Look page's banner caught mid fade-in.
 - **Shots:** `docs/dev/shots/w8-topbar-*.png`, `w8-editor-*.png`, `w8-appmenu-*.png`, `w8-more-*.png` (e2e/w8-topbar-shots.mjs).
 - Next: W8.3 (the Library pane: Scenes · Script · Media · Elements · Sounds), then W8.4, W8.5, W8.6.
+
+## 2026-12-04 (W8.3: the Library pane)
+
+- `client/studio/src/workbench/LibraryPane.tsx`: a header with a search field (filters Scenes by number, words or kind; Media by name; Elements, whose own field then hides) and a ＋ menu (Add media, Add element); one row of tabs **Scenes · Script · Media · Elements · Sounds**, remembered per video (`vt.library.tab.<id>`); the existing panels inside.
+- Scenes are compact rows: a 36×64 picture (64×36 for wide videos), "1 · 0:00–0:08", the first words, one kind chip ("card +1", "talking"); the selected row is tinted with an accent edge. The class names stay (`.scene-card`), so the suites that use them still work.
+- Script has **Lines** and **Captions** (the old Captions tab). Media is a grid of tiles (a clip's length bottom-right; click puts it at the playhead) with the media bin button and the scene's picture tools under it. Direction left the library: a collapsible **Direction** section under the scene inspector (open or closed is remembered).
+- New token `--scrim` (the dark chip over a picture). The URL `?tab=words` opens Script → Captions.
+- Found and fixed: `e2e/layers_media.mjs` had failed since the assistant got its own "attach a file" input (two file inputs on the page); it now uses the media bin's own.
+- Tests: e2e editor 28/28 (new library checks: the tabs, search by number, clearing it, the tab remembered after a reload), layers_media 11/11, scroll 8/8, workbench 20/20; unit 30/30; tsc; build; raw colours 212/212; contrast 66/66; axe contrast on the editor clean in both themes. quality.mjs updated (needs the "reference" project).
+- Next: W8.4 (the Inspector pane by selection, with collapsible sections and "Ask the assistant about this").

@@ -1,14 +1,15 @@
 import VideoTools from "../review/VideoTools";
 import CaptionInspector from "../review/CaptionInspector";
-import { Image as ImageIcon, Sparkles, X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { del, get, post } from "../api";
 import { fmtTime } from "../api";
 import { DirectorLogButton } from "../log/DirectorLog";
-import { Button, MenuItem, MenuSep, Sheet, useSize } from "../ds";
+import { MenuItem, MenuSep, Sheet, useSize } from "../ds";
 import Workbench from "../workbench/Workbench";
 import TopBar from "../workbench/TopBar";
+import LibraryPane, { MediaGrid, useLibraryTab } from "../workbench/LibraryPane";
 import { paneAction } from "../workbench/shortcuts";
 import { useCatalogue, useFetch, useIconPack } from "../hooks";
 import { changer, onChangeDetail, toast, useChanged } from "../store";
@@ -42,14 +43,13 @@ import type { LClip, MediaItem, SoundEvents, UseCase } from "../types";
 import LayerInspector from "../review/LayerInspector";
 import * as LOps from "../review/layerOps";
 import { useLayers } from "../review/useLayers";
-import { Modal, Spinner, StatusChip } from "../ui";
+import { Modal, Seg, Spinner, StatusChip } from "../ui";
 import PictureTools from "../editor/PictureTools";
 import SoundPanel from "../editor/SoundPanel";
 import HookCard from "../editor/HookCard";
 const ShotEditor = lazy(() => import("../review/ShotEditor"));
 const AgentChat = lazy(() => import("../assistant/AgentChat"));
 
-type LeftTab = "chat" | "scenes" | "elements" | "direction" | "script" | "words" | "media" | "sound";
 
 /** The editing window: title bar with menus, browser (scenes, words, media), canvas, context-aware inspector, and a timeline. */
 export default function ReviewPage() {
@@ -260,7 +260,12 @@ function ReviewEditor() {
   const [palette, setPalette] = useState(false);
   const [keys, setKeys] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
-  const [tab, setTab] = useState<LeftTab>(() => { const q = new URLSearchParams(location.search).get("tab"); return q === "words" || q === "script" || q === "media" ? q : "scenes"; });
+  const tabAsked = new URLSearchParams(location.search).get("tab");              // ?tab=words|script|media opens the Library there
+  const [tab, setTab] = useLibraryTab(id, tabAsked === "words" || tabAsked === "script" ? "script" : tabAsked === "media" ? "media" : null);
+  const [scriptView, setScriptView] = useState<"lines" | "captions">(tabAsked === "words" ? "captions" : "lines");
+  const [libQuery, setLibQuery] = useState("");
+  const [directionOpen, setDirectionOpen] = useState(() => { try { return localStorage.getItem("vt.inspector.direction") === "1"; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem("vt.inspector.direction", directionOpen ? "1" : "0"); } catch { /* not kept */ } }, [directionOpen]);
   const [directorMounted, setDirectorMounted] = useState(true);          // the assistant pane keeps the director conversation and its job poll alive
   const [showAssistant, setShowAssistant] = useState(() => window.innerWidth >= 1180);
   const showBrowserRef = useRef(showBrowser), showInspectorRef = useRef(showInspector), showAssistantRef = useRef(showAssistant);
@@ -529,7 +534,7 @@ function ReviewEditor() {
       else if (e.key.toLowerCase() === "e" && curWord) {
         e.preventDefault();
         setShowBrowser(true);
-        setTab("words");
+        setTab("script"); setScriptView("captions");
         setEditingId(curWord.id);
       } else if (e.key.toLowerCase() === "h" && curWord && scene) {
         const list = scene.caption.highlight_words;
@@ -686,33 +691,26 @@ function ReviewEditor() {
 
       <div className="ed-body">
         <Workbench layoutKey="editor" shown={{ library: showBrowser, inspector: showInspector, timeline: showTimeline, assistant: showAssistant }} panes={{
-          library: (<aside className="ed-left" aria-label="Editing tools panel">
-            <div className="ed-panel-heading"><strong>Build your video</strong><button className="btn ghost icon sm" aria-label="Close tools panel" onClick={() => setShowBrowser(false)}><X size={16}/></button></div>
-            <nav className="ed-tool-grid" aria-label="Editing tools">
-              {([ ["scenes", "Scenes", "Arrange the story"], ["direction", "Direction", "Edit instructions and regenerate a scene"], ["elements", "Elements", "Add text, shapes and diagrams"], ["script", "Script", "Read and correct lines"], ["words", "Captions", "Fix individual words"], ["media", "Pictures", "Add or replace pictures and clips"], ["sound", "Sound", "Voice, music and effects"] ] as const).map(([value, label, hint]) => <button key={value} title={hint} aria-pressed={tab === value} className={tab === value ? "on" : ""} onClick={() => { setTab(value); if(value === "elements") { setSelectedWord(null); setSel(null); setSelLayer(null); setVideoSel(false); } }}>{label}</button>)}
-            </nav>
-            <div className={`scroll ${tab === "words" || tab === "script" || tab === "chat" ? "fill" : ""}`}>
-              {tab === "elements" && <ComponentLibrary catalogue={cat} disabled={!scene}
+          library: (<LibraryPane tab={tab} onTab={(t) => { setTab(t); if (t === "elements") { setSelectedWord(null); setSel(null); setSelLayer(null); setVideoSel(false); } }}
+            query={libQuery} onQuery={setLibQuery} onAddMedia={() => setBin(true)} onAddElement={() => setTab("elements")} onClose={() => setShowBrowser(false)}>
+              {tab === "elements" && <ComponentLibrary catalogue={cat} disabled={!scene} query={libQuery}
                 reason={!scene ? "Select a scene in the timeline first." : `Adding to scene ${idx + 1}`}
                 onAdd={spec => {
                   const added = inspector.current?.add(spec);
                   if(added != null && scene) { setSelectedWord(null); setSelEl({scene:scene.id,index:added}); setShowInspector(true); }
                 }}/>}
-              {tab === "scenes" && <ScenesPanel r={r} selected={selected} onSelect={pickScene} seek={seek} />}
-              {tab === "direction" && (scene?<DirectionPanel key={scene.id} r={r} sid={scene.id} onElement={index=>{setSelectedWord(null);setSel(null);setSelLayer(null);setVideoSel(false);setSelEl({scene:scene.id,index});setShowInspector(true);if(compact)setShowBrowser(false);}}/>:<p className="small muted" style={{padding:16}}>Select a scene in the timeline.</p>)}
-              {tab === "script" && <><HookCard pid={id} onApplied={progress} /><ScriptPanel r={r} time={time} playing={playing} seek={seek} /></>}
-              {tab === "sound" && <div style={{padding:16}}><SoundPanel r={r} /></div>}
-              {tab === "words" && <CaptionLook r={r} />}
-              {tab === "words" && <TranscriptPanel r={r} time={time} playing={playing} seek={seek} selected={selected} onSelectScene={pickScene} editingId={editingId} setEditingId={setEditingId} />}
+              {tab === "scenes" && <ScenesPanel r={r} selected={selected} onSelect={pickScene} seek={seek} query={libQuery} />}
+              {tab === "script" && <div className="wb-library-sub"><Seg<"lines" | "captions"> label="Script view" value={scriptView} onChange={setScriptView} options={[{ value: "lines", label: "Lines" }, { value: "captions", label: "Captions" }]} /></div>}
+              {tab === "script" && scriptView === "lines" && <><HookCard pid={id} onApplied={progress} /><ScriptPanel r={r} time={time} playing={playing} seek={seek} /></>}
+              {tab === "script" && scriptView === "captions" && <><CaptionLook r={r} /><TranscriptPanel r={r} time={time} playing={playing} seek={seek} selected={selected} onSelectScene={pickScene} editingId={editingId} setEditingId={setEditingId} /></>}
+              {tab === "sounds" && <div style={{padding:16}}><SoundPanel r={r} /></div>}
               {tab === "media" && (
-                <div className="col" style={{ padding: 14 }}>
-                  <p className="small muted" style={{ margin: 0 }}>Your pictures, GIFs and clips ({p.media?.length ?? 0}). The planner places them; “Show as” lets you choose how.</p>
-                  <Button onClick={() => setBin(true)}><ImageIcon size={15} /> Open the media bin</Button>
+                <div className="col" style={{ padding: 12, gap: 12 }}>
+                  <MediaGrid items={mediaList.data ?? []} query={libQuery} onOpenBin={() => setBin(true)} onAdd={addToTimeline} />
                   {scene && <PictureTools key={scene.id} pid={id} sid={scene.id} media={mediaList.data ?? []} onChanged={r.reloadAll} />}
                 </div>
               )}
-            </div>
-          </aside>),
+          </LibraryPane>),
 
           viewer: (<section className="ed-canvas" aria-label="Canvas">
             {shotEdit ? (
@@ -799,7 +797,11 @@ function ReviewEditor() {
               <>{agentTouched && agentTouched.scene === scene.id && <div className="banner vt-agent-touched" role="status">{agentTouched.who} just changed this.
                 <button className="btn sm" onClick={async () => { setAgentTouched(null); await r.undo(); }}>Undo</button>
                 <button className="btn sm ghost" aria-label="Dismiss" onClick={() => setAgentTouched(null)}>OK</button></div>}
-              <Inspector seek={seek} focusAction={selAction?.scene===scene.id?selAction.index:null} ref={inspector} key={scene.id} r={r} scene={scene} index={idx} time={timeOf.get(scene.id)} words={sceneWords.length ? sceneWords : r.words.filter(w=>!w.cut)} playheadWord={curWord?.id ?? null} cat={cat} icons={icons} focusEl={selEl && selEl.scene === scene.id ? selEl.index : null} /></>
+              <Inspector seek={seek} focusAction={selAction?.scene===scene.id?selAction.index:null} ref={inspector} key={scene.id} r={r} scene={scene} index={idx} time={timeOf.get(scene.id)} words={sceneWords.length ? sceneWords : r.words.filter(w=>!w.cut)} playheadWord={curWord?.id ?? null} cat={cat} icons={icons} focusEl={selEl && selEl.scene === scene.id ? selEl.index : null} />
+              <details className="wb-section" open={directionOpen} onToggle={(e) => setDirectionOpen((e.currentTarget as HTMLDetailsElement).open)}>
+                <summary>Direction</summary>
+                {directionOpen && <DirectionPanel key={scene.id} r={r} sid={scene.id} onElement={index=>{setSelectedWord(null);setSel(null);setSelLayer(null);setVideoSel(false);setSelEl({scene:scene.id,index});setShowInspector(true);}}/>}
+              </details></>
             )}
           </aside>),
 

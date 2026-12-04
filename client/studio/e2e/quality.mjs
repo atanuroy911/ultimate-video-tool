@@ -29,7 +29,7 @@ await page.getByTestId("quality-rate").click();
 await page.waitForSelector("[data-testid=rate-hook-yes]");
 check("they come back when it is opened again", (await page.getByTestId("rate-post-no").getAttribute("aria-checked")) === "true");
 await page.goto(`${base}/p/reference`, { waitUntil: "networkidle" });
-await page.getByRole("button", { name: "Captions", exact: true }).click();
+await page.getByRole("button", { name: "Script", exact: true }).click(); await page.getByRole("button", { name: "Captions", exact: true }).click();   // the words are in Library → Script → Captions (W8.3)
 check("the caption looks are offered (the New page's eight)", (await page.locator("[data-testid=caption-looks] button").count()) === 8);
 await page.getByRole("button", { name: "One word at a time" }).click();
 await page.waitForTimeout(1500);
@@ -38,7 +38,7 @@ check("choosing one is saved on the project", meta.options.caption_style === "wo
 check("and shown as chosen", (await page.getByRole("button", { name: "One word at a time" }).getAttribute("aria-pressed")) === "true");
 await page.getByTestId("caption-looks").getByRole("button", { name: "Match the theme" }).click();   // back to what the reference project had
 await page.waitForTimeout(1000);
-await page.getByRole("button", { name: "Sound", exact: true }).click();
+await page.getByRole("button", { name: "Sounds", exact: true }).click();
 check("music and sounds are in the Sound tool", await page.getByTestId("sound-panel").isVisible());
 await page.getByLabel("Music loudness").fill("30").catch(() => {});
 await page.getByRole("button", { name: "Some" }).click().catch(() => {});

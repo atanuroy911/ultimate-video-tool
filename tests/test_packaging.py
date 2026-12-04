@@ -43,6 +43,22 @@ def test_one_version_is_written_to_every_file(tmp_path, monkeypatch):
 def test_the_repository_agrees_with_itself_about_the_version():
     sv = _load("set_version")
     assert sv.SEMVER.match(sv.current())
+    rs = Path(__file__).resolve().parents[1] / "server" / "desktop-rs"            # the Rust server manager carries the same number
+    assert f'version = "{sv.current()}"' in (rs / "Cargo.toml").read_text(encoding="utf-8")
+    assert json.loads((rs / "tauri.conf.json").read_text(encoding="utf-8"))["version"] == sv.current()
+
+
+def test_the_rust_server_managers_version_is_set_too(tmp_path, monkeypatch):
+    sv = _load("set_version")
+    rs = tmp_path / "server/desktop-rs"
+    rs.mkdir(parents=True)
+    (tmp_path / "server/pyproject.toml").write_text('[project]\nversion = "0.1.0"\n')
+    (rs / "Cargo.toml").write_text('[package]\nname = "m"\nversion = "0.1.0"\n\n[dependencies]\nx = { version = "2" }\n')
+    (rs / "tauri.conf.json").write_text('{\n  "productName": "S",\n  "version": "0.1.0"\n}\n')
+    monkeypatch.setattr(sv, "ROOT", tmp_path)
+    assert {"server/desktop-rs/Cargo.toml", "server/desktop-rs/tauri.conf.json"} <= set(sv.apply("3.4.5"))
+    assert 'version = "3.4.5"' in (rs / "Cargo.toml").read_text() and 'x = { version = "2" }' in (rs / "Cargo.toml").read_text()
+    assert json.loads((rs / "tauri.conf.json").read_text())["version"] == "3.4.5"
 
 
 @pytest.fixture(scope="module")

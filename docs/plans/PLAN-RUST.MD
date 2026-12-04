@@ -38,8 +38,14 @@ R5 is our own page.
   ~180 MB (5 MB ours + WebView2, about the same as Electron); **window closed 6 MB** (Electron ~184 MB). Shot:
   docs/dev/shots/r2-1-rust-server-manager.png. **R2.2 done** the same day: the first-run setup in Rust
   (`src/bootstrap.rs`, same folders and stamp as bootstrap.js; the source hash is checked equal to the JavaScript one), tested from an
-  empty folder: uv, Python 3.11, packages, Node, renderer in ~2 min, server ready; a second start skips it (ready in 10 s). Left: R2.3
-  updates, R2.4 installers in CI (with ffmpeg/ffprobe bundled) and the switch) **R2 The server manager in Rust (Tauri 2).** First Rust code, small and self-contained: the status window, start/stop the
+  empty folder: uv, Python 3.11, packages, Node, renderer in ~2 min, server ready; a second start skips it (ready in 10 s). **R2.3 and R2.4 built** the same night:
+  updates (`src/updates.rs`: the release's `server-rs-<platform>.json` names the installer and its SHA-512; downloaded in the background,
+  checked, installed quietly on "Restart to update" with Tauri's `/S /UPDATE /R`), and the installers (`scripts/stage_rust_server.py`
+  stages the program and ffmpeg/ffprobe; `cargo tauri build --config tauri.installer.json`; a `server-rs` job in release.yml publishes
+  them as "Rust preview" with their update files; a CI job builds and tests it on Windows and Linux). Tested here: the 74.8 MB
+  Windows installer installs quietly into a scratch folder, sets itself up from its own files (bundled ffmpeg) and answers after
+  140 s; its uninstaller removes it and leaves the Electron installs alone. Left: the first real release with it (the update path is
+  proven only by tests until then), the Linux build (CI), and the switch) **R2 The server manager in Rust (Tauri 2).** First Rust code, small and self-contained: the status window, start/stop the
   server, copy the address, the graphics-card choice. Its page is plain HTML already (`server/vt/server/management.html`). Target
   under 40 MB. Windows installer (NSIS/MSI from `tauri build`) and a Linux AppImage/deb, built in CI. Keep the Electron one until
   the Rust one passes the same checks, then remove it.

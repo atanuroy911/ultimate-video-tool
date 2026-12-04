@@ -1,6 +1,6 @@
 [package]
 name = "uvt-server-manager"
-version = "0.6.2"
+version = "0.6.0"
 edition = "2021"
 description = "Ultimate Video Tool Server: the small native window and tray that run the processing server (docs/plans/PLAN-RUST.MD R2)"
 license = "AGPL-3.0-or-later"

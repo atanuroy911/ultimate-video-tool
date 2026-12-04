@@ -68,6 +68,16 @@ def apply(version: str) -> list[str]:
                 _write(pl, new)
                 changed.append(f"{rel}/package-lock.json")
             json.loads(new)
+    # the Rust server manager (docs/plans/PLAN-RUST.MD R2): its Cargo.toml and tauri.conf.json (Cargo.lock is rewritten by the build)
+    rs = ROOT / "server" / "desktop-rs"
+    for name, pat in (("Cargo.toml", r'^(version\s*=\s*)"[^"]+"'), ("tauri.conf.json", r'^(\s*"version"\s*:\s*)"[^"]+"')):
+        f = rs / name
+        if f.exists():
+            t = _read(f)
+            new = re.sub(pat, rf'\g<1>"{version}"', t, count=1, flags=re.M)
+            if new != t:
+                _write(f, new)
+                changed.append(f"server/desktop-rs/{name}")
     return changed
 
 

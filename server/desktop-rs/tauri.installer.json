@@ -1,0 +1,9 @@
+{
+  "bundle": {
+    "active": true,
+    "resources": {
+      "stage/app-src/": "app-src/",
+      "stage/bin/": "bin/"
+    }
+  }
+}

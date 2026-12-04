@@ -5,6 +5,7 @@
 
 mod bootstrap;
 mod server;
+mod updates;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -21,6 +22,7 @@ const RUN: &str = "Ultimate Video Tool Server";
 
 struct App {
     server: Arc<Server>,
+    updates: Arc<updates::Updates>,
     port: (u16, bool),
     operation: Mutex<String>,
     error: Mutex<String>,
@@ -97,7 +99,7 @@ fn state_of(app: &App) -> Value {
     o.insert("progress".into(), app.progress.lock().unwrap().clone());
     o.insert("autostart".into(), json!(autostart(None)));
     o.insert("tray".into(), json!(true));
-    o.insert("update".into(), json!({"status": "off", "message": "Updates for this edition come in a later step."}));
+    o.insert("update".into(), app.updates.state());
     let gpu_marker = app.server.home.join("gpu-question-shown");
     let ask = o.get("gpu").and_then(|g| Some(g.get("needs_choice")?.as_bool()? && g.get("cards")?.as_u64()? >= 2)).unwrap_or(false) && !gpu_marker.exists();
     o.insert("askGpu".into(), json!(ask));
@@ -159,7 +161,13 @@ fn run_action(handle: &AppHandle, app: &Arc<App>, action: &str) -> Result<Value,
             Ok(json!({"url": format!("{url}/manage?embedded=1{}", if action == "gpu-settings" { "#gpus" } else { "" })}))
         }
         "open-log" => Ok(json!({"log": app.server.read_log()})),
-        "update-check" | "update-install" => Err("Updates for this edition come in a later step (PLAN-RUST R2.3).".into()),
+        "update-check" => Ok(json!({"update": app.updates.check()})),
+        "update-install" => {
+            app.updates.install()?;                                  // the installer waits for this program to end, then starts it again
+            app.server.stop();
+            handle.exit(0);
+            Ok(json!({"ok": true}))
+        }
         "autostart-on" | "autostart-off" => { autostart(Some(action == "autostart-on")); Ok(json!({"ok": true})) }
         "start" | "stop" | "restart" | "quit" => {
             {
@@ -271,7 +279,11 @@ fn background_action(handle: &AppHandle, action: &'static str) {
 fn main() {
     let home = server::home();
     let port = std::env::var("VT_SERVER_PORT").ok().and_then(|p| p.parse().ok()).map(|p| (p, true)).unwrap_or((8790, false));
-    let app = Arc::new(App { server: Server::new(home.clone()), port, operation: Mutex::default(), error: Mutex::default(), progress: Mutex::new(json!({})) });
+    // updates only for an installed copy (not from source, not on a scratch home, not with VT_NO_UPDATES=1)
+    let installed = std::env::var("VT_USE_REPO").is_err() && std::env::var("UVT_DEV_HOME").is_err() && std::env::var("VT_NO_UPDATES").as_deref() != Ok("1");
+    let version = env!("CARGO_PKG_VERSION");
+    let updates = updates::Updates::new(version, home.join("updates"), installed);
+    let app = Arc::new(App { server: Server::new(home.clone()), updates: Arc::clone(&updates), port, operation: Mutex::default(), error: Mutex::default(), progress: Mutex::new(json!({})) });
     let background = std::env::args().any(|a| a == "--background");
 
     tauri::Builder::default()
@@ -301,6 +313,11 @@ fn main() {
             if std::env::var("UVT_DEV_HOME").is_err() && !marker.exists() { autostart(Some(true)); let _ = std::fs::write(&marker, "{}"); }
             if !background { show(&handle); }
             background_action(&handle, "start");
+            let u = Arc::clone(&updates);
+            thread::spawn(move || {                                    // half a minute after start, then every few hours
+                thread::sleep(std::time::Duration::from_secs(30));
+                loop { u.check(); thread::sleep(std::time::Duration::from_secs(updates::HOURS * 3600)); }
+            });
             Ok(())
         })
         .build(tauri::generate_context!())

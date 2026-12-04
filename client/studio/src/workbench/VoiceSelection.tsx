@@ -33,7 +33,7 @@ export default function VoiceSelection({ r, layers, dur, seek, onSoundsChanged, 
               <button className="btn" disabled={extracting || r.audioSaving || layers.saving} onClick={async()=>{
                 if(!sel) return; setExtracting(true);
                 try {
-                  const m=await post<MediaItem>(`/api/projects/${r.project.data?.id}/audio/extract`,{start:sel.o0,end:sel.o1});
+                  const m=await post<MediaItem>(`/api/projects/${r.project.data!.id}/audio/extract`,{start:sel.o0,end:sel.o1});
                   await onSoundsChanged();
                   const {clip,kind}=LOps.newFromMedia(m,sel.o0);
                   const made=LOps.place(layers.doc,{...clip,dur:sel.o1-sel.o0} as any,kind,dur);

@@ -140,6 +140,70 @@ jobs:
             server/desktop/dist/*.blockmap
           if-no-files-found: error
 
+  server-rs:
+    # PLAN-RUST R2.4: the Rust server manager, published next to the Electron one as a preview until it replaces it
+    name: Rust server preview installer (${{ matrix.os }})
+    needs: [ci, version]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Version
+        shell: bash
+        run: python scripts/set_version.py "${{ needs.version.outputs.version }}"
+      - name: Linux libraries for the window and the tray
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
+      - name: Processing assets (as for the Electron server)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg -y --no-progress >/dev/null; else sudo apt-get install -y -qq ffmpeg; fi
+          pip install pillow numpy soundfile
+          cd server/renderer && npm ci --no-audit --no-fund && node scripts/build-fonts.mjs && node scripts/build-icons.mjs && cd ../..
+          python scripts/make_texture.py
+          python scripts/make_assets.py
+      - name: The program and ffmpeg / ffprobe for the installer
+        shell: bash
+        run: |
+          cd server/desktop && npm ci --no-audit --no-fund && cd ../..
+          python scripts/stage_rust_server.py
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: server/desktop-rs }
+      - name: Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+      - name: Installers and their update files
+        shell: bash
+        run: |
+          v="${{ needs.version.outputs.version }}"
+          cd server/desktop-rs
+          mkdir -p ../../dist-rs
+          if [ "$RUNNER_OS" = Windows ]; then
+            cargo tauri build --config tauri.installer.json --bundles nsis
+            f="../../dist-rs/Ultimate-Video-Tool-Server-Rust-preview_${v}_x64-setup.exe"
+            cp target/release/bundle/nsis/*-setup.exe "$f"
+            python ../../scripts/rust_update_manifest.py "$f" "$v" windows ../../dist-rs
+          else
+            cargo tauri build --config tauri.installer.json --bundles deb,appimage
+            cp target/release/bundle/deb/*.deb "../../dist-rs/Ultimate-Video-Tool-Server-Rust-preview_${v}_amd64.deb"
+            f="../../dist-rs/Ultimate-Video-Tool-Server-Rust-preview_${v}_amd64.AppImage"
+            cp target/release/bundle/appimage/*.AppImage "$f"
+            python ../../scripts/rust_update_manifest.py "$f" "$v" linux ../../dist-rs
+          fi
+          ls -la ../../dist-rs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-server-rs-${{ matrix.os }}
+          path: dist-rs/*
+          if-no-files-found: error
+
   engine:
     name: Engine package
     needs: [ci, version]
@@ -212,7 +276,7 @@ jobs:
     name: Publish the release
     if: needs.version.outputs.publish == 'true'
     # the installers and the engine package are the release; the Docker image is extra and never holds them back
-    needs: [version, app, engine, engine-smoke]
+    needs: [version, app, server-rs, engine, engine-smoke]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -241,5 +305,6 @@ jobs:
             **Ultimate Video Tool Server**: separately installable Windows and Linux edition with server management and processing APIs; no editor bundle.
             **Headless GPU helper** (the server for a GPU computer): `video-tool-engine-*.zip` or `.tar.gz`, or `docker pull ghcr.io/${{ github.repository_owner }}/video-tool-engine:${{ needs.version.outputs.version }}`.
             Install the client to edit locally or connect to a server. Install the Server edition on the computer doing the processing; its manager connects engines and approves client devices. Headless GPU helpers remain available as archives.
+            **Ultimate Video Tool Server, Rust preview** (`Ultimate-Video-Tool-Server-Rust-preview_*`): the same server with a much lighter manager (about 6 MB in the tray instead of about 180 MB). A preview: the Electron server edition above is still the recommended one.
             Nothing is code-signed: Windows may warn on first open.
             **This is a beta (0.x).** Coming from the earlier 1.0.0 download? Install over it; on Linux use `sudo apt install --allow-downgrades ./<file>.deb`.

@@ -1,4 +1,4 @@
-# Every push and pull request: the Python tests, the Studio build, the docs check, and a real install of the Engine package on Windows and Linux.
+# Every push and pull request: the Python tests, the Studio build, the docs check, a real install of the Engine package on Windows and Linux, and the Rust server manager (PLAN-RUST R2).
 # The release workflow runs this same file first (workflow_call), so a release is never built from code that fails it.
 name: CI
 on:
@@ -107,3 +107,25 @@ jobs:
         shell: pwsh
         run: ./install-engine.ps1 -Check -Dir "$env:RUNNER_TEMP/engine" -Port 8790
         working-directory: ${{ runner.temp }}/unpacked/video-tool-engine
+
+  rust-server-manager:
+    name: Rust server manager builds and passes its tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: server/desktop-rs
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux libraries for the window and the tray (WebKitGTK, GTK, app indicator)
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: server/desktop-rs }
+      - run: cargo test --locked
+      - run: cargo build --release --locked

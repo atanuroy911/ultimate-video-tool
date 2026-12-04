@@ -1005,3 +1005,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Checked: tsc, build, unit 31/31 (new: timeline height), e2e workbench 23/23 (new: reset, 1280×720 heights), editor 28/28, occ_timeline 44/44.
 - Next: W9 (Electron 44 in both desktop apps).
 
+## 2026-12-04 (W9.2: Electron 34 to 44 reviewed)
+
+- Read Electron's breaking-changes document for 34–44 and searched our desktop code for every item: docs/dev/electron-34-44-review.md.
+- One real change: in 44 `clipboard.writeText` returns a promise; the server manager's "Copy address" and "Copy key" now await it (a failed copy shows an error instead of success). Checked on 44.10.2 that it returns a promise and the text reads back.
+- Windows are sandboxed with context isolation; preloads use only contextBridge/ipcRenderer; Node mode in the installed 0.6.2 client gives Node 24.22.2.
+- Checked: client desktop tests and server desktop tests pass. The clipboard fix reaches the installed app with the next release.
+- W9 is done (W9.3 Linux skipped by the owner). Next: W10 (the Assistant pane).
+

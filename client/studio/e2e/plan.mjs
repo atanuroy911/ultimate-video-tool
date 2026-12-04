@@ -200,7 +200,7 @@ console.log("From the editor");
   }
   const { ctx, page } = await open({ width: 1280, height: 900 }, "light");
   await page.goto(`${base}/p/reference`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "AI assistant", exact: true }).click();
+  await page.getByRole("button", { name: "More actions" }).click(); await page.getByRole("menuitem", { name: "AI tools and checks…" }).click();
   const btn = page.getByTestId("reel-plan");
   await btn.waitFor({ timeout: 15000 });
   await btn.click();

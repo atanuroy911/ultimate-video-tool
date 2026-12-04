@@ -24,7 +24,15 @@ const frame = () => page.frames().find((f) => f.url().includes("/composition/9x1
 console.log("Editor window");
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await page.waitForSelector("[data-scene]", { timeout: 45000 });
-check("title bar has the Edit menu, Script, AI and Export", (await page.getByRole("button", { name: "Edit ▾" }).count()) >= 1 && (await page.getByRole("button", { name: "Export" }).count()) >= 1 && (await page.getByRole("button", { name: "Director's script" }).count()) === 1);
+const bar = page.getByTestId("topbar");
+check("one top bar: app menu, title, undo and redo, pane toggles, More and Export", (await bar.getByRole("button", { name: "App menu" }).count()) === 1 && (await bar.getByRole("button", { name: "Export" }).count()) === 1
+  && (await bar.getByRole("button", { name: "More actions" }).count()) === 1 && (await bar.getByRole("button", { name: "Undo" }).count()) === 1
+  && (await Promise.all(["Library", "Timeline", "Inspector", "Assistant"].map((n) => bar.getByRole("button", { name: n, exact: true }).count()))).every((c) => c === 1));
+check("Export is the only filled button in the bar", (await bar.locator(".btn.primary").count()) === 1);
+check("the second row of buttons is gone", (await page.locator(".ed-workspace-bar").count()) === 0);
+await bar.getByRole("button", { name: "More actions" }).click();
+check("More holds the director's script", (await page.getByRole("menuitem", { name: "Director's script" }).count()) === 1);
+await bar.getByRole("button", { name: "More actions" }).click();                 // closed again by its own button
 check("nothing is selected at first: scene inspector shows the first scene", await page.getByRole("heading", { name: "Scene 1" }).isVisible());
 
 // Escape -> the video inspector
@@ -108,18 +116,18 @@ check("undo puts it back", Math.abs(moved[1].end - timing[1].end) < 0.05, `${mov
 } finally { await putEdgeBack().catch(() => {}); }
 
 // menus + command palette
-await page.getByRole("button", { name: "Edit ▾" }).click();
+await page.getByRole("button", { name: "App menu" }).click();
 await page.getByRole("menuitem", { name: /Phone safe area/ }).click();
 await page.waitForTimeout(300);
 check("Edit menu toggles the safe area", (await page.locator(".phone .safe").count()) === 1);
-await page.getByRole("button", { name: "Edit ▾" }).click();
+await page.getByRole("button", { name: "App menu" }).click();
 await page.getByRole("menuitem", { name: /Phone safe area/ }).click();
 await page.keyboard.press("Control+k");
 check("Ctrl+K opens the command palette", await page.getByRole("dialog", { name: "Command palette" }).isVisible());
 await page.getByLabel("Search commands").fill("stick");
 check("palette filters commands", (await page.getByRole("option").count()) >= 1);
 await page.keyboard.press("Escape");
-await page.getByRole("button", { name: "Edit ▾" }).click();
+await page.getByRole("button", { name: "More actions" }).click();
 await page.getByRole("menuitem", { name: "Keyboard shortcuts" }).click();
 check("shortcuts sheet opens", await page.getByRole("dialog", { name: "Keyboard shortcuts" }).isVisible());
 await page.keyboard.press("Escape");

@@ -481,7 +481,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   | Timeline row: Classic / New timeline | Removed in W11 |
   | Timeline row: Saved. | A small "Saved" note in the top bar beside the title (`--text-faint`, fades after 2 s) |
 
-- [ ] **W8.2 The top bar.** Create `client/studio/src/workbench/TopBar.tsx` and use it on the editor page only. Other pages keep the Shell's bar, restyled by tokens in W6.
+- [x] (2026-12-04: workbench/TopBar.tsx; the second row is gone; ☰ holds the pages and an Edit group, ⋯ holds Video settings, the script, AI tools, video tools, Direct again and Keyboard shortcuts; Focus is Ctrl+Alt+F; no drag region, because the desktop window keeps its native frame; e2e editor 23/23, workbench 20/20, context 5/5; shots docs/dev/shots/w8-*.png) **W8.2 The top bar.** Create `client/studio/src/workbench/TopBar.tsx` and use it on the editor page only. Other pages keep the Shell's bar, restyled by tokens in W6.
   - Height `--h-topbar`, background `--bg-titlebar`, a 1px `--dock-line` at the bottom. In the desktop app it is the window's drag region (`-webkit-app-region: drag`; buttons `no-drag`), with room for the window controls (`--titlebar-right-x`: read from the desktop app's preload, as OpenFilm's `lib/host.ts` does).
   - **Left:** ☰, ←, the project title (`--fs-13`, weight 500; double-click or click → inline rename; Enter saves, Esc cancels), the "Saved" note.
   - **Center:** empty, drag region.

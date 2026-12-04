@@ -233,7 +233,7 @@ for (const [name, scheme] of [["phone-light", "light"], ["phone-dark", "dark"]])
   const { page, errors, ctx } = await open({ width: 400, height: 860 }, scheme);
   const pageErrors = errors;
   // on a phone the panels are folded away: Details brings the inspector up; open the first element
-  await page.getByRole("button", { name: "Details" }).click().catch(() => {});
+  await page.getByRole("button", { name: "Inspector", exact: true }).click().catch(() => {});
   await page.waitForTimeout(500);
   const card = page.locator(".el-card").first();
   const tab = card.getByText("Position", { exact: true });

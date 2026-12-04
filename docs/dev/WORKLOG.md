@@ -951,3 +951,11 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - Verified: occ_timeline 22/22, occ_timeline_save 6/6, occ_ask_range 9/9, occ_director_chat 22/22 twice (real Director), hf-motion 13/13,
   timeline-words, timeline-cuts 4/4, editor 20/20, agent-toast 10/10; unit 60 + 30; tsc; test_director_chat. Shots docs/dev/shots/w11-*.png.
 - Next: W8.x (the editor re-layout), in plan order.
+
+## 2026-12-04 (W8.1 and W8.2: the control map and the editor's one top bar)
+
+- **W8.1:** `docs/dev/editor-map.md` lists every button, tab, toggle and menu entry of the editor (Review.tsx, Shell.tsx, the scene inspector, the AI sheet, the player bar) and where each goes in the W8 layout.
+- **W8.2:** `client/studio/src/workbench/TopBar.tsx` replaces the editor's two rows. Left: ☰ (the pages, an Edit group, light or dark, server and AI status), ←, the title (click to rename; Enter saves, Esc cancels), "Saving…/Saved" (fades after 2 s). Right: Undo, Redo, toggles for Library, Timeline, Inspector, Assistant (pressed when shown), ⋯ "More actions" (Video settings, Director's script, AI tools and checks, All video tools, Direct again, Keyboard shortcuts), and Export, the only filled button. New: Ctrl+Alt+F Focus (hides the side panes; again brings back the ones that were open). `Popover` takes a button label; `MenuLabel` heads a menu group. The Shell flips the theme on `vt-theme-toggle`. No window drag region: the desktop window keeps its native frame.
+- **Tests:** e2e editor 23/23, workbench 20/20, context 5/5 (updated to the new bar); plan, plan_undo and qa_frames updated (they need the "reference" project, not on this scratch server; transform too). Unit 30/30, tsc, build, raw colours 212/212, contrast 66/66. a11y: the editor has no serious problems in either theme; the only serious one is the Look page's banner caught mid fade-in.
+- **Shots:** `docs/dev/shots/w8-topbar-*.png`, `w8-editor-*.png`, `w8-appmenu-*.png`, `w8-more-*.png` (e2e/w8-topbar-shots.mjs).
+- Next: W8.3 (the Library pane: Scenes · Script · Media · Elements · Sounds), then W8.4, W8.5, W8.6.

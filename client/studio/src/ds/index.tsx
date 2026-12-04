@@ -78,7 +78,7 @@ export function Slider({ value, min, max, step = 1, onChange, label }: { value: 
 /* ---------- Popover + Menu ---------- */
 const PopCtx = createContext<() => void>(() => {});
 
-export function Popover({ trigger, children, align = "left", label }: { trigger: ReactNode; children: ReactNode; align?: "left" | "right"; label: string }) {
+export function Popover({ trigger, children, align = "left", label, buttonLabel, buttonClass = "btn ghost sm" }: { trigger: ReactNode; children: ReactNode; align?: "left" | "right"; label: string; buttonLabel?: string; buttonClass?: string }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ left: number; top: number; up: boolean } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -116,7 +116,7 @@ export function Popover({ trigger, children, align = "left", label }: { trigger:
   }, [open]);
   return (
     <div className="ds-pop" ref={ref}>
-      <button type="button" className="btn ghost sm ds-pop-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className={`${buttonClass} ds-pop-btn`} aria-label={buttonLabel} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         {trigger}
       </button>
       {open &&
@@ -142,6 +142,8 @@ export function MenuItem({ children, onClick, keys, disabled, checked }: { child
   );
 }
 export const MenuSep = () => <div className="ds-menu-sep" role="separator" />;
+/** a small heading over a group of menu items */
+export const MenuLabel = ({ children }: { children: ReactNode }) => <div className="ds-menu-label" role="presentation">{children}</div>;
 
 /* ---------- Sheet: slide-over panel ---------- */
 export function Sheet({ title, onClose, children, side = "right", footer }: { title: string; onClose: () => void; children: ReactNode; side?: "right" | "left"; footer?: ReactNode }) {

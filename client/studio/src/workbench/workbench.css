@@ -71,3 +71,21 @@
 .scene-pics-idea { display: flex; flex-direction: column; gap: 4px; }
 .scene-pics-idea textarea { width: 100%; resize: vertical; font-size: 12px; }
 .scene-pics-setup > * { flex: none; }
+
+/* the editor's top bar (TopBar.tsx, W8.2): one quiet row; Export is its only filled button */
+.wb-topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); height: var(--h-topbar); flex: 0 0 auto; padding: 0 var(--sp-2);
+  background: var(--bg-titlebar); border-bottom: 1px solid var(--dock-line); min-width: 0; }
+.wb-topbar-left, .wb-topbar-right { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.wb-topbar-left { flex: 1 1 auto; }
+.wb-topbar-right { flex: 0 0 auto; }
+.wb-topbar-right .btn.primary { margin-left: var(--sp-2); }
+.wb-topbar-sep { width: 1px; height: 16px; background: var(--border-strong); margin: 0 var(--sp-1); }
+.wb-topbar-title { min-width: 0; max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: var(--h-control); padding: 0 var(--sp-2);
+  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text); font: 500 var(--fs-13)/1 var(--font-sans); cursor: text; }
+.wb-topbar-title:hover { background: var(--bg-hover); }
+.wb-topbar-title:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.wb-topbar-title-input { width: 280px; min-width: 0; height: var(--h-control); font-size: var(--fs-13); font-weight: 500; }
+.wb-topbar-saved { font-size: var(--fs-12); color: var(--text-faint); white-space: nowrap; transition: opacity var(--t-pane) var(--ease); margin-left: var(--sp-1); }
+.wb-topbar-saved.gone { opacity: 0; }
+.wb-topbar .btn.icon[aria-pressed="true"] { background: var(--bg-selected); color: var(--accent-text); }
+@media (max-width: 700px) { .wb-topbar-sep, .wb-topbar-saved { display: none; } .wb-topbar-title { max-width: 140px; } }

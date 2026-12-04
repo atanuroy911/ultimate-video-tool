@@ -22,7 +22,7 @@ check("and gives a topic and sentences", !!v0.context?.topic && v0.context.sente
 
 await page.goto(`${base}/p/${pid}`, { waitUntil: "load" });
 await page.waitForSelector(".wb .wb-viewer", { timeout: 45000 });
-await page.getByRole("button", { name: "Video settings" }).click();      // the video's own inspector (workbench layout)
+await page.getByRole("button", { name: "More actions" }).click(); await page.getByRole("menuitem", { name: "Video settings" }).click();      // the video's own inspector (workbench layout)
 await page.getByRole("button", { name: "What the video is about" }).click();
 const topic = page.getByRole("textbox", { name: "Topic of the video" });
 check("the panel shows the topic", (await topic.inputValue()) === v0.context.topic);
@@ -48,7 +48,7 @@ if (ents.length) {
 const w = (await api(`/api/projects/${pid}/transcript`)).transcript.words[0];
 await fetch(`${base}/api/projects/${pid}/words/${w.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: w.text + "x" }) });
 await page.reload({ waitUntil: "networkidle" });
-await page.keyboard.press("Escape");
+await page.getByRole("button", { name: "More actions" }).click(); await page.getByRole("menuitem", { name: "Video settings" }).click();
 await page.getByRole("button", { name: "What the video is about" }).click();
 check("the panel says the words changed", await page.getByText(/words changed since this was read/).isVisible());
 await fetch(`${base}/api/projects/${pid}/words/${w.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ restore: true }) });

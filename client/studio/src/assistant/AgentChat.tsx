@@ -5,9 +5,10 @@ import { addTo, useMention } from "./mention";
 import { AttachButton, useGrow } from "./attach";
 import { MoreHorizontal, Square, Send } from "lucide-react";
 import { MenuItem, MenuLabel, MenuSep, Popover } from "../ds";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pieces, type VtLink } from "./links";
 import { blocks, type Inline } from "./markdown";
+import { applyEvent, workedLabel, type Turn as TurnOf } from "./turns";
 import "./assistant.css";
 
 export interface AgentBridge {
@@ -28,9 +29,8 @@ export type AgentEvent =
   | { type: "done"; stopReason: string }
   | { type: "error"; kind: "limit" | "login" | "other"; message: string };
 
-interface Step { id: string; title: string; status: string }
 export interface AgentRef { kind: string; media?: string; scene?: string; index?: number; t?: number; from?: number; to?: number; label?: string; box?: { x: number; y: number; w: number; h: number } }
-interface Turn { role: "me" | "agent"; text: string; steps: Step[]; refs?: AgentRef[]; began?: number; took?: number }
+type Turn = TurnOf<AgentRef>;
 interface Card { requestId: string; what: string; title: string; detail: string }
 
 export const agentBridge = (): AgentBridge | undefined => (window as any).vtDesktop?.agents;
@@ -54,7 +54,6 @@ async function regionPictures(projectId: string, refs: AgentRef[]): Promise<{ mi
   return out;
 }
 const STARTERS = ["Tighten the opening", "Make the captions bigger", "Draw scene 2 as a shot"];          // W10.1: an empty conversation suggests where to start
-const fmtTook = (ms: number) => { const s = Math.max(1, Math.round(ms / 1000)); return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`; };
 
 /** A reply with its vt:// links as buttons (never as addresses: the window does not navigate). */
 function Reply({ text, onLink }: { text: string; onLink?: (l: VtLink) => void }) {
@@ -116,22 +115,17 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
     bridge.list(projectId).then((l) => setEarlier(l.slice(0, 8))).catch(() => {});
   }, [bridge, projectId]);
 
-  const patchAgent = useCallback((fn: (t: Turn) => Turn) => setTurns((all) => {
-    const last = all[all.length - 1];
-    return last && last.role === "agent" ? [...all.slice(0, -1), fn(last)] : [...all, fn({ role: "agent", text: "", steps: [], began: Date.now() })];
-  }), []);
 
   useEffect(() => {
     if (!bridge) return;
     return bridge.onEvent(({ conversationId, event }) => {
       if (conversationId !== conv.current) return;
-      if (event.type === "text") patchAgent((t) => ({ ...t, text: t.text + event.text }));
-      else if (event.type === "step") patchAgent((t) => ({ ...t, steps: t.steps.some((s) => s.id === event.id) ? t.steps.map((s) => (s.id === event.id ? { ...s, status: event.status, title: event.title || s.title } : s)) : [...t.steps, { id: event.id, title: event.title, status: event.status }] }));
+      if (event.type === "text" || event.type === "step") setTurns((all) => applyEvent(all, event));
       else if (event.type === "permission") setCard({ requestId: event.requestId, what: event.what, title: event.title, detail: event.detail });
-      else if (event.type === "done") { setRunning(false); setCard(null); patchAgent((t) => ({ ...t, took: Date.now() - (t.began ?? Date.now()) })); onChanged(); }
+      else if (event.type === "done") { setRunning(false); setCard(null); setTurns((all) => applyEvent(all, { type: "done" })); onChanged(); }
       else if (event.type === "error") { setRunning(false); setCard(null); setProblem({ kind: event.kind, message: event.message }); onChanged(); }
     });
-  }, [bridge, patchAgent, onChanged]);
+  }, [bridge, onChanged]);
 
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [turns, card, problem]);
   useEffect(() => { if (card) denyRef.current?.focus(); }, [card]);
@@ -192,7 +186,7 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
         {turns.map((t, i) => (
           <div key={i} className={`agent-turn ${t.role}`}>
             {t.steps.length > 0 && (t.took != null
-              ? <details className="agent-worked"><summary>Worked {fmtTook(t.took)} · {t.steps.length} step{t.steps.length === 1 ? "" : "s"}</summary>   {/* W10.2: finished steps fold into one row */}
+              ? <details className="agent-worked"><summary>{workedLabel(t)}</summary>   {/* W10.2: finished steps fold into one row */}
                   <ul className="agent-steps">{t.steps.map((s) => <li key={s.id} className={s.status}><span className="dot" aria-hidden />{s.title}</li>)}</ul></details>
               : <ul className="agent-steps">{t.steps.map((s) => <li key={s.id} className={s.status}><span className="dot" aria-hidden />{s.title}</li>)}</ul>)}
             {t.refs && t.refs.length > 0 && <div className="agent-pills">{t.refs.map((r, j) => <span key={j} className="agent-pill">[{j + 1}] {r.label || r.kind}</span>)}</div>}

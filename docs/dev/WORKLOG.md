@@ -1021,3 +1021,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Checked: tsc, build, raw colours 212; e2e assistant-agent 35/35 (new: no clutter up front, ⋯ lists history, model reaches the agent), ask-drag 16, occ_ask_range 9, occ_director_chat 22, workbench 23, editor 28, agent-toast 10, context 5.
 - Next: W10.2 (what is left: the visual check in both themes), then W11.
 
+## 2026-12-05 (W10.2 finished)
+
+- The Claude Code chat's turn folding moved out of AgentChat.tsx into `src/assistant/turns.ts` (`applyEvent`, `workedLabel`, `fmtTook`), tested by `tests/agent-turns.test.mjs` (added to `npm run test:workbench`, now 33).
+- The person's message bubble is neutral (`--bg-field`, 85% wide) instead of the accent tint, in both themes, like the Director chat's. Shots: docs/dev/shots/w10-2-assistant-{light,dark}.png.
+- Seen in those shots and written in ISSUES: a drawn shot whose title crosses its picture (a prompt matter, not editor code).
+- Checked: tsc, unit 33/33, contrast 66, e2e assistant-agent 35/35.
+- Next: W11 (one timeline, quieter).
+

@@ -2,6 +2,10 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-05 (W10.2)
+
+- **A drawn shot's title runs over its picture.** In the scratch project c6-shot, scene 2 (a shot Claude drew), the words "Always-on display" cross the battery's body (docs/dev/shots/w10-2-assistant-light.png). The editor shows the shot as it is; this is the shot's own layout. Per the "AI directs" rule the fix is teaching the shot-drawing prompt to keep text off the main drawing (and the frame check to flag overlapping text), not code that moves it. Open.
+
 ## 2026-12-04 (W8.6)
 
 - **Short windows give the timeline too much.** At 1280×720 the timeline takes about 300 of 720 px and the picture is ~290 px tall (docs/dev/shots/w8-6-1280-editor-dark.png). Apple principle "the picture first": the default timeline height should follow the window height. **Fixed 2026-12-04:** until the person drags a divider, the timeline is 35% of the window height (160–300 px; `defaultTimelineHeight` in dock.ts), so 1280×720 gives it 238 px and the picture ~350 px; 900 px and taller windows keep 300. "Reset panel sizes" in the Edit menu now resets these panes (it reset sizes nothing used any more).

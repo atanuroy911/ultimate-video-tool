@@ -96,6 +96,21 @@ def test_director_state_round_trip_restores_the_script_and_plan_together(ref, mo
     assert chat.director_state(p) == after
 
 
+def test_undo_puts_back_an_older_script_exactly_as_it_was(ref):
+    """A script saved before 'shots' existed came back from Undo with "shots": [] added (e2e/occ_director_chat.mjs saw the two differ)."""
+    from vt.project import Project
+    from vt.util import read_json, write_json
+
+    p = Project("reference")
+    old = _stick(p).model_dump(by_alias=True, exclude_none=True)
+    old.pop("shots", None)
+    write_json(p.dir / "video_script.json", old)
+    kept = chat.director_state(p)
+    write_json(p.dir / "video_script.json", {**old, "planner": "someone else"})
+    chat.restore_director_state(p, kept)
+    assert read_json(p.dir / "video_script.json") == old
+
+
 def test_compiled_plan_change_markers_include_reorders_globals_and_removals(ref):
     from vt.project import Project
 

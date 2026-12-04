@@ -87,7 +87,7 @@
   --bg-selected: color-mix(in srgb, var(--accent) 16%, transparent);
 
   --text: #f0f0f0;
-  --text-muted: #a3a3a3;
+  --text-muted: #aaaaaa;
   --text-faint: #8a8a90;
 
   --border: rgb(240 240 255 / 0.075);
@@ -156,6 +156,7 @@
   --r-lg: 12px;
 
   --h-control: 28px;
+  --on-clip: #ffffff;              /* words on a timeline clip, either theme: check_contrast tests it on every --clip-* */
   --h-topbar: 40px;
   --h-pane-header: 36px;
 

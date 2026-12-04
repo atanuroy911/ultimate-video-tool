@@ -933,3 +933,21 @@ C11: fast render for long recordings (vt/render/fast.py): 1321 s instead of 8103
 - Verified: editor 20/20, ask-drag 16/16, occ_timeline 22/22, hf-design 11/11, shot-editor 27/27, agent-toast 10/10, unit 30 + 60, build.
   Screenshots before/after: docs/dev/shots/w6-*.png; e2e/w6-controls-shots.mjs takes them.
 - Found (ISSUES): two automatic looks in the scratch data with captions at 1.13:1; the timeline's colours below 4.5:1.
+
+## 2026-12-04 (W11.3: the timeline on the tokens; Director undo kept an old script exactly)
+- **The timeline's skin** (occ/occ.css) now reads the tokens: every --cc-* colour points at a token (the skin's accent RGB was still the old
+  blue, so the hover guide was blue on an orange theme). Clips and track chips take their kind's --clip-* (scenes, pictures, elements,
+  captions, narration, music) with white words (--on-clip, new token; check_contrast tests it on every clip colour).
+- **Clips:** the label says "Scene 2 · 4.9 s"; the centred time badges are gone; radius 4 px; a selected clip has a 2 px --tl-select outline.
+  **Track chips:** one line ("C1", "V1", "A1"); the name ("Captions") is in the tooltip. **Lanes:** --tl-lane with 2 px --tl-gap between
+  tracks. **Ruler:** 11 px numbers in the muted colour (the plan's faint colour gave 4.42:1). **Playhead:** 1 px --tl-playhead, 9 px head.
+- **Locked lanes are striped, not faded:** the captions track is always locked, and the fade put caption words at 3:1. Dark --text-muted
+  #a3a3a3 -> #aaaaaa (the Design card's tabs were 4.37:1). axe on the editor: nothing in light or dark.
+- **Director undo wrote the script back through the model**, which added "shots": [] to a script saved before shots existed, so after
+  Ctrl+Z the script was not the one from before (occ_director_chat.mjs). It now writes back what was kept, after validating it. Test:
+  test_undo_puts_back_an_older_script_exactly_as_it_was (fails without the fix).
+- **Out-of-date tests fixed:** occ_director_chat.mjs opened a "Director" button removed in W10.4 (it opens the Assistant's Director tab now);
+  occ_timeline.mjs reads track names from the chips' tooltips.
+- Verified: occ_timeline 22/22, occ_timeline_save 6/6, occ_ask_range 9/9, occ_director_chat 22/22 twice (real Director), hf-motion 13/13,
+  timeline-words, timeline-cuts 4/4, editor 20/20, agent-toast 10/10; unit 60 + 30; tsc; test_director_chat. Shots docs/dev/shots/w11-*.png.
+- Next: W8.x (the editor re-layout), in plan order.

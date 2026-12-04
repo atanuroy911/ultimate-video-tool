@@ -285,7 +285,7 @@ The playhead line/triangle is pointerEvents:none, click it to click the ruler - 
               zIndex: 30,
             }}
           >
-            <div className="cc-playhead-handle" style={{ transform: 'translateX(-6px)', width: 13, height: 11, clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }} />
+            <div className="cc-playhead-handle" style={{ transform: 'translateX(-4px)', width: 9, height: 9, clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }} />
           </div>
         </div>
       </div>

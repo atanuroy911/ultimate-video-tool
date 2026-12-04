@@ -6,7 +6,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 - **Two automatic looks give unreadable captions** (e2e/contrast.mjs on c2-mix: auto-026-10-31-lab-mixed-wide and auto-026-11-22-ui-upload-test,
   caption words 1.13:1 on their background). The automatic look maker should check caption text against its background (3:1 at least) before
   saving a look. Both looks are in the scratch data; whether the installed app's own automatic looks do this too is not known.
-- **Timeline colours below 4.5:1** (axe on the editor, light theme): the narration track's chip (white on #b8650f, 4.28:1; its 9 px name 3.54:1)
+- **(fixed 2026-12-04 in W11.3: clips and chips on the --clip-* tokens with white words, locked lanes striped instead of faded; axe finds nothing on the editor in either theme) Timeline colours below 4.5:1** (axe on the editor, light theme): the narration track's chip (white on #b8650f, 4.28:1; its 9 px name 3.54:1)
   and the caption clips' text (#3d3d3d on #b88bcf, 3.94:1). For W11.3, which restyles the timeline to the --clip-* tokens.
 - **(fixed 2026-12-04: deleting a project cancels its queued and running chores, so a queued thumbnail job never starts on a deleted project; ownCopy's cleanup may take its full 20 tries, 180 s, not 40 s. Five suites back to back left no copy) A test copy can outlive its suite:** after the suites ran back to back, one copy of c2-mix was still there (deleted by hand). Probably the
   delete was refused for 30 s while a job (thumbnails) ran for the copy. ownCopy's cleanup could cancel the copy's jobs first. Minor.

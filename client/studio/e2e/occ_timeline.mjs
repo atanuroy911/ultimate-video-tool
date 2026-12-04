@@ -39,7 +39,8 @@ for (const pid of projects) {
     await page.waitForTimeout(1500);
     check("the switch opens the new timeline and remembers it", (await page.evaluate(() => localStorage.getItem("vt-timeline"))) === "new");
     const heads = await tl.locator(".cc-track-head, [data-track-id]").allInnerTexts().catch(() => []);
-    const text = await tl.innerText();
+    const names = await tl.locator(".cc-track-name").evaluateAll((els) => els.map((e) => e.getAttribute("title") || "").join(" | "));   // a track's name is in its chip's tooltip (W11.3)
+    const text = `${await tl.innerText()} ${names}`;
     check("captions, scenes and narration have their tracks", /Captions/.test(text) && /Scenes/.test(text) && /Narration/.test(text), heads.join(" | ").slice(0, 200));
     if (elements) check("scene elements have a track of their own", /Elements/.test(text));
     const clips = await tl.locator(".cc-timeline-clip").count();

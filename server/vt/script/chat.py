@@ -64,9 +64,9 @@ def restore_director_state(p: Project, raw: dict) -> None:
         raise ValueError("The Director history entry has an invalid project status.")
 
     p.save_scenes(plan)
-    files = {
-        p.dir / "video_script.json": script.model_dump(by_alias=True, exclude_none=True) if script else None,
-        p.dir / SCRIPT_PLAN: script_plan.model_dump(exclude_none=True) if script_plan else None,
+    files = {                                   # validated above, written back exactly as kept (a model dump adds defaults such as "shots": [])
+        p.dir / "video_script.json": raw["script"] if script else None,
+        p.dir / SCRIPT_PLAN: raw["script_plan"] if script_plan else None,
         p.dir / "director.json": report,
     }
     for path, value in files.items():

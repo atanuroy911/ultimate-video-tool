@@ -41,8 +41,8 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | downloadable models (vt/models.py) | 4 |
 | python source | files: 268, lines: 51954 |
 | renderer runtime (js+css) lines | 4757 |
-| studio source | files: 359, lines: 46833, pages: AIAssistants, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
-| browser suites (studio/e2e, not helpers) | 97 |
+| studio source | files: 360, lines: 46929, pages: AIAssistants, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| browser suites (studio/e2e, not helpers) | 98 |
 | pytest files | 204 |
 <!-- facts:end -->
 

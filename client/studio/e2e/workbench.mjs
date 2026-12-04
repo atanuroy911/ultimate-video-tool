@@ -103,6 +103,13 @@ await page.waitForTimeout(250);
 check("a focused divider moves with the arrow keys (16 px)", (await box("assistant")).w === before + 16, `${before} -> ${(await box("assistant")).w}`);
 
 // 7. a small window
+await page.evaluate(() => window.dispatchEvent(new Event("vt-workbench-reset")));   // the Edit menu's "Reset panel sizes"
+await page.waitForTimeout(150);
+check("Reset panel sizes puts the panes back (assistant 400)", (await box("assistant"))?.w === 400, `width ${(await box("assistant"))?.w}`);
+await page.setViewportSize({ width: 1280, height: 720 });
+await page.waitForTimeout(300);
+{ const t = await box("timeline"), v = await box("viewer");
+  check("on a 1280x720 window the timeline is 35% of the height, the picture gets the rest", t && t.h >= 225 && t.h <= 245 && v.h > t.h, JSON.stringify({ tl: t?.h, viewer: v?.h })); }
 await page.setViewportSize({ width: 1000, height: 700 });
 await page.waitForTimeout(500);
 const v2 = await box("viewer");

@@ -1,7 +1,7 @@
 // The editor's panes (library, viewer, inspector, timeline, assistant) laid out as a tree of splits (dock.ts, ported from OpenFilm, MIT): drag a divider, or focus it
 // and use the arrow keys; hide a pane and its neighbours take its room; the sizes are remembered per layout. The panes themselves are the parent's: this only places them.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { DEFAULT_SIZES, MAIN_PANE, PANES, dockFrames, defaultDockTree, readDockTree, resizeSeam, type DockNode, type DockSeam, type PaneId } from "./dock";
+import { DEFAULT_SIZES, MAIN_PANE, PANES, dockFrames, defaultDockTree, defaultTimelineHeight, readDockTree, resizeSeam, withPaneSize, type DockNode, type DockSeam, type PaneId } from "./dock";
 import "./workbench.css";
 
 const KEY = "vt.workbench.v1.";
@@ -12,6 +12,9 @@ function load(layoutKey: string): DockNode {
     const raw = localStorage.getItem(KEY + layoutKey);
     return (raw && readDockTree(JSON.parse(raw), PANES)) || defaultDockTree();
   } catch { return defaultDockTree(); }
+}
+function saved(layoutKey: string): boolean {
+  try { return localStorage.getItem(KEY + layoutKey) != null; } catch { return false; }
 }
 function save(layoutKey: string, tree: DockNode) {
   try { localStorage.setItem(KEY + layoutKey, JSON.stringify(tree)); } catch { /* private window: it just is not remembered */ }
@@ -36,7 +39,8 @@ export default function Workbench({ panes, shown, layoutKey, onSize }: Workbench
   const treeRef = useRef(tree);
   treeRef.current = tree;
 
-  useEffect(() => { setTree(load(layoutKey)); }, [layoutKey]);
+  const custom = useRef(saved(layoutKey));                        // the person has dragged a seam: their sizes stay as they left them
+  useEffect(() => { setTree(load(layoutKey)); custom.current = saved(layoutKey); }, [layoutKey]);
   useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -47,6 +51,9 @@ export default function Workbench({ panes, shown, layoutKey, onSize }: Workbench
     return () => ro.disconnect();
   }, []);
   useEffect(() => { onSize?.(size); }, [size, onSize]);
+  useEffect(() => {                                                // until then the timeline's height follows the window's, so the picture comes first
+    if (!custom.current && size.height) setTree((t) => withPaneSize(t, "timeline", defaultTimelineHeight(size.height)));
+  }, [size.height]);
 
   const visible = useMemo(() => new Set<string>(PANES.filter((p) => panes[p] != null && (p === MAIN_PANE || shown[p]))), [panes, shown]);
   const { panels, seams } = useMemo(() => dockFrames(tree, size, visible, undefined, TOP), [tree, size, visible]);
@@ -71,6 +78,7 @@ export default function Workbench({ panes, shown, layoutKey, onSize }: Workbench
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       setDragging(null);
+      custom.current = true;
       save(layoutKey, treeRef.current);
     };
     window.addEventListener("pointermove", onMove);
@@ -86,10 +94,21 @@ export default function Workbench({ panes, shown, layoutKey, onSize }: Workbench
     e.preventDefault();
     const now = seam.ratio * room;
     move(seam, e.key === "Home" ? 0 : e.key === "End" ? room : now + (e.key === grow ? step : -step));
+    custom.current = true;
     save(layoutKey, treeRef.current);
   };
 
-  const reset = (seam: DockSeam) => () => { const t = defaultDockTree(); setTree(t); save(layoutKey, t); void seam; };
+  const resetAll = useCallback(() => {                             // back to the first layout, whose timeline follows the window again
+    custom.current = false;
+    try { localStorage.removeItem(KEY + layoutKey); } catch { /* not kept */ }
+    const h = root.current?.getBoundingClientRect().height ?? 0;
+    setTree(h ? withPaneSize(defaultDockTree(), "timeline", defaultTimelineHeight(h)) : defaultDockTree());
+  }, [layoutKey]);
+  useEffect(() => {                                                // the Edit menu's "Reset panel sizes"
+    window.addEventListener("vt-workbench-reset", resetAll);
+    return () => window.removeEventListener("vt-workbench-reset", resetAll);
+  }, [resetAll]);
+  const reset = (seam: DockSeam) => () => { resetAll(); void seam; };
 
   return (
     <div className={`wb${dragging ? " wb-dragging" : ""}`} ref={root} data-testid="workbench">

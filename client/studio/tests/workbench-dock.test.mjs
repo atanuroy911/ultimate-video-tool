@@ -135,3 +135,11 @@ test('dragging a seam of a fixed-size pane keeps it fixed at the dragged size', 
   const inner = D.resizeSeam(tree, '00', 350, 800);                        // the library | viewer split: fixed size, anchored first
   assert.equal(D.paneSizeOf(inner, 'library'), 350);
 });
+
+test('an undragged timeline is 35% of a short window, never more than 300 px', async () => {
+  const { defaultTimelineHeight } = await import('../src/workbench/dock.ts');
+  assert.equal(defaultTimelineHeight(680), 238, 'a 1280x720 window');
+  assert.equal(defaultTimelineHeight(860), 300, 'a 1440x900 window keeps 300');
+  assert.equal(defaultTimelineHeight(1040), 300, 'a 1920x1080 window keeps the old 300');
+  assert.equal(defaultTimelineHeight(300), 160, 'never smaller than its own minimum');
+});

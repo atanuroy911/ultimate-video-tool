@@ -997,3 +997,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - **Merge and reinstall.** PR #6 merged as 8505e31; release run 47359374621 builds 0.6.2. `E:\UltimateVideoTool\builds\reinstall-release.ps1` had three PowerShell 5 bugs, now fixed: `$pr` overwrote the `[int]$Pr` parameter (names ignore case), jq strings lost their quotes (now ConvertFrom-Json), and a JSON array went down the pipe as one object (now in parentheses). The checksum lookup is anchored so the .blockmap line no longer matches. It waits for the release, then installs over the copies on E:. A fourth: taskkill's stderr stopped it under ErrorActionPreference Stop, now Continue for the closing step. **0.6.2 is installed** on this PC (client and server 0.6.2.0, server answers on 8790, both running), 21:28. Log: `reinstall-pr6.log`.
 - **Next:** the timeline's default height on short windows (ISSUES), then W9.
 
+## 2026-12-04 (the picture first on short windows; 0.6.2 checked)
+
+- 0.6.2 is installed and the server on 8790 answered at 23:21 (log `E:/UltimateVideoTool/builds/reinstall-pr6.log` ends "client started; done").
+- **Timeline height follows the window** until the person drags a divider: 35% of the height, 160–300 px (`defaultTimelineHeight`, src/workbench/dock.ts; Workbench.tsx applies it while no layout is saved). 1280×720: timeline 238 px, picture ~350 px (was ~290); 1440×900 and taller keep 300. Shot: docs/dev/shots/w8-6-1280-editor-light.png.
+- **Reset panel sizes** (Edit menu) reset the old pre-workbench sizes, which nothing reads; it now resets the workbench (event `vt-workbench-reset`), and the timeline follows the window again. Review.tsx no longer uses `useSize`.
+- Checked: tsc, build, unit 31/31 (new: timeline height), e2e workbench 23/23 (new: reset, 1280×720 heights), editor 28/28, occ_timeline 44/44.
+- Next: W9 (Electron 44 in both desktop apps).
+

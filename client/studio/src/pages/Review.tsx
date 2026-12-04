@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { post } from "../api";
-import { MenuItem, MenuSep, useSize } from "../ds";
+import { MenuItem, MenuSep } from "../ds";
 import { useCatalogue, useFetch } from "../hooks";
 import { changer, onChangeDetail, useChanged } from "../store";
 import { Spinner } from "../ui";
@@ -93,10 +93,7 @@ function ReviewEditor() {
   const [changedScenes, setChangedScenes] = useState<string[]>([]);
   useEffect(() => onChangeDetail((d) => { if (d.project === id && changer(d.by) && d.scenes.length) setChangedScenes(d.scenes); }), [id]);
   const [newTimeline, chooseTimeline] = useTimelineChoice();
-  const [, setLeft] = useSize("left", 290, 200, 460);
-  const [, setRight] = useSize("right", 350, 280, 560);
-  const [, setTlH] = useSize("timeline", 260, 180, 520);
-  const resetSizes = () => { setLeft(-1); setRight(-1); setTlH(-1); };
+  const resetSizes = () => window.dispatchEvent(new Event("vt-workbench-reset"));   // the panes go back to their first sizes
   useEffect(() => { timeStore.set(0); timeStore.playing = false; }, []);
   useEffect(() => { selection.reset(); return () => selection.reset(); }, []);           // a fresh selection for each video opened
 

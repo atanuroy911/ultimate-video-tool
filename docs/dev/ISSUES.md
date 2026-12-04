@@ -4,7 +4,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-04 (W8.6)
 
-- **Short windows give the timeline too much.** At 1280×720 the timeline takes about 300 of 720 px and the picture is ~290 px tall (docs/dev/shots/w8-6-1280-editor-dark.png). Apple principle "the picture first": the default timeline height should follow the window height. Open.
+- **Short windows give the timeline too much.** At 1280×720 the timeline takes about 300 of 720 px and the picture is ~290 px tall (docs/dev/shots/w8-6-1280-editor-dark.png). Apple principle "the picture first": the default timeline height should follow the window height. **Fixed 2026-12-04:** until the person drags a divider, the timeline is 35% of the window height (160–300 px; `defaultTimelineHeight` in dock.ts), so 1280×720 gives it 238 px and the picture ~350 px; 900 px and taller windows keep 300. "Reset panel sizes" in the Edit menu now resets these panes (it reset sizes nothing used any more).
 - **e2e/context.mjs "the panel shows the topic" fails now and then.** It works on the shared c2-mix project, so another suite's edit can be in its way; it passes on rerun (twice in a row on 2026-12-04). Give it its own copy of the project. Open.
 - **e2e/stick.mjs needs a stick-figure project**: run it with `VT_PROJECT=e2e-stick` on the scratch server (c2-mix has no characters section, so it times out). Not a bug; written down so nobody chases it.
 

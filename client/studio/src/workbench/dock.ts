@@ -30,6 +30,12 @@ export const MINIMUMS: Readonly<Record<PaneId, readonly [number, number]>> = {
 const leaf = (panel: DockPanel): DockNode => ({ panel });
 const split = (axis: 'x' | 'y', first: DockNode, second: DockNode, size: number, anchor: 'first' | 'second'): DockNode => ({ axis, first, second, ratio: 0.5, size, anchor });
 
+/** Video Tool: the timeline's height in a layout the person has not dragged: 35% of the window, 160 to 300 px, so a laptop's short
+ *  window keeps the picture first (docs/dev/ISSUES.md 2026-12-04). */
+export function defaultTimelineHeight(windowHeight: number): number {
+  return Math.round(Math.max(160, Math.min(DEFAULT_SIZES.timeline, windowHeight * 0.35)));
+}
+
 /**
  * The tree as the panes first sit: the assistant is outermost on one side and as tall as the window; inside it the timeline spans the bottom under
  * library | viewer | inspector (the layout of OpenFilm's editor).

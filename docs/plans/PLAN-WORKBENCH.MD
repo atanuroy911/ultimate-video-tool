@@ -496,7 +496,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   - The last tab used is remembered per project (localStorage, try/catch).
   Check: `e2e:layers-media` and `e2e:script` pass (update their selectors). Screenshot.
 
-- [ ] **W8.4 The Inspector pane.** Create `client/studio/src/workbench/InspectorPane.tsx`. It shows, by selection:
+- [x] (2026-12-04: workbench/InspectorPane.tsx and Section.tsx; Video settings has the hint, Captions (the caption look, moved from the Library) and Music and sounds; a scene has On screen, Direction, Characters (stick videos), Timing, Look and Pictures as remembered collapsible sections; the scene's Ask AI tab became the header's "Ask the assistant about this"; e2e editor 28/28, agent-toast 10/10, context 5/5, workbench 20/20; shots docs/dev/shots/w8-inspector-*.png; the caption selection shot was not taken) **W8.4 The Inspector pane.** Create `client/studio/src/workbench/InspectorPane.tsx`. It shows, by selection:
   - **Nothing selected → Video settings:** size and shape, look and palette, captions style, music and its volume, narration voice. Reuse the existing settings components (`VisualControls`, `CaptionLook`, sound controls). At the very top, a one-line hint in `--text-faint`: "Click anything in the picture or on the timeline to change it."
   - **A scene →** its header (Scene 3 · 0:04–0:06 · 2.2 s), then the collapsible sections **On screen** (the elements list with ＋ Add, from today's "On screen (0)"), **Direction** (today's `DirectionPanel`), **Timing**.
   - **An element or layer →** `LayerInspector`/`Inspector` with `TransformControls` (position, size, rotation, stretch, slant, flip, crop, blur, blend, keyframes, per the owner's human-in-the-loop decision).

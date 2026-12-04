@@ -10,6 +10,8 @@ import { MenuItem, MenuSep, Sheet, useSize } from "../ds";
 import Workbench from "../workbench/Workbench";
 import TopBar from "../workbench/TopBar";
 import LibraryPane, { MediaGrid, useLibraryTab } from "../workbench/LibraryPane";
+import InspectorPane, { type InspectorKind } from "../workbench/InspectorPane";
+import Section from "../workbench/Section";
 import { paneAction } from "../workbench/shortcuts";
 import { useCatalogue, useFetch, useIconPack } from "../hooks";
 import { changer, onChangeDetail, toast, useChanged } from "../store";
@@ -264,8 +266,6 @@ function ReviewEditor() {
   const [tab, setTab] = useLibraryTab(id, tabAsked === "words" || tabAsked === "script" ? "script" : tabAsked === "media" ? "media" : null);
   const [scriptView, setScriptView] = useState<"lines" | "captions">(tabAsked === "words" ? "captions" : "lines");
   const [libQuery, setLibQuery] = useState("");
-  const [directionOpen, setDirectionOpen] = useState(() => { try { return localStorage.getItem("vt.inspector.direction") === "1"; } catch { return false; } });
-  useEffect(() => { try { localStorage.setItem("vt.inspector.direction", directionOpen ? "1" : "0"); } catch { /* not kept */ } }, [directionOpen]);
   const [directorMounted, setDirectorMounted] = useState(true);          // the assistant pane keeps the director conversation and its job poll alive
   const [showAssistant, setShowAssistant] = useState(() => window.innerWidth >= 1180);
   const showBrowserRef = useRef(showBrowser), showInspectorRef = useRef(showInspector), showAssistantRef = useRef(showAssistant);
@@ -424,6 +424,7 @@ function ReviewEditor() {
   const progress = () => nav(`/p/${id}/progress`);
   const kind = p?.video_kind ?? "explainer";
   const dur = r.timing.duration || p?.duration || 0;
+  const inspectorKind: InspectorKind = videoSel ? "video" : sel ? "voice" : layerClip ? "layer" : captionWord ? "caption" : scene ? "scene" : "video";
   useEffect(() => { setSel(null); }, [JSON.stringify(r.audio?.keep)]);
   useEffect(() => {
     if (r.audioSaving && player.current?.isPlaying()) player.current.toggle();
@@ -702,12 +703,11 @@ function ReviewEditor() {
               {tab === "scenes" && <ScenesPanel r={r} selected={selected} onSelect={pickScene} seek={seek} query={libQuery} />}
               {tab === "script" && <div className="wb-library-sub"><Seg<"lines" | "captions"> label="Script view" value={scriptView} onChange={setScriptView} options={[{ value: "lines", label: "Lines" }, { value: "captions", label: "Captions" }]} /></div>}
               {tab === "script" && scriptView === "lines" && <><HookCard pid={id} onApplied={progress} /><ScriptPanel r={r} time={time} playing={playing} seek={seek} /></>}
-              {tab === "script" && scriptView === "captions" && <><CaptionLook r={r} /><TranscriptPanel r={r} time={time} playing={playing} seek={seek} selected={selected} onSelectScene={pickScene} editingId={editingId} setEditingId={setEditingId} /></>}
+              {tab === "script" && scriptView === "captions" && <><TranscriptPanel r={r} time={time} playing={playing} seek={seek} selected={selected} onSelectScene={pickScene} editingId={editingId} setEditingId={setEditingId} /></>}
               {tab === "sounds" && <div style={{padding:16}}><SoundPanel r={r} /></div>}
               {tab === "media" && (
                 <div className="col" style={{ padding: 12, gap: 12 }}>
                   <MediaGrid items={mediaList.data ?? []} query={libQuery} onOpenBin={() => setBin(true)} onAdd={addToTimeline} />
-                  {scene && <PictureTools key={scene.id} pid={id} sid={scene.id} media={mediaList.data ?? []} onChanged={r.reloadAll} />}
                 </div>
               )}
           </LibraryPane>),
@@ -754,10 +754,8 @@ function ReviewEditor() {
             </>}
           </section>),
 
-          inspector: (<aside className="ed-right" aria-label="Selection details">
-            <div className="ed-panel-heading"><div><strong>{videoSel ? "Whole video" : captionWord ? "Selected caption" : sel ? "Selected voice" : layerClip ? "Selected clip" : "Selected scene"}</strong><span>{videoSel ? "Changes here apply to the whole video." : captionWord ? "Edit the word and when it appears." : sel ? "Only this voice range will change." : layerClip ? "Change its content, timing and appearance." : "Choose a scene or a visual in the timeline."}</span></div><button className="btn ghost icon sm" aria-label="Close details panel" onClick={() => setShowInspector(false)}><X size={16}/></button></div>
-            {videoSel && <button className="btn ghost sm" onClick={() => setVideoSel(false)}>← Back to selection</button>}
-            {!videoSel && sel ? <div className="ed-selection-card">
+          inspector: (<InspectorPane kind={inspectorKind} onClose={() => setShowInspector(false)} onAsk={inspectorKind === "video" || inspectorKind === "voice" ? undefined : () => pointAssistant(askRef.current())}>
+            {inspectorKind === "voice" && sel ? <div className="ed-selection-card">
               <h2>Voice selection</h2><p className="small muted">Removing this range shortens the video. Muting keeps its length.</p>
               <div className="ed-time-fields">
                 {(["o0", "o1"] as const).map(edge => <label key={edge}>{edge === "o0" ? "Start" : "End"} (seconds)<input
@@ -787,23 +785,23 @@ function ReviewEditor() {
               }}>{extracting?"Separating audio…":"Make a separate sound clip"}</button>
               <p className="small muted">Separate it to move, trim, duplicate, change volume or add fades independently. This lifts the whole selected recording, including any speech mixed with the sound.</p>
               <button className="btn ghost" onClick={() => setSel(null)}>Clear selection</button>
-            </div> : !videoSel && layerClip ? (
+            </div> : inspectorKind === "layer" && layerClip ? (
               <LayerInspector key={layerClip.id} layers={layers} clip={layerClip} media={mediaMap} total={dur} onSelect={setSelLayer} seek={seek} time={time} />
-            ) : !videoSel && captionWord ? (
+            ) : inspectorKind === "caption" && captionWord ? (
               <CaptionInspector key={captionWord.id} word={captionWord} r={r} total={dur} seek={seek}/>
-            ) : videoSel || !scene ? (
-              <><div className="ed-project-info"><StatusChip status={p.status}/><ModeSwitch r={r}/><DirectorLogButton pid={p.id}/></div><VideoInspector r={r} p={p} useCases={useCases ?? []} onRedirect={progress} onRepace={(pace, from) => setRepaceAsk({ pace, from })} /></>
+            ) : inspectorKind === "video" || !scene ? (
+              <><div className="ed-project-info"><StatusChip status={p.status}/><ModeSwitch r={r}/><DirectorLogButton pid={p.id}/></div><VideoInspector r={r} p={p} useCases={useCases ?? []} onRedirect={progress} onRepace={(pace, from) => setRepaceAsk({ pace, from })} />
+                <Section id="video-captions" title="Captions"><CaptionLook r={r} /></Section>
+                <Section id="video-sound" title="Music and sounds" defaultOpen={false}><SoundPanel r={r} /></Section></>
             ) : (
               <>{agentTouched && agentTouched.scene === scene.id && <div className="banner vt-agent-touched" role="status">{agentTouched.who} just changed this.
                 <button className="btn sm" onClick={async () => { setAgentTouched(null); await r.undo(); }}>Undo</button>
                 <button className="btn sm ghost" aria-label="Dismiss" onClick={() => setAgentTouched(null)}>OK</button></div>}
-              <Inspector seek={seek} focusAction={selAction?.scene===scene.id?selAction.index:null} ref={inspector} key={scene.id} r={r} scene={scene} index={idx} time={timeOf.get(scene.id)} words={sceneWords.length ? sceneWords : r.words.filter(w=>!w.cut)} playheadWord={curWord?.id ?? null} cat={cat} icons={icons} focusEl={selEl && selEl.scene === scene.id ? selEl.index : null} />
-              <details className="wb-section" open={directionOpen} onToggle={(e) => setDirectionOpen((e.currentTarget as HTMLDetailsElement).open)}>
-                <summary>Direction</summary>
-                {directionOpen && <DirectionPanel key={scene.id} r={r} sid={scene.id} onElement={index=>{setSelectedWord(null);setSel(null);setSelLayer(null);setVideoSel(false);setSelEl({scene:scene.id,index});setShowInspector(true);}}/>}
-              </details></>
+              <Inspector seek={seek} focusAction={selAction?.scene===scene.id?selAction.index:null} ref={inspector} key={scene.id} r={r} scene={scene} index={idx} time={timeOf.get(scene.id)} words={sceneWords.length ? sceneWords : r.words.filter(w=>!w.cut)} playheadWord={curWord?.id ?? null} cat={cat} icons={icons} focusEl={selEl && selEl.scene === scene.id ? selEl.index : null}
+                direction={<DirectionPanel key={scene.id} r={r} sid={scene.id} onElement={index=>{setSelectedWord(null);setSel(null);setSelLayer(null);setVideoSel(false);setSelEl({scene:scene.id,index});setShowInspector(true);}}/>} />
+              {scene && <Section id="pictures" title="Pictures" defaultOpen={false}><PictureTools key={scene.id} pid={id} sid={scene.id} media={mediaList.data ?? []} onChanged={r.reloadAll} /></Section>}</>
             )}
-          </aside>),
+          </InspectorPane>),
 
           timeline: (<section className="ed-timeline occ-switchable" aria-label="Timeline panel" aria-busy={directorRunning}>
           <div className="seg occ-switch" role="group" aria-label="Which timeline">

@@ -3,7 +3,8 @@ import VisualControls from "./VisualControls";
 import MotionEditor from "./MotionEditor";
 import CastEditor from "./CastEditor";
 import ActionEditor from "./ActionEditor";
-import { ChevronDown, ChevronRight, ChevronUp, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Plus, Trash2, X } from "lucide-react";
+import Section from "../workbench/Section";
 import { forwardRef, lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { fmtTime } from "../api";
 import { Modal, Seg } from "../ui";
@@ -26,7 +27,6 @@ function summary(e: El): string {
   return String(v).slice(0, 28);
 }
 
-type InspectorTab = "elements" | "characters" | "scene" | "assistant";
 
 export interface InspectorHandle { add: (spec: ComponentSpec) => number | null }
 // HyperFrames' Design panel (PLAN-ONE-EDITOR E1): in the same chunk as its canvas layer, fetched when first opened
@@ -44,16 +44,16 @@ export default forwardRef<InspectorHandle, {
   focusAction?: number|null;
   focusEl?: number | null;
   seek?: (t:number)=>void;
+  /** the scene's Direction panel, shown as its own section */
+  direction?: React.ReactNode;
 }>(function Inspector(props, ref) {
   const { r, scene, index, cat } = props;
   const [els, setEls] = useState<El[]>(scene.elements);
   const [failed, setFailed] = useState(false);            // the last save was refused (its message is shown); a slow refresh is not a failure
   const [open, setOpen] = useState<Set<number>>(new Set([0]));
-  const [tab, setTab] = useState<InspectorTab>("elements");
+  const [revealEls, setRevealEls] = useState(0), [revealChars, setRevealChars] = useState(0);     // open "On screen" or "Characters" from outside
   const [elementTab, setElementTab] = useState<"content"|"design"|"position"|"timing"|"motion">("content");
   const [menu, setMenu] = useState(false);
-  const [hint, setHint] = useState("");
-  const [alts, setAlts] = useState<1 | 2 | 3>(1);
   const dirty = useRef(false);
   const cards = useRef<Record<number, HTMLDivElement | null>>({});
   const timer = useRef<number>(0);
@@ -74,12 +74,12 @@ export default forwardRef<InspectorHandle, {
   // an element picked on the canvas or the timeline opens its card
   useEffect(() => {
     if (props.focusEl == null) return;
-    setTab("elements");
+    setRevealEls((n) => n + 1);
     setOpen(new Set([props.focusEl]));
     setTimeout(() => cards.current[props.focusEl!]?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30);
   }, [props.focusEl]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(()=>{if(props.focusAction!=null) setTab("characters");},[props.focusAction]);
+  useEffect(()=>{if(props.focusAction!=null) setRevealChars((n) => n + 1);},[props.focusAction]);
   const differs = useMemo(() => JSON.stringify(els) !== JSON.stringify(scene.elements), [els, scene.elements]);
 
   const commit = (next: El[], immediate = false, fast?: number) => {
@@ -162,7 +162,7 @@ export default forwardRef<InspectorHandle, {
     try {
       const el = newSceneElement(spec, at, r.project.data?.media ?? []);
       commit([...els, el], true);
-      setTab("elements");
+      setRevealEls((n) => n + 1);
       setOpen(new Set([els.length]));
       return els.length;
     } catch (e: any) { toast(e.message, "err"); return null; }
@@ -181,21 +181,10 @@ export default forwardRef<InspectorHandle, {
         <span className={`chip ${r.plan?.planner === "claude" || r.plan?.planner === "assistant" ? "accent" : ""}`}>{r.plan?.planner === "claude" ? "planned by Claude" : r.plan?.planner === "assistant" ? "planned by Codex" : r.plan?.planner === "manual" ? "edited" : "auto draft"}</span>
       </div>
 
-      <Seg<InspectorTab> value={tab} onChange={setTab} label="Scene controls" options={[{ value: "elements", label: `On screen (${els.length})` }, ...(scene.stick ? [{ value: "characters" as const, label: `Characters ${(scene.stick.cast ?? []).length}` }] : []), { value: "scene", label: "Scene" }, { value: "assistant", label: "Ask AI" }]} />
 
-      {tab === "elements" && (
-        <>
+      <Section id="onscreen" title={`On screen (${els.length})`} reveal={revealEls}
+        actions={<button className="btn ghost sm" disabled={!cat} onClick={() => setMenu(true)}><Plus size={14} /> Add</button>}>
         <div className="col" style={{ gap: 8 }}>
-          <div className="row">
-            <h3 className="grow">Elements ({els.length})</h3>
-            <button
-              className="btn sm"
-              disabled={!cat}
-              onClick={() => setMenu(true)}
-            >
-              <Plus size={14} /> Add
-            </button>
-          </div>
           {els.length === 0 && <div className="small muted">No visuals in this scene. The captions carry it. Add an element or ask your assistant below.</div>}
           {failed && differs && !dirty.current && (
             <div className="banner warn small">
@@ -245,7 +234,7 @@ export default forwardRef<InspectorHandle, {
                 {isOpen && spec && e.type !== "story" && (
                   <div className="el-body">
                     <Seg value={elementTab} onChange={setElementTab} label="Element controls" options={[{value:'content',label:'Content'},{value:'design',label:'Design'},{value:'position',label:'Position'},{value:'motion',label:'Motion'},{value:'timing',label:'Timing'}]}/>
-                    {elementTab==="design"&&<Suspense fallback={<div className="small muted">Opening…</div>}><HfDesign scene={scene.id} index={i} el={e} fields={spec?.fields ?? {}} onChange={v=>commit(els.map((x,j)=>j===i?v:x))} onAsk={()=>setTab("assistant")} seek={props.seek}/></Suspense>}
+                    {elementTab==="design"&&<Suspense fallback={<div className="small muted">Opening…</div>}><HfDesign scene={scene.id} index={i} el={e} fields={spec?.fields ?? {}} onChange={v=>commit(els.map((x,j)=>j===i?v:x))} onAsk={()=>window.dispatchEvent(new CustomEvent("vt-ask-scene", { detail: scene.id }))} seek={props.seek}/></Suspense>}
                     {elementTab==="motion"&&<MotionEditor value={e} seek={props.seek} start={e.start??r.sc.data?.elements?.[`${scene.id}:${i}`]?.start??props.time?.start??0} end={e.end??r.sc.data?.elements?.[`${scene.id}:${i}`]?.end??props.time?.end??r.timing.duration} onChange={keyframes=>commit(els.map((x,j)=>j===i?{...x,keyframes}:x))}/>}
                     {elementTab==="motion"&&<label className="field"><span>Entrance</span><select value={e.entrance??'auto'} onChange={ev=>commit(els.map((x,j)=>j===i?{...x,entrance:ev.target.value}:x))}><option value="auto">Automatic</option><option value="none">Already in place</option>{cat?.motion?.entrances.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
                     {(elementTab==="position"||elementTab==="timing")&&<VisualControls section={elementTab} at={{scene:scene.id,index:i}} value={e} start={r.sc.data?.elements?.[`${scene.id}:${i}`]?.start ?? props.time?.start ?? 0} end={r.sc.data?.elements?.[`${scene.id}:${i}`]?.end ?? props.time?.end ?? r.timing.duration} total={r.timing.duration} onChange={v=>commit(els.map((x,j)=>j===i?v:x))}/>}
@@ -269,27 +258,10 @@ export default forwardRef<InspectorHandle, {
           })}
         </div>
 
-        </>
-      )}
-      {tab === "assistant" && (
-        <div className="col card card-pad" style={{ gap: 8 }}>
-          <div className="row">
-            <Sparkles size={15} color="var(--accent)" />
-            <strong>Redesign this scene</strong>
-          </div>
-          <textarea rows={2} value={hint} onChange={(e) => setHint(e.target.value)} placeholder="Optional hint, e.g. “make it a comparison” or “use the coin icons”" />
-          <div className="row">
-            <span className="small muted">Options to choose from</span>
-            <Seg value={String(alts) as any} onChange={(v) => setAlts(+v as 1 | 2 | 3)} options={[{ value: "1", label: "1" }, { value: "2", label: "2" }, { value: "3", label: "3" }]} />
-          </div>
-          <button className="btn primary" onClick={() => r.askClaude("scene", scene.id, hint, alts)}>
-            <Sparkles size={14} /> Send request
-          </button>
-          <span className="small muted">Codex or Claude Code picks it up through the connector. Say “plan my pending videos” there.</span>
-        </div>
-      )}
+      </Section>
+      {props.direction && <Section id="direction" title="Direction" defaultOpen={false}>{props.direction}</Section>}
 
-      {tab === "characters" && scene.stick && (
+      {scene.stick && (<Section id="characters" title={`Characters ${(scene.stick.cast ?? []).length}`} reveal={revealChars}>
         <div className="col" style={{ gap: 14 }} aria-label="Stick figures">
           <CastEditor cast={scene.stick.cast ?? []} onChange={r.patchCast} />
           <ActionEditor focusIndex={props.focusAction}
@@ -301,14 +273,15 @@ export default forwardRef<InspectorHandle, {
             r={r}
           />
         </div>
-      )}
+      </Section>)}
 
-      {tab === "scene" && (
-        <>
+      <Section id="timing" title="Timing">
       {props.time && <div className="col" style={{gap:8}}><TimeRangeFields label="Scene" start={props.time.start} end={props.time.end} total={r.timing.duration} fixedStart={index===0} fixedEnd={index===r.plan!.scenes.length-1} onChange={range=>{
         if(range.start!==props.time!.start && index>0) r.moveEdge(r.plan!.scenes[index-1].id,range.start);
         if(range.end!==props.time!.end && index<r.plan!.scenes.length-1) r.moveEdge(scene.id,range.end);
       }}/><button className="btn sm" onClick={()=>r.splitAt(scene.id, (props.time!.start+props.time!.end)/2)}>Split this scene in half</button></div>}
+      </Section>
+      <Section id="look" title="Look" defaultOpen={false}>
 
         <ShowAs r={r} id={r.project.data?.id ?? ""} scene={scene} media={r.project.data?.media ?? []} />
         <details className="scene-json editor-advanced">
@@ -364,9 +337,7 @@ export default forwardRef<InspectorHandle, {
             </button>
           </div>
         </div>
-
-        </>
-      )}
+      </Section>
 
       {menu && (
         <Modal wide title={`Add a visual to scene ${index + 1}`} onClose={() => setMenu(false)}>

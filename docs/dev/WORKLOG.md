@@ -1043,3 +1043,45 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - The owner asked to move slowly to Rust because of memory. Measured first (docs/plans/PLAN-RUST.MD has the table): the idle server's 420 MB was numpy's maths library reserving buffers for 12 cores; `vt/__init__.py` now sets `OPENBLAS_NUM_THREADS=1` unless set → 67 MB (test: tests/test_memory_defaults.py). After real work the server grows to ~1.9 GB because jobs run on a thread inside it and the models stay loaded (R1: a worker process that exits). The Electron server manager is ~190 MB for one status page (R2: first Rust step, Tauri 2). The editor page's renderer is ~390 MB in the dev build; a Rust shell does not shrink that (R5).
 - Checked: tests/test_memory_defaults.py, test_layers, test_speakers, test_designer (all pass).
 - Next: R1.
+
+## 2026-12-05 (PLAN-RUST R1a: the models are let go when the server is idle)
+
+- `server/vt/idle.py` + the job worker: after 3 idle minutes the cached models (sound listener, picture embedder, MMS/Kokoro voices) are dropped and torch's cache freed; a model loads again from disk when a job needs it. Measured in one process: both models loaded 1837 MB → 743 MB after letting go. Only loaded modules are touched (releasing never imports torch).
+- The picture embedder model (multilingual-e5) was downloaded once into the dev cache by the measurement (88 s).
+- Idle is counted for the whole server (`idle.job_started/job_ended/release_if_idle`): the server can run more than one job worker, and one worker's idle spell must not drop a model another worker is using.
+- Checked: tests/test_idle.py (5), the job, restart, cancellation and director suites.
+
+## 2026-12-05 (PLAN-RUST R2.1: the server manager in Rust)
+
+- `server/desktop-rs/` (Tauri 2, Rust 1.100 on this PC): starts the Python server (repository Python for now), waits for it, restarts it after a crash (at most 3 times in 10 minutes) or when the server asks (exit 75), stops the whole process tree; the same page as the Electron manager via `tauri-bridge.js` (`serverManager.state/act/onProgress`); tray menu; start at sign-in under the same Run name; a second start shows the first one's window. Inline styles needed `dangerousDisableAssetCspModification: ["style-src"]` (Tauri's nonce turns 'unsafe-inline' off).
+- Measured on this PC: window open ~180 MB (our process 5 MB, the rest WebView2 — about what Electron uses); **window closed 6 MB** against Electron's ~184 MB. The server answered on 8792 in 9-11 s; the installed server on 8790 was not touched (scratch home E:/UltimateVideoTool/scratch/rs-home).
+- Checked: `cargo test` 4/4; release build; the page shows the running server, addresses, key, switches (shot docs/dev/shots/r2-1-rust-server-manager.png); closing the window keeps the server; a second start reopens the window.
+- Also fixed: `VoiceSelection.tsx` had `${r.project.data?.id}` inside an API path, which the endpoint scanner (tests/test_api.py) could not read.
+- Next: R2.2 (the first-run setup in Rust).
+
+## 2026-12-05 (PLAN-RUST R2.2: the first-run setup in Rust)
+
+- `server/desktop-rs/src/bootstrap.rs`: the Rust side of `server/desktop/bootstrap.js` with the same folders and the same `.installed.json` stamp, so the Electron and the Rust manager share one setup (the source hash matches the JavaScript one on the real `server/` folder: test `the_hash_matches_the_electron_managers` with `UVT_JS_HASH`).
+- First try failed at the first download: the HTTP client was built without TLS (the owner saw "no TLS backend is configured" in the window). Fixed (`ureq` feature `tls`); a failed start is now written to the log too, not only shown.
+- Tested from an empty scratch home (E:/UltimateVideoTool/scratch/rs-fresh, port 8793, CPU only): uv, Python 3.11, the locked packages, Node 22, the renderer, fonts and icons in about 2 minutes, then the server answered; its idle memory 108 MB. A second start skipped the setup and was ready in 10 s. `cargo test` 8/8.
+- Next: R2.3 updates (the Electron edition reads server.yml from the releases; Tauri's updater needs its own signed manifest), R2.4 installers.
+
+## 2026-12-05 (PLAN-RUST R2.3 + R2.4: updates and installers for the Rust server manager)
+
+- Installers: `scripts/stage_rust_server.py` stages what the Electron server installer carries (the program without caches, ffmpeg/ffprobe); `cargo tauri build --config tauri.installer.json --bundles nsis` (the bundle settings live in their own file so a plain `cargo build`/`cargo test` does not need the staged files). Tauri CLI 2.13 installed with cargo (per-user). ffmpeg-static's binary was missing in this checkout; `node install.js` in its folder fetched it.
+- Tested on this PC: the 74.8 MB installer installed quietly into E:/UltimateVideoTool/scratch/rs-install, set itself up from its own files on a fresh scratch home (bundled ffmpeg/ffprobe copied in) and the server answered after 140 s; the uninstaller removed it; the Electron client and server installs and their entries were untouched (Tauri's uninstall key is its product name, Electron's a GUID).
+- Updates: `src/updates.rs` reads `server-rs-<platform>.json` from the latest release (`scripts/rust_update_manifest.py` writes it; test), downloads a newer stable version, checks its SHA-512, and on "Restart to update" runs the installer with `/S /UPDATE /R` and quits. Off from source, on scratch homes and with VT_NO_UPDATES=1. Rust tests 10/10.
+- Release: a `server-rs` job builds the Windows and Linux installers and publishes them as "Rust preview" next to the Electron server; CI builds and tests the Rust manager on Windows and Linux. The Linux build is unproven until CI runs (Windows-only testing here).
+- `set_version.py` now writes the Rust manager's version too (test); its files say 0.6.0 like the rest of the repository.
+
+## 2026-12-05 (PLAN-RUST R5, first pass: the editor page's memory)
+
+- Measured the production build with c2-mix open: renderer 241-258 MB against 76-79 MB for the home page; the preview frame ~70 MB, loaded code ~70 MB, the timeline ~5 MB; JS heap 28-43 MB.
+- Scene thumbnails are now 640 px JPEGs (quality 85) instead of full-size PNGs: ~18 KB each on c2-mix; old files are cleaned up and the format is part of the cache key (`vt/thumbs.py`, test tests/test_thumbs_size.py).
+- The composition page imports three.js only when a scene is 3D (`vt/compose/composer.py`, test tests/test_three_only_for_3d.py).
+- Next: the code weight (load less of the editor up front).
+
+## 2026-12-05 (R1a checked with the full suite; CI on workbench)
+
+- The first R1a version (each job worker let go of the models on its own idle spell) crashed the full Python suite (Windows access violation); without it the suite passed (2083). With the whole-server idle count it passes: 2088 passed, 15 skipped, 35 min. Noted in ISSUES (closed).
+- CI started by hand on `workbench` (no pull request open since 0.6.2 merged): the Rust server manager builds and passes its tests on Windows and Linux. Two failures fixed: `tests/timeline-editing.test.mjs` still imported `pointerDrag.ts`, removed with the Classic timeline in W11.2 (its four tests went with it; `npm run test:timeline` 56/56), and docs/STATUS.md's facts table (rewritten by check_docs --fix-facts).

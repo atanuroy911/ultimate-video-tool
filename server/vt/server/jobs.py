@@ -237,8 +237,20 @@ class JobManager:
             self._on_event({"type": "job", "job": public})
 
     def _worker(self) -> None:
+        from .. import idle
+
+        warm = False                                     # a job ran since the models were last let go
         while True:
-            job, fn = self._q.get()
+            try:
+                job, fn = self._q.get(timeout=idle.IDLE_SECONDS if warm else None)
+            except queue.Empty:                          # idle a while: the models loaded for earlier jobs go (PLAN-RUST.MD R1)
+                try:
+                    idle.release_if_idle()               # only if no other worker is running a job
+                except Exception:                        # noqa: BLE001
+                    log.warning("could not let go of the models", exc_info=True)
+                warm = False
+                continue
+            warm = True
             if job.cancel.is_set():
                 job.status = "cancelled"
                 self._emit(job)
@@ -272,7 +284,11 @@ class JobManager:
 
             try:
                 with self._directed(job):
-                    job.result = fn(progress)
+                    idle.job_started()
+                    try:
+                        job.result = fn(progress)
+                    finally:
+                        idle.job_ended()
                 if job.cancel.is_set():
                     raise Cancelled()
                 job.status, job.frac = "done", 1.0

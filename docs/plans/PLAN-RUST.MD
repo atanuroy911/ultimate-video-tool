@@ -24,7 +24,7 @@ R5 is our own page.
 - [x] **R0 Measure; numpy's threads.** `server/vt/__init__.py` sets `OPENBLAS_NUM_THREADS=1` unless the person set it (our numpy
   work is element-wise or small lookups; torch and ctranslate2 keep their own threads). Idle server 420 → 67 MB. Test:
   `tests/test_memory_defaults.py`.
-- [x] **R1a Let go of the models when idle** (2026-12-05). `server/vt/idle.py`: once no job has run for 3 minutes the job worker drops
+- [x] **R1a Let go of the models when idle** (2026-12-05). `server/vt/idle.py`: once no job has run anywhere in the server for 3 minutes (one count for all job workers, so one worker never drops a model another is using) the job worker drops
   the cached models (sound listener, picture embedder, MMS and Kokoro voices) and frees what torch holds; back-to-back jobs still
   find them warm. Measured: sound listener + embedder loaded 1837 MB → 743 MB after letting go (what stays is torch's own
   libraries, ~170 MB, and allocator leftovers). Whisper is not cached (each job loads and drops it). Tests: `tests/test_idle.py`.
@@ -59,6 +59,12 @@ R5 is our own page.
   at a time, each with a before/after number and the same tests.
 - [ ] **R5 The editor page's own memory.** Measure the production build (not the dev build); find what holds memory (timeline
   thumbnails and waveforms, the composition frame, undo history) with a heap snapshot; cut what is not needed.
+  (2026-12-05, first pass: production build, c2-mix open: renderer 241-258 MB against 76-79 MB for the home page; of the
+  difference the preview frame is ~70 MB, loaded code ~70 MB, the timeline ~5 MB; JS heap 28-43 MB. Done: scene thumbnails are
+  640 px JPEGs instead of full-size PNGs (~18 KB each, `vt/thumbs.py`, test `test_thumbs_size.py`); the composition loads three.js
+  only when a scene is 3D (`vt/compose/composer.py`, test `test_three_only_for_3d.py`). Code weight: the biggest piece is the HyperFrames
+  kit the preview's handles need (one 4.5 MB file: its own 1.7 MB module, dockview, a full icon set, three JavaScript parsers);
+  marking those packages side-effect free only trims it to 3.9 MB, so it stays as it is until HyperFrames ships smaller entry points.)
 
 ## Not doing
 

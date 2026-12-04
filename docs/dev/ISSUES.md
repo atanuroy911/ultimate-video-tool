@@ -2,6 +2,10 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-05 (PLAN-RUST R1a)
+
+- **Letting go of models per worker crashed the test run.** The first R1a version let each job worker drop the cached models after its own idle spell; the full Python suite ended in a Windows access violation (exit 139, inside a JSON write on the main thread). Without the change the suite passed (2083 passed). Fixed by counting idle for the whole server (`vt/idle.py`: models go only when no job runs anywhere and the last ended 3 minutes ago; letting go holds a lock that a starting job waits on). With the fix the full suite passed (2088 passed, no crash). Closed.
+
 ## 2026-12-05 (W11.2)
 
 - **Scrubbing the playhead on the timeline is slower than the target.** e2e/perf_timeline.mjs on c2-mix: p95 33 ms per scrub step (target 25), 17 long tasks, the longest 76 ms. Zoom and scroll are within target. Medium.

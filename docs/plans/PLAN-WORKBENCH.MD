@@ -457,7 +457,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
 
 ### W8 — One quiet top bar, and what goes in each pane
 
-- [ ] **W8.1 Map today's controls to their new homes.** Before moving anything, write the table below into `docs/dev/editor-map.md`, completed from the actual code of `client/studio/src/pages/Review.tsx` and `Shell.tsx` (find every button, tab and toggle). Anything not in the table must be found and placed before W8.2 starts.
+- [x] (2026-12-04: docs/dev/editor-map.md, from Review.tsx, Shell.tsx, Inspector.tsx, AIPanel.tsx and Preview.tsx) **W8.1 Map today's controls to their new homes.** Before moving anything, write the table below into `docs/dev/editor-map.md`, completed from the actual code of `client/studio/src/pages/Review.tsx` and `Shell.tsx` (find every button, tab and toggle). Anything not in the table must be found and placed before W8.2 starts.
 
   | Today | Where it goes |
   |---|---|

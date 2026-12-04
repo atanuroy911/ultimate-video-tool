@@ -185,17 +185,17 @@ export function TimelineToolbar({
           onPlaceMode={setPlaceMode}
         />
         <ToolSep />
-        <span className="cc-mic-group">
+        {canRecord && <span className="cc-mic-group">
           <TB icon="mic" active={recorder.recording}
             title={recorder.recording ? t('● 录音中，点击停止') : recorder.error ? t('录音失败：{error}', { error: recorder.error }) : t('录制旁白（麦克风 → 音频轨）')}
             disabled={!canRecord} onClick={recorder.toggle} />
           <Icon name="chevronDown" size={13} />
-        </span>
+        </span>}
         {recorder.recording && <span title={t('录音中')} style={{ width: 8, height: 8, borderRadius: '50%', background: theme.accent, animation: 'cc-rec-pulse 1.2s ease-out infinite', flexShrink: 0 }} />}
-        <TimelineSpeedControl
+        {speedItem && <TimelineSpeedControl
           item={speedItem}
           onChange={(rate) => { if (speedItem) commands.setItemSpeed(speedItem.id, rate); }}
-        />
+        />}
       </div>
       <div className="cc-timeline-transport">
       <TB

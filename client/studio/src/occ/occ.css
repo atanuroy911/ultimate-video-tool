@@ -240,3 +240,8 @@
 .cc-caption-track-cue .vt-cue-word { position:absolute; top:4px; bottom:4px; display:flex; align-items:center; justify-content:center; overflow:hidden; text-overflow:ellipsis; border-left:1px solid color-mix(in srgb, var(--on-clip) 25%, transparent); padding:0 3px; box-sizing:border-box; }
 .cc-caption-track-cue .vt-cue-word:first-child { border-left:0; }
 .cc-caption-track-cue .vt-cue-tick { position:absolute; bottom:3px; height:6px; width:1px; background:color-mix(in srgb, var(--on-clip) 40%, transparent); pointer-events:none; }
+
+/* Our editor (an uncluttered timeline, 2026-12-04): a video's frame rate is always 30 and its shape is chosen in Video settings */
+.occ-switchable .cc-fps-select, .occ-switchable .cc-aspect-select { display: none; }
+/* one transport: the viewer's (⏮ ▶ ⏭ and the time) plays the video; the timeline keeps its tools and zoom */
+.occ-switchable .cc-timeline-transport { display: none; }

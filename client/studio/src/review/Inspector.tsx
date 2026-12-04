@@ -46,6 +46,8 @@ export default forwardRef<InspectorHandle, {
   seek?: (t:number)=>void;
   /** the scene's Direction panel, shown as its own section */
   direction?: React.ReactNode;
+  /** the pane above already names the scene (W8.4): no header of its own */
+  bare?: boolean;
 }>(function Inspector(props, ref) {
   const { r, scene, index, cat } = props;
   const [els, setEls] = useState<El[]>(scene.elements);
@@ -171,7 +173,7 @@ export default forwardRef<InspectorHandle, {
 
   return (
     <div className="inspector">
-      <div className="row">
+      {!props.bare && <div className="row">
         <div className="col grow" style={{ gap: 2 }}>
           <h2>Scene {index + 1}</h2>
           <span className="small muted">
@@ -179,7 +181,7 @@ export default forwardRef<InspectorHandle, {
           </span>
         </div>
         <span className={`chip ${r.plan?.planner === "claude" || r.plan?.planner === "assistant" ? "accent" : ""}`}>{r.plan?.planner === "claude" ? "planned by Claude" : r.plan?.planner === "assistant" ? "planned by Codex" : r.plan?.planner === "manual" ? "edited" : "auto draft"}</span>
-      </div>
+      </div>}
 
 
       <Section id="onscreen" title={`On screen (${els.length})`} reveal={revealEls}

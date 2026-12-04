@@ -104,6 +104,7 @@ function IconPicker({ value, onChange, icons, allowCoin }: { value: string; onCh
 function Counter({ value, max }: { value: string; max?: number }) {
   if (!max) return null;
   const n = [...value].length;
+  if (n <= max * 0.8) return null;                                      // a counter only when it matters: near the limit or over it
   return <span className="small" style={{ color: n > max ? "var(--err)" : n > max * 0.8 ? "var(--warn)" : "var(--muted)", fontWeight: 400 }}>{n}/{max}</span>;
 }
 

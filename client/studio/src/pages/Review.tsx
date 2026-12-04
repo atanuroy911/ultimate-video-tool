@@ -267,7 +267,16 @@ function ReviewEditor() {
   const [scriptView, setScriptView] = useState<"lines" | "captions">(tabAsked === "words" ? "captions" : "lines");
   const [libQuery, setLibQuery] = useState("");
   const [directorMounted, setDirectorMounted] = useState(true);          // the assistant pane keeps the director conversation and its job poll alive
-  const [showAssistant, setShowAssistant] = useState(() => window.innerWidth >= 1180);
+  const [showAssistant, setShowAssistant] = useState(() => {               // the picture comes first: on a laptop the assistant opens when asked (top bar, Ctrl+Alt+B, Ctrl+L), and then stays as the person left it
+    try { const v = localStorage.getItem("vt.editor.assistant"); if (v != null) return v === "1" && window.innerWidth >= 1180; } catch { /* private window */ }
+    return window.innerWidth >= 1680;
+  });
+  const assistantFirst = useRef(showAssistant), assistantChosen = useRef(false);   // only the person's own choice is kept, not the first default
+  useEffect(() => {
+    if (!assistantChosen.current && showAssistant === assistantFirst.current) return;
+    assistantChosen.current = true;
+    try { localStorage.setItem("vt.editor.assistant", showAssistant ? "1" : "0"); } catch { /* not kept */ }
+  }, [showAssistant]);
   const showBrowserRef = useRef(showBrowser), showInspectorRef = useRef(showInspector), showAssistantRef = useRef(showAssistant);
   showBrowserRef.current = showBrowser; showInspectorRef.current = showInspector; showAssistantRef.current = showAssistant;
   const [genScene, setGenScene] = useState<string | null>(null);            // G1: the scene whose pictures panel is open
@@ -642,6 +651,7 @@ function ReviewEditor() {
           <MenuItem onClick={toggleFocus} keys="Ctrl+Alt+F">Focus on the picture</MenuItem>
           <MenuItem onClick={() => { setLeft(-1); setRight(-1); setTlH(-1); }}>Reset panel sizes</MenuItem>
           <MenuItem onClick={() => nav(`/p/${id}/shorts`)}>Make short clips from this video…</MenuItem>
+          <MenuItem onClick={() => chooseTimeline(!newTimeline)} checked={!newTimeline}>Classic timeline</MenuItem>
           <MenuItem onClick={() => setPalette(true)} keys="Ctrl+K">Find any command…</MenuItem>
         </>}
         moreMenu={<>
@@ -754,7 +764,8 @@ function ReviewEditor() {
             </>}
           </section>),
 
-          inspector: (<InspectorPane kind={inspectorKind} onClose={() => setShowInspector(false)} onAsk={inspectorKind === "video" || inspectorKind === "voice" ? undefined : () => pointAssistant(askRef.current())}>
+          inspector: (<InspectorPane kind={inspectorKind} title={inspectorKind === "scene" && scene ? `Scene ${idx + 1}` : undefined}
+            detail={inspectorKind === "scene" && scene && timeOf.get(scene.id) ? (({ start, end }) => `${fmtTime(start)}–${fmtTime(end)} · ${(end - start).toFixed(1)} s`)(timeOf.get(scene.id)!) : undefined} onClose={() => setShowInspector(false)} onAsk={inspectorKind === "video" || inspectorKind === "voice" ? undefined : () => pointAssistant(askRef.current())}>
             {inspectorKind === "voice" && sel ? <div className="ed-selection-card">
               <h2>Voice selection</h2><p className="small muted">Removing this range shortens the video. Muting keeps its length.</p>
               <div className="ed-time-fields">
@@ -797,17 +808,13 @@ function ReviewEditor() {
               <>{agentTouched && agentTouched.scene === scene.id && <div className="banner vt-agent-touched" role="status">{agentTouched.who} just changed this.
                 <button className="btn sm" onClick={async () => { setAgentTouched(null); await r.undo(); }}>Undo</button>
                 <button className="btn sm ghost" aria-label="Dismiss" onClick={() => setAgentTouched(null)}>OK</button></div>}
-              <Inspector seek={seek} focusAction={selAction?.scene===scene.id?selAction.index:null} ref={inspector} key={scene.id} r={r} scene={scene} index={idx} time={timeOf.get(scene.id)} words={sceneWords.length ? sceneWords : r.words.filter(w=>!w.cut)} playheadWord={curWord?.id ?? null} cat={cat} icons={icons} focusEl={selEl && selEl.scene === scene.id ? selEl.index : null}
+              <Inspector bare seek={seek} focusAction={selAction?.scene===scene.id?selAction.index:null} ref={inspector} key={scene.id} r={r} scene={scene} index={idx} time={timeOf.get(scene.id)} words={sceneWords.length ? sceneWords : r.words.filter(w=>!w.cut)} playheadWord={curWord?.id ?? null} cat={cat} icons={icons} focusEl={selEl && selEl.scene === scene.id ? selEl.index : null}
                 direction={<DirectionPanel key={scene.id} r={r} sid={scene.id} onElement={index=>{setSelectedWord(null);setSel(null);setSelLayer(null);setVideoSel(false);setSelEl({scene:scene.id,index});setShowInspector(true);}}/>} />
               {scene && <Section id="pictures" title="Pictures" defaultOpen={false}><PictureTools key={scene.id} pid={id} sid={scene.id} media={mediaList.data ?? []} onChanged={r.reloadAll} /></Section>}</>
             )}
           </InspectorPane>),
 
           timeline: (<section className="ed-timeline occ-switchable" aria-label="Timeline panel" aria-busy={directorRunning}>
-          <div className="seg occ-switch" role="group" aria-label="Which timeline">
-            <button type="button" className={newTimeline ? "" : "on"} aria-pressed={!newTimeline} onClick={() => chooseTimeline(false)}>Classic</button>
-            <button type="button" className={newTimeline ? "on" : ""} aria-pressed={newTimeline} onClick={() => chooseTimeline(true)}>New timeline</button>
-          </div>
           {newTimeline && soundEvents.data?.available && !soundEvents.data.analyzed && (            /* W11.1: the classic Sounds lane's button */
             <button type="button" className="btn sm ghost occ-listen" onClick={listen} disabled={listening} title="Find laughter, applause, music and other sounds in the voice">
               {listening ? "Listening…" : "Listen for sounds"}</button>)}
@@ -833,7 +840,7 @@ function ReviewEditor() {
         </section>),
 
           assistant: (<div className="wb-assistant-body" aria-label="Assistant">
-            <div className="wb-pane-heading"><strong>Assistant</strong><div className="wb-assistant-tabs" role="tablist" aria-label="Who to talk to"><button role="tab" aria-selected={assistantTab === "director"} className={assistantTab === "director" ? "on" : ""} onClick={() => setAssistantTab("director")}>Director</button><button role="tab" aria-selected={assistantTab === "claude"} className={assistantTab === "claude" ? "on" : ""} onClick={() => setAssistantTab("claude")}>Claude Code</button></div><span className="grow" /><button className="btn ghost icon sm" aria-label="Close the assistant" onClick={() => setShowAssistant(false)}><X size={16} /></button></div>
+            <div className="wb-pane-heading"><div className="wb-assistant-tabs" role="tablist" aria-label="Who to talk to"><button role="tab" aria-selected={assistantTab === "director"} className={assistantTab === "director" ? "on" : ""} onClick={() => setAssistantTab("director")}>Director</button><button role="tab" aria-selected={assistantTab === "claude"} className={assistantTab === "claude" ? "on" : ""} onClick={() => setAssistantTab("claude")}>Claude Code</button></div><span className="grow" /><button className="btn ghost icon sm" aria-label="Close the assistant" onClick={() => setShowAssistant(false)}><X size={16} /></button></div>
             <div className="wb-assistant-scroll">{assistantTab === "claude" && <Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening…</div>}><AgentChat projectId={id} title={p.title || id} onChanged={r.reloadAll} onLink={(l) => { if (l.kind === "time") seek(l.t); else if (l.kind === "range") seek(l.from); else if (l.kind === "scene") { pickScene(l.scene); const s = r.timing.scenes.find((x) => x.id === l.scene); if (s) seek(s.start); } else { pickScene(l.scene); setSelEl({ scene: l.scene, index: l.index }); setShowInspector(true); } }} /></Suspense>}{directorMounted && <div style={{ height: "100%", display: assistantTab === "director" ? undefined : "none" }}><Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening the chat…</div>}><DirectorChat projectId={id}
                 onStarted={r.beginDirectorChange}
                 onRunningChange={setDirectorRunning}

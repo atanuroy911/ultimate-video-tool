@@ -506,7 +506,7 @@ Target look: the openfilm screenshot the owner liked. Quiet cool greys, panels s
   - "Ask AI" (today's tab inside the scene inspector) becomes an icon button in the inspector header, "Ask the assistant about this", which adds the selection as a pill in the Assistant (W13).
   Check: `e2e:editor`, `e2e:layers` and `e2e:context` pass (updated). Screenshot for each selection kind.
 
-- [ ] **W8.5 The Viewer pane.** Restyle `review/Preview.tsx`'s container:
+- [x] (2026-12-04, with the uncluttering pass the owner asked for: Preview.tsx has one 40px transport: the time in mono on the left, ⏮ ▶ ⏭ (▶ 32px) in the middle, ⋯ (speed, mute) and full screen on the right; the seek slider is gone and a 2px accent line under the picture shows the position; the timeline's own play button and timecode are hidden, so there is one transport; fit/zoom and a captions toggle were not added (the timeline has them); e2e editor 28/28, occ_timeline 44/44, workbench 21/21) **W8.5 The Viewer pane.** Restyle `review/Preview.tsx`'s container:
   - Background `--bg-viewer` in **both** themes (light grey in light, not black). The picture is centred with `--shadow-sm` and no frame.
   - The transport bar under the picture is 40px: time `00:01.08 / 00:06.83` in `--font-mono` `--fs-12` on the left, ⏮ ▶ ⏭ in the centre (▶ 32px), and on the right fit/zoom, a captions toggle, a speed menu (1×) and volume in a ⋯ menu, plus fullscreen.
   - Hovering the picture shows nothing extra. Element handles appear only on selection (existing `TransformHandles`).

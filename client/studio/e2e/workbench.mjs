@@ -22,10 +22,15 @@ const open = async () => {
 };
 
 await open();
-await page.evaluate(() => localStorage.removeItem("vt.workbench.v1.editor"));
+await page.evaluate(() => { localStorage.removeItem("vt.workbench.v1.editor"); localStorage.removeItem("vt.editor.assistant"); });
 await page.reload({ waitUntil: "load" });
 await page.waitForSelector(".wb .wb-viewer");
 await page.waitForTimeout(800);
+
+// 0. on a laptop-sized window the picture comes first: the assistant waits to be opened (2026-12-04, an uncluttered editor)
+check("at 1440 px the assistant starts closed", (await box("assistant")) === null);
+await page.getByRole("button", { name: "Assistant", exact: true }).click();
+await page.waitForTimeout(300);
 
 // 1. the layout of OpenFilm's editor
 let lib = await box("library"), view = await box("viewer"), insp = await box("inspector"), tl = await box("timeline"), asst = await box("assistant");

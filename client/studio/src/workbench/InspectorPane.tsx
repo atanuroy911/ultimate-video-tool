@@ -6,11 +6,11 @@ import { MessageSquare, X } from "lucide-react";
 export type InspectorKind = "video" | "scene" | "layer" | "caption" | "voice";
 const NAME: Record<InspectorKind, string> = { video: "Video settings", scene: "Scene", layer: "Clip", caption: "Caption", voice: "Voice" };
 
-export default function InspectorPane({ kind, onAsk, onClose, children }: { kind: InspectorKind; onAsk?: () => void; onClose: () => void; children: ReactNode }) {
+export default function InspectorPane({ kind, title, detail, onAsk, onClose, children }: { kind: InspectorKind; title?: string; detail?: string; onAsk?: () => void; onClose: () => void; children: ReactNode }) {
   return (
     <aside className="ed-right wb-inspector" aria-label="Inspector" data-kind={kind}>
       <div className="wb-pane-heading">
-        <strong className="grow">{NAME[kind]}</strong>
+        <h2 className="grow wb-inspector-title">{title ?? NAME[kind]}{detail && <span className="wb-inspector-detail"> · {detail}</span>}</h2>
         {onAsk && <button type="button" className="btn ghost icon sm" aria-label="Ask the assistant about this" title="Ask the assistant about this (Ctrl+L)" onClick={onAsk}><MessageSquare size={15} /></button>}
         <button type="button" className="btn ghost icon sm" aria-label="Close the inspector" onClick={onClose}><X size={16} /></button>
       </div>

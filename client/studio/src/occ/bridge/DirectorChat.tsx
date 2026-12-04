@@ -148,13 +148,9 @@ export default function DirectorChat({ projectId, onStarted, onChanged, onRunnin
 
   return (
     <section className="occ-chat" aria-label="Talk to the director" data-testid="director-chat">
-      <header className="occ-chat-head">
-        <strong>Director</strong>
-        <span className="small muted">{director ? `${directorName(director)} directs this video` : 'Tell it what to change; it edits the video and says what it did.'}</span>
-      </header>
       <div className="occ-chat-list" ref={list} role="log" aria-live="polite">
         {!shown.length && !running && (
-          <p className="occ-chat-empty">Ask for a change in your own words, for example “make the second scene calmer” or “show a dog instead of the cat”. You can keep editing the timeline while it works.</p>
+          <p className="occ-chat-empty">{director ? `${directorName(director)} directs this video. ` : ''}Ask for a change in your own words, like “make the second scene calmer”.</p>
         )}
         {shown.map((m, i) => <ChatMessage key={i} msg={m} running={running} />)}
         <ChatRunStatus running={running} liveTool={running && steps.length ? { name: 'director', partial: steps[steps.length - 1] } : null}

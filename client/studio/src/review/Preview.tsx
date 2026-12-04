@@ -2,7 +2,8 @@ import { fitOf } from "./gestures.ts";
 import { applyPreviewEdit } from "./previewEdits";
 import TransformHandles, { sendGesture, startOf, type Located } from "./TransformHandles";
 import { setMeasured, useHandleMode } from "./transformUi";
-import { Pause, Play, Volume2 } from "lucide-react";
+import { Maximize, MoreHorizontal, Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { MenuItem, Popover } from "../ds";
 import { forwardRef, lazy, Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { fmtTime } from "../api";
 import { toast } from "../store";
@@ -383,24 +384,24 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
       </div>
       )}
 
-      <div className="scrub" role="toolbar" aria-label="Playback">
-        <button className="btn icon" onClick={() => (playing ? pause() : play())} aria-label={playing ? "Pause" : "Play"} disabled={!p.audioUrl}>
-          {playing ? <Pause size={16} /> : <Play size={16} />}
-        </button>
-        <input type="range" min={0} max={dur} step={0.01} value={time} onChange={(e) => seek(+e.target.value)} aria-label="Seek" />
-        <span className="small muted" style={{ fontVariantNumeric: "tabular-nums", minWidth: 80, textAlign: "right" }}>
-          {fmtTime(time)} / {fmtTime(dur)}
-        </span>
-        <select value={rate} onChange={(e) => setRate(+e.target.value)} aria-label="Speed" style={{ width: 66 }}>
-          {[0.5, 0.75, 1, 1.25, 1.5, 2].map((r) => (
-            <option key={r} value={r}>
-              {r}×
-            </option>
-          ))}
-        </select>
-        <button className="btn ghost icon sm" onClick={() => setMuted(!muted)} aria-label="Mute" aria-pressed={muted} style={{ opacity: muted ? 0.4 : 1 }}>
-          <Volume2 size={16} />
-        </button>
+      {/* W8.5: one quiet transport; the timeline is the scrubber, so the picture only carries a thin progress line */}
+      <div className="vt-progress" style={{ width: box }} aria-hidden><i style={{ width: `${dur ? Math.min(100, (time / dur) * 100) : 0}%` }} /></div>
+      <div className="vt-transport" role="toolbar" aria-label="Playback">
+        <span className="vt-transport-time">{fmtTime(time)} / {fmtTime(dur)}</span>
+        <div className="vt-transport-main">
+          <button className="btn ghost icon sm" aria-label="Previous scene" title="Previous scene (J)" onClick={() => { const prev = [...p.scenes].reverse().find((x) => x.start < time - 0.3); seek(prev ? prev.start : 0); }}><SkipBack size={15} /></button>
+          <button className="btn icon vt-transport-play" onClick={() => (playing ? pause() : play())} aria-label={playing ? "Pause" : "Play"} title={playing ? "Pause (Space)" : "Play (Space)"} disabled={!p.audioUrl}>
+            {playing ? <Pause size={16} /> : <Play size={16} />}
+          </button>
+          <button className="btn ghost icon sm" aria-label="Next scene" title="Next scene (K)" onClick={() => { const next = p.scenes.find((x) => x.start > time + 0.05); if (next) seek(next.start); }}><SkipForward size={15} /></button>
+        </div>
+        <div className="vt-transport-side">
+          <Popover label="Playback options" buttonLabel="Playback options" buttonClass="btn ghost icon sm" align="right" trigger={<MoreHorizontal size={15} />}>
+            {[0.5, 1, 1.5, 2].map((r) => <MenuItem key={r} onClick={() => setRate(r)} checked={rate === r}>{`Speed ${r}×`}</MenuItem>)}
+            <MenuItem onClick={() => setMuted(!muted)} checked={muted}>Mute</MenuItem>
+          </Popover>
+          <button className="btn ghost icon sm" aria-label="Full screen" title="Full screen" onClick={() => { const el = host.current; if (document.fullscreenElement) void document.exitFullscreen(); else void el?.requestFullscreen?.(); }}><Maximize size={15} /></button>
+        </div>
       </div>
       {sel && p.showTimeline !== false && <span className="small muted center" style={{ maxWidth: box + 80 }}>Scene {sel.id.replace("s", "")} · {fmtTime(sel.start)}–{fmtTime(sel.end)} · the preview plays your voice only (music and effects are added on export)</span>}
       <audio ref={audio} src={p.audioUrl || undefined} preload="auto" muted={muted} onEnded={() => setPlaying(false)} />

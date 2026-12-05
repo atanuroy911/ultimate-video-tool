@@ -95,3 +95,19 @@ def test_caption_news_is_the_second_style_made_for_real():
     d = MO.apply(_data(), "auto", seed="p2", style=styles.moves("caption-news"))
     assert {sc.get("tx") for sc in d["scenes"]} <= {None, "beat-cut-moves", "streak-slide"}      # the white flash is the director's, once
     assert "chunk-slam" in {e["fx"] for sc in d["scenes"] for e in sc["elements"]}
+
+
+def test_data_storytelling_is_the_third_style_made_for_real():
+    """Ink and two pencils on paper. Checked on the Claude-directed battery film: a compare card's text had vanished (tag colour = card colour)
+    and every keyword was red; now words are ink and red marks one thing."""
+    tiles = {s["id"]: s for s in styles.catalog()["styles"]}
+    t = tiles["dataviz"]
+    assert t["ready"] and t["kind"] == "infographic" and t["group"] == "Explainers" and t["theme"] == "style-dataviz"
+    assert not (styles._dir() / "dataviz.json").exists() and len(styles.index()) == 66
+    theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-dataviz/theme.json").read_text(encoding="utf-8")))
+    assert theme.look == "chart" and theme.picture == "line" and theme.caption.style == "paper" and theme.shape.shadow.blur == 0
+    css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
+    assert ".look-chart .cmp-side.b" in css and ".look-chart .kw-text { color: var(--ink)" in css
+    d = MO.apply(_data(), "auto", seed="p3", style=styles.moves("dataviz"))
+    assert {sc.get("tx") for sc in d["scenes"]} <= {None, "line-carry-transition"}
+    assert {e["fx"] for sc in d["scenes"] for e in sc["elements"] if e.get("fx")} <= {m for v in styles.moves("dataviz")["entrances"].values() for m in v}

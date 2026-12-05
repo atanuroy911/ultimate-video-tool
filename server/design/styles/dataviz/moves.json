@@ -1,0 +1,18 @@
+{
+ "about": "The moves the Data Storytelling style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": ["blur-slide"],
+  "keyword": ["marker-underline-title", "pencil-circle"],
+  "tag": ["pencil-write"],
+  "quote": ["pencil-write"],
+  "question": ["blur-slide"],
+  "number": ["countdown-arc-scatter"],
+  "sticker": ["draw-svg-trace"],
+  "icon": ["draw-svg-trace"]
+ },
+ "transitions": ["line-carry-transition"],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -1,0 +1,9 @@
+{
+ "about": "What a Data Storytelling video must keep. Read by the director now; checked by craft.check in PLAN-STYLES S4.",
+ "red_marks_per_scene": 1,
+ "every_number_has_a_unit": true,
+ "bars_start_at_zero": true,
+ "pictures": "line",
+ "no_entrances": ["slam-entrance-moves", "glitch-cycle", "flying-words", "chunk-slam", "neon-frame-orbit-drop"],
+ "no_transitions": ["white-flash-logo-simplify-cut", "card-flock-tumble", "tear-streak-transitions", "mosaic-reframe", "gradient-transition"]
+}

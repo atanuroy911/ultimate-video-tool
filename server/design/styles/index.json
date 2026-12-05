@@ -168,18 +168,6 @@
   "theme": "style-data-physical"
  },
  {
-  "slug": "dataviz",
-  "name": "Data Storytelling",
-  "category": "Information & Keynote",
-  "uses": [
-   "Data journalism",
-   "Reports",
-   "Climate & science"
-  ],
-  "summary": "A chart that tells a story: real data, drawn mark by mark on cream paper by a red–blue pencil, with handwritten notes pinned to the numbers. The chart itself is the camera, the rhythm and the plot.",
-  "theme": "style-dataviz"
- },
- {
   "slug": "desktop-flythrough",
   "name": "Desktop Flythrough",
   "category": "Materials & 3D",

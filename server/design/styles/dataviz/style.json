@@ -1,0 +1,42 @@
+{
+ "id": "dataviz",
+ "slug": "dataviz",
+ "name": "Data Storytelling",
+ "group": "Explainers",
+ "category": "Information & Keynote",
+ "summary": "The numbers tell the story: charts drawn in ink on warm paper, one red pencil mark on the number that matters, handwritten notes beside the data.",
+ "uses": ["Data journalism", "Reports", "Science and health facts"],
+ "how": "Infographics on paper: bars and numbers grow as they are said, notes are written in pencil next to them, the key value is circled in red.",
+ "kind": "infographic",
+ "theme": "style-dataviz",
+ "needs": [],
+ "formats": ["9:16", "16:9", "1:1"],
+ "ready": true,
+ "essence": [
+  "Warm cream paper with a faint dot grid. Ink for text, axes and labels; colour only where it means something.",
+  "Blue pencil for the ordinary values, red pencil for the one that matters. Nothing else is coloured.",
+  "Every number has its unit and, where the narration gives one, its source on screen.",
+  "The chart is the picture: a scene with a number shows the number big, or as bars that can be compared at a glance."
+ ],
+ "motion": [
+  "Numbers count up to their value as they are said; bars grow from the axis.",
+  "Notes are written on in pencil, letter by letter (Pencil writing); the key value gets a red loop (Pencil circle).",
+  "Cuts are clean: a ruled line carries the eye to the next chart. No flashes, spins or bounces."
+ ],
+ "native_moves": [
+  "Compare, then judge: show both values side by side (bars or two numbers), then circle the winner in red.",
+  "The pattern, then the case: the general trend first, then one value pulled out and named.",
+  "Note on the number: a short handwritten note beside the value that says what it means (\"twice as long\")."
+ ],
+ "type": [
+  "Headlines in a book serif (Fraunces), short, like a chart title. Numbers in a mono face (IBM Plex Mono). Notes in handwriting (Caveat).",
+  "Captions are figure captions: serif on a paper-coloured halo, low in the frame."
+ ],
+ "pitfalls": [
+  "Colour as decoration: then the red mark means nothing.",
+  "A number without its unit, or a range drawn as one bar.",
+  "Bars whose heights lie: always from zero, the same scale side by side.",
+  "Emoji or glossy icons: they break the paper; line icons only."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the data storytelling style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

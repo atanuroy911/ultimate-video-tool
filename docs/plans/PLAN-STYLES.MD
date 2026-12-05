@@ -118,14 +118,17 @@ director and the editor's inspector both read the same files, so a move the dire
   Living Screencast, Kino Montage, Ink Wash, Cel Anime 80s, plus the 8 existing kinds).
 - [x] **S1 Format.** (done 2026-12-05: the eight kinds are folders `design/styles/<kind>/style.json`; `styles.catalog()` lists 74 tiles, kinds first, film styles `ready: false`, in 8 groups; `GET /api/styles` is the gallery and `/api/styles/<slug>/preview/<poster.webp|loop.mp4>` serves previews; tests/test_styles_catalog.py) `vt/styles.py` reads the folder format, and the old JSON is still read. The 8 kinds and 66 looks are listed through it.
   `/api/styles` returns tiles (id, name, group, uses, needs, poster, loop). Tests.
-- [ ] **S2 Kit and our own bibles for the first 8.** (2 of 8 done 2026-12-05: **Chalkboard** is `design/styles/chalkboard/` with style.json,
+- [ ] **S2 Kit and our own bibles for the first 8.** (3 of 8 done by 2026-12-06: **Chalkboard** is `design/styles/chalkboard/` with style.json,
   bible.md, moves.json and rules.json in our own words; the adapted chalkboard.json is gone. Runtime: `theme.look` ("chalk") adds
   `look-chalk` and two SVG filters (rough chalk strokes; pictures turn into chalk drawings), `renderer/runtime/vt-looks.css`, background kind
   `chalkboard`, moves `chalk-write`, `chalk-circle`, `eraser-wipe`. `motion.apply(style=styles.moves(theme))` keeps to a style's moves;
   a named move still wins. Before/after frames judged by eye; tests/test_style_chalkboard.py. A style's moves live in its folder, not in a
   separate `design/moves/`. **Caption News** the same way: look `news` (black ground, white condensed capitals, the key word on a yellow
   block, sharp cards), moves `chunk-slam`, `highlight-sweep`, `streak-slide`; the white flash is left to the director (once, at the turn).
-  Tests: tests/test_styles_made.py. Next: Data Storytelling, Glass Product, Living Screencast, Kino Montage, Ink Wash, Cel Anime 80s.)
+  Tests: tests/test_styles_made.py. **Data Storytelling** (2026-12-06, id `dataviz`, made as Infographics): look `chart` (cream paper with a
+  dot grid, ink text and outlines, blue pencil for ordinary values and red for the one that matters, Fraunces titles, Plex Mono numbers,
+  Caveat notes, paper captions), moves Pencil writing, Pencil circle, count-up, Draw an underline, Line carry between charts. Judged on the
+  Claude-directed battery film re-themed. Next: Glass Product, Living Screencast, Kino Montage, Ink Wash, Cel Anime 80s.)
   Move library with the moves these styles need, in the runtime. Each has
   tuned numbers with ranges and a stand-in test (renders, stays in range, is the same in preview and export). Each of the 8 styles gets
   its `bible.md`, `moves.json` and `rules.json` written in our own words.

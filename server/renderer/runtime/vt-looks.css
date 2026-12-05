@@ -54,3 +54,28 @@
 /* ---- a wipe on the board is the eraser going over it: board colour with a dusty edge, not a slab of accent colour */
 .look-chalk .wipe { background:
     linear-gradient(90deg, transparent 0, rgba(255,255,255,.10) 3%, var(--bg) 9%, var(--bg) 91%, rgba(255,255,255,.10) 97%, transparent 100%); }
+
+/* ---- chart: data storytelling. Ink and two pencils on warm paper: blue for ordinary values, red for the one that matters, no shadows */
+.look-chart .scene, .look-chart .cap-layer { --sh-color: transparent; --radius: 2px; }
+.look-chart :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-card, .bignum-bar) { box-shadow: none !important; }
+.look-chart :is(.vcard-box, .chk, .fl-node, .stat) { background: transparent !important; border-width: 2px !important; }
+.look-chart .title { font-family: var(--font-head); color: var(--ink) !important; letter-spacing: -.01em; }
+.look-chart :is(.bignum-val, .bar-val, .stat-val) { font-family: var(--font-num); letter-spacing: -.03em; }
+.look-chart .bignum-unit { font-family: "Caveat", var(--font-body); color: var(--accent2); }
+.look-chart .bignum-bar { height: 4px !important; border-radius: 2px; background: var(--accent); }
+.look-chart .bars { border-bottom: 3px solid var(--ink); }
+.look-chart .bar { background: var(--accent2); border: 0; border-radius: 0; box-shadow: none; }
+.look-chart .bar-col:last-child .bar { background: var(--accent); }
+.look-chart .tag { background: transparent !important; color: var(--accent2) !important; font-family: "Caveat", var(--font-body); font-weight: 700; border: 0 !important; box-shadow: none !important; }
+.look-chart .iconbig-badge { background: transparent; border-color: var(--ink); box-shadow: none; }
+.look-chart .chalk-ring path { stroke-width: 3; }
+.look-chart .cmp-side { background: transparent; box-shadow: none; }
+.look-chart .cmp-side.b { background: transparent; color: var(--ink); border-color: var(--accent); }
+.look-chart .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-chart .cmp-vs { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* words stay ink: the red is the pencil mark under or round them, so red marks one thing */
+.look-chart .kw-text { color: var(--ink) !important; }
+.look-chart .kw-bar { height: calc(10px * var(--s)); border-radius: 3px; }
+.look-chart .kw-highlight .kw-bar { height: 42%; bottom: 8%; background: rgba(194, 65, 45, .2); }
+.look-chart .defn-term { color: var(--ink) !important; }
+.look-chart .chk-title { color: var(--ink) !important; }

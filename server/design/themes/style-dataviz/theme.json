@@ -2,73 +2,46 @@
   "name": "style-dataviz",
   "label": "Data Storytelling",
   "color": {
-    "bg": "#FFFFFF",
-    "bg2": "#E4E4E3",
-    "ink": "#1E1B16",
-    "muted": "#777572",
-    "accent": "#836F63",
-    "accent2": "#956B6D",
-    "card": "#EFEFEF",
-    "card_border": "#1E1B16",
-    "caption_bg": "#EFEFEF",
-    "caption_ink": "#1E1B16",
-    "highlight_bg": "#836F63",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#956B6D",
-    "tag_ink": "#000000",
-    "arc": "rgba(30,27,22,0.08)"
+    "bg": "#F4EEDF",
+    "bg2": "#EAE2CF",
+    "ink": "#2B251D",
+    "muted": "#7D7364",
+    "accent": "#C2412D",
+    "accent2": "#2E5E9E",
+    "card": "transparent",
+    "card_border": "#2B251D",
+    "caption_bg": "#F4EEDF",
+    "caption_ink": "#2B251D",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#C2412D",
+    "tag_bg": "transparent",
+    "tag_ink": "#2E5E9E",
+    "arc": "rgba(43,37,29,0.06)"
   },
   "font": {
-    "headline": [
-      "IBM Plex Mono",
-      "Anek Bangla"
-    ],
-    "body": [
-      "IBM Plex Mono",
-      "Hind Siliguri"
-    ],
-    "numeral": [
-      "IBM Plex Mono",
-      "Anek Bangla"
-    ],
-    "caption": [
-      "Inter",
-      "Hind Siliguri"
-    ],
-    "headline_weight": 800
+    "headline": ["Fraunces", "Anek Bangla"],
+    "body": ["Inter", "Hind Siliguri"],
+    "numeral": ["IBM Plex Mono", "Anek Bangla"],
+    "caption": ["Fraunces", "Hind Siliguri"],
+    "headline_weight": 700
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
-    "shadow": {
-      "x": 6,
-      "y": 6,
-      "color": "#1E1B16",
-      "blur": 0
-    },
+    "radius": 2,
+    "stroke": 2,
+    "shadow": {"x": 0, "y": 0, "color": "rgba(0,0,0,0)", "blur": 0},
     "card_tilt": 0
   },
-  "background": {
-    "kind": "stripes",
-    "grain": 0.12,
-    "arcs": false,
-    "pattern": 0.35,
-    "animated": false
-  },
-  "motion": {
-    "preset": "smooth"
-  },
+  "background": {"kind": "dots", "grain": 0.08, "arcs": false, "pattern": 0.18, "animated": false},
+  "motion": {"preset": "smooth"},
   "caption": {
-    "style": "box",
+    "style": "paper",
     "reveal": "line",
-    "weight": 800,
+    "weight": 600,
     "size": 60,
-    "words_per_line": 3,
-    "safe_bottom": {
-      "portrait": 380,
-      "landscape": 64
-    }
+    "words_per_line": 4,
+    "safe_bottom": {"portrait": 380, "landscape": 64}
   },
-  "style": "lemo:dataviz",
-  "picture": "emoji"
+  "style": "dataviz",
+  "picture": "line",
+  "look": "chart"
 }

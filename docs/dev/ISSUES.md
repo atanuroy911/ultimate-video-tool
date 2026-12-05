@@ -19,6 +19,12 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   one; in the Infographic film the same fractions in 16:9 put labels on each other in most scenes. Now another format lays such an element out
   itself; a person's own placement still holds everywhere. Closed (re-composed 16:9 has no overlaps).
 - **A mosaic cut and a bar chart looked broken** (flat tiles over a striped ground for 0.6 s; "300-500600-1000" run together). Closed.
+- **The review blanked two Story scenes** (round 2, Claude). Facts called a full-frame tint "95 % outside the frame, covers 100 % of the car";
+  Claude removed that one item, but `apply_changes` ignored `item` on a removal and dropped the whole story element: 8 s of blank paper where
+  Claude had drawn a street with a car and fire, and an office with a desk and cup. Fixed (805513a); the round-2 server still ran the old
+  review code, so the Story film keeps the gap until it is remade. Closed.
+- **Every count-up was lost in directed films.** Hand-placed elements never got their style move (fx), and a range counted only its first
+  number. Fixed (01506b1). Closed.
 - **Story and Reel sent by name were dropped.** `/api/projects/from-script` (and the upload and link routes) knew only the Video Script kinds;
   kind story or reel was ignored without a word, so both films were explainers. Story and Reel now set the look, an unknown kind is refused. Closed.
 - **Claude's usage limit ran out mid-batch** (about 02:20): Emoji, Cartoon, Story, Reel and Mixed were directed by the local AI, and the app said

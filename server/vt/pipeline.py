@@ -698,6 +698,9 @@ class Pipeline:
             from .direction import plan_doc as PD
             from .reel.plan import build_reel_plan
 
+            # theme "auto" becomes a real theme first, as the classic plan does: a reel made by name (style films 2026-12-06) kept "auto" and
+            # composing failed with "theme 'auto' not found"
+            meta = self._resolve_auto_theme(p.meta(), tr, None)
             plan = self._reel_plan_for_making(force)
             if plan is None:                                         # the person has to look at it first: stop here, nothing expensive has run
                 self.pause_reason = "plan"

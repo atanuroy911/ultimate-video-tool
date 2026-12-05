@@ -209,3 +209,20 @@ def test_the_reel_stages_are_modules_the_director_can_call(ref):
     assert not bad.ok and bad.status == "failed"
     dry = ex.call("fill.generated_still", {"draw": "a man hands over a check"}, force=True)
     assert dry.status in ("ok", "needs_input", "failed")                               # no picture server in the test: it must say so, never crash
+
+
+def test_a_reel_with_the_auto_theme_gets_a_real_theme(ref, monkeypatch):
+    """Style films 2026-12-06: a reel made by name kept theme "auto" (only the classic plan designed one), and composing it failed with
+    "theme 'auto' not found"."""
+    from vt.pipeline import Pipeline
+
+    m0 = ref.meta()
+    m0.options.look, m0.options.plan_review, m0.theme = "reel", "never", "auto"
+    ref.save_meta(m0)
+    ref.scenes_path.unlink(missing_ok=True)
+    from vt.reel.plan import build_reel_plan as real
+
+    monkeypatch.setattr("vt.reel.plan.build_reel_plan", lambda project, progress=None, **kw: real(project, generate=False, use_ai=False))
+    Pipeline(ref).stage_plan(force=True)
+    assert ref.meta().theme.startswith("auto-") and ref.scenes().theme == ref.meta().theme
+    ref.theme(ref.scenes().theme)                                 # it loads

@@ -2,6 +2,22 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
+
+- **Scenes opened on an empty frame for 2-3 s.** The director brings an element in on the word it is about; when that word comes late in the
+  sentence (a number), the frame shows only the caption until then (Chalkboard 3.0 s at 33.6 s, Caption News 2.6 s at 27.6 s and 3.0 s at 33.6 s).
+  The review looks at each scene once it is full, so it never saw this. Now a frame fact (a problem the revision acts on); the director decides the
+  fix. Watch in the next round whether Claude acts on it.
+- **Elements small and scattered in 9:16** (Explainer and Chalkboard retention 30-48 portrait vs 48-54 landscape; Caption News kept every element at
+  scale 1.0 with the upper two thirds of the frame mostly black). Planner rules and a frame fact were added (105526d) but the batch server was started
+  before them; the next round shows whether they work. High.
+- **Caption News was 60 s of text on black.** Our own style text said "plain black where there are no photos", and this PC has no stock key. Reworded:
+  a real-looking photo behind most beats (stock or made here), black only behind a fact card. Fixed; re-check in the next round.
+- **The wipe on the chalkboard was a full-height slab of orange.** The general wipe is a sheet of accent colour; on the board it is now the eraser
+  (board colour, dusty edge). Closed.
+- **Caption lines broke mid-phrase** ("three hundred | to five", "twenty | percent"). Number phrases are kept together; about 4 weak breaks of 7 remain
+  ("a deep | drain is stress"). Low.
+
 ## 2026-12-05 (style films: one 60 s narration, real models on this PC)
 
 - **Claude on the laptop was listed as ready on a server that could not give it tools.** A scratch server bound to 127.0.0.1 does not start

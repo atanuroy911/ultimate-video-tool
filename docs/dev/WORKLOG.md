@@ -1217,3 +1217,15 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   composer and caption tests pass.
 - Next: Data Storytelling, Glass Product, Living Screencast, Kino Montage, Ink Wash, Cel Anime 80s.
 
+
+## 2026-12-06 (style films, round 1: judged like an editor)
+- `scripts/lab/style_films.py`: one 60 s narration (phone battery habits: hook, myth, numbers with a source, a turn, three habits, a verdict) made in
+  every ready style through the real pipeline on this PC (Kokoro, FLUX.2 Klein + Wan in ComfyUI, Claude through the real helper as director),
+  both formats at delivery quality, with contact sheets and hook strips. Out: E:/UltimateVideoTool/scratch/style-films/round-01.
+- A PC director is listed as ready only where the server offers MCP tools (a 127.0.0.1 test server needs VT_LOCAL_MCP=1).
+- Fixes from watching: a hand-placed opening element is in place on the first frame; frame facts report a small, scattered scene in 9:16 and a
+  scene that shows only its caption for 1.5 s or more; planner rules teach framing for a phone; captions keep number phrases on one line; the
+  chalkboard wipe is the eraser; Caption News puts photos behind most beats instead of black.
+- Judged so far: Explainer (Claude: facts right, small in portrait, labels collide on the bar chart), Chalkboard (the look works, the editing does
+  not: empty board for long spells), Caption News (strong captions, no pictures, small text at the top of a black frame). See ISSUES 2026-12-06.
+- Next: the rest of the batch (infographic, stick, emoji, cartoon, story, reel, mixed), then restart the scratch server with the fixes and make round 2.

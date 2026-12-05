@@ -50,3 +50,7 @@
 /* captions: big white capitals with a black edge; the spoken key word sits on the yellow block */
 .look-news .cap .w { text-transform: uppercase; }
 .look-news .cap .w.hl { color: var(--hl-ink) !important; background: var(--hl-bg); -webkit-text-stroke: 0; text-shadow: none; padding: 0 .14em; }
+
+/* ---- a wipe on the board is the eraser going over it: board colour with a dusty edge, not a slab of accent colour */
+.look-chalk .wipe { background:
+    linear-gradient(90deg, transparent 0, rgba(255,255,255,.10) 3%, var(--bg) 9%, var(--bg) 91%, rgba(255,255,255,.10) 97%, transparent 100%); }

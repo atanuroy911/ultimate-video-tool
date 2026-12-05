@@ -76,6 +76,8 @@ def test_the_chalk_theme_and_its_runtime():
     assert t.look == "chalk" and t.background.kind == "chalkboard" and t.picture == "line"
     css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
     assert ".look-chalk" in css and "url(#vt-chalk)" in css and "url(#vt-chalk-picture)" in css
+    wipe = re.search(r"\.look-chalk \.wipe \{([^}]+)\}", css)       # the style films: a wipe on the board was a full-height slab of orange
+    assert wipe and "var(--bg)" in wipe.group(1) and "--accent" not in wipe.group(1)
     js = (RUNTIME / "vt.js").read_text(encoding="utf-8")
     assert 'id: "vt-chalk"' in js and 'id: "vt-chalk-picture"' in js and '"look-" + D.theme.look' in js
     composer = (ROOT / "server/vt/compose/composer.py").read_text(encoding="utf-8")

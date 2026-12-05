@@ -1190,3 +1190,18 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Checked: tests/test_styles_catalog.py (4: order and fields, the kinds match the editor's VideoStyle list, both formats and path safety, a preview listed and served); route table; designer, director, story kit, motion, packaging, modules, MCP scope, CLI modules, test_api (369 passed).
 - Next: S2, the move kit and our own bibles for the first eight film styles.
 
+## 2026-12-05 (PLAN-STYLES S2, first style: Chalkboard made for real)
+- Chalkboard is the first film style with its own look and moves, in our own words: `server/design/styles/chalkboard/` (style.json, bible.md,
+  moves.json, rules.json). The adapted `chalkboard.json` and its index entry are gone; `styles.index()` adds folder styles, so the count is still 66.
+  The gallery tile is ready (made as Motion graphics with the chalk theme).
+- Runtime: a theme `look` ("chalk") puts `look-chalk` on the root and adds two SVG filters (strokes that wobble and skip like chalk; pictures whose
+  light parts become chalk and dark parts let the board through). New `vt-looks.css`; background kind `chalkboard` (slate, faint mottling, dust,
+  dark edges). Moves: Chalk writing (letter by letter), Chalk circle (a hand-drawn loop), Eraser wipe (the board wiped to the next scene).
+- `motion.apply(..., style=)`: the composer passes the theme's style moves; the style's lists replace the general pools, an empty list means none
+  (no opening, camera or rhythm moves on a board). A move the director or person names still wins. A style theme with a look keeps its own captions.
+- `import_lemo_styles.py` skips styles rebuilt as folders and no longer rewrites CREDITS.md (it used to write "MIT").
+- Checked: before/after frames of an 8-scene explainer (E:/UltimateVideoTool/scratch/styles-out/before, after, mid): flat green and colour
+  pictures before; chalk handwriting, chalk drawings, slate, letter-by-letter writing and wipes after. 160 style, motion, composer, caption and
+  route tests pass; tests/test_style_chalkboard.py (5) new.
+- Next: the other seven first styles (Caption News, Data Storytelling, Glass Product, Living Screencast, Kino Montage, Ink Wash, Cel Anime 80s), then S3.
+

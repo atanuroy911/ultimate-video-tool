@@ -20,8 +20,9 @@ def test_the_catalog_lists_the_kinds_first_then_every_film_style():
     assert all(s["group"] in c["groups"] for s in tiles)
     for s in tiles[:8]:                                  # the kinds can be made today, with the look the person or the director picks
         assert s["ready"] and s["kind"] == s["id"] and s["theme"] is None
-    for s in tiles[8:]:                                  # the film styles set a look; they wait for their own moves (S2)
-        assert not s["ready"] and s["kind"] is None and s["theme"].startswith("style-") and len(s["colours"]) == 4
+    for s in tiles[8:]:                                  # the film styles set a look; ready once rebuilt with their own moves (S2)
+        assert s["theme"].startswith("style-") and len(s["colours"]) == 4
+        assert s["ready"] == (styles.moves(s["id"]) is not None) and (s["kind"] is not None) == s["ready"]
     groups = [s["group"] for s in tiles[8:]]
     assert groups == sorted(groups, key=c["groups"].index)
 

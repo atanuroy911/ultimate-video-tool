@@ -1,0 +1,82 @@
+"""PLAN-STYLES S2, the first film style made for real: Chalkboard has its own look (chalk on slate), its own moves (chalk writing, the
+chalk loop, the eraser wipe) and its own words (bible.md), and the motion picker keeps to the style's moves."""
+import json
+import re
+from pathlib import Path
+
+from vt import styles, visual_motion
+from vt.compose import motion as MO
+from vt.schema import Theme
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = ROOT / "server" / "renderer" / "runtime"
+
+
+def _packs_with_moves():
+    return [d.name for d in sorted(styles._dir().iterdir()) if (d / "moves.json").is_file()]
+
+
+def test_chalkboard_is_a_ready_film_style_in_its_group():
+    tiles = {s["id"]: s for s in styles.catalog()["styles"]}
+    t = tiles["chalkboard"]
+    assert t["ready"] and t["kind"] == "explainer" and t["theme"] == "style-chalkboard" and t["group"] == "Hand-made"
+    assert "chalkboard" in [s["slug"] for s in styles.index()] and len(styles.index()) == 66
+    assert not (styles._dir() / "chalkboard.json").exists()               # the adapted file is gone; the folder is in our own words
+    assert "lemo" not in styles.bible("chalkboard").lower().split("inspired by")[0]
+    assert "Chalk writing" in styles.brief("chalkboard") and "Eraser wipe" in styles.bible("chalkboard")
+
+
+def test_every_move_a_style_names_exists_in_the_runtime():
+    cat = visual_motion.catalogue()
+    have = {k: {m["id"] for m in v} for k, v in cat.items()}
+    names = {m["id"]: m["name"] for v in cat.values() for m in v}
+    assert names["chalk-write"] == "Chalk writing" and names["eraser-wipe"] == "Eraser wipe" and names["chalk-circle"] == "Chalk circle"
+    assert _packs_with_moves()
+    for slug in _packs_with_moves():
+        m = styles.moves(slug)
+        for pool in m.get("entrances", {}).values():
+            assert set(pool) <= have["entrances"], (slug, pool)
+        assert set(m.get("transitions", [])) <= have["transitions"], slug
+        for key in ("openings", "outros", "camera", "rhythm"):
+            assert set(m.get(key, [])) <= have["cameras"], (slug, key)
+    assert styles.moves("../chalkboard") is None and styles.moves("stick") is None
+
+
+def _data(n=9):
+    scenes = []
+    for i in range(n):
+        scenes.append({"id": f"s{i}", "elements": [{"type": "title", "text": "Hello there"}, {"type": "keyword", "text": "Battery"},
+                                                    {"type": "icon", "name": "watch"}]})
+    return {"scenes": scenes}
+
+
+def test_the_motion_picker_keeps_to_the_style():
+    style = styles.moves("chalkboard")
+    d = MO.apply(_data(), "auto", seed="p1", style=style)
+    allowed = {x for pool in style["entrances"].values() for x in pool}
+    fx = {e["fx"] for sc in d["scenes"] for e in sc["elements"]}
+    assert fx <= allowed and "chalk-write" in fx
+    assert {sc.get("tx") for sc in d["scenes"]} <= {None, "eraser-wipe"} and any(sc.get("tx") for sc in d["scenes"])
+    moves = [m for sc in d["scenes"] for m in sc.get("moves") or []]
+    assert moves == ["grain-dissolve"]                                     # no opening, camera or rhythm move; the last scene fades like dust
+    plain = MO.apply(_data(), "auto", seed="p1")                           # without a style: the general pools, as before
+    assert any(sc.get("moves") for sc in plain["scenes"][:1]) and {e["fx"] for sc in plain["scenes"] for e in sc["elements"]} - allowed
+
+
+def test_a_named_move_still_wins_over_the_style():
+    d = _data(3)
+    d["scenes"][1]["elements"][0]["entrance"] = "slam-entrance-moves"
+    d["scenes"][2]["transition_effect"] = "circle-match-iris"
+    MO.apply(d, "auto", seed="p1", style=styles.moves("chalkboard"))
+    assert d["scenes"][1]["elements"][0]["fx"] == "slam-entrance-moves" and d["scenes"][2]["tx"] == "circle-match-iris"
+
+
+def test_the_chalk_theme_and_its_runtime():
+    t = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-chalkboard/theme.json").read_text(encoding="utf-8")))
+    assert t.look == "chalk" and t.background.kind == "chalkboard" and t.picture == "line"
+    css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
+    assert ".look-chalk" in css and "url(#vt-chalk)" in css and "url(#vt-chalk-picture)" in css
+    js = (RUNTIME / "vt.js").read_text(encoding="utf-8")
+    assert 'id: "vt-chalk"' in js and 'id: "vt-chalk-picture"' in js and '"look-" + D.theme.look' in js
+    composer = (ROOT / "server/vt/compose/composer.py").read_text(encoding="utf-8")
+    assert 'href="runtime/vt-looks.css"' in composer and re.search(r'"vt-looks\.css"', composer)

@@ -1,0 +1,9 @@
+{
+ "about": "What a chalkboard video must keep. Read by the director now; checked by craft.check in PLAN-STYLES S4.",
+ "max_words_on_screen": 8,
+ "accent_per_scene": 1,
+ "pictures": "line",
+ "no_entrances": ["slam-entrance-moves", "glitch-cycle", "flying-words", "type-assembly-moves"],
+ "no_transitions": ["white-flash-logo-simplify-cut", "card-flock-tumble", "tear-streak-transitions", "transition-travel"],
+ "chalk_circle_per_video": 2
+}

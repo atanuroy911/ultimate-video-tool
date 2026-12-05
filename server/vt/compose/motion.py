@@ -115,17 +115,24 @@ def _text_of(e: dict) -> str:
     return " ".join(str(e.get(k, "")) for k in ("text", "label", "value", "title") if e.get(k))
 
 
-def _pool(e: dict) -> list[str] | None:
+def _pool(e: dict, pools: dict | None = None) -> list[str] | None:
+    pools = pools or POOLS
     t, txt = e.get("type"), _text_of(e)
     if t in CARD_TYPES or (t in ("keyword", "tag", "title") and re.search(r"\d", txt)):
-        return POOLS["number"]
+        return pools["number"]
     if t in ("keyword", "tag", "title") and txt.strip().endswith("?"):
-        return POOLS["question"]
-    return POOLS.get(t)
+        return pools["question"]
+    return pools.get(t)
 
 
-def apply(data: dict, level: str = "auto", seed: str = "vt") -> dict:
-    """Give a composition its motion: `fx` per element, `tx` per scene, `moves` per scene. level: auto | subtle | cuts | off. `cuts` keeps the element motion and makes every scene change a plain cut (the reel look)."""
+def apply(data: dict, level: str = "auto", seed: str = "vt", style: dict | None = None) -> dict:
+    """Give a composition its motion: `fx` per element, `tx` per scene, `moves` per scene. level: auto | subtle | cuts | off. `cuts` keeps the element motion and makes every scene change a plain cut (the reel look).
+    style: a style's own moves (design/styles/<slug>/moves.json): its lists replace the general ones; an empty list means none of that kind."""
+    style = style or {}
+    pools = {**POOLS, **(style.get("entrances") or {})}
+    own = lambda key, default: style[key] if isinstance(style.get(key), list) else default      # noqa: E731
+    punchy, transitions = own("transitions", PUNCHY), own("transitions", TRANSITIONS)
+    openings, outros, camera, rhythm = own("openings", OPENINGS), own("outros", OUTROS), own("camera", CAMERA), own("rhythm", RHYTHM)
     # Explicit choices also work when automatic motion is disabled.
     for sc in data.get("scenes", []):
         if sc.get("transition_effect", "auto") != "auto":
@@ -143,7 +150,7 @@ def apply(data: dict, level: str = "auto", seed: str = "vt") -> dict:
     n = len(scenes)
     for i, sc in enumerate(scenes):
         for j, e in enumerate(sc.get("elements", [])):
-            pool = _pool(e)
+            pool = _pool(e, pools)
             if pool and level in ("auto", "cuts") and e.get("entrance", "auto") == "auto" and not e.get("keyframes"):
                 e["fx"] = _pick(pool, last_fx[-2:], seed, sc["id"], j)
                 last_fx.append(e["fx"])
@@ -154,20 +161,27 @@ def apply(data: dict, level: str = "auto", seed: str = "vt") -> dict:
                 continue
             if _h(seed, "calm", i) % 4 == 0 and i > 3:            # one scene in four keeps the plain cut or fade: rhythm needs rests
                 continue
-            tx = _pick(PUNCHY if i < 4 else TRANSITIONS, last_tx[-2:], seed, "tx", i)
+            pool = punchy if i < 4 else transitions
+            if not pool:
+                continue
+            tx = _pick(pool, last_tx[-2:], seed, "tx", i)
             if sc.get("transition_effect", "auto") == "auto": sc["tx"] = tx
             last_tx.append(tx)
         moves = []
         shot = str((sc.get("backdrop") or {}).get("media", "")).startswith("shot:")   # a code-native shot draws its own picture and motion: no move or decoration on top
         if level == "auto" and not shot:
             if i == 0:
-                moves.append(_pick(OPENINGS, [], seed, "open"))
+                pool, key = openings, ("open",)
             elif i == n - 1:
-                moves.append(_pick(OUTROS, [], seed, "out"))
+                pool, key = outros, ("out",)
             elif i % 5 == 3 and not sc.get("stick"):
-                moves.append(_pick(CAMERA, [], seed, "cam", i))
+                pool, key = camera, ("cam", i)
             elif i % 8 == 6:
-                moves.append(_pick(RHYTHM, [], seed, "rh", i))
+                pool, key = rhythm, ("rh", i)
+            else:
+                pool, key = [], ()
+            if pool:
+                moves.append(_pick(pool, [], seed, *key))
         if moves and sc.get("camera_move", "auto") == "auto":
             sc["moves"] = moves
     data["motion"] = level

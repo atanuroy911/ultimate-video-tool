@@ -802,6 +802,7 @@ _HTML = """<!doctype html>
 <link rel="stylesheet" href="runtime/vt.css">
 <link rel="stylesheet" href="runtime/vt-info.css">
 <link rel="stylesheet" href="runtime/vt-media.css">
+<link rel="stylesheet" href="runtime/vt-looks.css">
 <link rel="stylesheet" href="runtime/vt-layers.css">
 <link rel="stylesheet" href="runtime/vt-diagrams.css">
 <link rel="stylesheet" href="runtime/vt-stick.css">
@@ -844,7 +845,7 @@ def write_composition(out_dir: Path, data: dict, theme: Theme, title: str = "Vid
     out_dir.mkdir(parents=True, exist_ok=True)
     rt = out_dir / "runtime"
     rt.mkdir(exist_ok=True)
-    for name in ("vt.js", "vt.css", "vt-info.js", "vt-info.css", "vt-cartoon.js", "vt-media.js", "vt-media.css", "vt-layers.js", "vt-layers.css", "vt-diagrams.js", "vt-diagrams.css", "vt-stick.js", "vt-stick.css", "vt-motion.js", "vt-keyframes.js", "vt-world.js", "vt-story.js"):
+    for name in ("vt.js", "vt.css", "vt-info.js", "vt-info.css", "vt-cartoon.js", "vt-media.js", "vt-media.css", "vt-looks.css", "vt-layers.js", "vt-layers.css", "vt-diagrams.js", "vt-diagrams.css", "vt-stick.js", "vt-stick.css", "vt-motion.js", "vt-keyframes.js", "vt-world.js", "vt-story.js"):
         _sync(paths.RUNTIME / name, rt / name)
     three = paths.RENDERER / "node_modules" / "three"
     for name in ("three.module.js", "three.core.js"):
@@ -921,10 +922,10 @@ def compose_project(project, aspect: Optional[str] = None, duration: Optional[fl
 
     theme = theme.model_copy(update={"currency": detect_currency(project.transcript(), meta.language, theme.currency)})
     cs = meta.options.caption_style
-    if cs in ("auto", "theme") and meta.options.look == "reel" and not (theme.style or "").startswith("lemo:"):
+    if cs in ("auto", "theme") and meta.options.look == "reel" and not theme.name.startswith("style-"):          # a film style keeps its own captions
         cs = reel_caption_preset(project)                       # the reading decides: steps and lists light the key word, an argument shows one word at a time, a story shows short lines
     if cs == "auto":
-        cs = "pop" if aspect == "9:16" else "theme"
+        cs = "theme" if theme.look else "pop" if aspect == "9:16" else "theme"      # a style with its own surface (chalk) writes its captions its way
     if cs != "theme":
         upd = {"style": cs}
         if cs == "pop":
@@ -955,7 +956,9 @@ def compose_project(project, aspect: Optional[str] = None, duration: Optional[fl
     data["layers"] = layers_for_composition(project, duration)
     from . import motion as MO
 
-    MO.apply(data, meta.options.motion, seed=project.id)                 # motion recipes first, so beat sync moves their start times too
+    from .. import styles as ST
+
+    MO.apply(data, meta.options.motion, seed=project.id, style=ST.moves(theme.name))   # motion recipes first, so beat sync moves their start times too; a style's own moves when it has them
     if meta.options.music and meta.options.beat_sync:
         _beat_sync(data, meta.options.music)
     if meta.options.recording_edit != 'auto':

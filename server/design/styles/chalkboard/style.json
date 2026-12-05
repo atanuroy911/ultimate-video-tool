@@ -1,0 +1,42 @@
+{
+ "id": "chalkboard",
+ "slug": "chalkboard",
+ "name": "Chalkboard",
+ "group": "Hand-made",
+ "category": "Hand-drawn & Painting",
+ "summary": "A lesson written in chalk on a dark green board: few words, written as they are spoken, the wrong idea wiped away and the right one written in its place.",
+ "uses": ["Lessons", "Myth-busting", "Word origins"],
+ "how": "Motion graphics drawn as chalk: handwriting, line drawings, a hand-drawn loop round the key word, and eraser wipes between ideas.",
+ "kind": "explainer",
+ "theme": "style-chalkboard",
+ "needs": [],
+ "formats": ["9:16", "16:9", "1:1"],
+ "ready": true,
+ "essence": [
+  "One dark green board, clean, with only its own fine grain. Everything on it is chalk.",
+  "Few words, large and handwritten. The board holds the keywords; the voice explains.",
+  "White chalk for everything, one warm accent chalk for the single thing the lesson follows, yellow chalk for the word being said.",
+  "Pictures are line drawings in chalk, never photos or colour emoji."
+ ],
+ "motion": [
+  "Words are written letter by letter as they are said (Chalk writing), never popped or slid in.",
+  "Between ideas the board is wiped (Eraser wipe); no flashes, flips or zooms.",
+  "The camera stays still; a lesson is read, not flown through."
+ ],
+ "native_moves": [
+  "Wrong, wipe, right: write what people believe, wipe it, write what is true in the same place. Fits a myth, a common mistake, a misremembered fact.",
+  "The chalk loop: circle the one word or number that matters (Chalk circle). Use it once or twice in a video, at the peak.",
+  "Build it up: a list or a flow written one line at a time as the voice reaches each line."
+ ],
+ "type": [
+  "Headlines and captions are handwriting (Caveat); short lines, three or four words.",
+  "Numbers are large and written, with the unit in smaller chalk."
+ ],
+ "pitfalls": [
+  "A crowded board: more than one idea per scene stops reading as a lesson.",
+  "Accent chalk on everything: it then marks nothing.",
+  "Glossy boxes, shadows, gradients or colour pictures: they break the chalk at once.",
+  "Fast flashy transitions: a board is wiped, not exploded."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the chalkboard style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

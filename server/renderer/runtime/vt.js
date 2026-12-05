@@ -619,6 +619,25 @@
     return e;
   }
 
+  /* The SVG filters a look uses (vt-looks.css refers to them by id). Fixed seeds: every render of a frame is the same.
+     chalk: the edges wobble a little and the strokes break up where the chalk skipped over the board's grain. */
+  function addLookFilters(root, look) {
+    if (look !== "chalk") return;
+    const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
+    const f = svgEl("filter", { id: "vt-chalk", x: "-4%", y: "-4%", width: "108%", height: "108%", "color-interpolation-filters": "sRGB" });
+    f.appendChild(svgEl("feTurbulence", { type: "fractalNoise", baseFrequency: "0.9", numOctaves: "2", seed: "7", result: "wobble" }));
+    f.appendChild(svgEl("feDisplacementMap", { in: "SourceGraphic", in2: "wobble", scale: "2.6", xChannelSelector: "R", yChannelSelector: "G", result: "rough" }));
+    f.appendChild(svgEl("feTurbulence", { type: "fractalNoise", baseFrequency: "1.7", numOctaves: "1", seed: "3", result: "grain" }));
+    f.appendChild(svgEl("feColorMatrix", { in: "grain", type: "matrix", values: "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -2.6 0 0 0 2.05", result: "skips" }));
+    f.appendChild(svgEl("feComposite", { in: "rough", in2: "skips", operator: "in" }));
+    svg.appendChild(f);
+    // a picture becomes a chalk drawing: its light parts are chalk (in the ink colour), its dark parts let the board through
+    const pf = svgEl("filter", { id: "vt-chalk-picture", "color-interpolation-filters": "sRGB" });
+    pf.appendChild(svgEl("feColorMatrix", { type: "matrix", values: "0 0 0 0 .93  0 0 0 0 .94  0 0 0 0 .9  .5 1 .17 0 -.3" }));
+    svg.appendChild(pf);
+    root.appendChild(svg);
+  }
+
   /* Returns the animatable layers: [{el, kind}] (see animateBackground). */
   function buildBackground(root, theme, W, H) {
     const bg = h("div", "bg");
@@ -636,6 +655,10 @@
     if (kind === "gradient") bg.style.background = "linear-gradient(160deg," + c.bg + "," + (c.bg2 || c.accent) + ")";
     if (kind === "grid") add(h("div", "bg-grid"), "pan");
     if (kind === "paper") bg.appendChild(h("div", "bg-grain"));
+    if (kind === "chalkboard") {                       // slate, the cloudy marks of earlier lessons wiped away, chalk dust, darker edges (vt-looks.css)
+      bg.style.background = c.bg;
+      ["bg-smudge", "bg-dust", "bg-vignette"].forEach((cls) => bg.appendChild(h("div", cls)));
+    }
     if (kind === "dots") {
       const d = add(h("div", "bg-pat"), "pan");
       d.style.opacity = String(0.25 + k * 0.75);
@@ -777,6 +800,7 @@
     root.setAttribute("data-height", H);
     root.setAttribute("data-duration", D.duration);
     applyTheme(root, D.theme, fmt);
+    if (D.theme.look) { root.classList.add("look-" + D.theme.look); addLookFilters(root, D.theme.look); }   // a style's surface (vt-looks.css)
     const bgLayers = buildBackground(root, D.theme, W, H);
 
     const M = MOTION[(D.theme.motion && D.theme.motion.preset) || "snappy"] || MOTION.snappy;

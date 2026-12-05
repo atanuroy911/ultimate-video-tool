@@ -1,0 +1,18 @@
+{
+ "about": "The moves the chalkboard style allows. vt/compose/motion.py picks from these lists instead of its general pools; a list that is empty means none of that kind. A move the director or the person names on an element or a scene still wins.",
+ "entrances": {
+  "title": ["chalk-write"],
+  "keyword": ["chalk-write", "chalk-write", "chalk-circle"],
+  "tag": ["chalk-write"],
+  "quote": ["chalk-write"],
+  "question": ["chalk-write"],
+  "number": ["chalk-write", "countdown-arc-scatter"],
+  "sticker": ["draw-svg-trace"],
+  "icon": ["draw-svg-trace"]
+ },
+ "transitions": ["eraser-wipe"],
+ "openings": [],
+ "outros": ["grain-dissolve"],
+ "camera": [],
+ "rhythm": []
+}

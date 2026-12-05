@@ -922,7 +922,7 @@ class ThemeShape(BaseModel):
 
 
 class ThemeBackground(BaseModel):
-    kind: Literal["paper", "flat", "gradient", "grid", "dots", "stripes", "checks", "waves", "rings", "mesh", "aurora"] = "paper"
+    kind: Literal["paper", "flat", "gradient", "grid", "dots", "stripes", "checks", "waves", "rings", "mesh", "aurora", "chalkboard"] = "paper"
     grain: float = 0.35
     arcs: bool = True
     pattern: float = 0.5          # strength of dots/stripes/waves/... (0-1)
@@ -961,6 +961,7 @@ class Theme(BaseModel):
     style: str = ""               # Design Studio recipe this theme was made from (informational)
     palette: str = ""
     picture: Literal["emoji", "line"] = "emoji"   # line: drawn styles (blueprint, chalkboard, engraving) show line icons, never colour emoji
+    look: Literal["", "chalk"] = ""   # a style's surface on top of the colours (renderer/runtime/vt-looks.css): chalk = everything written in chalk on slate
 
 
 # --------------------------------------------------------------------------- project

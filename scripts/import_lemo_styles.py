@@ -252,6 +252,8 @@ def main() -> int:
 
     index = []
     for d in sorted(p for p in src.iterdir() if p.is_dir() and not p.name.startswith("_")):
+        if (STYLES / d.name / "style.json").exists():         # rebuilt in our own words with its own look and moves (PLAN-STYLES S2): leave it alone
+            continue
         got = build(d)
         if not got:
             continue
@@ -264,8 +266,7 @@ def main() -> int:
         index.append({"slug": bible["slug"], "name": bible["name"], "category": bible["category"], "uses": bible["uses"], "summary": bible["summary"],
                       "theme": theme["name"]})
     (STYLES / "index.json").write_text(json.dumps(index, indent=1, ensure_ascii=False), encoding="utf-8")
-    (STYLES / "CREDITS.md").write_text("The style bibles in this folder are adapted from lemo-opuscar (https://github.com/lemomo-ai/lemo-opuscar), "
-                                       "MIT License, Copyright (c) 2026 LemoLab. The themes in design/themes/style-* are derived from them.\n", encoding="utf-8")
+    # CREDITS.md is kept by hand: it carries the licence (CC BY-NC 4.0 for the style documents), which this script must not overwrite
     print(f"{len(index)} styles imported")
     return 0
 

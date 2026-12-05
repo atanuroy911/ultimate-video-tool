@@ -26,10 +26,23 @@ def _dir():
     return paths.ROOT / "design" / "styles"
 
 
+def _packs() -> list[dict[str, Any]]:
+    """Every style folder (design/styles/<slug>/style.json): the video kinds and the film styles rebuilt in our own words (PLAN-STYLES S2)."""
+    out = []
+    for d in sorted(_dir().iterdir()) if _dir().is_dir() else []:
+        f = d / "style.json"
+        if d.is_dir() and f.exists():
+            out.append(json.loads(f.read_text(encoding="utf-8")))
+    return out
+
+
 @lru_cache(maxsize=1)
 def index() -> list[dict[str, Any]]:
+    """The film styles: the ones still read from their adapted files (index.json) and the ones rebuilt as folders, by name."""
     f = _dir() / "index.json"
-    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    films = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    films += [{k: p.get(k) for k in ("slug", "name", "category", "uses", "summary", "theme")} for p in _packs() if p.get("theme") and p.get("slug")]
+    return sorted(films, key=lambda s: s["slug"])
 
 
 def listing(category: str = "", use: str = "") -> list[dict[str, Any]]:
@@ -102,16 +115,31 @@ def _tile(s: dict[str, Any], kind_pack: bool) -> dict[str, Any]:
 
 def catalog() -> dict[str, Any]:
     """Every style as a gallery tile: the video kinds first (in KIND_ORDER), then the film styles by group. `groups` is the chip order."""
-    packs = []
-    for d in sorted(_dir().iterdir()):
-        f = d / "style.json"
-        if d.is_dir() and f.exists():
-            packs.append(_tile(json.loads(f.read_text(encoding="utf-8")), kind_pack=True))
-    packs.sort(key=lambda s: KIND_ORDER.index(s["id"]) if s["id"] in KIND_ORDER else len(KIND_ORDER))
-    seen = {s["id"] for s in packs}
-    films = [_tile(s, kind_pack=False) for s in index() if s["slug"] not in seen]
+    packs = {p.get("id") or p["slug"]: p for p in _packs()}
+    kinds = sorted((_tile(p, kind_pack=True) for p in packs.values() if not p.get("theme")),
+                   key=lambda s: KIND_ORDER.index(s["id"]) if s["id"] in KIND_ORDER else len(KIND_ORDER))
+    films = [_tile(packs[s["slug"]], kind_pack=True) if s["slug"] in packs else _tile(s, kind_pack=False) for s in index()]
     films.sort(key=lambda s: GROUPS.index(s["group"]) if s["group"] in GROUPS else len(GROUPS))
-    return {"groups": GROUPS, "styles": packs + films}
+    return {"groups": GROUPS, "styles": kinds + films}
+
+
+def moves(slug: str) -> Optional[dict[str, Any]]:
+    """The moves a style allows (design/styles/<slug>/moves.json), for vt/compose/motion.py; None when the style has no list of its own."""
+    slug = (slug or "").removeprefix("style-")
+    f = _dir() / slug / "moves.json"
+    if not _safe(slug) or not f.is_file():
+        return None
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except ValueError:
+        return None
+
+
+def bible(slug: str) -> str:
+    """The style's full guide in our own words (design/styles/<slug>/bible.md), or ""."""
+    slug = (slug or "").removeprefix("style-")
+    f = _dir() / slug / "bible.md"
+    return f.read_text(encoding="utf-8") if _safe(slug) and f.is_file() else ""
 
 
 def for_theme(theme: str) -> Optional[dict[str, Any]]:

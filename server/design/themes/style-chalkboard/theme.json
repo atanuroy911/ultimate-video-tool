@@ -2,20 +2,20 @@
   "name": "style-chalkboard",
   "label": "Chalkboard",
   "color": {
-    "bg": "#1B2C26",
-    "bg2": "#2D3D36",
-    "ink": "#B5B7AE",
-    "muted": "#8B9189",
-    "accent": "#AA8D71",
-    "accent2": "#AA8D71",
-    "card": "#263630",
-    "card_border": "#B5B7AE",
-    "caption_bg": "#101A17",
-    "caption_ink": "#B5B7AE",
-    "highlight_bg": "#AA8D71",
-    "highlight_ink": "#000000",
-    "tag_bg": "#AA8D71",
-    "tag_ink": "#000000",
+    "bg": "#1F3A30",
+    "bg2": "#264438",
+    "ink": "#ECEEE6",
+    "muted": "#B9C0B5",
+    "accent": "#F0A86B",
+    "accent2": "#F0A86B",
+    "card": "transparent",
+    "card_border": "#ECEEE6",
+    "caption_bg": "transparent",
+    "caption_ink": "#ECEEE6",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#F3DC7A",
+    "tag_bg": "transparent",
+    "tag_ink": "#ECEEE6",
     "arc": "rgba(181,183,174,0.08)"
   },
   "font": {
@@ -32,25 +32,25 @@
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Caveat",
       "Hind Siliguri"
     ],
     "headline_weight": 700
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 22,
+    "stroke": 4,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "chalkboard",
+    "grain": 0.2,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,16 +59,17 @@
     "preset": "smooth"
   },
   "caption": {
-    "style": "pop",
+    "style": "none",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 700,
+    "size": 72,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
       "landscape": 64
     }
   },
-  "style": "lemo:chalkboard",
-  "picture": "line"
+  "style": "chalkboard",
+  "picture": "line",
+  "look": "chalk"
 }

@@ -96,3 +96,10 @@ def test_a_wipe_takes_the_old_scene_off_and_a_cut_cuts():
     assert "tl.fromTo(prev" in wipe and "dirs[(k % 4) ^ 1]" in wipe
     vt = (root / "vt.js").read_text(encoding="utf-8")
     assert "ownTouchesPrev" in vt and "!ownTouchesPrev && own <= 0.2 ? own" in vt
+
+
+def test_a_fade_between_two_card_scenes_does_not_double_expose():
+    """On the style's own ground (no picture behind either scene) the old scene leaves in the first half of a fade instead of crossfading
+    under the new one (Kino Montage check, 2026-12-06)."""
+    vt = (Path(__file__).resolve().parents[1] / "server/renderer/runtime/vt.js").read_text(encoding="utf-8")
+    assert '!prev.classList.contains("has-backdrop") && !el.classList.contains("has-backdrop")' in vt and "tdur * 0.45" in vt

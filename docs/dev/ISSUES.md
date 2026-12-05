@@ -21,8 +21,8 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 - **Fixed: on a paper or board ground the old scene stayed under the new one.** Scenes are see-through over the style's ground, and a style's
   own transition kept the old scene for at least 0.6 s: a Wipe showed both scenes at once ("Roughly double" on top of "HEAT"), a Beat cut was no
   cut. A wipe now takes the old scene off with the same edge; a cut-like recipe hides it at the cut.
-- **Open: a plain fade between two scenes on paper double-exposes cards for ~0.3 s** (Kino at 43.2 s: HEAT under the comparison). A montage
-  should cut; watch in the Kino film whether the director's fades read badly.
+- **Fixed: a plain fade between two scenes on paper double-exposed the cards** (Kino at 43.2 s: HEAT under the comparison). With no picture
+  behind either scene, the old one now leaves in the first half of the fade (a dip, ~0.1 s of faint overlap).
 
 - **Scenes opened on an empty frame for 2-3 s.** The director brings an element in on the word it is about; when that word comes late in the
   sentence (a number), the frame shows only the caption until then (Chalkboard 3.0 s at 33.6 s, Caption News 2.6 s at 27.6 s and 3.0 s at 33.6 s).

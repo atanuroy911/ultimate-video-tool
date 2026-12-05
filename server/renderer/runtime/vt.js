@@ -941,6 +941,10 @@
         const od = Math.max(0.01, tdur * 0.8);
         if (kind === "wipe") tl.set(prev, { opacity: 0 }, sc.start + tdur * 0.5);
         else if (tdur === 0) tl.set(prev, { opacity: 0 }, sc.start);
+        else if (!prev.classList.contains("has-backdrop") && !el.classList.contains("has-backdrop"))
+          // two scenes of cards on the style's own ground (paper, a board): a crossfade showed both sets of cards on top of each other; the old
+          // one leaves in the first half while the new one comes in (Kino Montage check 2026-12-06: HEAT under the comparison)
+          tl.to(prev, { opacity: 0, duration: Math.max(0.01, tdur * 0.45), ease: "power1.out" }, sc.start);
         else tl.to(prev, { opacity: 0, duration: od, ease: "power1.in" }, sc.start);
       }
 

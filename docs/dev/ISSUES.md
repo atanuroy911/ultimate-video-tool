@@ -19,6 +19,9 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   one; in the Infographic film the same fractions in 16:9 put labels on each other in most scenes. Now another format lays such an element out
   itself; a person's own placement still holds everywhere. Closed (re-composed 16:9 has no overlaps).
 - **A mosaic cut and a bar chart looked broken** (flat tiles over a striped ground for 0.6 s; "300-500600-1000" run together). Closed.
+- **Stick: the same figure beside a blank sign for 60 s.** Claude gave the set a sign and never wrote on it (the sign shows words only
+  through `write_board`); the facts sat at the very top of the portrait frame, some cut off, and "3 habits" lay over the 80 % ring. Taught in the
+  stick vocabulary (7b8da09); the cut-off and overlap are already frame facts, so check whether the review acted on them. Medium.
 - **"Myth" draws a fairy emoji** (Infographic and the local-AI Explainer alike): the picture search takes the word literally. Low; the director
   should pick a picture for the idea (a crossed-out rule), not the word.
 - **Caption lines broke mid-phrase** ("three hundred | to five", "twenty | percent"). Number phrases are kept together; about 4 weak breaks of 7 remain

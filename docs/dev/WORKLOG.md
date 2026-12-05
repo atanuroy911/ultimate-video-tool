@@ -1120,3 +1120,7 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Found by a forced-failure test: with the `wordfreq` list missing, `director/stock.suggest` returned nothing from the transcript (the word list's import failed the whole block). Now the transcript's words are still used, longest first. tests/test_notices.py 9/9.
 - script/service.py had three `except Exception: pass` with no log (the plan's craft notes, the repair report twice): each now logs a warning with the traceback; the plan is still never lost for a report. directors.py: test that a director request to a computer whose connection died returns "could not be sent (ConnectionResetError)" and leaves nothing waiting. tests/test_notices.py 10/10; the suites touching the script service 178 passed.
 - W4.3 ticked: composer's `_as_line` swallowed a broken picture dictionary without a word; it now warns once per server (not per sticker) and the sticker still becomes an underlined word (test). Compose and craft suites pass. tests/test_notices.py 11/11.
+
+## 2026-12-05 (W7.3 regression fixed)
+
+- Rehearsing a nightly browser job showed e2e/assistant-agent.mjs failing on Ctrl+L for the Director. A/B with the old panes.ts and Review.tsx: the cause was W7.3's palette titles depending on the open panes (the command list rebuilt on each pane change). Titles are now fixed ("Show or hide the library"...). assistant-agent 35/35, workbench 25/25. Noted in ISSUES.

@@ -2,6 +2,10 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-05 (W7.3 regression, fixed)
+
+- **The palette's pane titles broke Ctrl+L for the Director.** W7.3 (dce4818) made the palette's titles follow which panes were open, so the editor's command list was rebuilt on every pane change; in a plain browser Ctrl+L then made no Director pill (e2e/assistant-agent.mjs 33/35). Found while rehearsing the nightly browser job. Fixed: fixed titles ("Show or hide the timeline"), no dependency on the panes; assistant-agent 35/35, workbench 25/25. Lesson: run e2e/assistant-agent.mjs after any change to the editor's keys or commands.
+
 ## 2026-12-05 (PLAN-RUST R1a)
 
 - **Letting go of models per worker crashed the test run.** The first R1a version let each job worker drop the cached models after its own idle spell; the full Python suite ended in a Windows access violation (exit 139, inside a JSON write on the main thread). Without the change the suite passed (2083 passed). Fixed by counting idle for the whole server (`vt/idle.py`: models go only when no job runs anywhere and the last ended 3 minutes ago; letting go holds a lock that a starting job waits on). With the fix the full suite passed (2088 passed, no crash). Closed.

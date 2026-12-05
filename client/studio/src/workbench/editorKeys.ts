@@ -62,13 +62,12 @@ export interface EditorCommands {
   setToolsOpen: (open: boolean) => void;
   resetSizes: () => void;
   pane?: (a: PaneAction) => void;
-  shown?: { library: boolean; inspector: boolean; timeline: boolean; assistant: boolean };
 }
 
 /** Everything the command palette (Ctrl+K) offers in the editor. */
 export function editorCommands(x: EditorCommands): Command[] {
   const { r, id, kind, nav, player, playing, safe, scene, scenes, idx, timeOf, seek, goScene, pickScene, exportNow, progress,
-    setSafe, setBin, setChat, setConfirmDel, setKeys, setRedoOpen, setToolsOpen, resetSizes, pane, shown } = x;
+    setSafe, setBin, setChat, setConfirmDel, setKeys, setRedoOpen, setToolsOpen, resetSizes, pane } = x;
     const c: Command[] = [
       { id: "video-tools", title: "Browse all video tools", group: "Tools", run: () => setToolsOpen(true) },
       { id: "export", title: "Export the video", group: "File", keys: "Ctrl+Enter", run: exportNow },
@@ -78,11 +77,11 @@ export function editorCommands(x: EditorCommands): Command[] {
       { id: "redo", title: "Redo", group: "Edit", keys: "Ctrl+Shift+Z", run: r.redo, enabled: r.canRedo },
       { id: "safe", title: safe ? "Hide the phone safe area" : "Show the phone safe area", group: "View", run: () => setSafe((s) => !s) },
       { id: "reset", title: "Reset the panel sizes", group: "View", run: () => resetSizes() },
-      ...(pane && shown ? [
-        { id: "pane-library", title: shown.library ? "Hide the library" : "Show the library", group: "View", keys: "Ctrl+Shift+B", run: () => pane("library") },
-        { id: "pane-inspector", title: shown.inspector ? "Hide the inspector" : "Show the inspector", group: "View", keys: "Ctrl+Alt+I", run: () => pane("inspector") },
-        { id: "pane-timeline", title: shown.timeline ? "Hide the timeline" : "Show the timeline", group: "View", keys: "Ctrl+J", run: () => pane("timeline") },
-        { id: "pane-assistant", title: shown.assistant ? "Hide the assistant" : "Show the assistant", group: "View", keys: "Ctrl+Alt+B", run: () => pane("assistant") },
+      ...(pane ? [
+        { id: "pane-library", title: "Show or hide the library", group: "View", keys: "Ctrl+Shift+B", run: () => pane("library") },
+        { id: "pane-inspector", title: "Show or hide the inspector", group: "View", keys: "Ctrl+Alt+I", run: () => pane("inspector") },
+        { id: "pane-timeline", title: "Show or hide the timeline", group: "View", keys: "Ctrl+J", run: () => pane("timeline") },
+        { id: "pane-assistant", title: "Show or hide the assistant", group: "View", keys: "Ctrl+Alt+B", run: () => pane("assistant") },
         { id: "pane-focus", title: "Focus on the picture (hide the side panes)", group: "View", keys: "Ctrl+Alt+F", run: () => pane("focus") },
         { id: "pane-ask", title: "Type to the assistant", group: "AI", keys: "Ctrl+L", run: () => pane("focus-assistant") },
       ] : []),

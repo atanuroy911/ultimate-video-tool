@@ -75,6 +75,17 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "assistant: needs Claude Code or Codex signed in on this computer")
 
 
+def use_jobs(monkeypatch, manager):
+    """Run the server's jobs on `manager` for one test: every vt.server module that holds the shared job queue (each router imports it
+    from vt.server.core) gets the replacement."""
+    import vt.server.core as core
+
+    current = core.jobs
+    for name, module in list(sys.modules.items()):
+        if name.startswith("vt.server") and getattr(module, "jobs", None) is current:
+            monkeypatch.setattr(module, "jobs", manager)
+
+
 @pytest.fixture()
 def projects_dir(tmp_path, monkeypatch):
     """Point the project store at a temp folder so tests never touch real projects."""

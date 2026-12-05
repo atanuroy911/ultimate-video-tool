@@ -45,6 +45,6 @@ def test_a_recording_kept_as_recorded_says_so_and_can_be_given_graphics(client, 
     class _Job:
         def public(self):
             return {"id": "j"}
-    monkeypatch.setattr("vt.server.app.start_pipeline", lambda p, stage, force, rerender=False: calls.append((stage, force)) or _Job())
+    monkeypatch.setattr("vt.server.autopilot.start_pipeline", lambda p, stage, force, rerender=False: calls.append((stage, force)) or _Job())
     assert client.post("/api/projects/reference/script-review/add-graphics").json() == {"job": {"id": "j"}}
     assert calls == [("plan", True)] and ref.meta().options.recording_edit == "screen" and not ref.scenes_path.exists()

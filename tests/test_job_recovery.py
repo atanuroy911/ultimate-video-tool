@@ -100,12 +100,12 @@ def test_a_queued_pipeline_also_offers_continue_on_its_project(ref, tmp_path):
 
 def test_continue_requests_the_cached_pipeline_without_forcing_stages(ref, monkeypatch):
     from vt.pipeline import Pipeline
-    from vt.server import app as A
+    from conftest import use_jobs
+    from vt.server import projects_routes as A
     from test_job_queue import wait_for
 
     manager = JobManager(lambda event: None)
-    monkeypatch.setattr(A, "jobs", manager)
-    monkeypatch.setattr("vt.server.core.jobs", manager)          # the routers and helpers read it from core
+    use_jobs(monkeypatch, manager)
     calls = []
     monkeypatch.setattr(Pipeline, "run", lambda self, start, end, force: calls.append((start, end, force)))
     ref.update_meta(status="interrupted")

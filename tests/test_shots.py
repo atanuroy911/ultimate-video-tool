@@ -532,7 +532,7 @@ def test_an_edit_in_the_editor_does_not_wait_for_a_shot_to_be_drawn_again(shot, 
 def test_change_event_says_the_person_or_the_director_saved(tmp_path, monkeypatch):
     """W14: the watcher's event for a save made through this server says who made it: the person, or the director while its job runs."""
     from vt import paths
-    from vt.server import app as A
+    from vt.server import core as A
 
     class S:
         def __init__(self, id, text): self.id, self.text = id, text

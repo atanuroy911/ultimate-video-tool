@@ -19,7 +19,8 @@ def test_scene_edge_and_split_are_not_bound_to_sentences():
 
 
 def test_free_visual_and_caption_changes_reach_all_formats(ref):
-    from vt.server.app import edit_element, get_scenes, free_scene_edge, TimeBody, free_scene_split
+    from vt.server.scenes_routes import edit_element, get_scenes, free_scene_edge, free_scene_split
+    from vt.server.voice_track_routes import TimeBody
     from vt.server.transcript_routes import edit_word, WordEdit
     from vt.compose import FORMATS
     from vt.util import read_json
@@ -43,7 +44,7 @@ def test_free_visual_and_caption_changes_reach_all_formats(ref):
 
 
 def test_visual_split_duplicate_remove_and_more_than_five(ref):
-    from vt.server.app import edit_element, get_scenes
+    from vt.server.scenes_routes import edit_element, get_scenes
     sid=ref.scenes().scenes[0].id
     edit_element(ref.id,sid,0,{"start":.137,"end":3.337})
     edit_element(ref.id,sid,0,{"split":1.337})
@@ -57,7 +58,7 @@ def test_visual_split_duplicate_remove_and_more_than_five(ref):
 
 
 def test_every_library_preview_compiles(ref):
-    from vt.server.app import element_preview
+    from vt.server.meta_routes import element_preview
     from vt.planner.catalogue import component_catalogue
     from vt import paths
     from vt.util import read_json
@@ -114,7 +115,7 @@ def test_extract_recording_range_creates_a_real_editable_audio_asset(ref):
 
 def test_moving_one_picture_leaves_the_other_pictures_where_they_were(ref):
     """The owner dragged a keyword and the sticker before it moved: the composer re-paged the scene around the edited picture. Every other picture keeps its times."""
-    from vt.server.app import edit_element, put_scenes, _element_times
+    from vt.server.scenes_routes import edit_element, put_scenes, _element_times
     sf = ref.scenes()
     beats = {b.id: b for b in ref.beats().beats}
     k = max(range(len(sf.scenes)), key=lambda i: sum(len(beats[b].word_ids) for b in sf.scenes[i].beats))

@@ -196,7 +196,7 @@ def test_upload_starts_processing_by_default(client, monkeypatch, tmp_path):
         def public(self):
             return {"id": "j1", "status": "queued"}
 
-    monkeypatch.setattr(srv, "start_pipeline", lambda p, frm, force: calls.append(p.id) or FakeJob())
+    monkeypatch.setattr("vt.server.autopilot.start_pipeline", lambda p, frm, force: calls.append(p.id) or FakeJob())
 
     def post(**data):
         with wav.open("rb") as f:
@@ -377,7 +377,8 @@ def test_unknown_api_paths_are_404_not_405_and_versions_agree():
 
     from fastapi.testclient import TestClient
 
-    from vt.server.app import API_VERSION, app
+    from vt.server.app import app
+    from vt.server.meta_routes import API_VERSION
 
     c = TestClient(app)
     for method in ("get", "post", "put", "patch", "delete"):

@@ -32,7 +32,7 @@ def _wav() -> bytes:
 def test_an_interrupted_upload_carries_on_where_it_stopped_and_makes_the_project(client, monkeypatch):
     from vt.server import app as srv
 
-    monkeypatch.setattr(srv, "start_pipeline", lambda p, frm, force: None)
+    monkeypatch.setattr("vt.server.autopilot.start_pipeline", lambda p, frm, force: None)
     data = _wav()
     up = client.post("/api/uploads", json={"name": "talk.wav", "size": len(data)}).json()
     assert up["offset"] == 0 and not up["done"]

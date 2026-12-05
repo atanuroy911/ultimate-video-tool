@@ -58,14 +58,8 @@ def measure() -> dict[str, object]:
     facts["MCP tools / prompts"] = (len(re.findall(r"@tool\s*\n\s*def ", (ROOT / "server/vt/mcp/server.py").read_text(encoding="utf-8"))), len(re.findall(r"@server\.prompt", (ROOT / "server/vt/mcp/server.py").read_text(encoding="utf-8"))))
 
     def f_routes():
-        from vt.server.app import app
-        def walk(items):
-            for r in items:
-                if hasattr(r, "methods") and hasattr(r, "path"):
-                    yield r
-                elif hasattr(r, "original_router"):
-                    yield from walk(r.original_router.routes)
-        routes = [r for r in walk(app.routes) if r.path.startswith("/api")]
+        from vt.server.app import all_routes
+        routes = [r for r in all_routes() if hasattr(r, "methods") and getattr(r, "path", "").startswith("/api")]
         return {"api routes": len(routes), "methods": sum(len(r.methods - {"HEAD", "OPTIONS"}) for r in routes)}
     facts["REST API"] = safe(f_routes)
 

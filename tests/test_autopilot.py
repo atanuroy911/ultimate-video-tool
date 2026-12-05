@@ -22,7 +22,7 @@ def test_autopilot_renders_scores_and_writes_the_kit_once(ref, monkeypatch):
     from vt.project import Project
 
     calls, said = [], []
-    monkeypatch.setattr(A, "export", _fake_export(calls))
+    monkeypatch.setattr("vt.server.autopilot.export", _fake_export(calls))
     monkeypatch.setattr(RT, "scorecard", lambda *a, **k: calls.append(("score",)) or {"risk": 0.1})
     monkeypatch.setattr(publish, "build_kit", lambda p, cb, cover=True: calls.append(("kit",)))
     p = Project("reference")
@@ -42,7 +42,7 @@ def test_autopilot_names_an_unnamed_video_with_the_ai_title(ref, monkeypatch):
 
     p = Project("reference")
     p.update_meta(title="Saving money is simple", auto_title=True)
-    monkeypatch.setattr(A, "export", _fake_export([]))
+    monkeypatch.setattr("vt.server.autopilot.export", _fake_export([]))
     monkeypatch.setattr(RT, "scorecard", lambda *a, **k: {"risk": 0})
     monkeypatch.setattr(publish, "build_kit", lambda p, cb, cover=True: write_json(p.dir / "publish.json", {"title": "Save 10% Every Month"}))
     A.autopilot_finish(p, lambda *a: None)
@@ -76,7 +76,7 @@ def test_autopilot_render_failure_does_not_fail_the_job(ref, monkeypatch):
     def boom(*a, **k):
         raise RuntimeError("no chrome")
 
-    monkeypatch.setattr(A, "export", boom)
+    monkeypatch.setattr("vt.server.autopilot.export", boom)
     said = []
     A.autopilot_finish(Project("reference"), lambda s, f, m="": said.append(m))
     assert any("Could not render" in m for m in said)
@@ -93,7 +93,7 @@ def test_decisions_are_listed_and_can_be_put_back(ref, monkeypatch):
     write_json(p.dir / "retakes.json", {"cuts": [{"start": 1, "end": 2, "text": "Today I", "reason": "false start, said again right after"}]})
     write_json(p.dir / "tighten.json", {"hash": "x", "target": 60, "cuts": [{"beat": "b3", "text": "As I said", "reason": "a recap the story can do without", "src": [[5, 6]]}]})
     started = []
-    monkeypatch.setattr(A, "start_pipeline", lambda p, stage, force, rerender=False: started.append((stage, rerender)) or type("J", (), {"public": lambda self: {"id": "j"}})())
+    monkeypatch.setattr("vt.server.autopilot.start_pipeline", lambda p, stage, force, rerender=False: started.append((stage, rerender)) or type("J", (), {"public": lambda self: {"id": "j"}})())
     with TestClient(A.app) as c:
         d = c.get("/api/projects/reference/decisions").json()
         assert d["retakes"][0]["text"] == "Today I" and d["tighten"]["target"] == 60 and "src" not in d["tighten"]["cuts"][0]
@@ -118,7 +118,7 @@ def _risky(ref, monkeypatch, risk_after, faults=None):
     before_scenes = p.dir.joinpath("scenes.json").read_text(encoding="utf-8")
     calls = []
     monkeypatch.setattr(AIP, "ai_enabled", lambda: True)
-    monkeypatch.setattr(A, "export", _fake_export(calls))
+    monkeypatch.setattr("vt.server.autopilot.export", _fake_export(calls))
     monkeypatch.setattr("vt.server.core.compose_all", lambda p: calls.append(("compose",)))
     monkeypatch.setattr(RT, "scorecard", lambda *a, **k: {"risk": risk_after})
 
@@ -170,7 +170,7 @@ def test_a_briefly_locked_file_is_deleted_after_a_retry(tmp_path, monkeypatch):
     # seen on the owner's machine (2026-10-23): WinError 32 on a just-rendered video stopped the revise step before it was recorded
     import pathlib
 
-    import vt.server.app as A
+    import vt.server.autopilot as AP
 
     f = tmp_path / "v.mp4"
     f.write_bytes(b"x")
@@ -183,11 +183,11 @@ def test_a_briefly_locked_file_is_deleted_after_a_retry(tmp_path, monkeypatch):
         return real(self, missing_ok=missing_ok)
 
     monkeypatch.setattr(pathlib.Path, "unlink", flaky)
-    monkeypatch.setattr(A.time, "sleep", lambda s: None)
-    assert A._remove(f) and not f.exists() and len(calls) == 3
+    monkeypatch.setattr(AP.time, "sleep", lambda s: None)
+    assert AP._remove(f) and not f.exists() and len(calls) == 3
     calls.clear()
     monkeypatch.setattr(pathlib.Path, "unlink", lambda self, missing_ok=False: (_ for _ in ()).throw(PermissionError(32, "in use")))
-    assert A._remove(tmp_path / "w.mp4", tries=3) is False                  # gives up without raising
+    assert AP._remove(tmp_path / "w.mp4", tries=3) is False                  # gives up without raising
 
 
 def test_frames_the_vision_model_flags_are_sent_to_the_director_even_when_the_score_is_good(ref, monkeypatch):
@@ -202,7 +202,7 @@ def test_frames_the_vision_model_flags_are_sent_to_the_director_even_when_the_sc
     write_json(p.dir / "video_script.json", {"scenes": []})
     sent = []
     monkeypatch.setattr(AIP, "ai_enabled", lambda: True)
-    monkeypatch.setattr(A, "export", _fake_export([]))
+    monkeypatch.setattr("vt.server.autopilot.export", _fake_export([]))
     monkeypatch.setattr("vt.server.core.compose_all", lambda p: None)
     monkeypatch.setattr(RT, "scorecard", lambda *a, **k: {"risk": 11})
     monkeypatch.setattr(chat, "talk", lambda p, message, author="person", **k: sent.append(message) or {"ok": True, "reply": "ok"})

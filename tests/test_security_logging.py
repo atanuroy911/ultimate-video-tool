@@ -93,7 +93,7 @@ def test_job_logs_and_public_results_hide_credentials():
 
 
 def test_settings_projection_hides_nested_credentials_and_keeps_presence_flags():
-    from vt.server.app import _public_settings
+    from vt.server.settings_routes import _public_settings
 
     original = {"openai_key": "private-openai", "mcp_token": "private-mcp", "password": "private-password",
                 "oauth": {"clientSecret": "private-client", "refresh_token": "private-refresh", "enabled": True},

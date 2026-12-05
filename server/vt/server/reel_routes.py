@@ -155,7 +155,7 @@ def hook_proposals(pid: str, ai: bool = True) -> dict[str, Any]:
 @hook_router.post("/apply")
 def hook_apply(pid: str, body: ApplyHook) -> dict[str, Any]:
     """The person chose a proposal: the script is replaced and the video is made again from the voice."""
-    from .app import start_pipeline
+    from . import autopilot
     from .core import changed
 
     project = project_or_404(pid)
@@ -164,6 +164,6 @@ def hook_apply(pid: str, body: ApplyHook) -> dict[str, Any]:
         raise HTTPException(409, "This video was not made from a typed script.")
     write_json(project.dir / "script.before-hook.json", data)             # the original is kept
     write_json(project.script_path, {**data, "text": body.script.strip()})
-    job = start_pipeline(project, "voice", True)
+    job = autopilot.start_pipeline(project, "voice", True)
     changed(pid)
     return {"job": job.public() if job else None}

@@ -87,7 +87,7 @@ def generate_video(pid: str, sid: str):
     if not any(m.id == config["source_image"] and m.kind == "image" for m in project.meta().media):
         raise HTTPException(422, "Choose a starting picture from this video's media.")
     scene = editor.scene_for(project, sid)
-    from .app import get_scenes
+    from .scenes_routes import get_scenes
     timing = next(t for t in get_scenes(pid)["timing"]["scenes"] if t["id"] == sid)
     if project.meta().aspect == "1:1":
         raise HTTPException(422, "These video models support portrait or landscape. Choose one in Video settings.")

@@ -191,7 +191,7 @@ class WatchOut(BaseModel):
 def watch_and_revise(ws: Workspace, inputs: WatchIn) -> WatchOut:
     from pathlib import Path
     from ...project import Project
-    from ...server.app import watch_and_revise as revise
+    from ...server.autopilot import watch_and_revise as revise
     changed = revise(Project(ws.root.name, ws.root.parent), inputs.card, Path(inputs.video), lambda *args: None, inputs.qa)
     return WatchOut(changed=bool(changed))
 

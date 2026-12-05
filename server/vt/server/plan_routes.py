@@ -169,7 +169,7 @@ def preview(pid: str, moment: str, still: bool = False) -> dict[str, Any]:
 @router.post("/approve")
 def approve(pid: str) -> dict[str, Any]:
     """The Start button: approve the plan and make the video. Nothing expensive ran before this."""
-    from .app import start_pipeline
+    from . import autopilot
     from .core import jobs
 
     p = project_or_404(pid)
@@ -180,7 +180,7 @@ def approve(pid: str) -> dict[str, Any]:
         raise HTTPException(404, "There is no plan yet.")
     _call(p, "plan.approve", {"by": "person"}, "The person pressed Start.")
     p.update_meta(status="processing")
-    job = start_pipeline(p, "plan", True)
+    job = autopilot.start_pipeline(p, "plan", True)
     out = _view(p, PD.load(p.dir))
     out["job"] = job.public() if hasattr(job, "public") else {"id": getattr(job, "id", "")}
     return out

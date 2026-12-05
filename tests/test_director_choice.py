@@ -139,10 +139,11 @@ def test_reel_plan_mcp_tools_return_prompts_and_actionable_checks(ref):
 
 
 def test_api_lists_directors(monkeypatch):
-    from vt.server.app import app, get_directors
+    from vt.server.app import all_routes
+    from vt.server.settings_routes import get_directors
 
     monkeypatch.setattr(directors.ClaudeCLIProvider, "available", lambda self: False)
-    assert any(getattr(route, "path", "") == "/api/directors" for route in app.routes)
+    assert any(getattr(route, "path", "") == "/api/directors" for route in all_routes())
     body = get_directors()
     assert body["directors"][0]["id"] == "best"
     assert {d["id"] for d in body["directors"]} >= {"best", "local", "claude-server"}

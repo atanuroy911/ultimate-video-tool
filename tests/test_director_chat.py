@@ -206,8 +206,7 @@ def test_director_state_route_rolls_back_when_compose_fails(ref, monkeypatch):
 def test_the_director_sees_the_pictures_under_the_regions_pointed_at(ref, monkeypatch):
     """W13.3: a region the person pointed at goes to the director with its picture, when the AI can look at pictures."""
     from vt.project import Project
-    from vt.server import app as A
-    from vt.server import shot_routes
+    from vt.server import decisions_routes, shot_routes
 
     p = Project("reference")
     cur = _stick(p)
@@ -224,7 +223,7 @@ def test_the_director_sees_the_pictures_under_the_regions_pointed_at(ref, monkey
     refs = [{"kind": "scene", "scene": "s1"}, {"kind": "region", "t": 2.5, "box": {"x": 10, "y": 20, "w": 300, "h": 200}, "label": "Region at 0:02.5"},
             {"kind": "region", "t": 3.0}]                                     # a region without a box has no picture
     monkeypatch.setattr(ai, "current_provider", lambda: ai.FakeProvider({}))
-    pictures = A.region_pictures(p, refs)
+    pictures = decisions_routes.region_pictures(p, refs)
     assert pictures == [b"PNG1"] and cuts == [(2.5, 10, 20, 300, 200)]
     chat.talk(p, "make [2] calmer", provider=ai.FakeProvider({}), images=pictures)
     assert seen["images"] == [b"PNG1"] and "attached picture shows what the person pointed at" in seen["user"]
@@ -232,7 +231,7 @@ def test_the_director_sees_the_pictures_under_the_regions_pointed_at(ref, monkey
     class Blind(ai.FakeProvider):
         supports_images = False
     monkeypatch.setattr(ai, "current_provider", lambda: Blind({}))
-    assert A.region_pictures(p, refs) == []                                   # an AI that cannot look gets the numbers only
+    assert decisions_routes.region_pictures(p, refs) == []                                   # an AI that cannot look gets the numbers only
     chat.talk(p, "make [2] calmer", provider=Blind({}), images=[b"PNG1"])
     assert not seen["images"] and "attached picture" not in seen["user"]
 

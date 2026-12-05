@@ -1,7 +1,7 @@
 """Deleting a project waits out a file Windows still holds open, instead of stopping halfway (seen when a test's copy left thumbs behind)."""
 import threading
 
-from vt.server.app import remove_folder
+from vt.server.projects_routes import remove_folder
 
 
 def test_a_file_open_for_a_moment_does_not_leave_the_folder_half_removed(tmp_path):

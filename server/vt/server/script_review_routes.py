@@ -125,9 +125,9 @@ def add_graphics(pid: str) -> dict[str, Any]:
     p.save_meta(m)
     for name in ("scenes.json",):
         (p.dir / name).unlink(missing_ok=True)
-    from .app import start_pipeline
+    from . import autopilot
 
-    job = start_pipeline(p, "plan", True)
+    job = autopilot.start_pipeline(p, "plan", True)
     return {"job": job.public() if hasattr(job, "public") else job}
 
 

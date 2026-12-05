@@ -71,8 +71,8 @@ def test_malformed_subtitle_upload_creates_no_project_or_job(projects_dir, monke
     import vt.server.app as api
 
     started = []
-    monkeypatch.setattr(api, "start_pipeline", lambda *args: started.append(args))
-    monkeypatch.setattr(api, "_inspect", lambda path: {"mode": "audio", "has_picture": False})
+    monkeypatch.setattr("vt.server.autopilot.start_pipeline", lambda *args: started.append(args))
+    monkeypatch.setattr("vt.server.new_project_routes._inspect", lambda path: {"mode": "audio", "has_picture": False})
     before = Project.list_all()
     client = TestClient(api.app)  # No lifespan: do not start discovery services for an in-process API test.
     result = client.post("/api/projects", files={"audio": ("recording.wav", b"fake media"),
@@ -88,9 +88,9 @@ def test_valid_subtitle_upload_still_attaches_after_preflight(projects_dir, monk
     from fastapi.testclient import TestClient
     import vt.server.app as api
 
-    monkeypatch.setattr(api, "_inspect", lambda path: {"mode": "audio", "has_picture": False})
-    monkeypatch.setattr(api, "_set_usecase", lambda project, *args: project)
-    monkeypatch.setattr(api, "_set_kind", lambda *args: None)
+    monkeypatch.setattr("vt.server.new_project_routes._inspect", lambda path: {"mode": "audio", "has_picture": False})
+    monkeypatch.setattr("vt.server.new_project_routes._set_usecase", lambda project, *args: project)
+    monkeypatch.setattr("vt.server.new_project_routes._set_kind", lambda *args: None)
     client = TestClient(api.app)
     result = client.post("/api/projects", files={"audio": ("recording.wav", b"fake media"),
                                                    "subtitles": ("words.srt", b"1\n00:00:00,000 --> 00:00:01,000\nHello there.\n")},

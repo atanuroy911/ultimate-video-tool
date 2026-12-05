@@ -131,7 +131,7 @@ class UseBody(BaseModel):
 @router.post("/projects/{pid}/scenes/{sid}/pictures/use")
 def scene_pictures_use(pid: str, sid: str, body: UseBody) -> dict:
     """Show the scene with this picture (a picture scene, as the Director makes it). Undoable like every edit."""
-    from .app import ReshowBody, scene_reshow
+    from .reshow_routes import ReshowBody, scene_reshow
 
     p = project_or_404(pid)
     if not any(m.id == body.media for m in p.meta().media):

@@ -1249,3 +1249,7 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   screencast frames, with the battery narration (E:/UltimateVideoTool/scratch/screencast). Landscape reads like a product screencast; the
   caption sat on the screen's text until the window was sized to leave it its own band. Portrait is too small (open issue). S2's eight
   styles are all made; the last four still need their own films from the batch (after round 2, with the server restarted).
+- Round 2 stopped after Cartoon (Story and Cartoon made with Claude; Reel failed on theme "auto", fixed). Server restarted with every fix of
+  the day. Round 3 (round-03, Claude): Reel, Data Storytelling, Glass Product, Kino Montage, Ink Wash, Cel Anime 80s, then Emoji, Mixed,
+  Caption News, Stick, Chalkboard. Fades between card scenes on a see-through ground now dip instead of double-exposing; the director is
+  taught one narrator, one character (the server must be restarted again for that).

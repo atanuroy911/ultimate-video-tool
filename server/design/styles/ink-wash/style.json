@@ -9,7 +9,7 @@
  "how": "One ink painting for each stretch of speech, with captions written on the empty paper like inscriptions.",
  "kind": "reel",
  "theme": "style-ink-wash",
- "needs": [],
+ "needs": ["pictures engine"],
  "formats": ["9:16", "16:9", "1:1"],
  "ready": true,
  "essence": [

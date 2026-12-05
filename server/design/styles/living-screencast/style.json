@@ -1,0 +1,37 @@
+{
+ "id": "living-screencast",
+ "slug": "living-screencast",
+ "name": "Living Screencast",
+ "group": "Explainers",
+ "category": "Information & Keynote",
+ "summary": "A screen recording shown as an app window floating on a calm desktop, with frosted captions: the real interface stays whole and readable.",
+ "uses": ["Product walkthroughs", "Tutorials", "Reading through a page or a document"],
+ "how": "Your screen recording kept whole, framed as a window on a desktop, with captions in a frosted pill.",
+ "kind": "explainer",
+ "theme": "style-living-screencast",
+ "needs": ["screen recording"],
+ "formats": ["16:9", "9:16", "1:1"],
+ "ready": true,
+ "essence": [
+  "The real interface is the content: nothing is drawn over its text, nothing is invented. Every label is what is on the screen.",
+  "The recording sits in a window with a title bar and a soft shadow, floating on a calm wallpaper.",
+  "Words outside the screen are few: captions in a frosted pill, and at most a small chapter pill."
+ ],
+ "motion": [
+  "Hard cuts where the speaker changes subject; no wipes over the screen.",
+  "Between chapters, a short card on the wallpaper may name what comes next."
+ ],
+ "native_moves": [
+  "The chapter pill: a small frosted label (01 Charging) at the top when a new part starts.",
+  "The card between: one fact on the wallpaper between two screen passages, then back to the screen."
+ ],
+ "type": [
+  "Interface type is the product's own. Captions in a frosted dark pill, white, the key word in the accent blue."
+ ],
+ "pitfalls": [
+  "Text or stickers over the screen's own text.",
+  "Zooming so far that the window edge or the text is cut.",
+  "Invented buttons or features: show only what the recording shows."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the living-screencast style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied. Its pixel mascot is not part of this version."
+}

@@ -4,6 +4,12 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
 
+- **Open: a landscape screen recording in a portrait video is too small to read** (Living Screencast, 9:16: the whole 16:9 window is a strip
+  across the middle). An editor would crop to where the action is and follow it (the cursor, the part of the screen that changes). Needs a
+  follow-the-action crop for protected recordings; the protection keeps the whole screen today.
+- **Minor: speech recognition doubled a word and dropped two** on the Kokoro battery narration ("how much it It matters", "A cell" missing),
+  so the caption reads "it It matters." Only seen on a recording without a script.
+
 - **Fixed: Reel by name failed with "theme 'auto' not found"** (round 2). Only the classic plan turned "auto" into a real theme; the reel
   plan does it too now. Round 2's Reel is to be made again once the batch server is restarted.
 - **Fixed: a film style's picture words told the model about capitals, numbers and cuts** (Kino Montage), which it would paint as lettering.

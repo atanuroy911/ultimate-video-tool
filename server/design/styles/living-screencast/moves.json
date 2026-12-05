@@ -1,0 +1,16 @@
+{
+ "about": "The moves the Living Screencast style allows (see chalkboard/moves.json for how they are used). The recording itself is never moved over.",
+ "entrances": {
+  "title": ["blur-slide"],
+  "keyword": ["blur-slide"],
+  "tag": ["blur-slide"],
+  "quote": ["typewriter-moves"],
+  "number": ["countdown-arc-scatter"],
+  "icon": ["blur-slide"]
+ },
+ "transitions": ["beat-cut-moves"],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -1,0 +1,7 @@
+{
+ "about": "What a Living Screencast video must keep. Read by the director now; checked by craft.check in PLAN-STYLES S4.",
+ "colours": ["wallpaper", "white", "accent blue"],
+ "pictures": "the screen recording itself; no stock pictures or emoji over it",
+ "no_entrances": ["slam-entrance-moves", "chunk-slam", "impact-feedback", "glitch-cycle", "riso-print-hits"],
+ "no_transitions": ["wipe-transitions", "ink-bloom", "streak-slide", "white-flash-logo-simplify-cut", "page-turn-transitions", "eraser-wipe"]
+}

@@ -2,73 +2,46 @@
   "name": "style-living-screencast",
   "label": "Living Screencast",
   "color": {
-    "bg": "#FFFFFF",
-    "bg2": "#E8E8E8",
-    "ink": "#42413E",
-    "muted": "#777674",
-    "accent": "#BF5145",
-    "accent2": "#BF5145",
-    "card": "#F2F2F1",
-    "card_border": "#42413E",
-    "caption_bg": "#F2F2F1",
-    "caption_ink": "#42413E",
-    "highlight_bg": "#BF5145",
+    "bg": "#1B2133",
+    "bg2": "#3A3F6B",
+    "ink": "#F5F7FB",
+    "muted": "#A8B0C6",
+    "accent": "#5B9BFF",
+    "accent2": "#A78BFA",
+    "card": "#1C1E26",
+    "card_border": "#2C3040",
+    "caption_bg": "#1C1E26",
+    "caption_ink": "#FFFFFF",
+    "highlight_bg": "#5B9BFF",
     "highlight_ink": "#FFFFFF",
-    "tag_bg": "#BF5145",
+    "tag_bg": "#1C1E26",
     "tag_ink": "#FFFFFF",
-    "arc": "rgba(66,65,62,0.08)"
+    "arc": "rgba(255,255,255,0.05)"
   },
   "font": {
-    "headline": [
-      "Inter",
-      "Anek Bangla"
-    ],
-    "body": [
-      "Inter",
-      "Hind Siliguri"
-    ],
-    "numeral": [
-      "Inter",
-      "Anek Bangla"
-    ],
-    "caption": [
-      "Inter",
-      "Hind Siliguri"
-    ],
-    "headline_weight": 800
+    "headline": ["Inter", "Anek Bangla"],
+    "body": ["Inter", "Hind Siliguri"],
+    "numeral": ["Inter", "Anek Bangla"],
+    "caption": ["Inter", "Hind Siliguri"],
+    "headline_weight": 700
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
-    "shadow": {
-      "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
-    },
+    "radius": 14,
+    "stroke": 0,
+    "shadow": {"x": 0, "y": 18, "color": "rgba(0,0,0,0.35)", "blur": 50},
     "card_tilt": 0
   },
-  "background": {
-    "kind": "dots",
-    "grain": 0.12,
-    "arcs": false,
-    "pattern": 0.35,
-    "animated": false
-  },
-  "motion": {
-    "preset": "bouncy"
-  },
+  "background": {"kind": "gradient", "grain": 0.06, "arcs": false, "pattern": 0, "animated": false},
+  "motion": {"preset": "smooth"},
   "caption": {
-    "style": "box",
+    "style": "pill",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
-    "words_per_line": 3,
-    "safe_bottom": {
-      "portrait": 380,
-      "landscape": 64
-    }
+    "weight": 600,
+    "size": 50,
+    "words_per_line": 5,
+    "safe_bottom": {"portrait": 300, "landscape": 30}
   },
-  "style": "lemo:living-screencast",
-  "picture": "emoji"
+  "style": "living-screencast",
+  "picture": "line",
+  "look": "screen"
 }

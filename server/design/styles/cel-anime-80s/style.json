@@ -9,7 +9,7 @@
  "how": "One painted anime still for each stretch of speech, with chrome titles and outlined subtitles on a videotape.",
  "kind": "reel",
  "theme": "style-cel-anime-80s",
- "needs": [],
+ "needs": ["pictures engine"],
  "formats": ["9:16", "16:9", "1:1"],
  "ready": true,
  "essence": [

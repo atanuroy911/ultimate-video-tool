@@ -186,3 +186,19 @@ def test_cel_anime_80s_is_the_seventh_style_made_for_real():
     assert {sc.get("tx") for sc in d["scenes"]} <= {None, "streak-slide", "white-flash-logo-simplify-cut"}
     from vt.reel.style import film_style_text
     assert "cel anime" in film_style_text("cel-anime-80s").lower()
+
+
+def test_living_screencast_is_the_eighth_style_made_for_real():
+    """A screen recording kept whole (vt/screen_recording.py) and framed as an app window on a desktop: a title bar, a soft shadow, frosted
+    caption pills. Its pixel mascot is not part of this version."""
+    tiles = {s["id"]: s for s in styles.catalog()["styles"]}
+    t = tiles["living-screencast"]
+    assert t["ready"] and t["needs"] == ["screen recording"] and t["theme"] == "style-living-screencast"
+    assert not (styles._dir() / "living-screencast.json").exists() and len(styles.index()) == 66
+    theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-living-screencast/theme.json").read_text(encoding="utf-8")))
+    assert theme.look == "screen" and theme.caption.style == "pill"
+    css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
+    assert ".look-screen .scene.has-backdrop .bd::before" in css and ".look-screen.a916 .scene.has-backdrop .bd" in css
+    assert ".look-screen.a169 .scene.has-backdrop .bd { inset: auto; left: 50%; top: 3.5%; height: 82%" in css   # captions below the window, never on its text
+    d = MO.apply(_data(), "auto", seed="p8", style=styles.moves("living-screencast"))
+    assert {sc.get("tx") for sc in d["scenes"]} <= {None, "beat-cut-moves"}

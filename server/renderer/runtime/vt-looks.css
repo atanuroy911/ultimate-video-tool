@@ -157,3 +157,24 @@
 .look-vhs .cap .w { color: #FFF3B0; letter-spacing: .02em; -webkit-text-stroke: calc(3.5px * var(--s)) #120A1C; paint-order: stroke fill; text-shadow: 0 calc(4px * var(--s)) calc(6px * var(--s)) rgba(0, 0, 0, .6); }
 .look-vhs .cap .w.hl { color: #FF7FB8; }
 .look-vhs .cap .w .pill { display: none; }
+
+/* ---------- screen: a screen recording as an app window on a desktop (Living Screencast) ----------
+   The recording is kept whole (vt/screen_recording.py: cuts only, nothing over its text); the style is the frame round it: a window with a
+   title bar and a soft shadow floating on a calm wallpaper, captions in a frosted glass pill, small labels as chapter pills. */
+.look-screen .scene.has-backdrop .bd { inset: 5% 4% 6%; border-radius: calc(16px * var(--s, 1)); overflow: hidden; background: #fff;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .12); }
+.look-screen .scene.has-backdrop .bd::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 38px; z-index: 2;
+  background: radial-gradient(circle at 22px 19px, #FF5F57 6px, transparent 7px), radial-gradient(circle at 44px 19px, #FEBC2E 6px, transparent 7px),
+              radial-gradient(circle at 66px 19px, #28C840 6px, transparent 7px), linear-gradient(#ECECEE, #E2E2E6); border-bottom: 1px solid rgba(0, 0, 0, .12); }
+.look-screen .scene.has-backdrop .bd-media { top: 38px; height: calc(100% - 38px); }
+.look-screen.a169 .scene.has-backdrop .bd { inset: auto; left: 50%; top: 3.5%; height: 82%; aspect-ratio: 1920 / 1118; translate: -50% 0; }   /* the band below is the captions' own: they never sit on the screen's text */
+.look-screen.a916 .scene.has-backdrop .bd { inset: auto 2%; top: 30%; aspect-ratio: 1920 / 1118; height: auto; }
+.look-screen .cap .cap-inner { background: rgba(28, 30, 38, .62) !important; backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, .16) !important; border-radius: 999px !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .3) !important; }
+.look-screen .cap .w { color: #fff; }
+.look-screen .cap .w.hl { color: var(--accent); }
+.look-screen .cap .w .pill { display: none; }
+.look-screen :is(.title, .tag) { background: rgba(28, 30, 38, .7); color: #fff !important; border-radius: 999px; padding: .12em .6em; font-size: .5em;
+  backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, .16); }
+.look-screen :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(28, 30, 38, .72) !important; backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, .14) !important; border-radius: 14px !important; box-shadow: 0 18px 50px rgba(0, 0, 0, .35) !important; }

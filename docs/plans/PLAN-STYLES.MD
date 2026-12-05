@@ -118,7 +118,7 @@ director and the editor's inspector both read the same files, so a move the dire
   Living Screencast, Kino Montage, Ink Wash, Cel Anime 80s, plus the 8 existing kinds).
 - [x] **S1 Format.** (done 2026-12-05: the eight kinds are folders `design/styles/<kind>/style.json`; `styles.catalog()` lists 74 tiles, kinds first, film styles `ready: false`, in 8 groups; `GET /api/styles` is the gallery and `/api/styles/<slug>/preview/<poster.webp|loop.mp4>` serves previews; tests/test_styles_catalog.py) `vt/styles.py` reads the folder format, and the old JSON is still read. The 8 kinds and 66 looks are listed through it.
   `/api/styles` returns tiles (id, name, group, uses, needs, poster, loop). Tests.
-- [ ] **S2 Kit and our own bibles for the first 8.** (7 of 8 done by 2026-12-06: **Chalkboard** is `design/styles/chalkboard/` with style.json,
+- [ ] **S2 Kit and our own bibles for the first 8.** (8 of 8 done by 2026-12-06: **Chalkboard** is `design/styles/chalkboard/` with style.json,
   bible.md, moves.json and rules.json in our own words; the adapted chalkboard.json is gone. Runtime: `theme.look` ("chalk") adds
   `look-chalk` and two SVG filters (rough chalk strokes; pictures turn into chalk drawings), `renderer/runtime/vt-looks.css`, background kind
   `chalkboard`, moves `chalk-write`, `chalk-circle`, `eraser-wipe`. `motion.apply(style=styles.moves(theme))` keeps to a style's moves;
@@ -138,7 +138,10 @@ director and the editor's inspector both read the same files, so a move the dire
   Brush writing and Ink bloom; italic Cormorant Garamond bundled. **Cel Anime 80s** (2026-12-06, made as a Reel): look `vhs`
   (night indigo; scanlines and a dark edge over the whole frame; pictures with a red fringe and hot colour; heavy italic chrome titles with a
   neon glow; dark glass cards with neon edges, the winner gold; cream-yellow outlined subtitles, no box), moves Light sweep, impact, count-up,
-  Slide in with speed lines, flash. Next: Living Screencast (needs a screen recording).)
+  Slide in with speed lines, flash. **Living Screencast** (2026-12-06): the screen recording kept whole (vt/screen_recording.py) and
+  framed by look `screen` as an app window with a title bar and soft shadow on a calm wallpaper, captions in a frosted pill in their own band
+  below the window; its pixel mascot is not part of this version. Tested on a real 63 s browser walk through the Wikipedia article on
+  lithium-ion batteries with the battery narration. Portrait is still too small to read (see ISSUES).)
   Move library with the moves these styles need, in the runtime. Each has
   tuned numbers with ranges and a stand-in test (renders, stays in range, is the same in preview and export). Each of the 8 styles gets
   its `bible.md`, `moves.json` and `rules.json` written in our own words.

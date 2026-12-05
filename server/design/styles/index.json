@@ -276,18 +276,6 @@
   "theme": "style-lidar-survey"
  },
  {
-  "slug": "living-screencast",
-  "name": "Living Screencast",
-  "category": "Information & Keynote",
-  "uses": [
-   "Product tutorials",
-   "Feature launches",
-   "Onboarding"
-  ],
-  "summary": "A product walkthrough that looks like a real screen recording, where a low-resolution mascot lives inside a high-resolution interface and acts out what the software is doing.",
-  "theme": "style-living-screencast"
- },
- {
   "slug": "lowpoly-island",
   "name": "Low-poly Isometric Island",
   "category": "Materials & 3D",

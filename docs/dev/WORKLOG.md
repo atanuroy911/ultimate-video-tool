@@ -1244,3 +1244,8 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - PLAN-STYLES S2, seventh style: Cel Anime 80s made for real (made as a Reel; look `vhs`). Judged on two battery films re-themed (Story and
   Caption News copies): type, cards and tape read as the style; the subtitle outline was too heavy and is thinner. Its picture filter is
   judged in the real film (no reel with painted stills exists yet).
+- PLAN-STYLES S2, eighth style: Living Screencast made for real (look `screen`: the kept recording as an app window on a wallpaper, frosted
+  caption pill below it). Test input made honestly: a 63 s browser walk through the Wikipedia lithium-ion article recorded with Chrome's
+  screencast frames, with the battery narration (E:/UltimateVideoTool/scratch/screencast). Landscape reads like a product screencast; the
+  caption sat on the screen's text until the window was sized to leave it its own band. Portrait is too small (open issue). S2's eight
+  styles are all made; the last four still need their own films from the batch (after round 2, with the server restarted).

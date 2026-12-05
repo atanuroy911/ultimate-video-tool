@@ -82,5 +82,5 @@
   "Openings: mid-task (a half-written document; the mascot is already pushing the cursor's selection); the notification (a system toast lands; the mascot is inside it); empty state (a blank app, a caret blinking; the mascot drops from the menu bar).",
   "Endings: the mascot goes to sleep on the finished item as the window dims; the app closes and the mascot is left standing on the dock; a real share (the result is sent and the mascot rides it out of frame)."
  ],
- "source": "lemo-opuscar styles/living-screencast/STYLE.md (MIT, LemoLab), github.com/lemomo-ai/lemo-opuscar"
+ "source": "lemo-opuscar styles/living-screencast/STYLE.md (CC BY-NC 4.0, LemoLab), github.com/lemomo-ai/lemo-opuscar"
 }

@@ -53,5 +53,5 @@
   "Three openings: the biggest number on frame 4; the document headline highlighted in the first second; a freeze on the event with a question.",
   "Three endings: a two-part verdict caption on footage with music returning after a silence; back to the hook's number, now re-read; the last data card's key point becoming the closing caption."
  ],
- "source": "lemo-opuscar styles/caption-news/STYLE.md (MIT, LemoLab), github.com/lemomo-ai/lemo-opuscar"
+ "source": "lemo-opuscar styles/caption-news/STYLE.md (CC BY-NC 4.0, LemoLab), github.com/lemomo-ai/lemo-opuscar"
 }

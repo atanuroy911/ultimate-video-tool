@@ -169,7 +169,8 @@ def preview(pid: str, moment: str, still: bool = False) -> dict[str, Any]:
 @router.post("/approve")
 def approve(pid: str) -> dict[str, Any]:
     """The Start button: approve the plan and make the video. Nothing expensive ran before this."""
-    from .app import jobs, start_pipeline
+    from .app import start_pipeline
+    from .core import jobs
 
     p = project_or_404(pid)
     if jobs.active_for(pid):

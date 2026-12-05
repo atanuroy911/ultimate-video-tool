@@ -91,5 +91,5 @@
   "Openings: a part first (one component locked in close-up; the rest scans out from it); a flat outline (a 2D silhouette extrudes into the wireframe, `modelFromPath`); plan view (top-down, the pad as a dial, the object arriving as its footprint).",
   "Endings: one value at eye level (the wireframe dims around the single number that matters); knolling (parts fly into a labelled top-down layout); power-down (edges cool, HUD panels switch off until only the pad glows)."
  ],
- "source": "lemo-opuscar styles/hologram-hud/STYLE.md (MIT, LemoLab), github.com/lemomo-ai/lemo-opuscar"
+ "source": "lemo-opuscar styles/hologram-hud/STYLE.md (CC BY-NC 4.0, LemoLab), github.com/lemomo-ai/lemo-opuscar"
 }

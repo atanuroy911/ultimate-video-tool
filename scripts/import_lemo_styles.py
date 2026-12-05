@@ -219,7 +219,7 @@ def build(style_dir: Path) -> tuple[dict, dict] | None:
         "essence": bullets(essence), "materials": bullets(mat), "colour": bullets(colour), "type": bullets(typ), "motion": bullets(mot),
         "camera": bullets(pick(sec, "camera", "editing")), "sound": bullets(pick(sec, "sound")), "native_moves": bullets(pick(sec, "native")),
         "pitfalls": bullets(pick(sec, "pitfalls")), "variation": bullets(pick(sec, "variation")),
-        "source": f"lemo-opuscar styles/{slug}/STYLE.md (MIT, LemoLab), github.com/lemomo-ai/lemo-opuscar",
+        "source": f"lemo-opuscar styles/{slug}/STYLE.md (CC BY-NC 4.0, LemoLab), github.com/lemomo-ai/lemo-opuscar",
     }
     pal = palette(colour + "\n" + mat, style_dir / "poster.jpg")
     dark = lum(rgb(pal["bg"])) < 0.18

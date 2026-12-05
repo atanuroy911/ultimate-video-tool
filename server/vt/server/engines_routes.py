@@ -177,7 +177,7 @@ def prepare_plan(url: str, recipe: str = "", models_dir: str = "") -> dict:
 def prepare_run(body: PrepareBody) -> dict:
     """Download the picture set into the chosen ComfyUI's own model folders, check the workflow runs there, and use it (a job)."""
     from ..engines import prepare
-    from .app import jobs
+    from .core import jobs
 
     try:
         plan = prepare.plan(body.url, body.recipe, body.models_dir)

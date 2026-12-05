@@ -91,5 +91,5 @@
   "Openings: PRESS START, a title screen with an attract-mode demo; a battle already in progress with HP low; a boot screen that fails to load and must be retried.",
   "Endings: GAME OVER answered by a choice (retry / give up) left open; credits scrolling over the overworld as characters walk home; the save screen where the last slot is written and the menu closes."
  ],
- "source": "lemo-opuscar styles/pixel-rpg/STYLE.md (MIT, LemoLab), github.com/lemomo-ai/lemo-opuscar"
+ "source": "lemo-opuscar styles/pixel-rpg/STYLE.md (CC BY-NC 4.0, LemoLab), github.com/lemomo-ai/lemo-opuscar"
 }

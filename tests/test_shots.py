@@ -547,7 +547,7 @@ def test_change_event_says_the_person_or_the_director_saved(tmp_path, monkeypatc
         def scenes(self): return self.cur
 
     monkeypatch.setattr(paths, "PROJECTS", tmp_path)                       # no MCP marker here
-    monkeypatch.setattr(A, "_writers", {})
+    monkeypatch.setattr("vt.server.core._writers", {})
     p, state = P(), {}
     assert A.change_event(p, state)["by"] == ""                            # a save from outside (the CLI, a file copy)
     A.changed(p.id)                                                        # the person, through the API
@@ -559,6 +559,6 @@ def test_change_event_says_the_person_or_the_director_saved(tmp_path, monkeypatc
         return "done"
     assert A.as_director(p.id, work)(None) == "done" and seen == ["director"]
     assert A.change_event(p, state)["by"] == "director"                    # just after the job, its last save is still the director's
-    monkeypatch.setattr(A, "WRITER_SECONDS", -1.0)
+    monkeypatch.setattr("vt.server.core.WRITER_SECONDS", -1.0)
     A.changed(p.id)
     assert A.change_event(p, state)["by"] == ""                            # the mark lasts a few seconds only

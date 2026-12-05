@@ -40,7 +40,7 @@ def install_language_model():
     from ..engines import registry
     from ..util import read_json,write_json
     from .. import paths
-    from .app import jobs
+    from .core import jobs
     endpoint=registry.endpoint('ollama')
     if endpoint.mode=='off' or not llm.reachable(endpoint.url):
         raise HTTPException(409,'Connect an Ollama engine on the processing server first.')
@@ -115,7 +115,7 @@ def get_plan(engines: str = "ollama,comfy", bundles: str = "pictures", models_di
 
 @router.post("/install")
 def install(body: InstallBody) -> dict[str, Any]:
-    from .app import jobs
+    from .core import jobs
 
     if any(e not in installers.INSTALLERS for e in body.engines):
         raise HTTPException(404, "unknown engine")

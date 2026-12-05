@@ -46,9 +46,9 @@ def _isolated_settings(tmp_path, monkeypatch):
 
     monkeypatch.setattr(directors, "_seen_path", lambda: tmp_path / "directors-seen.json")     # the computers that were connected
     try:
-        import vt.server.app as A
+        import vt.server.core as C
 
-        monkeypatch.setattr(A, "SETTINGS_PATH", f)
+        monkeypatch.setattr(C, "SETTINGS_PATH", f)
     except Exception:
         pass
 

@@ -143,7 +143,7 @@ def test_the_status_endpoint_reports_claude_without_any_account_detail(cli, tmp_
 
     from vt.server import app as A
 
-    monkeypatch.setattr(A, "SETTINGS_PATH", tmp_path / "settings.json")
+    monkeypatch.setattr("vt.server.core.SETTINGS_PATH", tmp_path / "settings.json")
     c = TestClient(A.app)
     st = c.get("/api/ai/status").json()["claude"]
     assert st == {"found": True, "logged_in": True, "plan": "pro", "reason": "", "model": "sonnet", "daily_cap": 200, "calls_today": 0, "cost_usd_today": 0.0}

@@ -85,5 +85,5 @@
   "Openings: mid-scroll (a buffer already racing past; it stops on one line); a printout (a dot-matrix sheet feeding up, then the screen takes over); an error first (a crash dump, then we rewind to what caused it).",
   "Endings: the buffer fills (the story's text scrolls up and away until only the prompt remains); the screen saver (after the last line, a slow drifting pattern takes over the idle screen); the cursor stops blinking (no power-off, just a final state held)."
  ],
- "source": "lemo-opuscar styles/ascii-crt/STYLE.md (MIT, LemoLab), github.com/lemomo-ai/lemo-opuscar"
+ "source": "lemo-opuscar styles/ascii-crt/STYLE.md (CC BY-NC 4.0, LemoLab), github.com/lemomo-ai/lemo-opuscar"
 }

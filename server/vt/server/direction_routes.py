@@ -22,7 +22,7 @@ def get_direction(pid: str, sid: str):
 
 @router.put("")
 def save_direction(pid: str, sid: str, body: SaveBody):
-    from .app import changed
+    from .core import changed
     try:
         result = editor.save(project_or_404(pid), sid, body.direction, body.revision)
     except ValueError as error:
@@ -33,7 +33,7 @@ def save_direction(pid: str, sid: str, body: SaveBody):
 
 @router.post("/rebuild")
 def rebuild_scene(pid: str, sid: str):
-    from .app import jobs, save_and_compose
+    from .core import jobs, save_and_compose
     from ..util import read_json, write_json, now_iso
     project=project_or_404(pid)
     info=get_direction(pid,sid)
@@ -50,14 +50,15 @@ def rebuild_scene(pid: str, sid: str):
         log[sid]={**record,"at":now_iso(),"instructions":config.instructions}
         write_json(project.dir/"scene_directors.json",log)
         return {"scene":sid,"director":record}
-    from .app import as_director
+    from .core import as_director
     return jobs.submit("scene-direction",pid,"Rebuild this scene",as_director(pid,work),when_busy="refuse").public()
 
 
 @router.post("/voice/undo")
 def undo_voice(pid: str,sid: str):
     import threading
-    from .app import _audio_lock,_LAYER_LOCKS,changed,jobs
+    from .app import _audio_lock, _LAYER_LOCKS
+    from .core import changed, jobs
     from ..voice_edit import undo
     if jobs.active_for(pid, ("pipeline", "export", "overdub", "scene-direction", "scene-video", "redraw")):
         raise HTTPException(409,"Wait for generation to finish first.")
@@ -73,7 +74,7 @@ def undo_voice(pid: str,sid: str):
 
 @router.post("/video")
 def generate_video(pid: str, sid: str):
-    from .app import jobs, changed, compose_all
+    from .core import jobs, changed, compose_all
     from .reel_routes import _set_picture, _remember, _draw_text
     from ..modules.defs import load
     from ..modules.executor import Executor

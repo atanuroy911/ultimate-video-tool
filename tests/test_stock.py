@@ -113,8 +113,7 @@ def test_stock_errors_are_reported_not_crashed(client, monkeypatch):
 
 
 def test_settings_api_never_echoes_keys(client, tmp_path, monkeypatch):
-    from vt.server import app as srv
-    monkeypatch.setattr(srv, "SETTINGS_PATH", tmp_path / "settings.json")
+    monkeypatch.setattr("vt.server.core.SETTINGS_PATH", tmp_path / "settings.json")
     r = client.put("/api/settings", json={"pexels_key": "SECRET123", "default_theme": "auto"})
     assert "SECRET123" not in r.text and r.json()["stock_keys"] == {"pexels": True}
     got = client.get("/api/settings")

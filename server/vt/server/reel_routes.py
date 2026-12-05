@@ -86,7 +86,7 @@ def _set_picture(project, sid: str, media_id: str) -> None:
 @router.post("/picture/use")
 def use_picture(pid: str, sid: str, body: UseBody) -> dict[str, Any]:
     """Go back to an earlier try, or put one of the person's own pictures on this scene."""
-    from .app import changed, compose_all
+    from .core import changed, compose_all
 
     project = project_or_404(pid)
     _set_picture(project, sid, body.media)
@@ -98,7 +98,7 @@ def use_picture(pid: str, sid: str, body: UseBody) -> dict[str, Any]:
 @router.post("/redraw")
 def redraw(pid: str, sid: str, body: RedrawBody) -> dict[str, Any]:
     """Draw this scene's picture again on the picture server (a new seed, or a new description) as a job; the old picture stays in the tries."""
-    from .app import changed, compose_all, jobs
+    from .core import changed, compose_all, jobs
 
     project = project_or_404(pid)
     _, scene = _scene(project, sid)
@@ -155,7 +155,8 @@ def hook_proposals(pid: str, ai: bool = True) -> dict[str, Any]:
 @hook_router.post("/apply")
 def hook_apply(pid: str, body: ApplyHook) -> dict[str, Any]:
     """The person chose a proposal: the script is replaced and the video is made again from the voice."""
-    from .app import changed, start_pipeline
+    from .app import start_pipeline
+    from .core import changed
 
     project = project_or_404(pid)
     data = read_json(project.script_path, {}) or {}

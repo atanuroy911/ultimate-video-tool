@@ -80,5 +80,5 @@
   "Openings: in the middle of the room (a dialogue box already typing over a close 3/4 shot); overhead map (straight top-down, the band as a strip, then tilt down into the 3/4 view); daylight (a bright noon wide with no practicals at all, so the first lamp later is an event).",
   "Endings: a save point (the hero rests at a small glowing object, the UI shows a save line, fade); the band narrows (the sharp strip thins onto one sprite until everything else is blur); the party leaves frame (a locked wide holds after the characters walk out; only ambience and flicker remain)."
  ],
- "source": "lemo-opuscar styles/hd-2d/STYLE.md (MIT, LemoLab), github.com/lemomo-ai/lemo-opuscar"
+ "source": "lemo-opuscar styles/hd-2d/STYLE.md (CC BY-NC 4.0, LemoLab), github.com/lemomo-ai/lemo-opuscar"
 }

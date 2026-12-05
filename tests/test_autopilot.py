@@ -119,7 +119,7 @@ def _risky(ref, monkeypatch, risk_after, faults=None):
     calls = []
     monkeypatch.setattr(AIP, "ai_enabled", lambda: True)
     monkeypatch.setattr(A, "export", _fake_export(calls))
-    monkeypatch.setattr(A, "compose_all", lambda p: calls.append(("compose",)))
+    monkeypatch.setattr("vt.server.core.compose_all", lambda p: calls.append(("compose",)))
     monkeypatch.setattr(RT, "scorecard", lambda *a, **k: {"risk": risk_after})
 
     def talk(p, message, author="person", **k):
@@ -203,7 +203,7 @@ def test_frames_the_vision_model_flags_are_sent_to_the_director_even_when_the_sc
     sent = []
     monkeypatch.setattr(AIP, "ai_enabled", lambda: True)
     monkeypatch.setattr(A, "export", _fake_export([]))
-    monkeypatch.setattr(A, "compose_all", lambda p: None)
+    monkeypatch.setattr("vt.server.core.compose_all", lambda p: None)
     monkeypatch.setattr(RT, "scorecard", lambda *a, **k: {"risk": 11})
     monkeypatch.setattr(chat, "talk", lambda p, message, author="person", **k: sent.append(message) or {"ok": True, "reply": "ok"})
     p.exports_dir.mkdir(parents=True, exist_ok=True)

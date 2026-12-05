@@ -105,6 +105,7 @@ def test_continue_requests_the_cached_pipeline_without_forcing_stages(ref, monke
 
     manager = JobManager(lambda event: None)
     monkeypatch.setattr(A, "jobs", manager)
+    monkeypatch.setattr("vt.server.core.jobs", manager)          # the routers and helpers read it from core
     calls = []
     monkeypatch.setattr(Pipeline, "run", lambda self, start, end, force: calls.append((start, end, force)))
     ref.update_meta(status="interrupted")

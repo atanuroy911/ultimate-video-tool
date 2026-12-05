@@ -307,7 +307,7 @@ def test_ai_kind_script_and_assistant_endpoints(ref, projects_dir, monkeypatch, 
     monkeypatch.setattr(paths, "SETTINGS", tmp_path / "settings.json")
     import vt.server.app as A
 
-    monkeypatch.setattr(A, "SETTINGS_PATH", tmp_path / "settings.json", raising=False)
+    monkeypatch.setattr("vt.server.core.SETTINGS_PATH", tmp_path / "settings.json")
     c = TestClient(app)
     assert c.get("/api/ai/status").json()["available"] is False
     assert c.put(f"/api/projects/{ref.id}/video-kind", json={"kind": "stick"}).json()["kind"] == "stick"

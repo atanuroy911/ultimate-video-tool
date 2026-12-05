@@ -113,7 +113,7 @@ director and the editor's inspector both read the same files, so a move the dire
 
 ## 8. Steps
 
-- [ ] **S0 Inventory.** For each of the 66 styles and 8 kinds, list what renders today, which moves it needs, and which exist. Output:
+- [x] **S0 Inventory.** (done 2026-12-05: [STYLE-INVENTORY.md](../dev/STYLE-INVENTORY.md), `scripts/dev/style_inventory.py`; no signature move is rendered, 50 of 66 draw emoji pictures, 30 bibles lack their essence) For each of the 66 styles and 8 kinds, list what renders today, which moves it needs, and which exist. Output:
   `docs/dev/STYLE-INVENTORY.md`. Pick the first 8 styles by use (proposed: Caption News, Data Storytelling, Chalkboard, Glass Product,
   Living Screencast, Kino Montage, Ink Wash, Cel Anime 80s, plus the 8 existing kinds).
 - [ ] **S1 Format.** `vt/styles.py` reads the folder format, and the old JSON is still read. The 8 kinds and 66 looks are listed through it.

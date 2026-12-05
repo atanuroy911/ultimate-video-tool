@@ -92,7 +92,7 @@ def _catch_up(pid: str) -> None:
 
     def run() -> None:
         try:
-            from .app import compose_all_now
+            from .core import compose_all_now
             compose_all_now(project_or_404(pid))
         except Exception:                                    # noqa: BLE001  the next edit composes again
             pass

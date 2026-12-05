@@ -85,5 +85,5 @@
   "Openings: a single motif cell (one cell fills the frame and splits into the grid); mid-action (the first pictogram is already running when the type slams in); a blank grid (hairlines draw the grid on the beat before any colour appears).",
   "Endings: one card held long (the last item stays while the pattern rows stop, one by one); the figure walks off (the last pictogram exits the frame and the HUD ticks out); reverse assembly (the grid disassembles into rows that slide off-screen, leaving cream)."
  ],
- "source": "lemo-opuscar styles/pictogram-motion/STYLE.md (MIT, LemoLab), github.com/lemomo-ai/lemo-opuscar"
+ "source": "lemo-opuscar styles/pictogram-motion/STYLE.md (CC BY-NC 4.0, LemoLab), github.com/lemomo-ai/lemo-opuscar"
 }

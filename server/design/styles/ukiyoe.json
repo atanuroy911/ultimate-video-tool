@@ -83,5 +83,5 @@
   "Openings: a close crop (an extreme foreground detail, a lantern or a sleeve, fills the sheet; the pull-back finds the print); the bare block (carved wood inked, the paper laid on, the baren rubs; lifted to reveal the first print); the mount first (a closed scroll unrolls to its first sheet).",
   "Endings: a seal alone (the print fades back to paper, only the red seal remains); the album closes (sheets stack like pages, the cover lands); the last print left unfinished (key line only, colour blocks never land)."
  ],
- "source": "lemo-opuscar styles/ukiyoe/STYLE.md (MIT, LemoLab), github.com/lemomo-ai/lemo-opuscar"
+ "source": "lemo-opuscar styles/ukiyoe/STYLE.md (CC BY-NC 4.0, LemoLab), github.com/lemomo-ai/lemo-opuscar"
 }

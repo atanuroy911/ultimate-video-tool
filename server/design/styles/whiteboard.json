@@ -88,5 +88,5 @@
   "Openings: a question mark drawn huge in the centre, then shrunk to become a dot in the first diagram; an erased board where the ghost of a wrong answer is still visible; a magnet dropping onto an empty board with a clack.",
   "Endings: the answer circled twice and the pen capped; the board wiped except for one line that survives; a push into the smallest symbol on the board, which becomes the title."
  ],
- "source": "lemo-opuscar styles/whiteboard/STYLE.md (MIT, LemoLab), github.com/lemomo-ai/lemo-opuscar"
+ "source": "lemo-opuscar styles/whiteboard/STYLE.md (CC BY-NC 4.0, LemoLab), github.com/lemomo-ai/lemo-opuscar"
 }

@@ -195,7 +195,7 @@ def test_director_state_route_rolls_back_when_compose_fails(ref, monkeypatch):
     def fail_compose(project):
         raise RuntimeError("compose failed for the test")
 
-    monkeypatch.setattr(A, "compose_all", fail_compose)
+    monkeypatch.setattr("vt.server.core.compose_all", fail_compose)
     with TestClient(A.app) as client:
         response = client.put("/api/projects/reference/director/state", json={"state": target})
     assert response.status_code == 500

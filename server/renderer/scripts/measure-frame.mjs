@@ -133,10 +133,12 @@ for(const e of [...els,...caps]) {
 }
 const said = (...needles) => facts.some((f) => needles.every((n) => f.includes(n)));
 // On a phone a scene whose elements are small and scattered looks unfinished (style films, 2026-12-05: a 260 px badge alone in a 1920 px frame).
-// Measured, not fixed: the director decides how to make the main element bigger. Pictures that fill the frame, cartoons and story scenes are not counted.
+// Measured, not fixed: the director decides how to make the main element bigger. Pictures that fill the frame, cartoons and story scenes are not counted,
+// nor frames with a character on them: the character is the subject, and "bigger" fought "covers the body" (style films 2026-12-06: the stick
+// film's facts were pushed to the top edge and cut off).
 const drawn = document.querySelector(".el-cartoon, .el-story, [data-story-type]");
 const filled = [...document.querySelectorAll("img.bd-media, video.bd-media, .bd")].some((n) => shown(n) && area(both(n.getBoundingClientRect(), { left: 0, top: 0, right: W, bottom: H })) > W * H * 0.4);
-if (H > W && els.length && !drawn && !filled) {
+if (H > W && els.length && !drawn && !filled && !faces.length) {
   const inside = els.map((e) => both(e.box, { left: 0, top: 0, right: W, bottom: H * 0.84 })).filter((r) => area(r) > 0);
   const group = inside.reduce((g, r) => ({ left: Math.min(g.left, r.left), top: Math.min(g.top, r.top), right: Math.max(g.right, r.right), bottom: Math.max(g.bottom, r.bottom) }), { left: W, top: H, right: 0, bottom: 0 });
   const covered = inside.reduce((n, r) => n + area(r), 0) / (W * H * 0.84);

@@ -977,6 +977,9 @@
       const opening=(!e.entrance || e.entrance==="auto") && at<=.8 && !e.keyframes?.length;
       if(e.entrance==="none" || opening) settleEntrance(tl,known,at,at,null);
       if(e.entrance && !["auto","none"].includes(e.entrance)) window.VTX.motionEnter(e.entrance,tl,wrap,at,sc.id+":"+i);
+      // the style's own move (motion.apply's fx: chalk writing, slam in, count up) as the automatic layout does it; it was never applied to a placed
+      // element, so in films the director placed the style's moves were hardly seen (style films 2026-12-06)
+      else if(e.fx && e.entrance!=="none" && !opening && window.VTX.motionEnter) window.VTX.motionEnter(e.fx,tl,wrap,at,sc.id+":"+i);
       if(e.keyframes?.length) window.VTX.keyframes(tl,position,e.keyframes,W,H,{x:!!(e.transform&&e.transform.flip_x),y:!!(e.transform&&e.transform.flip_y)});
       if(inst.hideInit) inst.hideInit.forEach(x=>x && gsap.set(x,{opacity:0}));
       tl.set(host,{visibility:"hidden"},end);

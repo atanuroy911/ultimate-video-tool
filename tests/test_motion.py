@@ -64,3 +64,14 @@ def test_moves_seen_broken_in_the_style_films_stay_fixed():
     assert "overlay(el" not in mosaic and "clipPath" in mosaic and "onUpdate:" not in mosaic, "tiles reveal the new shot; seeks render sets, not callbacks"
     css = (paths.RUNTIME / "vt.css").read_text(encoding="utf-8")
     assert re.search(r"\.bar-col \{[^}]*min-width: min-content", css)
+
+
+def test_a_placed_element_gets_its_style_move_and_numbers_count_in_a_range():
+    """Style films 2026-12-06: elements the director placed by hand took only a named entrance, never the style's move (fx), so chalk writing,
+    slam-ins and count-ups were hardly seen in directed films; and a count-up moved only the first number of "600-1000"."""
+    js = (paths.RUNTIME / "vt.js").read_text(encoding="utf-8")
+    free = js[js.index("freeVisuals.forEach"):js.index("what the editor's hand needs")]
+    assert "motionEnter(e.fx" in free and "!opening" in free
+    motion = (paths.RUNTIME / "vt-motion.js").read_text(encoding="utf-8")
+    count = motion[motion.index('T["countdown-arc-scatter"] ='):motion.index('T["countdown-arc-scatter"] =') + 700]
+    assert "split(/(\d[\d,]*)/)" in count and "onComplete" in count

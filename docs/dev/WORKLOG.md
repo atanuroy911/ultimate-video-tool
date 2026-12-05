@@ -1241,3 +1241,6 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - PLAN-STYLES S2, sixth style: Ink Wash made for real (made as a Reel; look `ink`, moves Brush writing and Ink bloom, italic Cormorant).
   Judged on a reel copy re-themed: inline-SVG figures, emoji, bars and ring kept their colours until the look covered them. Round 2: Reel
   failed on theme "auto" (fixed in f1d3749, needs a server restart); Cartoon running.
+- PLAN-STYLES S2, seventh style: Cel Anime 80s made for real (made as a Reel; look `vhs`). Judged on two battery films re-themed (Story and
+  Caption News copies): type, cards and tape read as the style; the subtitle outline was too heavy and is thinner. Its picture filter is
+  judged in the real film (no reel with painted stills exists yet).

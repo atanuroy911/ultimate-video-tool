@@ -1,0 +1,42 @@
+{
+ "id": "cel-anime-80s",
+ "slug": "cel-anime-80s",
+ "name": "Cel Anime 80s",
+ "group": "Retro & games",
+ "category": "Cartoon & Anime",
+ "summary": "A late-80s anime on videotape: flat hand-painted cels over soft airbrushed backgrounds, neon light at night, played on an old television.",
+ "uses": ["Stories with a hero", "Nostalgic explainers", "Music and city moods"],
+ "how": "One painted anime still for each stretch of speech, with chrome titles and outlined subtitles on a videotape.",
+ "kind": "reel",
+ "theme": "style-cel-anime-80s",
+ "needs": [],
+ "formats": ["9:16", "16:9", "1:1"],
+ "ready": true,
+ "essence": [
+  "A small flat-coloured hero in a big painted world: cels are flat and saturated, backgrounds are soft and airbrushed.",
+  "Light carries the mood: indigo night with neon magenta and cyan, gold windows; or a cobalt noon, or an amber dusk.",
+  "It plays from a videotape: scanlines, a dark edge to the picture, colours that bleed a little."
+ ],
+ "colour": [
+  "1980s Japanese cel anime still, flat two-tone painted characters over a soft airbrushed background, neon magenta and cyan light at night, film grain."
+ ],
+ "motion": [
+  "Hold the peak: a painted still with a slow push, then a hard change. Light sweeps across a held title (Light sweep).",
+  "Speed is drawn: speed lines when something moves fast (Slide in with speed lines); a two-frame flash for an impact."
+ ],
+ "native_moves": [
+  "The small hero in a huge painted world.",
+  "Stillness as drama: a held close-up while only the light moves.",
+  "Backlit neon: the subject as a dark shape against a bright sign or screen."
+ ],
+ "type": [
+  "Titles in heavy italic capitals, chrome from sky blue through a white horizon line to violet, pink and gold, with a neon glow.",
+  "Subtitles cream-yellow with a thick dark outline, no box, as burnt into the tape."
+ ],
+ "pitfalls": [
+  "Modern glossy 3D or anime with huge sparkling eyes: this is flat cels and painted backgrounds.",
+  "Pink faces under coloured light: faces keep their own skin colour.",
+  "Clean flat vectors: everything sits behind the tape (scanlines and a dark edge)."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the cel-anime-80s style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

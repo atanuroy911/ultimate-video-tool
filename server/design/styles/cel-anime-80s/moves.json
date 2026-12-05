@@ -1,0 +1,18 @@
+{
+ "about": "The moves the Cel Anime 80s style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": ["spotlight-sweep-moves"],
+  "keyword": ["impact-feedback", "spotlight-sweep-moves"],
+  "tag": ["blur-slide"],
+  "quote": ["typewriter-moves"],
+  "question": ["impact-feedback"],
+  "number": ["countdown-arc-scatter"],
+  "sticker": ["impact-feedback"],
+  "icon": ["impact-feedback"]
+ },
+ "transitions": ["streak-slide", "white-flash-logo-simplify-cut"],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

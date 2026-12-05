@@ -168,3 +168,21 @@ def test_italic_cormorant_is_bundled_for_the_inscriptions():
     assert 'pkg: "cormorant-garamond", weights: [400, 600, 700], italic: true' in js
     if css.exists():                                        # built by the installer (not in git)
         assert "font-style: italic" in css.read_text(encoding="utf-8")
+
+
+def test_cel_anime_80s_is_the_seventh_style_made_for_real():
+    """A late-80s anime on videotape, made as a Reel. Checked on the battery films re-themed: the subtitle outline at 7 px clogged the letters,
+    so it is thinner; the chrome title, neon edges, gold numbers and the tape (scanlines, dark edge) read as the style."""
+    tiles = {s["id"]: s for s in styles.catalog()["styles"]}
+    t = tiles["cel-anime-80s"]
+    assert t["ready"] and t["kind"] == "reel" and t["group"] == "Retro & games" and t["theme"] == "style-cel-anime-80s"
+    assert not (styles._dir() / "cel-anime-80s.json").exists() and len(styles.index()) == 66
+    theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-cel-anime-80s/theme.json").read_text(encoding="utf-8")))
+    assert theme.look == "vhs" and theme.caption.style == "none"
+    css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
+    assert ".look-vhs::after" in css and "background-clip: text" in css and "3.5px * var(--s)) #120A1C" in css
+    assert 'id: "vt-vhs"' in (RUNTIME / "vt.js").read_text(encoding="utf-8")
+    d = MO.apply(_data(), "auto", seed="p7", style=styles.moves("cel-anime-80s"))
+    assert {sc.get("tx") for sc in d["scenes"]} <= {None, "streak-slide", "white-flash-logo-simplify-cut"}
+    from vt.reel.style import film_style_text
+    assert "cel anime" in film_style_text("cel-anime-80s").lower()

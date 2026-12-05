@@ -84,18 +84,6 @@
   "theme": "style-briefing-board"
  },
  {
-  "slug": "cel-anime-80s",
-  "name": "80s Cel Anime",
-  "category": "Cartoon & Anime",
-  "uses": [
-   "Music videos",
-   "Game trailers",
-   "Nostalgia"
-  ],
-  "summary": "Hand-painted cel animation from the golden age of Japanese OVAs, re-created in code: flat two-tone cels over airbrushed backgrounds, backlit neon, limited-animation timing, played back as a late-80s videotape on a CRT television.",
-  "theme": "style-cel-anime-80s"
- },
- {
   "slug": "circuit-board",
   "name": "Circuit Board",
   "category": "Information & Keynote",

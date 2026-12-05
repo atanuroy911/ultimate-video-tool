@@ -135,3 +135,25 @@
 .look-ink .iconbig-badge { background: transparent !important; }
 .look-ink :is(.stat-val, .ring-val) { color: var(--ink) !important; }
 .look-ink .ring-arc { stroke: var(--ink) !important; }
+
+/* ---------- vhs: 80s cel anime played from videotape on a CRT (Cel Anime 80s) ----------
+   A night palette, pictures with a red fringe and hot colour, scanlines and a dark vignette over the whole frame (the tape), titles in heavy
+   italic chrome (sky, a white horizon line, violet, pink, gold) with a neon glow, subtitles cream-yellow with a thick dark outline, no box. */
+.look-vhs::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 900;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .22) 0 2px, transparent 2px 4px), radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0, 0, 0, .55) 100%); }
+.look-vhs .scene :is(img, video, .bd-media) { filter: url(#vt-vhs); }
+.look-vhs .scene, .look-vhs .cap-layer { --sh-color: transparent; }
+.look-vhs .title { font-style: italic; text-transform: uppercase; letter-spacing: .01em; color: transparent !important;
+  background: linear-gradient(180deg, #8FD3FF 0%, #F4FBFF 46%, #FFFFFF 50%, #8A5CF0 54%, #FF5FA8 76%, #FFD36B 100%); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: calc(2px * var(--s)) #1A0B2E; filter: drop-shadow(0 0 calc(10px * var(--s)) var(--accent)); }
+.look-vhs :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(14, 10, 34, .82) !important;
+  border: calc(2px * var(--s)) solid var(--accent) !important; box-shadow: 0 0 calc(18px * var(--s)) rgba(221, 49, 112, .45) !important; }
+.look-vhs .cmp-side.b { border-color: var(--accent2) !important; box-shadow: 0 0 calc(18px * var(--s)) rgba(235, 205, 100, .45) !important; }
+.look-vhs .cmp-side.b .cmp-val, .look-vhs .bignum-val { color: var(--accent2) !important; text-shadow: 0 0 calc(14px * var(--s)) rgba(235, 205, 100, .6); }
+.look-vhs .kw-text { color: var(--ink) !important; text-shadow: 0 0 calc(12px * var(--s)) var(--accent); }
+.look-vhs .kw-bar { background: var(--accent); box-shadow: 0 0 calc(16px * var(--s)) var(--accent); }
+.look-vhs .bar-col .bar { background: var(--accent); border: 0; box-shadow: 0 0 calc(14px * var(--s)) rgba(221, 49, 112, .5); }
+.look-vhs .bar-col:last-child .bar { background: var(--accent2); box-shadow: 0 0 calc(14px * var(--s)) rgba(235, 205, 100, .6); }
+.look-vhs .cap .w { color: #FFF3B0; letter-spacing: .02em; -webkit-text-stroke: calc(3.5px * var(--s)) #120A1C; paint-order: stroke fill; text-shadow: 0 calc(4px * var(--s)) calc(6px * var(--s)) rgba(0, 0, 0, .6); }
+.look-vhs .cap .w.hl { color: #FF7FB8; }
+.look-vhs .cap .w .pill { display: none; }

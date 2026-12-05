@@ -50,7 +50,7 @@ NARRATION = (
 STYLES = {
     "explainer": ("explainer", "auto"), "infographic": ("infographic", "auto"), "mixed": ("mixed", "auto"), "stick": ("stick", "auto"),
     "cartoon": ("cartoon", "auto"), "story": ("story", "auto"), "reel": ("reel", "auto"), "emoji": ("emoji", "auto"),
-    "chalkboard": ("explainer", "style-chalkboard"), "caption-news": ("mixed", "style-caption-news"), "dataviz": ("infographic", "style-dataviz"), "glass-product": ("explainer", "style-glass-product"), "kino-montage": ("mixed", "style-kino-montage"), "ink-wash": ("reel", "style-ink-wash"),
+    "chalkboard": ("explainer", "style-chalkboard"), "caption-news": ("mixed", "style-caption-news"), "dataviz": ("infographic", "style-dataviz"), "glass-product": ("explainer", "style-glass-product"), "kino-montage": ("mixed", "style-kino-montage"), "ink-wash": ("reel", "style-ink-wash"), "cel-anime-80s": ("reel", "style-cel-anime-80s"),
 }
 ASPECTS = ("9:16", "16:9")
 

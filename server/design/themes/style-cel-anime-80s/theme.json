@@ -1,74 +1,47 @@
 {
   "name": "style-cel-anime-80s",
-  "label": "80s Cel Anime",
+  "label": "Cel Anime 80s",
   "color": {
-    "bg": "#030206",
-    "bg2": "#212023",
-    "ink": "#FEFEF9",
-    "muted": "#8D8D8C",
+    "bg": "#0E0A22",
+    "bg2": "#2A1450",
+    "ink": "#F6F1FF",
+    "muted": "#A79BC8",
     "accent": "#DD3170",
     "accent2": "#EBCD64",
-    "card": "#151417",
-    "card_border": "#FEFEF9",
-    "caption_bg": "#020104",
-    "caption_ink": "#FEFEF9",
+    "card": "#140E2E",
+    "card_border": "#DD3170",
+    "caption_bg": "#0E0A22",
+    "caption_ink": "#FFF3B0",
     "highlight_bg": "#DD3170",
-    "highlight_ink": "#000000",
+    "highlight_ink": "#FFFFFF",
     "tag_bg": "#EBCD64",
-    "tag_ink": "#000000",
-    "arc": "rgba(254,254,249,0.08)"
+    "tag_ink": "#120A1C",
+    "arc": "rgba(246,241,255,0.06)"
   },
   "font": {
-    "headline": [
-      "Dela Gothic One",
-      "Anek Bangla"
-    ],
-    "body": [
-      "Dela Gothic One",
-      "Hind Siliguri"
-    ],
-    "numeral": [
-      "Dela Gothic One",
-      "Anek Bangla"
-    ],
-    "caption": [
-      "Inter",
-      "Hind Siliguri"
-    ],
-    "headline_weight": 800
+    "headline": ["Dela Gothic One", "Anek Bangla"],
+    "body": ["Barlow Condensed", "Hind Siliguri"],
+    "numeral": ["Dela Gothic One", "Anek Bangla"],
+    "caption": ["Barlow Condensed", "Hind Siliguri"],
+    "headline_weight": 400
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
-    "shadow": {
-      "x": 6,
-      "y": 6,
-      "color": "#FEFEF9",
-      "blur": 0
-    },
+    "radius": 6,
+    "stroke": 2,
+    "shadow": {"x": 0, "y": 0, "color": "rgba(0,0,0,0)", "blur": 0},
     "card_tilt": 0
   },
-  "background": {
-    "kind": "stripes",
-    "grain": 0.12,
-    "arcs": false,
-    "pattern": 0.35,
-    "animated": false
-  },
-  "motion": {
-    "preset": "smooth"
-  },
+  "background": {"kind": "gradient", "grain": 0.3, "arcs": false, "pattern": 0.1, "animated": false},
+  "motion": {"preset": "snappy"},
   "caption": {
-    "style": "pop",
+    "style": "none",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
-    "words_per_line": 3,
-    "safe_bottom": {
-      "portrait": 380,
-      "landscape": 64
-    }
+    "weight": 700,
+    "size": 66,
+    "words_per_line": 4,
+    "safe_bottom": {"portrait": 380, "landscape": 72}
   },
-  "style": "lemo:cel-anime-80s",
-  "picture": "emoji"
+  "style": "cel-anime-80s",
+  "picture": "line",
+  "look": "vhs"
 }

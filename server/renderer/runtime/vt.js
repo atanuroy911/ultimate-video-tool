@@ -634,6 +634,19 @@
       root.appendChild(svg);
       return;
     }
+    if (look === "vhs") {
+      // a painted cel played from videotape: the red fringe sits a little right of the green and blue, colours run a touch hot
+      const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
+      const f = svgEl("filter", { id: "vt-vhs", x: "-2%", y: "0", width: "104%", height: "100%", "color-interpolation-filters": "sRGB" });
+      f.appendChild(svgEl("feColorMatrix", { in: "SourceGraphic", type: "matrix", values: "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0", result: "r" }));
+      f.appendChild(svgEl("feOffset", { in: "r", dx: "3", dy: "0", result: "r2" }));
+      f.appendChild(svgEl("feColorMatrix", { in: "SourceGraphic", type: "matrix", values: "0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0", result: "gb" }));
+      f.appendChild(svgEl("feBlend", { in: "r2", in2: "gb", mode: "screen", result: "split" }));
+      f.appendChild(svgEl("feColorMatrix", { in: "split", type: "saturate", values: "1.25" }));
+      svg.appendChild(f);
+      root.appendChild(svg);
+      return;
+    }
     if (look === "ink") {
       // a picture becomes an ink wash on rice paper: no hue, the mid tones lifted pale like diluted ink, the darks warm black, the whites the paper,
       // and the edges a little ragged where the ink bled into the fibres

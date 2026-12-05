@@ -2,6 +2,24 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-05 (style films: one 60 s narration, real models on this PC)
+
+- **Claude on the laptop was listed as ready on a server that could not give it tools.** A scratch server bound to 127.0.0.1 does not start
+  its MCP tools, yet `/api/directors` listed Claude on the laptop as ready; the director session ended after one turn with no plan and the video
+  quietly fell back to the local AI ("did not submit a valid plan"). Fixed: the row is ready only when the server offers the tools and says why
+  otherwise (`serve.mcp_ready`, tests/test_director_choice.py). Test servers on 127.0.0.1 need `VT_LOCAL_MCP=1`. Closed.
+- **The local AI's (gemma 4 e4b) explainer plan was weak** (scratch project 2026-12-05-battery-habits-explainer): number cards built from sentence
+  fragments ("600 lasts / 1000 hundred"), a numbered list of fragments ("For lithium ion / Deep drain is stress / Not care"), bars labelled "· / full",
+  emoji that miss ("myth" = an elf woman, "desk" = a book, "Same" = a boy in a cap), the same picture held 6.5-8.5 s, and in 9:16 the lower 60 %
+  empty for up to 16 s; tiny caption pills. The frame check (gemma looking at frames) said "looks right" to all of it. High: this is what people
+  without Claude get. Open; teach the local planner (cards only from whole facts with their unit) and the frame check (empty space, labels that are
+  not words).
+- **A glossary entry from an old test turned every "Your" into "Yourx"** in the scratch data (c2-data/glossary.json). Not a product bug; cleared.
+  The glossary applies to every project on the server, so one wrong entry spoils every video: the glossary page should show recent entries
+  prominently. Low.
+- **No stock-footage key anywhere on this PC** (Pexels / Pixabay): the footage styles (Footage and graphics, Caption News) are tested with drawn
+  pictures and generated clips instead. The owner may add a free Pexels key. Note.
+
 ## 2026-12-05 (W7.3 regression, fixed)
 
 - **The palette's pane titles broke Ctrl+L for the Director.** W7.3 (dce4818) made the palette's titles follow which panes were open, so the editor's command list was rebuilt on every pane change; in a plain browser Ctrl+L then made no Director pill (e2e/assistant-agent.mjs 33/35). Found while rehearsing the nightly browser job. Fixed: fixed titles ("Show or hide the timeline"), no dependency on the panes; assistant-agent 35/35, workbench 25/25. Lesson: run e2e/assistant-agent.mjs after any change to the editor's keys or commands. Deeper cause found the same day: Ctrl+L's reference was a one-off event sent 250 ms later, lost when the lazily loaded chat was not mounted yet (first open, slow machine, a busier render). Fixed for good: `src/assistant/pending.ts` keeps it until the chat takes it; closed.

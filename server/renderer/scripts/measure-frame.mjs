@@ -132,6 +132,19 @@ for(const e of [...els,...caps]) {
   if(platform)add(`${e.label} has text in the platform button or bottom-caption zone (right 12% or bottom 16% of a portrait frame).`);
 }
 const said = (...needles) => facts.some((f) => needles.every((n) => f.includes(n)));
+// On a phone a scene whose elements are small and scattered looks unfinished (style films, 2026-12-05: a 260 px badge alone in a 1920 px frame).
+// Measured, not fixed: the director decides how to make the main element bigger. Pictures that fill the frame, cartoons and story scenes are not counted.
+const drawn = document.querySelector(".el-cartoon, .el-story, [data-story-type]");
+const filled = [...document.querySelectorAll("img.bd-media, video.bd-media, .bd")].some((n) => shown(n) && area(both(n.getBoundingClientRect(), { left: 0, top: 0, right: W, bottom: H })) > W * H * 0.4);
+if (H > W && els.length && !drawn && !filled) {
+  const inside = els.map((e) => both(e.box, { left: 0, top: 0, right: W, bottom: H * 0.84 })).filter((r) => area(r) > 0);
+  const group = inside.reduce((g, r) => ({ left: Math.min(g.left, r.left), top: Math.min(g.top, r.top), right: Math.max(g.right, r.right), bottom: Math.max(g.bottom, r.bottom) }), { left: W, top: H, right: 0, bottom: 0 });
+  const covered = inside.reduce((n, r) => n + area(r), 0) / (W * H * 0.84);
+  const widest = Math.max(0, ...inside.map((r) => r.right - r.left)) / W;
+  const spread = (group.bottom - group.top) / H;
+  if (inside.length && covered < 0.16 && widest < 0.6)
+    add(`The elements cover only ${Math.round(covered * 100)}% of the frame and the widest is ${Math.round(widest * 100)}% of its width: on a phone this looks small and empty. Make the main element bigger (scale) so it fills at least half the width${spread > 0.45 ? ", and bring the elements together near the middle (they spread over " + Math.round(spread * 100) + "% of the height)" : ""}.`);
+}
 for (const g of window.__guard || []) {
   if (!g.directed) continue;
   if (/^prop:/.test(g.type)) { if (g.scene === sceneId) add(`The prop ${g.type.slice(5)} is cut by the shot: more than a quarter of it is outside the frame.`); continue; }

@@ -18,6 +18,10 @@ ELEMENTS
 - Order elements by anchor time. 1-4 elements per scene is ideal; 5 is the hard maximum; 0 is allowed for a pure talking beat.
 - Respect each field's length limit; shorten rather than overflow.
 - Every overlay may also carry x and y (its centre, as a fraction of the frame, 0 to 1 from the left and from the top), scale, and rotation: you decide where it sits. Without them it is laid out in the middle of the frame, on top of whoever stands there. The captions take the bottom of the frame. A character in a cartoon may take arrive (seconds after the cartoon appears; 0 is already there, and give characters the same value to arrive together). An element with entrance "none" is already in place, with no fade. caption.y on a scene moves that scene's captions.
+- Frame it for a phone. In 9:16 the main picture, number or word of a scene is big (at least half the frame's width; use scale) and the scene's
+  elements sit together as one group in the middle of the frame, not scattered from the top edge down to the captions: small things floating in a
+  big empty frame look unfinished. In 16:9 the group sits in the middle or to one side with its words beside it. The first frame is the thumbnail
+  people see in their feed: the opening scene shows the video's claim in big words, with its picture, from 0 s.
 - Use the speaker's own words and numbers. Do NOT translate. Keep the speaker's script: Bangla digits and the taka sign
   (৳১০০, ৪%) when speaking Bangla; leave English terms in Latin letters unless script_policy is "bangla".
 - Prefer visuals that carry information: numbers/prices -> value_card or big_number; two options -> compare;

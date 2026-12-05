@@ -972,7 +972,10 @@
       tl.set(host,{visibility:"visible"},at);
       const known=new Set(tl.getChildren(false,true,false));
       inst.enter(tl,at,M,ctxBase,{...sc,start:at,end});
-      if(e.entrance==="none" || ((!e.entrance || e.entrance==="auto") && e.type==="cartoon" && sc===D.scenes[0] && at<=sc.start+.8)) settleEntrance(tl,known,at,at,null);
+      // the very first frame is the thumbnail feeds show: a picture placed by hand (or by the director) that comes in during the first 0.8 s is already
+      // in place at 0 s, as the automatic layout does it (found 2026-12-05: a free-placed icon faded in from nothing, so frame 0 was the bare background)
+      const opening=(!e.entrance || e.entrance==="auto") && at<=.8 && !e.keyframes?.length;
+      if(e.entrance==="none" || opening) settleEntrance(tl,known,at,at,null);
       if(e.entrance && !["auto","none"].includes(e.entrance)) window.VTX.motionEnter(e.entrance,tl,wrap,at,sc.id+":"+i);
       if(e.keyframes?.length) window.VTX.keyframes(tl,position,e.keyframes,W,H,{x:!!(e.transform&&e.transform.flip_x),y:!!(e.transform&&e.transform.flip_y)});
       if(inst.hideInit) inst.hideInit.forEach(x=>x && gsap.set(x,{opacity:0}));

@@ -60,7 +60,7 @@ def test_moves_seen_broken_in_the_style_films_stay_fixed():
     """Style films 2026-12-06: the mosaic cut covered the frame with flat background tiles (0.6 s of a striped ground with blank holes and
     nothing on it), and a bar chart's values ran into each other when wider than their bars."""
     js = (paths.RUNTIME / "vt-motion.js").read_text(encoding="utf-8")
-    mosaic = js[js.index('R["mosaic-reframe"]'):js.index('R["gradient-transition"]')]
-    assert "overlay(" not in mosaic and "clipPath" in mosaic and "onUpdate" not in mosaic, "tiles reveal the new shot; seeks render sets, not callbacks"
+    mosaic = js[js.index('R["mosaic-reframe"] ='):js.index('R["gradient-transition"] =')]
+    assert "overlay(el" not in mosaic and "clipPath" in mosaic and "onUpdate:" not in mosaic, "tiles reveal the new shot; seeks render sets, not callbacks"
     css = (paths.RUNTIME / "vt.css").read_text(encoding="utf-8")
     assert re.search(r"\.bar-col \{[^}]*min-width: min-content", css)

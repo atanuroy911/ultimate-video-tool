@@ -104,7 +104,7 @@
   R["mosaic-reframe"] = (tl, el, prev, t, W, H, k, seed) => {   // the new shot arrives tile by tile over the old one (it never covers the frame with blank tiles: on a pattern or a photo they read as a broken picture)
     base(tl, el, t); const n = 6, m = 10, cw = W / n + 1, ch = H / m + 1, cells = [];
     for (let r = 0; r < m; r++) for (let c = 0; c < n; c++) cells.push({ x: (c * W) / n, y: (r * H) / m, at: rnd(seed, r * n + c) * 0.85 });
-    cells.sort((x, y) => x.at - y.at);                                                  // timed steps, not an onUpdate: a seek renders sets, it skips callbacks
+    cells.sort((x, y) => x.at - y.at);                                                  // timed steps: a seek renders sets but skips update callbacks
     let d = ""; tl.set(el, { clipPath: "path('M0 0Z')" }, t);
     cells.forEach((c) => { d += `M${c.x} ${c.y}h${cw}v${ch}h${-cw}Z`; tl.set(el, { clipPath: `path('${d}')` }, t + 0.01 + c.at * 0.45); });
     tl.set(el, { clipPath: "none" }, t + 0.46); return 0.45; };

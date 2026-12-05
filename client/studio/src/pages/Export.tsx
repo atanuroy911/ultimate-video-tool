@@ -237,7 +237,7 @@ export default function ExportPage() {
                 {latest.retention ? (
                   <>
                     <div role="progressbar" aria-label="Retention score" aria-valuenow={latest.retention.score} aria-valuemin={0} aria-valuemax={100} style={{ height: 8, borderRadius: 4, background: "var(--fill)", overflow: "hidden" }}>
-                      <div style={{ width: `${latest.retention.score}%`, height: "100%", background: latest.retention.risk <= 15 ? "var(--ok)" : latest.retention.risk <= 35 ? "#ff9f0a" : "#ff3b30" }} />
+                      <div style={{ width: `${latest.retention.score}%`, height: "100%", background: latest.retention.risk <= 15 ? "var(--ok)" : latest.retention.risk <= 35 ? "var(--warn)" : "var(--err)" }} />
                     </div>
                     <span className="small">{latest.retention.verdict}</span>
                     {latest.retention.worst.length > 0 && (

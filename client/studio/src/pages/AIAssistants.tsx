@@ -88,7 +88,7 @@ function OneClickAssistants() {
     <div className="col" style={{ gap: 8 }} data-testid="one-click-assistants">
       {rows === null && <div className="row muted"><Spinner /> Looking for assistants on this computer…</div>}
       {rows?.map((r) => (
-        <div key={r.id} className="row" style={{ gap: 12, alignItems: "center", padding: "10px 12px", borderRadius: 12, background: "var(--panel, transparent)", border: "1px solid var(--line, rgba(128,128,128,.25))" }}>
+        <div key={r.id} className="row" style={{ gap: 12, alignItems: "center", padding: "10px 12px", borderRadius: 12, background: "var(--panel, transparent)", border: "1px solid var(--border)" }}>
           <span className="col grow" style={{ gap: 2 }}>
             <strong>{r.label}</strong>
             <span className="small muted">

@@ -1095,3 +1095,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - README: the downloads table names the Rust preview server; the Claude Code section still matches the app (Codex is not built in). THIRD-PARTY.md: HyperFrames Studio (the editor's handles, Design and animation parts), Tauri 2 and the Rust crates of the server manager, and FFmpeg corrected: the server installers carry the ffmpeg-static/ffprobe-static builds (GPL-3.0-or-later), it said "not bundled".
 - The scheduled prompt (O1-O8, W15.3 matrix, W15.6 PR) is from 2026-11-24 and stale: O5-O8 were replaced by the owner's one-editor decision, matrix runs were stopped, the 0.6.x pull requests are merged.
 - Next: W6.3 raw colours (ratchet), W7.3 palette entries, W13 refs; PLAN-RUST R3 only after measuring (the client without a window is its 87 MB helper, which stays Node).
+
+## 2026-12-05 (W6.3: fewer raw colours in the chrome)
+
+- 186 -> 163 raw colours (`scripts/dev/raw-colors-baseline.json` lowered): white text on the accent is `var(--on-accent)` (dark text in the dark theme, as the design system pairs them), `var(--x, fallback)` forms dropped where the token is defined in both themes, the retention bar in Export uses --warn/--err, Settings rows use --border, script review's issue edge --warn.
+- Checked: tsc, `e2e/a11y.mjs` with axe-core (installed into E:/UltimateVideoTool/scratch/axe): no serious or critical violations in either theme (only "page has no h1", minor).
+- What remains is mostly the video's own look in the UI (thumbnail overlays, previews on black, the job log's dark terminal, the brand mark): left as raw colours on purpose.

@@ -151,7 +151,7 @@ export default function SystemPanel() {
         note={[s.memory.video_tool_gb != null ? `Video Tool ${s.memory.video_tool_gb} GB` : "", s.memory.swap_total_gb ? `swap ${s.memory.swap_used_gb}/${s.memory.swap_total_gb} GB` : ""].filter(Boolean).join(" · ") || undefined} />
       <Line label="Disk" value={s.disk.percent} detail={`${s.disk.free_gb} GB free of ${s.disk.total_gb} GB`} note={s.disk.path} />
       {s.gpus.map((g) => (
-        <div key={g.index} className="col" style={{ gap: 6, paddingTop: 10, borderTop: "1px solid var(--line, rgba(128,128,128,.2))" }} data-gpu={g.index}>
+        <div key={g.index} className="col" style={{ gap: 6, paddingTop: 10, borderTop: "1px solid var(--border)" }} data-gpu={g.index}>
           <div className="row wrap" style={{ gap: 8, alignItems: "center" }}>
             <h3 className="grow" style={{ margin: 0, fontSize: 15, textTransform: "none", letterSpacing: 0 }}>{g.name}</h3>
             {s.assignment?.render === g.index && <span className="chip accent">Renders videos</span>}
@@ -168,7 +168,7 @@ export default function SystemPanel() {
         </div>
       ))}
       {(s.engines.comfy || s.engines.ollama) && (
-        <div className="col" style={{ gap: 4, paddingTop: 10, borderTop: "1px solid var(--line, rgba(128,128,128,.2))" }}>
+        <div className="col" style={{ gap: 4, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
           <h3 style={{ margin: 0, fontSize: 15, textTransform: "none", letterSpacing: 0 }}>AI programs</h3>
           {s.engines.comfy && <span className="small">Pictures (ComfyUI): {s.engines.comfy.ok ? <>draws on <strong>{(s.engines.comfy.gpus || []).map((x) => `${x.name}${x.vram_free_gb != null ? ` (${x.vram_free_gb} GB free)` : ""}`).join(", ") || "the processor"}</strong></> : <span style={{ color: "var(--err)" }}>not answering</span>}</span>}
           {s.engines.ollama && <span className="small">Writing AI (Ollama): {s.engines.ollama.ok ? ((s.engines.ollama.loaded || []).length ? (s.engines.ollama.loaded || []).map((m) => `${m.model}${m.gb_on_card != null ? ` (${m.gb_on_card} GB on the card)` : ""}`).join(", ") : "nothing loaded right now") : <span style={{ color: "var(--err)" }}>not answering</span>}</span>}

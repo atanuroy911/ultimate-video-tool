@@ -120,6 +120,9 @@ def _bg_dark(theme) -> bool:
     return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.2
 
 
+_AS_LINE_WARNED: list[int] = []
+
+
 def _as_line(d: dict) -> None:
     """Sticker -> line icon of the same word (picture dictionary), in place; a keyword just loses its emoji."""
     if d["type"] == "keyword":
@@ -130,7 +133,10 @@ def _as_line(d: dict) -> None:
         from ..visuals.lexicon import Lexicon
 
         m = Lexicon.get().lookup(label) if label else None
-    except Exception:                                                                   # noqa: BLE001
+    except Exception as _e:                                                             # noqa: BLE001 — no dictionary: the word is shown as text
+        if not _AS_LINE_WARNED:                                                         # once per server, not once per sticker
+            _AS_LINE_WARNED.append(1)
+            logging.getLogger(__name__).warning("the picture dictionary could not be read, so stickers become words: %s", _e, exc_info=True)
         m = None
     if m and m.line:
         at = d.get("at")

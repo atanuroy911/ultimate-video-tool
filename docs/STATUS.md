@@ -39,7 +39,7 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | MCP tools / prompts | 52, 4 |
 | REST API | api routes: 287, methods: 291 |
 | downloadable models (vt/models.py) | 4 |
-| python source | files: 269, lines: 52093 |
+| python source | files: 269, lines: 52103 |
 | renderer runtime (js+css) lines | 4757 |
 | studio source | files: 373, lines: 46427, pages: AIAssistants, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 98 |

@@ -163,3 +163,23 @@ def test_a_director_request_to_a_computer_that_went_away_is_dropped_with_a_reaso
     got = broker.request("laptop", "p1", "plan this", timeout=5)
     assert got == {"ok": False, "reason": "The director request could not be sent (ConnectionResetError)."}
     assert broker._runs == {}                                                  # nothing left waiting for an answer that cannot come
+
+
+def test_a_broken_picture_dictionary_turns_stickers_into_words_and_says_so_once(monkeypatch, caplog):
+    from vt.compose import composer
+    from vt.visuals import lexicon
+
+    class Broken:
+        @staticmethod
+        def get():
+            raise OSError("dictionary file missing")
+
+    monkeypatch.setattr(lexicon, "Lexicon", Broken)
+    monkeypatch.setattr(composer, "_AS_LINE_WARNED", [])
+    a, b = {"type": "sticker", "label": "Battery", "at": 1.0}, {"type": "sticker", "label": "Phone", "at": 2.0}
+    with caplog.at_level("WARNING"):
+        composer._as_line(a)
+        composer._as_line(b)
+    assert a == {"type": "keyword", "text": "Battery", "style": "underline", "at": 1.0}
+    assert b["type"] == "keyword"
+    assert sum("picture dictionary could not be read" in r.message for r in caplog.records) == 1

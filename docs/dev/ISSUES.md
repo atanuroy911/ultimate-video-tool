@@ -15,6 +15,12 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   a real-looking photo behind most beats (stock or made here), black only behind a fact card. Fixed; re-check in the next round.
 - **The wipe on the chalkboard was a full-height slab of orange.** The general wipe is a sheet of accent colour; on the board it is now the eraser
   (board colour, dusty edge). Closed.
+- **16:9 reused the director's 9:16 positions unseen.** The director places elements (x, y, scale) in the project's format and reviews only that
+  one; in the Infographic film the same fractions in 16:9 put labels on each other in most scenes. Now another format lays such an element out
+  itself; a person's own placement still holds everywhere. Closed (re-composed 16:9 has no overlaps).
+- **A mosaic cut and a bar chart looked broken** (flat tiles over a striped ground for 0.6 s; "300-500600-1000" run together). Closed.
+- **"Myth" draws a fairy emoji** (Infographic and the local-AI Explainer alike): the picture search takes the word literally. Low; the director
+  should pick a picture for the idea (a crossed-out rule), not the word.
 - **Caption lines broke mid-phrase** ("three hundred | to five", "twenty | percent"). Number phrases are kept together; about 4 weak breaks of 7 remain
   ("a deep | drain is stress"). Low.
 

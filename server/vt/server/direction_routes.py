@@ -57,7 +57,8 @@ def rebuild_scene(pid: str, sid: str):
 @router.post("/voice/undo")
 def undo_voice(pid: str,sid: str):
     import threading
-    from .app import _audio_lock, _LAYER_LOCKS
+    from .layers_routes import _LAYER_LOCKS
+    from .voice_track_routes import _audio_lock
     from .core import changed, jobs
     from ..voice_edit import undo
     if jobs.active_for(pid, ("pipeline", "export", "overdub", "scene-direction", "scene-video", "redraw")):

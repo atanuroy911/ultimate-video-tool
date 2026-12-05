@@ -200,6 +200,13 @@ def _card_url(p: Project, picture: Path) -> str:
     return f"/media/{p.id}/{f.relative_to(p.dir).as_posix()}?v={int(f.stat().st_mtime)}"
 
 
+def media_view(p: Project, m) -> dict:
+    """A media item (picture, clip, sound) as the editor shows it: its fields and the URL it is served at."""
+    d = m.model_dump()
+    d["url"] = f"/media/{p.id}/{m.file}"
+    return d
+
+
 def load_settings() -> dict:
     d = {"default_theme": "auto", "default_aspect": "9:16", "default_pace": "normal", "default_music": "auto", "autopilot": True, "plan_review": "when_expensive"}
     d.update(read_json(SETTINGS_PATH, {}) or {})

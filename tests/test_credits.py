@@ -55,6 +55,6 @@ def test_the_publishing_text_and_the_exports_list_use_it(tmp_path, monkeypatch):
     assert "Bensound.com" in kit["credits"]
     assert kit["description"].startswith("About saving.") and "Bensound.com" in kit["description"]
 
-    from vt.server import app as A
-    src = open(A.__file__, encoding="utf-8").read()
+    from vt.server import export_routes
+    src = open(export_routes.__file__, encoding="utf-8").read()
     assert '"credits": f.with_suffix(".credits.txt")' in src      # the Studio reads each export's credits from the list

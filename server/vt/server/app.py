@@ -9,7 +9,6 @@ import re
 import threading
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 from pathlib import Path
@@ -17,7 +16,6 @@ from typing import Any, Literal, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
@@ -29,13 +27,14 @@ from ..pipeline import LABELS, ORDER, Pipeline, export
 from ..planner.catalogue import catalogue_summary
 from ..project import Project, load_theme
 from ..schema import ProjectMeta, Scene, ScenesFile
-from ..thumbs import make_thumbnails, thumbs_dir
 from ..util import now_iso, read_json, write_json
 from .jobs import JobBusy, ServerRestarting
 from . import core
-from .core import (ID_RE, THEME_RE, Hub, _activity, _card_url, _first_thumb, as_director, change_event, changed,  # noqa: F401  re-exported
+from .core import (ID_RE, THEME_RE, Hub, _activity, _card_url, _first_thumb, as_director, change_event, changed, media_view,  # noqa: F401  re-exported
                    compose_all_now, edit_scenes, hub, jobs, load_settings, note_writer, proj, project_summary, save_and_compose,
                    scene_hashes, writing)
+from .layers_routes import _LAYER_LOCKS  # noqa: F401  (used below)
+from .voice_track_routes import TimeBody, _audio_lock  # noqa: F401  (used below)
 
 
 log = logging.getLogger(__name__)
@@ -338,266 +337,16 @@ def scene_reshow(pid: str, sid: str, body: ReshowBody) -> dict:
     return {"plan": sf.model_dump(exclude_none=True)}
 
 
-# ------------------------------------------------------------------ media bin
-def _media_view(p: Project, m) -> dict:
-    d = m.model_dump()
-    d["url"] = f"/media/{p.id}/{m.file}"
-    return d
+from .media_routes import router as media_router  # noqa: E402  (media bin, kept at its place in the route order)
+app.include_router(media_router)
 
 
-@app.get("/api/projects/{pid}/media")
-def list_media(pid: str) -> list[dict]:
-    p = proj(pid)
-    return [_media_view(p, m) for m in p.meta().media]
+from .stock_routes import router as stock_router  # noqa: E402  (stock media, kept at its place in the route order)
+app.include_router(stock_router)
 
 
-@app.post("/api/projects/{pid}/media")
-async def upload_media(pid: str, file: UploadFile = File(...), caption: str = Form(""), tags: str = Form("")) -> dict:
-    from ..director import media as M
-
-    p = proj(pid)
-    suffix = Path(file.filename or "x.jpg").suffix.lower()
-    if suffix not in M.ALL_EXT:
-        raise HTTPException(400, f"unsupported file type '{suffix}'. Use a picture, a GIF or a video clip.")
-    tmp = Path(tempfile.mkdtemp()) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', Path(file.filename or 'media').stem)}{suffix}"
-    with tmp.open("wb") as f:
-        shutil.copyfileobj(file.file, f)
-    try:
-        item = await run_in_threadpool(M.add_media, p, tmp, caption=caption.strip()[:80], tags=[t.strip() for t in tags.split(",") if t.strip()][:8])
-    except M.MediaError as e:
-        raise HTTPException(422, str(e))
-    finally:
-        shutil.rmtree(tmp.parent, ignore_errors=True)
-    changed(p.id)
-    return _media_view(p, item)
-
-
-class MediaPatch(BaseModel):
-    caption: Optional[str] = None
-    tags: Optional[list[str]] = None
-    fx: Optional[float] = None
-    fy: Optional[float] = None
-
-
-@app.patch("/api/projects/{pid}/media/{mid}")
-def patch_media(pid: str, mid: str, body: MediaPatch) -> dict:
-    p = proj(pid)
-    meta = p.meta()
-    m = next((x for x in meta.media if x.id == mid), None)
-    if not m:
-        raise HTTPException(404, "no such media")
-    if body.caption is not None:
-        m.caption = body.caption.strip()[:80]
-    if body.tags is not None:
-        m.tags = [t.strip() for t in body.tags if t.strip()][:8]
-    if body.fx is not None:
-        m.fx = max(0.0, min(1.0, body.fx))
-    if body.fy is not None:
-        m.fy = max(0.0, min(1.0, body.fy))
-    p.save_meta(meta)
-    changed(p.id)
-    return _media_view(p, m)
-
-
-@app.post("/api/projects/{pid}/media/describe")
-def describe_media(pid: str, all: bool = False) -> dict:
-    """The vision model writes a caption and tags for media that have none (or all of them). Runs as a job."""
-    from ..ai import media_tags
-
-    p = proj(pid)
-
-    def work(cb):
-        res = media_tags.describe_project(p, lambda s, f, m: cb("media", f, m), only_missing=not all)
-        changed(pid)
-        return res
-    return jobs.submit("media", pid, "Describe the pictures", work, when_busy="reuse").public()
-
-
-@app.post("/api/projects/{pid}/aroll/apply")
-def apply_aroll(pid: str, on: bool = True) -> dict:
-    """Show the speaker (A-roll) on every scene where nothing better illustrates the words (the opening always), or put the graphics back with on=false. One undo step in the editor."""
-    from .. import aroll as AR
-
-    p = proj(pid)
-    item = next((m for m in p.meta().media if m.id == "aroll" and m.role == "a_roll"), None)
-    if item is None:
-        raise HTTPException(409, "this project has no speaker's picture: make it from a video")
-    beats, aspect = p.beats(), p.meta().aspect
-
-    def fn(sf):
-        sf = sf.model_copy(deep=True)
-        if on:
-            AR.apply_speaker(sf, p, beats, aspect, item)
-        else:
-            for sc in sf.scenes:
-                if sc.backdrop and sc.backdrop.media == "aroll":
-                    sc.backdrop = None
-                    sc.archetype = None
-        return sf
-    sf = edit_scenes(p, fn)
-    return {"scenes": sum(1 for s in sf.scenes if s.backdrop and s.backdrop.media == "aroll")}
-
-
-@app.post("/api/projects/{pid}/media/{mid}/cutout")
-def cutout_media(pid: str, mid: str) -> dict:
-    """Remove the background of a picture in the media bin: a new picture '<id>-cutout' with a transparent background is added (the original stays). A job: the first use downloads a 180 MB model."""
-    from .. import cutout as CO
-    from ..director import media as M
-
-    p = proj(pid)
-    item = next((m for m in p.meta().media if m.id == mid), None)
-    if not item:
-        raise HTTPException(404, "no such media")
-    if item.kind != "image":
-        raise HTTPException(422, {"errors": ["background removal works on pictures (a video would need a mask for every frame)"]})
-    if not CO.available():
-        raise HTTPException(422, {"errors": ["background removal needs onnxruntime (pip install onnxruntime)"]})
-
-    def work(cb):
-        tmp = Path(tempfile.mkdtemp())
-        try:
-            CO.ensure_model(lambda f, m: cb("cutout", 0.05 + 0.5 * f, m))
-            cb("cutout", 0.6, "Finding the subject")
-            out = tmp / f"{mid[:30]}-cutout.png"
-            info = CO.cut_out(p.dir / item.file, out)
-            if info["kept"] < 0.005:
-                raise RuntimeError("no clear subject was found in this picture")
-            new = M.add_media(p, out, caption=(item.caption + " (cutout)").strip()[:80], tags=item.tags, source="cutout", credit=item.credit, licence=item.licence)
-            changed(pid)
-            return {"id": new.id, **info}
-        except CO.CutoutError as e:
-            raise RuntimeError(str(e))
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-    return jobs.submit("cutout", pid, "Remove the background", work, when_busy="queue").public()
-
-
-@app.delete("/api/projects/{pid}/media/{mid}")
-def delete_media(pid: str, mid: str) -> dict:
-    from ..director import media as M
-
-    from .. import layers as L
-
-    p = proj(pid)
-    if any(c.get("media") == mid for c in L.load(p)["clips"]):
-        raise HTTPException(409, "this file is used in the layers: remove those clips first")
-    if not M.remove_media(p, mid):
-        raise HTTPException(404, "no such media")
-    sf = p.scenes()
-    if sf and any((s.backdrop and s.backdrop.media == mid) or any(getattr(e, "media", None) == mid for e in s.elements) for s in sf.scenes):
-        write_json(p.dir / "plan_notice.json", {"at": now_iso(), "planner": sf.planner, "message": f"The picture '{mid}' was removed but a scene still uses it. Press Auto-design to plan again."})
-    changed(p.id)
-    return {"ok": True}
-
-
-# ------------------------------------------------------------------ stock media (optional, user's own keys)
-@app.get("/api/stock/status")
-def stock_status() -> dict:
-    from ..director import stock
-
-    return stock.status()                                   # which providers have a key; the keys themselves are never sent to the browser
-
-
-@app.get("/api/projects/{pid}/stock/search")
-async def stock_search(pid: str, q: str, kind: str = "image", provider: Optional[str] = None) -> list[dict]:
-    from ..director import stock
-
-    p = proj(pid)
-    if kind not in ("image", "video", "clipart"):
-        raise HTTPException(400, "kind must be image, video or clipart")
-    try:
-        return await run_in_threadpool(stock.search, q, kind=kind, aspect=p.meta().aspect, provider=provider)
-    except stock.StockError as e:
-        raise HTTPException(502, str(e))
-
-
-@app.get("/api/projects/{pid}/stock/suggest")
-def stock_suggest(pid: str) -> list[str]:
-    from ..director import stock
-
-    return stock.suggest(proj(pid))
-
-
-class StockAdd(BaseModel):
-    item: dict[str, Any]
-    caption: str = ""
-
-
-@app.post("/api/projects/{pid}/stock/add")
-async def stock_add(pid: str, body: StockAdd) -> dict:
-    from ..director import stock
-
-    p = proj(pid)
-    try:
-        item = await run_in_threadpool(stock.add_to_project, p, body.item, body.caption)
-    except stock.StockError as e:
-        raise HTTPException(502, str(e))
-    changed(p.id)
-    return _media_view(p, item)
-
-
-@app.get("/api/llm/status")
-def llm_status() -> dict:
-    from .. import llm
-
-    return llm.status()
-
-
-@app.post("/api/llm/test")
-def llm_test() -> dict:
-    """One tiny structured question, to show the user the model really answers (and how fast)."""
-    import time as _t
-
-    from .. import llm
-
-    t0 = _t.time()
-    try:
-        r = llm.chat_json([{"role": "user", "content": "Which emoji fits the word 'lazy'? Answer as JSON."}],
-                          {"type": "object", "properties": {"emoji": {"type": "string", "maxLength": 8}}, "required": ["emoji"]}, max_tokens=40, timeout=180)
-    except llm.LLMUnavailable as e:
-        return {"ok": False, "message": str(e)}
-    return {"ok": True, "message": f"Answered in {_t.time() - t0:.1f} s", "sample": r.get("emoji", "")}
-
-
-@app.post("/api/llm/setup")
-def llm_setup() -> dict:
-    """Install the portable local AI engine (when the address is this computer) and download the model. Runs as a background job."""
-    from .. import llm
-
-    def work(cb):
-        model = llm.ensure_ready(lambda s, f, m: cb("llm", f, m), allow_download=True)
-        return {"model": model}
-    return jobs.submit("llm", None, "Set up the local AI", work).public()
-
-
-@app.get("/api/mcp/status")
-def mcp_status() -> dict:
-    seen = read_json(paths.mcp_seen_path(), {}) or {}
-    clients = read_json(paths.PROJECTS / ".mcp_clients.json", {}) or {}
-    age = None
-    if seen.get("at"):
-        try:
-            from datetime import datetime
-            age = int((datetime.now().astimezone() - datetime.fromisoformat(seen["at"])).total_seconds())
-        except Exception:
-            age = None
-    pend = planning.pending()
-    py = str(Path(sys.executable))
-    codex_seen = clients.get("codex", {})
-    codex_age = None
-    if codex_seen.get("at"):
-        try:
-            from datetime import datetime
-            codex_age = int((datetime.now().astimezone() - datetime.fromisoformat(codex_seen["at"])).total_seconds())
-        except Exception:
-            pass
-    return {"last_seen": seen.get("at"), "last_tool": seen.get("tool"), "seconds_ago": age,
-            "connected": age is not None and age < 600, "pending": len(pend),
-            "add_command": f'claude mcp add video-tool -- "{py}" -m vt.mcp.server',
-            "codex_connected": codex_age is not None and codex_age < 600,
-            "codex_seconds_ago": codex_age,
-            "codex_add_command": f'codex mcp add video-tool --env VT_MCP_CLIENT=codex -- "{py}" -m vt.mcp.server',
-            "say": "plan my pending videos"}
+from .llm_routes import router as llm_router  # noqa: E402  (local AI and MCP status, kept at its place in the route order)
+app.include_router(llm_router)
 
 
 from .ai_routes import router as ai_router  # noqa: E402  (AI providers, video kind, kept at its place in the route order)
@@ -1062,12 +811,12 @@ def edit_decisions(pid: str) -> dict:
             "revise": read_json(p.dir / "revise.json")}
 
 
-class RestoreBody(BaseModel):
+class DecisionsRestoreBody(BaseModel):
     kind: Literal["retakes", "tighten"]
 
 
 @app.post("/api/projects/{pid}/decisions/restore")
-def restore_decisions(pid: str, body: RestoreBody) -> dict:
+def restore_decisions(pid: str, body: DecisionsRestoreBody) -> dict:
     """Put back what the automatic editor cut (all retakes, or all dropped sentences), then rebuild and render again. Undo: turn the option back on."""
     p = proj(pid)
     if jobs.active_for(pid):
@@ -1499,178 +1248,8 @@ def project_from_catalog(eid: str, body: dict[str, Any] = {}) -> dict:
     return jobs.submit("import", None, "Download the sample", work).public()
 
 
-# ------------------------------------------------------------------ the voice track: cut, trim, split, mute, volume
-class RangeBody(BaseModel):
-    start: float
-    end: float
-    on: bool = True
-    db: float = 0.0
-
-
-class TimeBody(BaseModel):
-    t: float
-
-
-class RestoreBody(BaseModel):
-    index: int
-    side: str = "all"
-    amount: float = 0.0
-
-
-_AUDIO_LOCKS: dict[str, "threading.Lock"] = {}
-
-
-def _audio_lock(pid: str):
-    import threading
-
-    return _AUDIO_LOCKS.setdefault(pid, threading.Lock())
-
-
-def _audio_apply(p: Project, pid: str, rerun: bool = True) -> dict:
-    from .. import audio_edit as AE
-
-    if rerun:
-        old_cuts, old_plan = p.cuts(), p.scenes()
-        pl = Pipeline(p)
-        pl.stage_cuts()
-        if old_plan and old_cuts:
-            from ..editor_timing import retime_manual
-            remapped, clock = retime_manual(old_plan, old_cuts, p.cuts(), read_json(p.dir / "editor_clock.json", {}) or {})
-            p.save_scenes(remapped)
-            write_json(p.dir / "editor_clock.json", clock)
-        pl.stage_aroll()
-        pl.stage_words()
-        pl.stage_plan()
-        compose_all_now(p)
-    changed(pid)
-    return AE.view(p)
-
-
-def _audio_edit(pid: str, fn, rerun: bool = True) -> dict:
-    from .. import audio_edit as AE
-
-    p = proj(pid)
-    if not p.cuts_path.exists():
-        raise HTTPException(409, "process the audio first")
-    with _audio_lock(pid):                         # one voice edit at a time per project (each re-cuts the audio and rewrites the plan)
-        try:
-            new = fn(AE.load(p), p.cuts())
-        except ValueError as e:
-            raise HTTPException(422, {"errors": [str(e)]})
-        AE.save(p, new)
-        return _audio_apply(p, pid, rerun)
-
-
-@app.get("/api/projects/{pid}/audio")
-def get_audio(pid: str) -> dict:
-    from .. import audio_edit as AE
-
-    p = proj(pid)
-    if not p.cuts_path.exists():
-        raise HTTPException(409, "process the audio first")
-    return AE.view(p)
-
-
-@app.post("/api/projects/{pid}/audio/extract")
-def extract_voice_clip(pid: str, body: RangeBody) -> dict:
-    """Make the selected source audio available as an independently editable sound clip."""
-    import soundfile as soundfile
-    from ..director.media import add_sound
-    from ..audio_edit import src_ranges
-    import numpy as np
-    p = proj(pid)
-    if not 0 <= body.start < body.end <= p.cuts().output_duration:
-        raise HTTPException(422, "Choose a range inside the video")
-    # Read original audio, so a previously muted selection can still be extracted.
-    with soundfile.SoundFile(p.master) as src:
-        parts = []
-        for start, end in src_ranges(p.cuts(), body.start, body.end):
-            src.seek(round(start * src.samplerate))
-            parts.append(src.read(round((end-start)*src.samplerate), dtype="float32", always_2d=True))
-        rate = src.samplerate
-    with tempfile.TemporaryDirectory() as temp:
-        wav = Path(temp) / "selected-audio.wav"
-        soundfile.write(wav, np.concatenate(parts), rate, subtype="PCM_16")
-        item = add_sound(p, wav, caption=f"Audio {body.start:.3f}–{body.end:.3f}s", source="timeline")
-    changed(pid)
-    return _media_view(p, item)
-
-
-@app.post("/api/projects/{pid}/audio/cut")
-def audio_cut(pid: str, body: RangeBody) -> dict:
-    """Ripple delete: remove what plays between two output times (the rest closes up; words and scenes follow)."""
-    from .. import audio_edit as AE
-
-    return _audio_edit(pid, lambda e, c: AE.add_cut(e, c, body.start, body.end))
-
-
-@app.post("/api/projects/{pid}/audio/mute")
-def audio_mute(pid: str, body: RangeBody) -> dict:
-    from .. import audio_edit as AE
-
-    return _audio_edit(pid, lambda e, c: AE.set_mute(e, c, body.start, body.end, body.on))
-
-
-@app.post("/api/projects/{pid}/audio/gain")
-def audio_gain(pid: str, body: RangeBody) -> dict:
-    from .. import audio_edit as AE
-
-    return _audio_edit(pid, lambda e, c: AE.set_gain(e, c, body.start, body.end, body.db))
-
-
-@app.post("/api/projects/{pid}/audio/split")
-def audio_split(pid: str, body: TimeBody) -> dict:
-    from .. import audio_edit as AE
-
-    return _audio_edit(pid, lambda e, c: AE.add_split(e, c, body.t), rerun=False)
-
-
-@app.post("/api/projects/{pid}/audio/restore")
-def audio_restore(pid: str, body: RestoreBody) -> dict:
-    """Bring back a cut, or part of it (dragging a trimmed edge outward)."""
-    from .. import audio_edit as AE
-
-    return _audio_edit(pid, lambda e, c: AE.restore(e, body.index, body.side, body.amount))
-
-
-@app.post("/api/projects/{pid}/audio/undo")
-def audio_undo(pid: str) -> dict:
-    from .. import audio_edit as AE
-
-    p = proj(pid)
-    with _audio_lock(pid):
-        if not AE.undo(p):
-            raise HTTPException(409, "nothing to undo")
-        return _audio_apply(p, pid)
-
-
-@app.post("/api/projects/{pid}/audio/redo")
-def audio_redo(pid: str) -> dict:
-    from .. import audio_edit as AE
-
-    p = proj(pid)
-    with _audio_lock(pid):
-        if not AE.redo(p):
-            raise HTTPException(409, "nothing to redo")
-        return _audio_apply(p, pid)
-
-
-class GlossaryBody(BaseModel):
-    term: str
-    replacement: str
-
-
-@app.post("/api/projects/{pid}/glossary")
-def add_glossary(pid: str, body: GlossaryBody) -> dict:
-    p = proj(pid)
-    g = read_json(p.glossary_path, {}) or {}
-    g[body.term.strip()] = body.replacement.strip()
-    write_json(p.glossary_path, g)
-    Pipeline(p).stage_words()
-    Pipeline(p).stage_plan()
-    compose_all_now(p)
-    changed(pid)
-    return {"glossary": p.glossary()}
+from .voice_track_routes import router as voice_track_router  # noqa: E402  (the voice track, kept at its place in the route order)
+app.include_router(voice_track_router)
 
 
 # ------------------------------------------------------------------ scenes
@@ -1894,81 +1473,13 @@ from .requests_routes import router as requests_router  # noqa: E402  (Claude re
 app.include_router(requests_router)
 
 
-# ------------------------------------------------------------------ thumbnails
-@app.post("/api/projects/{pid}/thumbnails")
-def make_thumbs(pid: str, aspect: str = "9:16") -> dict:
-    p = proj(pid)
-    if aspect not in FORMATS:
-        raise HTTPException(400)
-    if not p.scenes():
-        raise HTTPException(409, "no plan yet")
-    j = jobs.submit("thumbs", pid, "Scene thumbnails", lambda cb: make_thumbnails(p, aspect), when_busy="reuse")
-    return j.public()
-
-
-@app.get("/api/projects/{pid}/thumbnails")
-def get_thumbs(pid: str, aspect: str = "9:16") -> dict:
-    p = proj(pid)
-    m = read_json(thumbs_dir(p, aspect) / "manifest.json") or {"hash": None, "scenes": {}}
-    tag = FORMATS[aspect]["tag"]
-    return {"hash": m["hash"], "scenes": {k: f"/media/{pid}/thumbs/{tag}/{v}" for k, v in m["scenes"].items()}}
+from .thumbs_routes import router as thumbs_router  # noqa: E402  (thumbnails, kept at its place in the route order)
+app.include_router(thumbs_router)
 
 
 # ------------------------------------------------------------------ export
-# ------------------------------------------------------------------ layers (extra tracks) and sounds
-def _layers_view(p: Project) -> dict:
-    from .. import layers as L
-
-    cuts = p.cuts()
-    duration = cuts.output_duration if cuts else 0.0
-    return {"doc": L.load(p), "duration": duration, **L.history(p)}
-
-
-class LayersBody(BaseModel):
-    doc: dict[str, Any]
-
-
-_LAYER_LOCKS: dict[str, "threading.Lock"] = {}
-
-
-@app.get("/api/projects/{pid}/layers")
-def get_layers(pid: str) -> dict:
-    return _layers_view(proj(pid))
-
-
-@app.put("/api/projects/{pid}/layers")
-def put_layers(pid: str, body: LayersBody) -> dict:
-    """Save the whole layers document (tracks and clips). Refused with every problem listed when it is not valid; one step of history is kept."""
-    from .. import layers as L
-
-    p = proj(pid)
-    view = _layers_view(p)
-    if not view["duration"]:
-        raise HTTPException(409, "process the audio first")
-    clean, errors = L.validate(body.doc, view["duration"], L.media_kinds(p))
-    if errors:
-        raise HTTPException(422, {"errors": errors[:12]})
-    with _LAYER_LOCKS.setdefault(pid, threading.Lock()):
-        L.save(p, clean)
-    compose_all_now(p)
-    changed(pid)
-    return _layers_view(p)
-
-
-@app.post("/api/projects/{pid}/layers/{what}")
-def layers_history(pid: str, what: str) -> dict:
-    from .. import layers as L
-
-    if what not in ("undo", "redo"):
-        raise HTTPException(404)
-    p = proj(pid)
-    with _LAYER_LOCKS.setdefault(pid, threading.Lock()):
-        doc = L.step(p, what)
-    if doc is None:
-        raise HTTPException(409, f"nothing to {what}")
-    compose_all_now(p)
-    changed(pid)
-    return _layers_view(p)
+from .layers_routes import router as layers_router  # noqa: E402  (layers (extra tracks), kept at its place in the route order)
+app.include_router(layers_router)
 
 
 # ------------------------------------------------------------------ your own voices (cloning)
@@ -2087,370 +1598,14 @@ def overdub(pid: str, body: OverdubBody) -> dict:
     return jobs.submit("overdub", pid, "Say again in my voice", work, when_busy="refuse").public()
 
 
-# ------------------------------------------------------------------ context: one shared reading of the video
-def _context_view(p: Project) -> dict:
-    from .. import context as CX
-    from ..ai import providers as AIP
-
-    ctx = CX.load(p)
-    return {"context": ctx.model_dump() if ctx else None, "stale": CX.is_stale(p, ctx), "ai_available": AIP.ai_enabled(),
-            "overrides": read_json(CX.overrides_path(p), {}) or {}}
-
-
-@app.get("/api/projects/{pid}/context")
-def get_context(pid: str) -> dict:
-    """What the video is about: topic, named things with their type, one line per sentence, sections, facts (vt/context.py)."""
-    return _context_view(proj(pid))
-
-
-@app.post("/api/projects/{pid}/context")
-def rebuild_context(pid: str, ai: bool = True) -> dict:
-    """Read the video again (a job: the AI pass takes about half a minute). The owner's corrections are kept."""
-    from .. import context as CX
-    from ..ai import providers as AIP
-
-    p = proj(pid)
-    if not p.transcript_path.exists():
-        raise HTTPException(409, "process the audio first")
-
-    def work(cb):
-        cb("context", 0.05, "Reading the video")
-        ctx = CX.build(p.transcript(), p.beats(), p.meta().language, use_ai=ai and AIP.ai_enabled(), overrides=read_json(CX.overrides_path(p), None))
-        ctx.hash = CX.current_hash(p)
-        CX.save(p, ctx)
-        changed(pid)
-        return {"source": ctx.source, "entities": len(ctx.entities)}
-    return jobs.submit("context", pid, "Understand the video", work, when_busy="reuse").public()
-
-
-class EntityFix(BaseModel):
-    name: str
-    type: Optional[str] = None
-    remove: bool = False
-
-
-class TopicFix(BaseModel):
-    topic: str
-
-
-@app.put("/api/projects/{pid}/context/entity")
-def fix_entity(pid: str, body: EntityFix) -> dict:
-    """Correct a named thing ('Amazon here is the river'): the correction is kept across rebuilds."""
-    from .. import context as CX
-
-    p = proj(pid)
-    ctx = CX.load(p)
-    if not ctx:
-        raise HTTPException(409, "the video has not been read yet")
-    if not body.remove and body.type not in CX.ENTITY_TYPES:
-        raise HTTPException(422, {"errors": [f"type must be one of {CX.ENTITY_TYPES}"]})
-    if not ctx.entity(body.name):
-        raise HTTPException(404, "no such named thing")
-    ov = read_json(CX.overrides_path(p), {}) or {}
-    ov.setdefault("entities", {})[CX._key(body.name)] = {"remove": True} if body.remove else {"type": body.type}
-    write_json(CX.overrides_path(p), ov)
-    ctx = CX.apply_overrides(ctx, {"entities": {body.name: ov["entities"][CX._key(body.name)]}})
-    ctx.hash = CX.current_hash(p)
-    CX.save(p, ctx)
-    changed(pid)
-    return _context_view(p)
-
-
-@app.put("/api/projects/{pid}/context/topic")
-def fix_topic(pid: str, body: TopicFix) -> dict:
-    from .. import context as CX
-
-    p = proj(pid)
-    ctx = CX.load(p)
-    if not ctx:
-        raise HTTPException(409, "the video has not been read yet")
-    text = body.topic.strip()[:80]
-    if not text:
-        raise HTTPException(422, {"errors": ["write what the video is about"]})
-    ov = read_json(CX.overrides_path(p), {}) or {}
-    ov["topic"] = text
-    write_json(CX.overrides_path(p), ov)
-    ctx.topic, ctx.hash = text, CX.current_hash(p)
-    CX.save(p, ctx)
-    changed(pid)
-    return _context_view(p)
-
-
-@app.get("/api/my-voices")
-def get_voices() -> dict:
-    from .. import voices as V
-
-    return {"voices": V.list_voices(), "available": V.available()}
-
-
-@app.post("/api/my-voices")
-async def add_voice(file: UploadFile = File(...), name: str = Form(""), consent: str = Form("false")) -> dict:
-    """Keep a few seconds of a voice for cloning. `consent` must be true: it is the speaker's own voice, or they allowed it."""
-    from .. import voices as V
-
-    suffix = Path(file.filename or "v.wav").suffix.lower() or ".wav"
-    tmp = Path(tempfile.mkdtemp()) / f"voice{suffix}"
-    with tmp.open("wb") as f:
-        shutil.copyfileobj(file.file, f)
-    try:
-        return await run_in_threadpool(V.add_voice, tmp, name, consent.strip().lower() in ("1", "true", "yes", "on"))
-    except V.VoiceError as e:
-        raise HTTPException(422, {"errors": [str(e)]})
-    finally:
-        shutil.rmtree(tmp.parent, ignore_errors=True)
-
-
-@app.delete("/api/my-voices/{vid}")
-def delete_voice(vid: str) -> dict:
-    from .. import voices as V
-
-    if not V.remove_voice(vid):
-        raise HTTPException(404, "no such voice")
-    return {"ok": True}
-
-
-@app.get("/api/my-voices/{vid}/sample")
-def voice_sample(vid: str):
-    from .. import voices as V
-
-    try:
-        return FileResponse(V.ref_path(vid), media_type="audio/wav")
-    except V.VoiceError:
-        raise HTTPException(404, "no such voice")
-
-
-@app.get("/api/projects/{pid}/sound-events")
-def get_sound_events(pid: str) -> dict:
-    """Laughter, applause, music, animals ... found in the voice track: [{concept, label, emoji, start, end, score}] in output time."""
-    from .. import sounds as SN
-
-    p = proj(pid)
-    doc = SN.load(p) or {"events": [], "analyzed": False}
-    return {"events": doc.get("events", []), "analyzed": "hash" in doc, "available": SN.available(), "error": doc.get("error"), "duration": doc.get("duration", 0)}
-
-
-@app.post("/api/projects/{pid}/sound-events")
-def analyze_sound_events(pid: str, force: bool = False) -> dict:
-    """Listen to the voice track now (a job). The plan is not changed: use Auto-design afterwards to get pictures for the sounds."""
-    from .. import sounds as SN
-
-    p = proj(pid)
-    if not p.cut_audio.exists() and not p.master.exists():
-        raise HTTPException(409, "process the audio first")
-    if not SN.available():
-        raise HTTPException(422, {"errors": ["the sound listener needs torch and transformers (pip install torch transformers)"]})
-
-    def work(cb):
-        doc = SN.analyze_project(p, lambda f: cb("sounds", f, "listening"), force=force)
-        changed(pid)
-        return {"events": len(doc["events"])}
-    return jobs.submit("sounds", pid, "Listen for sounds", work, when_busy="reuse").public()
-
-
-@app.get("/api/projects/{pid}/sounds")
-def list_sounds(pid: str) -> list[dict]:
-    p = proj(pid)
-    return [_media_view(p, m) for m in p.meta().sounds]
-
-
-@app.post("/api/projects/{pid}/sounds")
-async def upload_sound(pid: str, file: UploadFile = File(...), caption: str = Form("")) -> dict:
-    from ..director import media as M
-
-    p = proj(pid)
-    suffix = Path(file.filename or "x.mp3").suffix.lower()
-    if suffix not in M.AUDIO_EXT:
-        raise HTTPException(400, f"unsupported audio type '{suffix}'. Use {', '.join(sorted(M.AUDIO_EXT))}.")
-    tmp = Path(tempfile.mkdtemp()) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', Path(file.filename or 'sound').stem)}{suffix}"
-    with tmp.open("wb") as f:
-        shutil.copyfileobj(file.file, f)
-    try:
-        item = await run_in_threadpool(M.add_sound, p, tmp, caption=caption.strip()[:80])
-    except M.MediaError as e:
-        raise HTTPException(422, str(e))
-    finally:
-        shutil.rmtree(tmp.parent, ignore_errors=True)
-    changed(p.id)
-    return _media_view(p, item)
-
-
-@app.delete("/api/projects/{pid}/sounds/{mid}")
-def delete_sound(pid: str, mid: str) -> dict:
-    from .. import layers as L
-    from ..director import media as M
-
-    p = proj(pid)
-    if any(c.get("media") == mid for c in L.load(p)["clips"]):
-        raise HTTPException(409, "this sound is used in the layers: remove those clips first")
-    if not M.remove_sound(p, mid):
-        raise HTTPException(404, "no such sound")
-    changed(pid)
-    return {"ok": True}
-
-
-class ExportBody(BaseModel):
-    aspects: list[str] = ["9:16"]
-    quality: str = "looks"
-    gpu: bool = True
-    music: Optional[str] = "project"
-    music_volume: Optional[float] = None
-    duck: Optional[bool] = None
-    duck_amount: Optional[float] = None
-    duck_release: Optional[float] = None
-    target_lufs: Optional[float] = None
-    music_fade_in: Optional[float] = None
-    music_fade_out: Optional[float] = None
-    sfx: Optional[bool] = None
-    sfx_level: Optional[str] = None
-    fps: int = 30
-    short_side: Optional[int] = None  # 720 -> downscale to 720p
-    captions: bool = True
-    clean_voice: bool = False             # noise reduction, presence and level evening on the voice
-
-
-@app.post("/api/projects/{pid}/export")
-def start_export(pid: str, body: ExportBody) -> dict:
-    p = proj(pid)
-    if not p.scenes():
-        raise HTTPException(409, "no plan yet")
-    if body.quality not in ("draft", "looks", "delivery"):
-        raise HTTPException(400, "quality must be draft, looks or delivery")
-    for a in body.aspects:
-        if a not in FORMATS:
-            raise HTTPException(400, f"bad aspect {a}")
-    if body.sfx_level is not None and body.sfx_level not in ("off", "subtle", "normal", "rich"):
-        raise HTTPException(400, "sfx_level must be off, subtle, normal or rich")
-    if any(v is not None for v in (body.music_volume, body.duck, body.duck_amount, body.duck_release, body.target_lufs, body.music_fade_in, body.music_fade_out, body.sfx, body.sfx_level)):
-        m = p.meta()
-        if body.duck is not None:
-            m.options.duck = body.duck
-        if body.target_lufs is not None:
-            m.options.target_lufs = max(-23.0, min(-9.0, body.target_lufs))
-        if body.music_fade_in is not None:
-            m.options.music_fade_in = max(0.0, min(6.0, body.music_fade_in))
-        if body.music_fade_out is not None:
-            m.options.music_fade_out = max(0.0, min(8.0, body.music_fade_out))
-        if body.duck_amount is not None:
-            m.options.duck_amount = max(0.0, min(1.0, body.duck_amount))
-        if body.duck_release is not None:
-            m.options.duck_release = max(0.05, min(2.0, body.duck_release))
-        if body.music_volume is not None:
-            m.options.music_volume = max(0.0, min(1.0, body.music_volume))
-        if body.sfx is not None:
-            m.options.sfx = body.sfx
-        if body.sfx_level is not None:
-            m.options.sfx_level = body.sfx_level  # type: ignore[assignment]
-            m.options.sfx = body.sfx_level != "off"
-        p.save_meta(m)
-
-    def work(cb):
-        results = []
-        n = len(body.aspects)
-        for i, a in enumerate(body.aspects):
-            def sub(stage, frac, msg="", i=i):
-                base = {"compose": 0.0, "render": 0.02, "mux": 0.95}.get(stage, 0.0)
-                span = {"compose": 0.02, "render": 0.93, "mux": 0.05}.get(stage, 0.0)
-                cb(stage, (i + base + span * frac) / n, f"{a} {msg}")
-            music = None if body.music == "none" else ("__project__" if body.music in (None, "project") else body.music)
-            r = export(p, a, quality=body.quality, gpu=body.gpu, music=music, fps=body.fps if body.fps in (24, 30, 60) else 30,
-                       short_side=body.short_side if body.short_side in (480, 720, 1080) else None,
-                       captions=body.captions, clean_voice=body.clean_voice, progress=sub)
-            r["aspect"] = a
-            r["url"] = f"/media/{pid}/exports/{Path(r['video']).name}"
-            results.append(r)
-        changed(pid)
-        return results
-    return jobs.submit("export", pid, f"Export {p.meta().title}", work, when_busy="refuse").public()
-
-
-@app.post("/api/projects/{pid}/publish")
-def make_publish_kit(pid: str, cover: bool = True) -> dict:
-    """Title, description, hashtags and a cover image for social uploads. Runs as a job."""
-    from ..ai import publish
-
-    p = proj(pid)
-    if not p.scenes():
-        raise HTTPException(409, "Plan the video first.")
-
-    def work(cb):
-        kit = publish.build_kit(p, lambda s, f, m: cb("publish", f, m), cover=cover)
-        changed(pid)
-        return kit
-    return jobs.submit("publish", pid, "Write the publishing text", work, when_busy="reuse").public()
-
-
-@app.get("/api/projects/{pid}/publish")
-def get_publish_kit(pid: str) -> dict:
-    p = proj(pid)
-    kit = read_json(p.dir / "publish.json", None)
-    if kit and kit.get("cover") and (p.dir / "exports" / kit["cover"]).exists():
-        kit["cover_url"] = f"/media/{pid}/exports/{kit['cover']}?v={int((p.dir / 'exports' / kit['cover']).stat().st_mtime)}"
-    return {"kit": kit}
-
-
-@app.get("/api/projects/{pid}/exports")
-def list_exports(pid: str) -> list[dict]:
-    p = proj(pid)
-    out = []
-    if p.exports_dir.exists():
-        for f in sorted(p.exports_dir.glob("*.mp4"), key=lambda x: x.stat().st_mtime, reverse=True):
-            if f.name.startswith('.'):continue
-            out.append({"name": f.name, "size": f.stat().st_size, "url": f"/media/{pid}/exports/{f.name}",
-                        "srt": f"/media/{pid}/exports/{f.stem}.srt" if f.with_suffix(".srt").exists() else None, "vtt": f"/media/{pid}/exports/{f.stem}.vtt" if f.with_suffix(".vtt").exists() else None,
-                        "credits": f.with_suffix(".credits.txt").read_text("utf-8") if f.with_suffix(".credits.txt").exists() else "",
-                        "modified": time.strftime("%Y-%m-%d %H:%M", time.localtime(f.stat().st_mtime)), "path": str(f),
-                        "retention": _retention_summary(f), "judges": _judges_summary(f),
-                        "acceleration": read_json(f.with_suffix('.acceleration.json'),None),
-                        "acceleration_url": f"/media/{pid}/exports/{f.stem}.acceleration.json" if f.with_suffix('.acceleration.json').exists() else None})
-    return out
-
-
-def _judges_summary(f: Path):
-    from .review_routes import judges_summary
-
-    return judges_summary(f)
-
-
-def _retention_summary(f: Path):
-    from .. import retention as RT
-
-    card = RT.load(f.with_suffix(".retention.json"))
-    return {"risk": card["risk"], "score": card["score"], "verdict": RT.verdict(card), "worst": card["worst"], "hook_s": card["hook_s"], "longest_gap_s": card["longest_gap_s"],
-            "empty_longest_s": card["empty_longest_s"], "targets": card["targets"], "note": card["note"]} if card else None
-
-
-@app.post("/api/projects/{pid}/retention")
-def check_retention(pid: str, name: Optional[str] = None) -> dict:
-    """Score a finished export (the newest, or `name`) for retention: hook time, change gaps, empty stretches, dead air, reading speed. Takes a few seconds."""
-    from .. import retention as RT
-
-    p = proj(pid)
-    files = sorted(p.exports_dir.glob("*.mp4"), key=lambda x: x.stat().st_mtime, reverse=True) if p.exports_dir.exists() else []
-    f = next((x for x in files if name is None or x.name == name), None)
-    if f is None:
-        raise HTTPException(409, "export the video first")
-    aspect = next((a for a, v in FORMATS.items() if f"-{v['tag']}-" in f.name), p.meta().aspect)
-    comp = read_json(p.comp_dir / FORMATS[aspect]["tag"] / "data.json")
-    card = RT.scorecard(f, aspect, comp, p.cut_audio if p.cut_audio.exists() else None)
-    RT.save(f.with_suffix(".retention.json"), card)
-    return {**card, "verdict": RT.verdict(card), "file": f.name}
-
-
-@app.post("/api/projects/{pid}/open-folder")
-def open_folder(pid: str, request: Request) -> dict:
-    """Open the exports folder, but only on the computer the person is sitting at. A request from another computer would pop a window open on this
-    server's screen: it is answered with the folder's path instead (`opened` False) and the app says where the files are."""
-    p = proj(pid)
-    p.exports_dir.mkdir(parents=True, exist_ok=True)
-    here = (request.client.host if request.client else "") in ("127.0.0.1", "::1", "localhost")
-    if here:
-        if sys.platform == "win32":
-            os.startfile(str(p.exports_dir))  # type: ignore[attr-defined]
-        elif sys.platform == "darwin":
-            os.system(f'open "{p.exports_dir}"')
-        else:
-            os.system(f'xdg-open "{p.exports_dir}"')
-    return {"path": str(p.exports_dir), "opened": here}
+from .context_routes import router as context_router  # noqa: E402  (kept at its place in the route order)
+app.include_router(context_router)
+from .voices_routes import router as voices_router  # noqa: E402  (kept at its place in the route order)
+app.include_router(voices_router)
+from .sounds_routes import router as sounds_router  # noqa: E402  (kept at its place in the route order)
+app.include_router(sounds_router)
+from .export_routes import router as export_router  # noqa: E402  (kept at its place in the route order)
+app.include_router(export_router)
 
 
 from .theme_routes import router as theme_router  # noqa: E402  (themes, kept at its place in the route order)

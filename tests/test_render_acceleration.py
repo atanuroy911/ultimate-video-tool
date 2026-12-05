@@ -73,15 +73,15 @@ def test_gpu_fallback_is_reported_to_progress_and_saved(tmp_path,monkeypatch):
 
 
 def test_export_list_hides_incomplete_render_and_exposes_acceleration(ref,monkeypatch):
-    from vt.server import app as app_module
+    from vt.server import export_routes
     from vt.util import write_json
     ref.exports_dir.mkdir(exist_ok=True)
     (ref.exports_dir/'.render-16x9.mp4').write_bytes(b'not finished')
     final=ref.exports_dir/'ready.mp4';final.write_bytes(b'finished')
     report={'gpu_requested':True,'selected_device':{'name':'RTX 3060','uuid':'GPU-3060'},'warnings':[]}
     write_json(final.with_suffix('.acceleration.json'),report)
-    monkeypatch.setattr(app_module,'_retention_summary',lambda _:None)
-    monkeypatch.setattr(app_module,'_judges_summary',lambda _:None)
-    files=app_module.list_exports(ref.id)
+    monkeypatch.setattr(export_routes,'_retention_summary',lambda _:None)
+    monkeypatch.setattr(export_routes,'_judges_summary',lambda _:None)
+    files=export_routes.list_exports(ref.id)
     assert [file['name'] for file in files]==['ready.mp4']
     assert files[0]['acceleration']==report

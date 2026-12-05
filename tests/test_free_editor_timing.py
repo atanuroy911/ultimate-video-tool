@@ -98,7 +98,7 @@ def test_caption_undo_and_redo_restore_text_and_timing(ref):
 
 def test_extract_recording_range_creates_a_real_editable_audio_asset(ref):
     from test_audio_edit import tone_project
-    from vt.server.app import extract_voice_clip, RangeBody
+    from vt.server.voice_track_routes import extract_voice_clip, RangeBody
     import soundfile as sf
     import numpy as np
     tone_project(ref)

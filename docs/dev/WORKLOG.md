@@ -1164,3 +1164,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Plan: `docs/plans/PLAN-STYLES.MD` S0–S9 (one style format with our own bible, moves, rules and a real preview loop; the director reads the whole style, picks Automatic with a reason, Restyle; New video gallery with one loop playing at a time; Moves in the inspector).
 - Licence found: lemo-opuscar's STYLE.md files are CC BY-NC 4.0 (code MIT); our credits said MIT. Corrected in styles/CREDITS.md, THIRD-PARTY.md, vt/styles.py and the import script; noted in ISSUES as the owner's decision (commercial licence, or our own bibles, which S2 writes anyway).
 - Paused: the app.py split into `vt/server/core.py` (nothing edited yet); it resumes after this.
+
+## 2026-12-05 (the server's app.py split into modules; PLAN-STYLES S0)
+
+- The owner asked for modular, clean, efficient code. `server/vt/server/app.py` was 3,569 lines with 171 routes in one file, and the routers it already had imported their shared helpers back from it lazily (an import cycle).
+- Step 1: `vt/server/core.py` holds what every route shares: the realtime hub, the job queue, who is writing a project (W14), opening/saving/composing a project, the home page summary. app.py re-exports it; the routers import from core; the settings file path has one home (`core.SETTINGS_PATH`). Tests that patched those names on app now patch core (conftest's settings isolation included: patching a name app no longer has would have been swallowed by its try/except).
+- Step 2: five sections with no ties to the rest moved into routers, each included where the section was so the route order is the same (checked: the 311 routes listed before and after are identical): `ai_routes` (16 routes), `transcript_routes` (8), `requests_routes` (7), `theme_routes` (14), `music_routes` (5). Unused imports removed. app.py is now 2,584 lines.
+- PLAN-STYLES S0: `docs/dev/STYLE-INVENTORY.md` from `scripts/dev/style_inventory.py`: no style's signature moves are rendered, 50 of 66 draw emoji pictures, 30 bibles lack their essence, the 124 shotcraft cards are 62 runtime recipes. The 66 style files' `source` now says CC BY-NC 4.0.
+- Checked: full Python suite 2095 passed, 15 skipped (after step 2; two tests imported the word editing from app and now import it from transcript_routes); route list identical.

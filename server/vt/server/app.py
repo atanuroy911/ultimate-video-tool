@@ -12,7 +12,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import zipfile
 from pathlib import Path
 from typing import Any, Literal, Optional
 
@@ -25,13 +24,11 @@ from pydantic import BaseModel, Field, ValidationError
 
 from .. import paths, planning, scene_ops
 from ..compose import FORMATS, scene_timing
-from ..compose.specimen import specimen_data, write_specimen
 from ..doctor import run_checks
 from ..pipeline import LABELS, ORDER, Pipeline, export
 from ..planner.catalogue import catalogue_summary
-from ..project import Project, list_themes, load_theme
-from ..schema import ProjectMeta, Scene, ScenesFile, Theme
-from ..stages import asr as asr_mod
+from ..project import Project, load_theme
+from ..schema import ProjectMeta, Scene, ScenesFile
 from ..thumbs import make_thumbnails, thumbs_dir
 from ..util import now_iso, read_json, write_json
 from .jobs import JobBusy, ServerRestarting
@@ -402,7 +399,6 @@ def patch_media(pid: str, mid: str, body: MediaPatch) -> dict:
     return _media_view(p, m)
 
 
-
 @app.post("/api/projects/{pid}/media/describe")
 def describe_media(pid: str, all: bool = False) -> dict:
     """The vision model writes a caption and tags for media that have none (or all of them). Runs as a job."""
@@ -604,287 +600,8 @@ def mcp_status() -> dict:
             "say": "plan my pending videos"}
 
 
-
-# ------------------------------------------------------------------ AI providers, video kind, scripts, assistants (MCP)
-@app.get("/api/ai/status")
-def ai_status() -> dict:
-    from .. import ai
-
-    s = load_settings()
-    from ..ai import providers as _P
-
-    st = _P.login_status()
-    use = _P.usage_today()
-    claude = {"found": st["found"], "logged_in": st["logged_in"], "plan": st["plan"], "reason": st["reason"], "model": s.get("claude_cli_model") or "sonnet",
-              "daily_cap": int(s.get("claude_cli_daily_cap") or 200), "calls_today": use["calls"], "cost_usd_today": use["cost_usd"]}
-    return {**ai.provider_status(), "claude": claude, "settings": {"ai_provider": s.get("ai_provider", "auto"), "ai_script": bool(s.get("ai_script")),
-                                                   "openai_url": s.get("openai_url", ""), "openai_model": s.get("openai_model", ""),
-                                                   "anthropic_model": s.get("anthropic_model", ""),
-                                                   "openai_key_set": bool(s.get("openai_key")), "anthropic_key_set": bool(s.get("anthropic_key"))}}
-
-
-@app.post("/api/ai/test")
-def ai_test() -> dict:
-    import time as _t
-
-    from .. import ai
-
-    t0 = _t.time()
-    try:
-        r = ai.complete_json("Which emoji fits the word 'lazy'? Answer as JSON.",
-                             {"type": "object", "properties": {"emoji": {"type": "string", "maxLength": 8}}, "required": ["emoji"]}, max_tokens=60, timeout=180, cache=False)
-    except ai.AIUnavailable as e:
-        return {"ok": False, "message": str(e)}
-    return {"ok": True, "message": f"Answered in {_t.time() - t0:.1f} s", "sample": r.get("emoji", "")}
-
-
-class KindBody(BaseModel):
-    kind: str
-
-
-@app.put("/api/projects/{pid}/video-kind")
-def put_video_kind(pid: str, body: KindBody) -> dict:
-    from ..script import service
-
-    if body.kind not in ("stick", "emoji", "explainer", "infographic", "cartoon", "mixed"):
-        raise HTTPException(400, "unknown kind")
-    p = proj(pid)
-    service.set_script_kind(p, body.kind)
-    changed(pid)
-    return {"kind": body.kind}
-
-
-@app.post("/api/projects/{pid}/script/generate")
-def generate_script(pid: str, kind: str = "") -> dict:
-    """Direct the whole video as a Video Script (the AI when one answers, else the rule director) and apply it. Runs as a job."""
-    from ..script import service
-
-    p = proj(pid)
-    if kind:
-        if kind not in ("stick", "emoji", "explainer", "infographic", "cartoon", "mixed"):
-            raise HTTPException(400, "unknown kind")
-        service.set_script_kind(p, kind)
-    if not p.scenes():
-        raise HTTPException(409, "Plan the video first.")
-
-    def work(cb):
-        from .. import ai
-        from ..planner import plan_rules
-        from ..pipeline import compose_all
-        from ..script.planner import plan_script
-
-        meta = p.meta()
-        tr, beats = p.transcript(), p.beats()
-        k = service.script_kind(p)
-        draft = p.scenes()
-        cb("plan", 0.05, "Directing the video")
-        script, how = plan_script(tr, beats, draft=draft, use_ai=ai.provider_status().get("available", False), kind=k, language=meta.language,
-                                  aspect=meta.aspect, media_ids={m.id for m in meta.planner_media()}, progress=lambda f, m: cb("plan", 0.1 + 0.8 * f, m))
-        res = service.apply_script(p, script.model_dump(by_alias=True, exclude_none=True), planner=script.planner)
-        if not res.get("ok"):
-            raise RuntimeError("; ".join(res.get("errors", [])[:3]))
-        changed(pid)
-        return {"how": how, **res}
-    return jobs.submit("plan", pid, "Direct the video", as_director(pid, work), when_busy="reuse").public()
-
-
-@app.get("/api/projects/{pid}/script")
-def get_script(pid: str) -> dict:
-    from ..script import service
-
-    return {"script": service.current_script(proj(pid)), "kind": service.script_kind(proj(pid))}
-
-
-@app.get("/api/projects/{pid}/script/task")
-def script_task_text(pid: str, kind: str = "") -> dict:
-    """For chat-only assistants (no MCP): one block of text to paste into the chat, plus the schema the answer must follow."""
-    from ..script import service
-
-    t = service.script_task(proj(pid), kind or None)
-    return {"message": t["instructions"] + "\n\n" + t["task"] + "\n\nReply with ONLY the JSON object.", "schema": t["schema"]}
-
-
-@app.post("/api/projects/{pid}/script/paste")
-def script_paste(pid: str, body: dict[str, Any]) -> dict:
-    from ..ai.providers import parse_json
-    """The JSON a chat assistant answered with: repaired, validated, applied. Returns {ok, errors}."""
-    from ..script import service
-
-    raw = body.get("json", body)
-    if isinstance(raw, str):
-        try:
-            raw = parse_json(raw)
-        except ValueError:
-            return {"ok": False, "errors": ["That is not valid JSON. Paste the assistant's whole answer."]}
-    p = proj(pid)
-    res = service.apply_script(p, raw, planner="manual", keep_hand_from=p.scenes())
-    if res.get("ok"):
-        changed(pid)
-    return res
-
-
-
-@app.post("/api/projects/{pid}/qa")
-def run_qa(pid: str, fix: bool = False, pictures: bool = False) -> dict:
-    """Look at one frame per scene (vision model, else pixel checks); optionally fix what is wrong and re-judge pictures. Runs as a job."""
-    from ..ai import vision
-
-    p = proj(pid)
-    if not p.scenes():
-        raise HTTPException(409, "Plan the video first.")
-
-    def work(cb):
-        res = vision.qa_project(p, lambda s, f, m: cb("qa", f * (0.6 if (fix or pictures) else 1.0), m))
-        out: dict[str, Any] = {"bad": res["bad"], "model": res["model"]}
-        if fix and res["bad"]:
-            out["fixed"] = vision.fix_scenes(p, res)["changed"]
-            changed(pid)
-        if pictures:
-            out["pictures"] = vision.improve_pictures(p, lambda s, f, m: cb("qa", 0.6 + 0.4 * f, m))["changed"]
-            changed(pid)
-        return out
-    return jobs.submit("qa", pid, "Check the frames", work, when_busy="reuse").public()
-
-
-@app.get("/api/projects/{pid}/qa")
-def get_qa(pid: str) -> dict:
-    return read_json(proj(pid).dir / "qa.json", {"scenes": [], "bad": []}) or {"scenes": [], "bad": []}
-
-
-@app.get("/api/projects/{pid}/qa/frame/{name}")
-def qa_frame(pid: str, name: str) -> FileResponse:
-    f = proj(pid).dir / "qa_frames" / Path(name).name
-    if not f.exists():
-        raise HTTPException(404, "no such frame")
-    return FileResponse(f)
-
-
-@app.post("/api/projects/{pid}/autofix")
-def autofix_project(pid: str) -> dict:
-    """Automatically fix viewer test suggestions and frame issues: rebalances caption pacing,
-    fixes empty/faint frames using rule planner visuals, re-composes, and renders an improved cut."""
-    from ..ai import vision
-    from ..pipeline import compose_all
-    from .. import retention as RT
-
-    p = proj(pid)
-    if not p.scenes():
-        raise HTTPException(409, "Plan the video first.")
-
-    def work(cb):
-        cb("autofix", 0.1, "Reading director notes & checking frames")
-        qa = read_json(p.dir / "qa.json") or {"scenes": [], "bad": []}
-        fixed = vision.fix_scenes(p, qa).get("changed", [])
-
-        cb("autofix", 0.35, "Rebalancing caption pacing and composing")
-        compose_all_now(p)
-        changed(pid)
-
-        a = p.meta().aspect
-        old_card = None
-        cards = sorted(p.exports_dir.glob("*.retention.json"), key=lambda f: f.stat().st_mtime, reverse=True)
-        if cards:
-            old_card = read_json(cards[0])
-        old_risk = old_card.get("risk", 50) if old_card else 50
-
-        cb("autofix", 0.5, "Rendering improved cut")
-        r = export(p, a, quality="looks", gpu=True, music="__project__", fps=30, short_side=None, captions=True, clean_voice=False,
-                   progress=lambda stage, f, msg="": cb("autofix", 0.5 + 0.4 * f, "Rendering improved cut"))
-        f_vid = Path(r["video"])
-
-        cb("autofix", 0.95, "Checking viewer retention metrics")
-        comp = read_json(p.comp_dir / FORMATS[a]["tag"] / "data.json")
-        card2 = RT.scorecard(f_vid, a, comp, p.cut_audio if p.cut_audio.exists() else None)
-        RT.save(f_vid.with_suffix(".retention.json"), card2)
-
-        write_json(p.dir / "revise.json", {
-            "before": old_risk,
-            "after": card2["risk"],
-            "notes": "Auto-fixed caption pacing, contrast, and scene framing.",
-            "kept": True
-        })
-
-        # update director chat
-        chat_f = p.dir / "director_chat.json"
-        cdata = read_json(chat_f, {"messages": []}) or {"messages": []}
-        cdata["messages"].append({
-            "from": "director",
-            "text": "Fixed the things to look at: caption reading speed and scene framing. The new cut is easier to keep watching.",
-            "at": now_iso(),
-            "ok": True
-        })
-        write_json(chat_f, cdata)
-        changed(pid)
-        return {"ok": True, "before": old_risk, "after": card2["risk"], "fixed_scenes": fixed, "card": card2}
-
-    return jobs.submit("autofix", pid, "Auto-fixing suggestions", as_director(pid, work), when_busy="reuse").public()
-
-
-@app.get("/api/mcp/connect")
-def mcp_connect() -> dict:
-    """Everything a user needs to connect an assistant: stdio command (Claude Code/Desktop, Cursor...), HTTP address + token (ChatGPT, others)."""
-    from ..mcp import http as H
-
-    py = str(Path(sys.executable))
-    token = H.ensure_token()
-    stdio = {"command": py, "args": ["-m", "vt.mcp.server"]}
-    return {
-        "token": token, "http_port": 8766, "http_url": "http://127.0.0.1:8766/mcp", "http_command": f'"{py}" -m vt.mcp.server --http --port 8766',
-        "stdio": stdio,
-        "claude_code": f'claude mcp add video-tool -- "{py}" -m vt.mcp.server',
-        "codex": f'codex mcp add video-tool --env VT_MCP_CLIENT=codex -- "{py}" -m vt.mcp.server',
-        "claude_desktop": {"mcpServers": {"video-tool": stdio}},
-        "cursor": {"mcpServers": {"video-tool": stdio}},
-        "gemini_cli": {"mcpServers": {"video-tool": {**stdio}}},
-        "vscode": {"servers": {"video-tool": {"type": "stdio", **stdio}}},
-        "chatgpt": "ChatGPT connectors need an HTTPS address. Start the HTTP server (command above), expose it with a tunnel you trust "
-                   "(for example: cloudflared tunnel --url http://127.0.0.1:8766), then add the tunnel address + /mcp as a connector and send the token as a Bearer token. "
-                   "A tunnel makes your local tools reachable from the internet: keep the token secret and revoke it when you are done.",
-    }
-
-
-# Connecting Claude Code, Codex or Claude Desktop is /api/assistants/{id}/connect (vt/assistants.py), the one implementation behind Settings and `vt assistants`.
-
-
-@app.get("/api/assistants")
-def assistants_list(request: Request) -> dict:
-    """Claude Code, Codex and Claude Desktop on this computer: installed? connected? (vt/assistants.py). `here` is false on another computer:
-    there the desktop app connects them on its own computer."""
-    from .. import assistants
-    from .serve import is_local
-
-    return {"here": is_local(request.scope), "assistants": assistants.status() if is_local(request.scope) else []}
-
-
-def _assistant_call(request: Request, aid: str, fn: str) -> dict:
-    from .. import assistants
-    from .serve import is_local
-
-    if not is_local(request.scope):
-        raise HTTPException(403, "This connects assistants on the server computer. On this device, use the Video Tool app: it connects them here in one click.")
-    if aid not in assistants.IDS:
-        raise HTTPException(404, "unknown assistant")
-    try:
-        return getattr(assistants, fn)(aid)
-    except (RuntimeError, OSError, subprocess.TimeoutExpired) as e:
-        raise HTTPException(409, str(e))
-
-
-@app.post("/api/assistants/{aid}/connect")
-def assistants_connect(aid: str, request: Request) -> dict:
-    return _assistant_call(request, aid, "connect")
-
-
-@app.post("/api/assistants/{aid}/disconnect")
-def assistants_disconnect(aid: str, request: Request) -> dict:
-    return _assistant_call(request, aid, "disconnect")
-
-
-@app.post("/api/mcp/token/revoke")
-def mcp_revoke() -> dict:
-    from ..mcp import http as H
-
-    return {"token": H.revoke_token()}
+from .ai_routes import router as ai_router  # noqa: E402  (AI providers, video kind, kept at its place in the route order)
+app.include_router(ai_router)
 
 
 # ------------------------------------------------------------------ projects
@@ -1535,7 +1252,6 @@ def patch_project(pid: str, body: MetaPatch) -> dict:
     return out
 
 
-
 @app.post("/api/projects/{pid}/duplicate")
 def duplicate_project(pid: str) -> dict:
     """A copy to try another look on: everything except the exports and caches. Opens as '<title> (copy)'."""
@@ -1677,207 +1393,8 @@ def cancel_job(jid: str) -> dict:
     return {"cancelled": jobs.cancel(jid)}
 
 
-# ------------------------------------------------------------------ transcript
-@app.get("/api/projects/{pid}/transcript")
-def get_transcript(pid: str) -> dict:
-    p = proj(pid)
-    return {"transcript": p.transcript().model_dump(), "beats": p.beats().model_dump(),
-            "glossary": p.glossary()}
-
-
-class WordEdit(BaseModel):
-    text: Optional[str] = None
-    cut: Optional[bool] = None
-    restore: bool = False
-    start: Optional[float] = None
-    end: Optional[float] = None
-    reset_timing: bool = False
-
-
-class SnippetBody(BaseModel):
-    text: str
-    beat: Optional[str] = None            # a sentence id; without it the text replaces the whole transcript
-    dry: bool = False                     # only show what would change
-
-
-@app.put("/api/projects/{pid}/transcript")
-def correct_transcript(pid: str, body: SnippetBody) -> dict:
-    """Paste the correct text of one sentence (or of everything): matching words keep their time, the rest is lined up around them."""
-    from .. import transcript_edit as TE
-
-    p = proj(pid)
-    if not p.raw_transcript_path.exists():
-        raise HTTPException(409, "this project has no transcript to edit yet; process the audio first")
-    if not body.text.strip():
-        raise HTTPException(422, "paste the text of the sentence")
-    if len(body.text) > 200_000:
-        raise HTTPException(400, "that text is too long")
-    tr, beats = p.transcript(), p.beats()
-    if body.beat:
-        b = next((x for x in beats.beats if x.id == body.beat), None)
-        if not b:
-            raise HTTPException(404, f"no sentence {body.beat}")
-        ids = set(b.word_ids)
-        words = [w for w in tr.words if w.id in ids]
-    else:
-        words = list(tr.words)
-    old = [(w.id, w.text) for w in words]
-    changes = TE.align(old, body.text)
-    names = dict(old)
-    preview = [{"id": i, "from": names[i], "to": None if c.get("drop") else c["text"]} for i, c in changes.items()]
-    if body.dry or not changes:
-        return {"changed": len(changes), "changes": preview, "applied": False}
-    path = p.dir / "edits.json"
-    cur = read_json(path, {"words": {}}) or {"words": {}}
-    write_json(p.dir / "edits.prev.json", cur)                       # one step back for "Undo the text change"
-    write_json(path, TE.merge(cur, changes))
-    _rebuild_words(p, pid)
-    return {"changed": len(changes), "changes": preview, "applied": True}
-
-
-@app.post("/api/projects/{pid}/transcript/undo")
-def undo_transcript(pid: str) -> dict:
-    p = proj(pid)
-    prev = read_json(p.dir / "edits.prev.json")
-    if prev is None:
-        raise HTTPException(409, "there is no text change to undo")
-    cur = read_json(p.dir / "edits.json", {"words": {}}) or {"words": {}}
-    write_json(p.dir / "edits.json", prev)
-    write_json(p.dir / "edits.prev.json", cur)                       # so a second press redoes it
-    _rebuild_words(p, pid)
-    return {"ok": True}
-
-
-def _rebuild_words(p: Project, pid: str) -> None:
-    pl = Pipeline(p)
-    pl.stage_words()
-    pl.stage_plan()
-    compose_all_now(p)
-    changed(pid)
-
-
-@app.put("/api/projects/{pid}/words/{wid}")
-def edit_word(pid: str, wid: str, body: WordEdit) -> dict:
-    p = proj(pid)
-    if not re.fullmatch(r"w\d+", wid):
-        raise HTTPException(400, "bad word id")
-    if not p.raw_transcript_path.exists():
-        raise HTTPException(409, "this project has no transcript to edit yet; process the audio first")
-    path = p.dir / "edits.json"
-    edits = read_json(path, {"words": {}}) or {"words": {}}
-    import copy
-    before = copy.deepcopy(edits)
-    cur = edits["words"].get(wid, {})
-    if body.reset_timing:
-        cur.pop("caption_start_src", None)
-        cur.pop("caption_end_src", None)
-    if body.start is not None or body.end is not None:
-        from ..audio_edit import out_to_src
-        from math import isfinite
-        word = p.transcript().by_id().get(wid)
-        if not word:
-            raise HTTPException(404, "Word not found")
-        a = body.start if body.start is not None else word.caption_start if word.caption_start is not None else word.start
-        b = body.end if body.end is not None else word.caption_end if word.caption_end is not None else word.end
-        if not isfinite(a) or not isfinite(b) or not 0 <= a < b <= p.cuts().output_duration:
-            raise HTTPException(422, "Keep caption start and end inside the video, with end after start")
-        cur.update(caption_start_src=out_to_src(p.cuts(), a), caption_end_src=out_to_src(p.cuts(), b))
-    if body.text is not None and body.text.strip() and not body.restore:
-        from .. import taste
-
-        raw_words = (read_json(p.raw_transcript_path, {}) or {}).get("words", [])
-        i = int(wid[1:]) - 1                                   # word ids are positions in the raw transcript (vt/stages/words.py)
-        heard = raw_words[i].get("text", "") if 0 <= i < len(raw_words) else ""
-        taste.learn_fix(heard, body.text, p.id)
-    if body.restore:
-        cur = {}
-    else:
-        if body.text is not None:
-            if not body.text.strip():
-                raise HTTPException(422, "word text cannot be empty; use cut to remove a word")
-            cur["text"] = body.text.strip()
-        if body.cut is not None:
-            cur["cut"] = body.cut
-    if cur:
-        edits["words"][wid] = cur
-    else:
-        edits["words"].pop(wid, None)
-    write_json(path, edits)
-    if edits != before:
-        history = read_json(p.dir / "word_history.json", {"past": [], "future": []})
-        history["past"] = (history["past"] + [before])[-50:]
-        history["future"] = []
-        write_json(p.dir / "word_history.json", history)
-    pl = Pipeline(p)
-    pl.stage_words()
-    pl.stage_plan()
-    compose_all_now(p)
-    changed(pid)
-    return {"ok": True}
-
-
-
-@app.post("/api/projects/{pid}/words/history/{direction}")
-def word_history(pid: str, direction: str) -> dict:
-    if direction not in ("undo", "redo"):
-        raise HTTPException(404, "Unknown history action")
-    p = proj(pid)
-    path = p.dir / "word_history.json"
-    history = read_json(path, {"past": [], "future": []})
-    take, give = ("past", "future") if direction == "undo" else ("future", "past")
-    if not history[take]:
-        raise HTTPException(409, "No caption change to restore")
-    history[give].append(read_json(p.dir / "edits.json", {"words": {}}))
-    write_json(p.dir / "edits.json", history[take].pop())
-    write_json(path, history)
-    _rebuild_words(p, pid)
-    return {"ok": True}
-
-
-@app.post("/api/projects/{pid}/polish")
-def run_polish(pid: str) -> dict:
-    """The language model suggests fixes for recognition mistakes (never applied without the user's say-so). Runs as a job."""
-    from .. import ai
-    from ..ai import polish
-
-    p = proj(pid)
-    if not p.raw_transcript_path.exists():
-        raise HTTPException(409, "process the audio first")
-
-    def work(cb):
-        res = polish.suggest(p, lambda s, f, m: cb("polish", f, m))
-        changed(pid)
-        return {"suggestions": len(res)}
-    return jobs.submit("polish", pid, "Check the transcript", work, when_busy="reuse").public()
-
-
-@app.get("/api/projects/{pid}/polish")
-def get_polish(pid: str) -> dict:
-    from ..ai import polish
-
-    return {"suggestions": polish.load(proj(pid))}
-
-
-class PolishDecision(BaseModel):
-    accept: list[str] = []
-    reject: list[str] = []
-
-
-@app.post("/api/projects/{pid}/polish/decide")
-def decide_polish(pid: str, body: PolishDecision) -> dict:
-    from ..ai import polish
-
-    p = proj(pid)
-    res = polish.decide(p, body.accept, body.reject)
-    if res["applied"]:
-        pl = Pipeline(p)
-        pl.stage_words()
-        pl.stage_plan()
-        compose_all_now(p)
-    changed(pid)
-    return res
-
-
+from .transcript_routes import router as transcript_router  # noqa: E402  (transcript, kept at its place in the route order)
+app.include_router(transcript_router)
 
 
 # ------------------------------------------------------------------ free media catalogue (assets/media_catalog.json)
@@ -2247,7 +1764,6 @@ def patch_scene(pid: str, sid: str, body: dict[str, Any]) -> dict:
     return {"plan": sf.model_dump(exclude_none=True)}
 
 
-
 class ActionPatch(BaseModel):
     patch: dict[str, Any] = {}
     delete: bool = False
@@ -2374,84 +1890,8 @@ def replan_auto(pid: str) -> dict:
     return start_pipeline(p, "plan", True).public()
 
 
-# ------------------------------------------------------------------ Claude requests (MCP bridge)
-class ReqBody(BaseModel):
-    kind: str = "full"
-    scene_id: Optional[str] = None
-    hint: str = ""
-    alternatives: int = 1
-
-
-@app.delete("/api/projects/{pid}/notices")
-def clear_notices(pid: str) -> dict:
-    """The person read what was skipped (vt/notices.py)."""
-    write_json(proj(pid).dir / "notices.json", [])
-    changed(pid)
-    return {"ok": True}
-
-
-@app.delete("/api/projects/{pid}/plan-notice")
-def clear_plan_notice(pid: str) -> dict:
-    (proj(pid).dir / "plan_notice.json").unlink(missing_ok=True)
-    changed(pid)
-    return {"ok": True}
-
-
-@app.get("/api/projects/{pid}/requests")
-def get_requests(pid: str) -> list[dict]:
-    p = proj(pid)
-    out = []
-    for r in p.requests():
-        d = r.model_dump()
-        d["alternatives_available"] = len(planning.alternatives(p, r.id)) if r.status == "done" else 0
-        out.append(d)
-    return out
-
-
-@app.post("/api/projects/{pid}/requests")
-def make_request(pid: str, body: ReqBody) -> dict:
-    p = proj(pid)
-    if not p.beats().beats:
-        raise HTTPException(409, "process the audio first")
-    try:
-        r = planning.create_request(p, body.kind, body.scene_id, body.hint, body.alternatives)
-    except ValueError as e:
-        raise HTTPException(422, str(e))
-    changed(pid)
-    return r.model_dump()
-
-
-@app.delete("/api/projects/{pid}/requests/{rid}")
-def delete_request(pid: str, rid: str) -> dict:
-    p = proj(pid)
-    if not re.fullmatch(r"[a-f0-9]{8}", rid):
-        raise HTTPException(400)
-    for suffix in (".json", ".alternatives.json"):
-        (p.requests_dir / f"{rid}{suffix}").unlink(missing_ok=True)
-    if not any(r.status == "queued" for r in p.requests()) and p.meta().status == "waiting_for_claude":
-        p.update_meta(status="planned")
-    changed(pid)
-    return {"ok": True}
-
-
-@app.get("/api/projects/{pid}/requests/{rid}/alternatives")
-def get_alternatives(pid: str, rid: str) -> list[dict]:
-    return planning.alternatives(proj(pid), rid)
-
-
-class ApplyBody(BaseModel):
-    index: int
-
-
-@app.post("/api/projects/{pid}/requests/{rid}/apply")
-def apply_alt(pid: str, rid: str, body: ApplyBody) -> dict:
-    p = proj(pid)
-    try:
-        sf = planning.apply_alternative(p, rid, body.index)
-    except ValueError as e:
-        raise HTTPException(422, str(e))
-    changed(pid)
-    return {"plan": sf.model_dump(exclude_none=True)}
+from .requests_routes import router as requests_router  # noqa: E402  (Claude requests, kept at its place in the route order)
+app.include_router(requests_router)
 
 
 # ------------------------------------------------------------------ thumbnails
@@ -2923,7 +2363,6 @@ def start_export(pid: str, body: ExportBody) -> dict:
     return jobs.submit("export", pid, f"Export {p.meta().title}", work, when_busy="refuse").public()
 
 
-
 @app.post("/api/projects/{pid}/publish")
 def make_publish_kit(pid: str, cover: bool = True) -> dict:
     """Title, description, hashtags and a cover image for social uploads. Runs as a job."""
@@ -3014,214 +2453,12 @@ def open_folder(pid: str, request: Request) -> dict:
     return {"path": str(p.exports_dir), "opened": here}
 
 
-# ------------------------------------------------------------------ themes
-@app.get("/api/themes")
-def api_themes() -> list[dict]:
-    return [t.model_dump(exclude_none=True) for t in list_themes()]
+from .theme_routes import router as theme_router  # noqa: E402  (themes, kept at its place in the route order)
+app.include_router(theme_router)
 
 
-@app.get("/api/styles")
-def api_styles(use: str = "", category: str = "") -> list[dict]:
-    """The film styles (vt/styles.py): each sets the project theme to `theme`; the poster-like preview is the theme's own colours."""
-    from .. import styles
-
-    return styles.listing(category, use)
-
-
-@app.get("/api/styles/{slug}")
-def api_style(slug: str) -> dict:
-    from .. import styles
-
-    s = styles.get(slug)
-    if s is None:
-        raise HTTPException(404, "no such style")
-    return s
-
-
-@app.get("/api/projects/{pid}/craft")
-def api_craft(pid: str) -> dict:
-    """The craft rules this project's plan breaks, with times and fixes (vt/craft.py), for the Review page's checklist."""
-    from .. import craft
-
-    return craft.check(proj(pid))
-
-
-@app.get("/api/design")
-def design_catalogue() -> dict:
-    from .. import designer
-
-    return designer.catalogue()
-
-
-class DesignBody(BaseModel):
-    style: str
-    palette: str
-    name: Optional[str] = None
-    overrides: Optional[dict[str, Any]] = None
-
-
-@app.post("/api/design/build")
-def design_build(body: DesignBody) -> dict:
-    from .. import designer
-
-    try:
-        return designer.build_theme(body.style, body.palette, body.name, body.overrides).model_dump(exclude_none=True)
-    except (ValueError, ValidationError) as e:
-        raise HTTPException(400, str(e))
-
-
-@app.get("/api/design/surprise")
-def design_surprise(seed: Optional[int] = None, dark: Optional[bool] = None) -> dict:
-    from .. import designer
-
-    return designer.surprise(seed, dark).model_dump(exclude_none=True)
-
-
-@app.get("/api/themes/fonts")
-def theme_fonts() -> list[str]:
-    css = (paths.FONTS / "fonts.css").read_text(encoding="utf-8")
-    return sorted(set(re.findall(r"font-family:\s*'([^']+)'", css)))
-
-
-@app.put("/api/themes/{name}")
-def save_theme(name: str, body: dict[str, Any]) -> dict:
-    if not THEME_RE.match(name):
-        raise HTTPException(400, "theme names use lowercase letters, digits and dashes")
-    body["name"] = name
-    try:
-        t = Theme.model_validate(body)
-    except ValidationError as e:
-        raise HTTPException(422, {"errors": [f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()][:12]})
-    write_json(paths.THEMES / name / "theme.json", t.model_dump(exclude_none=True))
-    for p in Project.list_all():  # re-compose projects that use this theme
-        sf = p.scenes()
-        if sf and sf.theme == name:
-            compose_all_now(p)
-    return t.model_dump(exclude_none=True)
-
-
-class DupBody(BaseModel):
-    new_name: str
-    label: str = ""
-
-
-@app.post("/api/themes/{name}/duplicate")
-def duplicate_theme(name: str, body: DupBody) -> dict:
-    if not THEME_RE.match(body.new_name):
-        raise HTTPException(400, "theme names use lowercase letters, digits and dashes")
-    if (paths.THEMES / body.new_name).exists():
-        raise HTTPException(409, "a theme with that name exists")
-    try:
-        t = load_theme(name)
-    except FileNotFoundError:
-        raise HTTPException(404)
-    t = t.model_copy(update={"name": body.new_name, "label": body.label or body.new_name})
-    write_json(paths.THEMES / body.new_name / "theme.json", t.model_dump(exclude_none=True))
-    return t.model_dump(exclude_none=True)
-
-
-BUILTIN_THEMES = {"paper", "dark-neon", "minimal"}
-
-
-@app.delete("/api/themes/{name}")
-def delete_theme(name: str) -> dict:
-    if name in BUILTIN_THEMES:
-        raise HTTPException(409, "built-in themes cannot be deleted; duplicate them instead")
-    if any((p.scenes() and p.scenes().theme == name) for p in Project.list_all()):
-        raise HTTPException(409, "a project uses this theme")
-    shutil.rmtree(paths.THEMES / name, ignore_errors=True)
-    return {"ok": True}
-
-
-@app.get("/api/themes/{name}/export")
-def export_theme(name: str):
-    if not THEME_RE.match(name):
-        raise HTTPException(400)
-    src = paths.THEMES / name / "theme.json"
-    if not src.exists():
-        raise HTTPException(404)
-    out = Path(tempfile.mkdtemp()) / f"{name}.vttheme"
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.write(src, "theme.json")
-    return FileResponse(out, filename=f"{name}.vttheme", media_type="application/zip")
-
-
-@app.post("/api/themes/import")
-async def import_theme(file: UploadFile = File(...)) -> dict:
-    raw = await file.read()
-    try:
-        if raw[:2] == b"PK":
-            import io
-            with zipfile.ZipFile(io.BytesIO(raw)) as z:
-                raw = z.read("theme.json")
-        data = json.loads(raw.decode("utf-8"))
-        t = Theme.model_validate(data)
-    except Exception as e:  # noqa: BLE001
-        raise HTTPException(422, f"not a valid theme file: {str(e)[:200]}")
-    name = t.name if THEME_RE.match(t.name) else "imported"
-    base, n = name, 2
-    while (paths.THEMES / name).exists():
-        name = f"{base}-{n}"
-        n += 1
-    t = t.model_copy(update={"name": name})
-    write_json(paths.THEMES / name / "theme.json", t.model_dump(exclude_none=True))
-    return t.model_dump(exclude_none=True)
-
-
-@app.get("/api/specimen")
-def specimen(theme: str = "paper", aspect: str = "9:16") -> dict:
-    if aspect not in FORMATS:
-        raise HTTPException(400)
-    try:
-        t = load_theme(theme)
-    except FileNotFoundError:
-        raise HTTPException(404)
-    write_specimen(t, aspect)
-    return {"url": f"/media/.specimen/{FORMATS[aspect]['tag']}/index.html", "data": specimen_data(t, aspect)}
-
-
-# ------------------------------------------------------------------ music + models
-@app.get("/api/music")
-def list_music() -> list[dict]:
-    items = read_json(paths.MUSIC / "index.json", []) or []
-    for m in items:
-        m["url"] = f"/bundled/music/{m['file']}"
-    user = paths.USER_MUSIC
-    if user.exists():
-        for f in sorted(user.iterdir()):
-            if f.suffix.lower() in (".mp3", ".wav", ".m4a", ".ogg", ".flac"):
-                items.append({"id": f"user/{f.name}", "title": f.stem, "mood": "yours", "bpm": None, "url": f"/bundled/music/user/{f.name}", "file": f"user/{f.name}"})
-    return items
-
-
-@app.post("/api/music")
-async def upload_music(file: UploadFile = File(...)) -> dict:
-    name = re.sub(r"[^A-Za-z0-9._ -]", "_", file.filename or "track.mp3")
-    if Path(name).suffix.lower() not in (".mp3", ".wav", ".m4a", ".ogg", ".flac"):
-        raise HTTPException(400, "use mp3, wav, m4a, ogg or flac")
-    dest = paths.USER_MUSIC
-    dest.mkdir(parents=True, exist_ok=True)
-    with (dest / name).open("wb") as f:
-        shutil.copyfileobj(file.file, f)
-    return {"id": f"user/{name}"}
-
-
-@app.get("/api/models")
-def list_models() -> list[dict]:
-    return asr_mod.list_models()
-
-
-@app.post("/api/models/{key}/pull")
-def pull_model(key: str) -> dict:
-    if key not in asr_mod.MODEL_SPECS:
-        raise HTTPException(404)
-    return jobs.submit("model", None, f"Download model {key}", lambda cb: str(asr_mod.ensure_model(key, cb))).public()
-
-
-@app.get("/api/gpu")
-def get_gpu_info() -> dict:
-    from .. import gpu
-    return gpu.gpu_info()
+from .music_routes import router as music_router  # noqa: E402  (music + models, kept at its place in the route order)
+app.include_router(music_router)
 
 
 # ------------------------------------------------------------------ static

@@ -19,7 +19,8 @@ def test_scene_edge_and_split_are_not_bound_to_sentences():
 
 
 def test_free_visual_and_caption_changes_reach_all_formats(ref):
-    from vt.server.app import edit_element, edit_word, WordEdit, get_scenes, free_scene_edge, TimeBody, free_scene_split
+    from vt.server.app import edit_element, get_scenes, free_scene_edge, TimeBody, free_scene_split
+    from vt.server.transcript_routes import edit_word, WordEdit
     from vt.compose import FORMATS
     from vt.util import read_json
     sid=ref.scenes().scenes[0].id
@@ -83,7 +84,7 @@ def test_manual_timing_ripples_and_undo_restores_original_source_position():
 
 
 def test_caption_undo_and_redo_restore_text_and_timing(ref):
-    from vt.server.app import edit_word, word_history, WordEdit
+    from vt.server.transcript_routes import edit_word, word_history, WordEdit
     w=ref.transcript().kept()[0]
     edit_word(ref.id,w.id,WordEdit(text=w.text))  # normalize the hand-written fixture through the same edit pipeline
     edit_word(ref.id,w.id,WordEdit(text="Changed",start=2.137,end=2.937))

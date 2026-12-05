@@ -5,7 +5,7 @@ from vt.util import read_json
 def test_caption_edit_recovers_theme_from_existing_preview(ref):
     from vt import paths
     from vt.pipeline import compose_all
-    from vt.server.app import edit_word, WordEdit
+    from vt.server.transcript_routes import edit_word, WordEdit
 
     compose_all(ref)
     theme = ref.scenes().theme or ref.meta().theme
@@ -20,7 +20,7 @@ def test_caption_edit_recovers_theme_from_existing_preview(ref):
 
 
 def test_word_correction_reaches_every_preview_format(ref):
-    from vt.server.app import edit_word, WordEdit
+    from vt.server.transcript_routes import edit_word, WordEdit
     from vt.compose import FORMATS
 
     word = ref.transcript().kept()[0]

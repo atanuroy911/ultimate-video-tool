@@ -109,7 +109,10 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
     root.current = createRoot(mount);
     // HyperFrames measures its boxes only once its player says the preview has started; here our preview is the player, and it has
     usePlayerStore.getState().markPreviewBooted();
-    return () => { const r = root.current; root.current = null; setTimeout(() => r?.unmount(), 0); };
+    // HyperFrames labels its canvas layer without a role, which screen readers ignore (axe: aria-prohibited-attr); it is a group
+    const roles = new MutationObserver(() => mount.querySelectorAll("[aria-label]:not([role])").forEach((e) => { if (e.tagName === "DIV") e.setAttribute("role", "group"); }));
+    roles.observe(mount, { childList: true, subtree: true });
+    return () => { roles.disconnect(); const r = root.current; root.current = null; setTimeout(() => r?.unmount(), 0); };
   }, []);
 
   useEffect(() => {                                                       // the selected element as HyperFrames sees it

@@ -296,6 +296,7 @@ label.check { display: flex; align-items: center; gap: 9px; font-size: 14px; cur
 .banner.warn { background: var(--warn-soft); }
 .banner.err { background: var(--err-soft); }
 .banner.ok { background: var(--ok-soft); }
+.banner .muted { color: var(--text); }                    /* grey on a tinted banner fell under 4.5:1 (axe, 2026-12-05) */
 
 /* ---------- themes / design studio ---------- */
 .themes { display: grid; grid-template-columns: 250px minmax(0, 1fr) 420px; height: 100%; min-height: 0; }

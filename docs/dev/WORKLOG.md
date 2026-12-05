@@ -1124,3 +1124,10 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 ## 2026-12-05 (W7.3 regression fixed)
 
 - Rehearsing a nightly browser job showed e2e/assistant-agent.mjs failing on Ctrl+L for the Director. A/B with the old panes.ts and Review.tsx: the cause was W7.3's palette titles depending on the open panes (the command list rebuilt on each pane change). Titles are now fixed ("Show or hide the library"...). assistant-agent 35/35, workbench 25/25. Noted in ISSUES.
+
+## 2026-12-05 (accessibility on a fresh install)
+
+- A fresh data folder (as on a new install or a CI runner) shows the "Finish setting up <computer>" banner; axe found its grey small text under 4.5:1 on the tinted banner in light theme on 11 pages. `.banner .muted` now uses the text colour.
+- HyperFrames' canvas layer (inside our preview) and our assistant pane body had an aria-label without a role: role="group" is set on HyperFrames' labelled divs by a small observer in HfCanvas.tsx; the pane body is role="region".
+- e2e/a11y.mjs waits for finite animations to end before axe runs (a banner fading in was measured mid-fade).
+- Checked: a11y on the fresh setup and on the scratch server: no serious or critical violations; tsc.

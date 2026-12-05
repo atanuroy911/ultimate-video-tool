@@ -23,7 +23,7 @@ export default function AssistantPane({ r, tab, onTab, onClose, seek, pickScene,
   if (!desktop && tab === "claude") tab = "director";
   const opening = (what: string) => <div className="row muted" style={{ padding: 12 }}><Spinner /> {what}</div>;
   return (
-    <div className="wb-assistant-body" aria-label="Assistant">
+    <div className="wb-assistant-body" role="region" aria-label="Assistant">
       <div className="wb-pane-heading">
         {desktop ? (                                                  /* W10.1: who you talk to; Claude Code runs only in the desktop app, so a browser shows the Director alone */
           <div className="wb-assistant-tabs" role="tablist" aria-label="Who to talk to">

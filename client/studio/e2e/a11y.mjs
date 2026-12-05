@@ -18,6 +18,7 @@ for (const scheme of ["light", "dark"]) for (const [w, h] of [[1440, 900], [390,
     const page = await context.newPage();                                  // one page for each screen: the heavy editor page must not take the next screen down with it
     await page.goto(base + url, { waitUntil: "load", timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));   // a banner still fading in is not its final contrast
     await page.evaluate(axe);
     const res = await page.evaluate(() => window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "best-practice"] }, resultTypes: ["violations"] }));
     const v = res.violations.filter((x) => impactOrder[x.impact] >= 3);

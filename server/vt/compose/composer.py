@@ -76,21 +76,34 @@ def _is_numberish(w: Word) -> bool:
     return t in NUM_WORDS or t.replace(",", "").replace(".", "").isdigit() or t in ("hundred", "thousand", "million", "billion", "one")
 
 
+MULTIPLIERS = ("hundred", "thousand", "million", "billion")
+
+
+def _number_continues(w: Word, nxt: Word) -> bool:
+    """Would a line break between these two words cut a number (or a number from its unit)? "three | hundred" and "seven | days" do;
+    "five hundred | full cycles" does not: after hundred, thousand... the number is whole unless another number word follows."""
+    if not _is_numberish(w) or w.text.rstrip().endswith((",", ".", ";", ":")):
+        return False
+    if _is_numberish(nxt) or _bare(nxt) in ("percent", "%"):
+        return True
+    return _bare(w) not in MULTIPLIERS and _bare(nxt) not in FUNCTION_WORDS
+
+
 def _line_cost(ws: list[Word], cap: int) -> float:
     n = len(ws)
-    if n > cap:
-        return 1e9
-    cost = (n - 2.5) ** 2                                           # two or three words read best
     last = ws[-1].text.rstrip()
+    if n > cap + 1 or (n == cap + 1 and (cap >= CHUNK_MAX or not last.endswith((",", ";", ":", ".", "!", "?", "।")))):
+        return 1e9                                                  # one word over the cap only to keep a clause whole ("and for lithium ion,")
+    cost = (n - 2.5) ** 2 + (1.5 if n > cap else 0.0)               # two or three words read best
     if _bare(ws[-1]) in FUNCTION_WORDS and not last.endswith((",", ";", ":")):
         cost += 6.0                                                 # "your brain washes away the": the phrase is torn
     if last.endswith((",", ";", ":")):
         cost -= 1.0                                                 # a clause ends here: the natural place to break
-    if n == 1 and not last.endswith((".", "!", "?", "।")):
-        cost += 3.0                                                 # a lone "While" on screen
-    dur = max(0.2, ws[-1].end - ws[0].start + 0.15)
-    if n >= 3 and n / dur > 4.4:
-        cost += 4.0                                                 # too fast to read
+    if n == 1:
+        cost += 3.0 if not last.endswith((".", "!", "?", "।")) else 1.5   # a lone "While" on screen; a lone "desk." left over from its sentence
+    if any(w.text.rstrip().endswith((",", ";", ":", ".", "!", "?")) for w in ws[:-1]):
+        cost += 4.0                                                 # "ion, a deep": a clause ends inside the line, so the line holds the end of one and the start of the next
+    # no penalty for a fast line here: splitting it only makes the captions change faster (reading speed is handled per chunk before this)
     return cost
 
 
@@ -165,10 +178,10 @@ def _tidy_chunks(chunks: list[list[Word]], cap: int) -> list[list[Word]]:
         best = [0.0] + [1e18] * n                                   # best[i]: cheapest way to set the first i words
         back = [0] * (n + 1)
         for i in range(1, n + 1):
-            glue = 5.0 if i < n and _is_numberish(run[i - 1]) and not run[i - 1].text.rstrip().endswith((",", ".")) else 0.0   # "seventy | eight", "seven | days"
+            glue = 5.0 if i < n and _number_continues(run[i - 1], run[i]) else 0.0      # "seventy | eight", "three | hundred", "seven | days"
             if i < n and run[i - 1].text.strip().rstrip(".").lower() in ABBREV and run[i - 1].text.strip().endswith("."):
                 glue += 9.0                                                                                              # never "Mr. | Rich"
-            for j in range(max(0, i - cap), i):
+            for j in range(max(0, i - cap - 1), i):
                 c = best[j] + _line_cost(run[j:i], cap) + glue
                 if c < best[i]:
                     best[i], back[i] = c, j

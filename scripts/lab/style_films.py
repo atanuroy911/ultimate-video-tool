@@ -4,6 +4,7 @@
     python scripts/lab/style_films.py helper                       # start the helper against the local server; prints the director id
     python scripts/lab/style_films.py make [style ...]             # make + export 9:16 and 16:9 for each style (default: every ready style)
     python scripts/lab/style_films.py sheets <name>                # contact sheets again for one made film
+    python scripts/lab/style_films.py finish <style> <project>     # render the missing format and write the sheets for a made project
 
 Server: http://127.0.0.1:8791 (VT_LAB_URL), a dev server with its own data (VT_PROJECTS / VT_DATA under E:/UltimateVideoTool/scratch).
 Out: E:/UltimateVideoTool/scratch/style-films/<round>/ (VT_LAB_OUT): <style>-<9x16|16x9>.mp4, .sheet.png (16 frames), .hook.png (first 3 s),
@@ -120,14 +121,28 @@ def make(style: str, director: str) -> None:
         wait_job(c, body["job"]["id"], f"{style}: make", 5400)
     wait_idle(c, pid, 5400)
     made = time.time() - t0
-    j = c.post(f"/api/projects/{pid}/export", json={"aspects": list(ASPECTS), "quality": "high", "gpu": True, "music": "project", "captions": True})
-    j.raise_for_status()
-    wait_job(c, j.json()["id"], f"{style}: render", 5400)
+    finish(c, style, pid, kind, theme, director, made, t0)
+
+
+def newest(files: list[dict], tag: str) -> Path | None:
+    got = sorted((x for x in files if f"-{tag}-" in x["name"]), key=lambda x: x["name"])
+    return Path(got[-1]["path"]) if got else None
+
+
+def finish(c: httpx.Client, style: str, pid: str, kind: str, theme: str, director: str, made: float = 0, t0: float = 0) -> None:
+    """Render what the autopilot did not (it exports the project's own format), then copy, sheet and describe both formats."""
+    t0 = t0 or time.time()
+    missing = [a for a in ASPECTS if not newest(c.get(f"/api/projects/{pid}/exports").json(), a.replace(":", "x"))]
+    if missing:
+        j = c.post(f"/api/projects/{pid}/export", json={"aspects": missing, "quality": "delivery", "gpu": True, "music": "project", "captions": True})
+        if j.status_code >= 400:
+            raise RuntimeError(f"export: {j.status_code} {j.text[:300]}")
+        wait_job(c, j.json()["id"], f"{style}: render", 5400)
     files = c.get(f"/api/projects/{pid}/exports").json()
     row = {"style": style, "kind": kind, "theme": theme, "project": pid, "director": director, "make_s": round(made), "render_s": round(time.time() - t0 - made), "files": {}}
     for aspect in ASPECTS:
         tag = aspect.replace(":", "x")
-        f = next((Path(x["path"]) for x in files if tag in Path(x["path"]).name or x.get("aspect") == aspect), None)
+        f = newest(files, tag)
         if not f:
             row["files"][aspect] = "missing"
             continue
@@ -147,6 +162,10 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     if cmd == "helper":
         return 0 if helper() else 1
+    if cmd == "finish":                       # finish <style> <project>: a film whose making finished but whose rest did not
+        kind, theme = STYLES[args[0]]
+        finish(api(), args[0], args[1], kind, theme, director_id())
+        return 0
     if cmd == "sheets":
         for a in ASPECTS:
             v = OUT / f"{args[0]}-{a.replace(':', 'x')}.mp4"

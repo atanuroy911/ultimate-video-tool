@@ -334,6 +334,11 @@ def server_key(request: Request) -> dict[str, str]:
 _mcp: dict[str, Any] = {"app": None, "stack": None}
 
 
+def mcp_ready() -> bool:
+    """True when this server offers its MCP tools (/mcp, /mcp/director). A director on a person's computer works only through them."""
+    return _mcp["app"] is not None
+
+
 class _MCPEndpoint:
     """`/mcp`: Claude Code or another assistant on a client computer drives this server's tools. Like the rest of the API it needs no key from the server's own
     network (a web page is refused by `trusted`: the tools can do anything, and a page could otherwise reach them through localhost), and the server's key

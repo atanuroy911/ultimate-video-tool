@@ -361,11 +361,15 @@ def listing() -> dict[str, Any]:
          "note": "Uses Claude Code logged in on the server." if server_ok else "Claude Code is not logged in on the server."},
     ]
     live = sorted(broker.devices(), key=lambda d: d.device_name.casefold())
-    for d in live:
+    from .server.serve import mcp_ready
+    tools = mcp_ready()                  # a director on a computer works only through this server's MCP tools; without them it would end at once and the
+    for d in live:                       # video would quietly fall back to the local AI (found 2026-12-05 on a test server bound to 127.0.0.1)
+        app = "Codex" if d.assistant == "codex" else "Claude Code"
+        note = ("Ready on this device." if tools else "This server does not offer its tools to directors, so this device cannot direct. "
+                "Start it with `vt server` (a test server on 127.0.0.1 also needs VT_LOCAL_MCP=1).") if d.logged_in else f"Open {app} on this device and sign in."
         items.append({"id": d.id, "kind": f"{d.assistant}-client", "device": d.device_id, "device_name": d.device_name,
-                      "label": f"{'Codex' if d.assistant=='codex' else 'Claude'} on {d.device_name}", "available": d.logged_in,
-                      "version": d.version,
-                      "note": "Ready on this device." if d.logged_in else f"Open {'Codex' if d.assistant == 'codex' else 'Claude Code'} on this device and sign in."})
+                      "label": f"{'Codex' if d.assistant=='codex' else 'Claude'} on {d.device_name}", "available": d.logged_in and tools,
+                      "version": d.version, "note": note})
     here = {d.id for d in live}
     displayed = {(d.assistant, d.device_name.strip().casefold()) for d in live}
     offline = []

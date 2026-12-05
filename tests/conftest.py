@@ -54,6 +54,14 @@ def _isolated_settings(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _directors_have_tools(monkeypatch):
+    """A test server does not start the MCP tools, but a director on a computer is listed as ready only when they are offered
+    (vt/directors.py listing). Tests about directors assume a real server; tests/test_director_choice.py checks the case without tools."""
+    from vt.server import serve
+    monkeypatch.setattr(serve, "mcp_ready", lambda: True)
+
+
+@pytest.fixture(autouse=True)
 def _no_real_graphics_cards(monkeypatch):
     """Which cards Video Tool may use (vt/gpuassign.py) is read from the machine's own cards, so a test would depend on the machine (and ask nvidia-smi again and again).
     By default a test sees a computer with no NVIDIA card, where nothing is forbidden; a test about cards gives its own."""

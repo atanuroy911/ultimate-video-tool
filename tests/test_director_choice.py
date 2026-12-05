@@ -154,3 +154,21 @@ def test_a_planning_session_is_never_cut_short_by_the_busy_wait(monkeypatch):
     for wait, expected in ((120, 1800.0), (30, 1800.0), (3600, 3600.0), (None, None)):
         monkeypatch.setattr(directors, "settings", lambda wait=wait: {"order": ["claude-client"], "wait_seconds": wait})
         assert directors.direct_timeout() == expected
+
+
+def test_a_computer_cannot_direct_where_the_server_offers_no_tools(monkeypatch):
+    """Found 2026-12-05: a server bound to 127.0.0.1 offered no MCP tools, yet listed Claude on the laptop as ready; every video it was given
+    ended after one turn and quietly fell back to the local AI. Now the row says why it cannot direct."""
+    from vt import directors
+    from vt.server import serve
+
+    directors.broker.connect("laptop-no-tools", "Laptop", version="2.0", logged_in=True, send=lambda m: None, assistant="claude")
+    try:
+        monkeypatch.setattr(serve, "mcp_ready", lambda: False)
+        row = next(d for d in directors.listing()["directors"] if d.get("device") == "laptop-no-tools")
+        assert row["available"] is False and "does not offer its tools" in row["note"]
+        monkeypatch.setattr(serve, "mcp_ready", lambda: True)
+        row = next(d for d in directors.listing()["directors"] if d.get("device") == "laptop-no-tools")
+        assert row["available"] is True and row["note"] == "Ready on this device."
+    finally:
+        directors.broker.disconnect("laptop-no-tools", None)

@@ -64,8 +64,8 @@ def _craft_and_style(p: Project, theme: str, *, include_draft_report: bool = Tru
         try:
             rep = craft.check(p)
             out["craft_report"] = {"score": rep["score"], "violations": rep["violations"][:12]}
-        except Exception:                                                               # noqa: BLE001
-            pass
+        except Exception as _e:                                                         # noqa: BLE001 — the plan stands; only its craft notes are missing
+            logging.getLogger(__name__).warning("the craft check of the plan was skipped: %s", _e, exc_info=True)
     return out
 
 
@@ -149,8 +149,8 @@ def apply_script(p: Project, data: dict, *, planner: str = "claude", compose: bo
         compose_all(p)
     try:
         REPAIRS.record(p, notes, "the director" if strict else "the AI")
-    except Exception:                                                                    # noqa: BLE001  a report, never a reason to lose a script
-        pass
+    except Exception as _e:                                                                    # noqa: BLE001  a report, never a reason to lose a script
+        logging.getLogger(__name__).warning("the repair report could not be written: %s", _e, exc_info=True)
     return {"ok": True, "applied": True, "scenes": len(sf.scenes), "plan": sf.model_dump(exclude_none=True),
             "repaired": len(before), "dropped": dropped, "kind": script.kind,
             "repairs": REPAIRS.small(notes) if strict else REPAIRS.meaning(notes) + REPAIRS.small(notes)}
@@ -217,8 +217,8 @@ def direct(p: Project, sf: ScenesFile, say=None, want_ai: bool = False) -> tuple
     if notes and how.startswith("ai"):
         try:
             REPAIRS.record(p, notes, "the AI")                                              # Details, Problems: what the script became
-        except Exception:                                                                   # noqa: BLE001  a report, never a reason to lose a plan
-            pass
+        except Exception as _e:                                                                   # noqa: BLE001  a report, never a reason to lose a plan
+            logging.getLogger(__name__).warning("the repair report could not be written: %s", _e, exc_info=True)
     return out, how
 
 

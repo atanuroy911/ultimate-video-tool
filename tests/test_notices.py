@@ -149,3 +149,17 @@ def test_stock_suggestions_still_come_when_the_script_and_word_list_cannot_be_re
     monkeypatch.setitem(sys.modules, "wordfreq", None)                                              # the word list is missing: import fails
     got = stock.suggest(project)
     assert set(got) == {"harvest", "tractor"}                                                       # no word list: the transcript's words, any query allowed
+
+
+def test_a_director_request_to_a_computer_that_went_away_is_dropped_with_a_reason():
+    from vt import directors
+
+    broker = directors.DirectorBroker()
+
+    def gone(message):
+        raise ConnectionResetError("socket closed")
+
+    broker.connect("laptop", "Laptop", logged_in=True, send=gone)
+    got = broker.request("laptop", "p1", "plan this", timeout=5)
+    assert got == {"ok": False, "reason": "The director request could not be sent (ConnectionResetError)."}
+    assert broker._runs == {}                                                  # nothing left waiting for an answer that cannot come

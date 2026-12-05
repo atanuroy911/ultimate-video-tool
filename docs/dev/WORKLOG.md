@@ -1089,3 +1089,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 ## 2026-12-05 (W15.1 ticked: screenshots retaken)
 
 - W11.2 was already done (3a4aed2). Next open step taken: W15.1. Its five layout points were fixed earlier or went with the Classic timeline; the twelve screenshots were retaken on the current editor (e2e/screens.mjs against the scratch server, c6-shot) and read: one top bar, one timeline toolbar row at 1280x720, the assistant beside the inspector. README screenshots `docs/assets/screens/editor.png`, `editor-dark.png`, `assistant.png` replaced.
+
+## 2026-12-05 (W15.5 ticked: docs)
+
+- README: the downloads table names the Rust preview server; the Claude Code section still matches the app (Codex is not built in). THIRD-PARTY.md: HyperFrames Studio (the editor's handles, Design and animation parts), Tauri 2 and the Rust crates of the server manager, and FFmpeg corrected: the server installers carry the ffmpeg-static/ffprobe-static builds (GPL-3.0-or-later), it said "not bundled".
+- The scheduled prompt (O1-O8, W15.3 matrix, W15.6 PR) is from 2026-11-24 and stale: O5-O8 were replaced by the owner's one-editor decision, matrix runs were stopped, the 0.6.x pull requests are merged.
+- Next: W6.3 raw colours (ratchet), W7.3 palette entries, W13 refs; PLAN-RUST R3 only after measuring (the client without a window is its 87 MB helper, which stays Node).

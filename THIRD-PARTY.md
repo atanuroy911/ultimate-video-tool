@@ -27,7 +27,9 @@ The full lists are `server/pyproject.toml` with `server/uv.lock`, and the `packa
 | [React](https://react.dev), [Vite](https://vite.dev), [Electron](https://www.electronjs.org) | editor and desktop apps | MIT |
 | [Lucide](https://lucide.dev) | icons | ISC |
 | [Inter](https://rsms.me/inter/) (`@fontsource-variable/inter`) | the editor's type, bundled so it works offline | SIL Open Font License 1.1 |
-| [FFmpeg](https://ffmpeg.org) | audio and video processing (not bundled; used from the system or downloaded) | LGPL/GPL |
+| [FFmpeg](https://ffmpeg.org) | audio and video processing; the server installers carry the builds from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) and ffprobe-static | GPL-3.0-or-later (those builds) |
+| [HyperFrames Studio](https://www.npmjs.com/package/@hyperframes/studio) (`@hyperframes/studio`) | the handles, Design and animation parts inside the editor | Apache-2.0 |
+| [Tauri 2](https://tauri.app) with serde, ureq, sha2, arboard, winreg (`server/desktop-rs/Cargo.toml`) | the Rust server manager (preview) | MIT or Apache-2.0 |
 
 ## Engines and models (downloaded by setup, not in this repository)
 

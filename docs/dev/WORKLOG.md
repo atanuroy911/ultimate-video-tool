@@ -1142,3 +1142,10 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 
 - `.github/workflows/nightly.yml` job `browser`: builds the reference sample in a fresh data folder, starts `vt server` (8795) and the editor (vite, 5177), and runs e2e:workbench, e2e:assistant (new script name), e2e:a11y (axe-core installed on the runner) and e2e:contrast; logs uploaded. The tell-the-owner issue now waits for it too. A manual run can pick one job (`only=browser`), which leaves the issue alone.
 - First run on GitHub (run 47481972370): workbench 25/25, assistant 35/35, a11y clean, contrast 14/14. Rehearsed on this PC first from an empty data folder; that rehearsal found the three fixes committed earlier today.
+
+## 2026-12-05 (PLAN-RUST R3 measured: on hold)
+
+- Ran the Electron client from source (scratch home E:/UltimateVideoTool/scratch/r3-home, the scratch server, c2-mix open, fresh production build) and measured each process: GPU 236 MB, page 217, main 122, helper 83, utilities ~155 (working set). The GPU process peaks ~520 MB after a page change and settles near 255 MB.
+- The helper idle: plain Node 26 MB private, Electron's Node mode 24 MB private; the difference in working set is shared Chromium code.
+- So a Tauri client would save only the main process (~110 MB, window open); R3 is on hold in PLAN-RUST.MD with the numbers. The GPU process and the page are the bigger targets (R5).
+- The scratch server on 8791 had stopped (likely caught by the tree kill of the rehearsal servers); restarted with its usual folders.

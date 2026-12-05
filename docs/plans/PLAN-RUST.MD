@@ -49,7 +49,14 @@ R5 is our own page.
   server, copy the address, the graphics-card choice. Its page is plain HTML already (`server/vt/server/management.html`). Target
   under 40 MB. Windows installer (NSIS/MSI from `tauri build`) and a Linux AppImage/deb, built in CI. Keep the Electron one until
   the Rust one passes the same checks, then remove it.
-- [ ] **R3 The client shell in Rust (Tauri 2).** The editor page stays as it is (React). What moves: the window, menus, updates,
+- [ ] (2026-12-05, measured first; **on hold**: the Electron client from source, c2-mix open, production build: GPU process 236 MB, editor
+  page 217 MB, main process 122 MB, the helper 83 MB, utilities ~155 MB (working sets; 813 MB in all, 563 MB private). The GPU process
+  jumps to ~520 MB on a page change and settles at ~255 MB within a minute. The client quits when its window closes, so the only
+  always-on part is the helper: under plain Node it is 26 MB private against 24 MB under Electron's Node mode (Electron looks bigger
+  only by its shared Chromium libraries), so moving it saves almost nothing. WebView2 has its own GPU, page and utility processes, so
+  Tauri would save the main process only, ~110 MB while the window is open, at the price of rewriting the window, transport, keys and
+  the agent bridge and testing every suite in WebView2 and WebKitGTK. Not worth it now; the GPU process and the page (R5) are the
+  bigger targets.) **R3 The client shell in Rust (Tauri 2).** The editor page stays as it is (React). What moves: the window, menus, updates,
   the server connection, and the agent bridge (`client/desktop/acp-agents.js`, `mcp-bridge.js`) — rewritten in Rust or run as a
   small Node helper started only while the Claude Code chat is open. Risk: Linux uses WebKitGTK, not Chromium; the timeline and the
   composition frame must be checked there (and on macOS WebKit). All client e2e suites must pass in the Tauri window on Windows

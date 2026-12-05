@@ -1,0 +1,18 @@
+{
+ "about": "The moves the Glass Product style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": ["letterspace-materialize"],
+  "keyword": ["spotlight-sweep-moves", "letterspace-materialize"],
+  "tag": ["blur-slide"],
+  "quote": ["blur-slide"],
+  "question": ["letterspace-materialize"],
+  "number": ["countdown-arc-scatter", "spotlight-sweep-moves"],
+  "sticker": ["spotlight-sweep-moves"],
+  "icon": ["spotlight-sweep-moves"]
+ },
+ "transitions": ["shot-transitions"],
+ "openings": ["spotlight-hero-card"],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

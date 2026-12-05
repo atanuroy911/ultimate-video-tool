@@ -204,18 +204,6 @@
   "theme": "style-game-show"
  },
  {
-  "slug": "glass-product",
-  "name": "Glass Product Render",
-  "category": "Materials & 3D",
-  "uses": [
-   "Product launches",
-   "Consumer tech",
-   "Beauty"
-  ],
-  "summary": "Launch-film product rendering in transparent and frosted glass: a dark-field studio, strip-light sweeps, dispersion, caustics, light travelling inside the object, slow exploded views that snap shut on a downbeat.",
-  "theme": "style-glass-product"
- },
- {
   "slug": "halftone-dossier",
   "name": "Halftone Dossier",
   "category": "Print & Printmaking",

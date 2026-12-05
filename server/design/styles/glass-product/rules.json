@@ -1,0 +1,8 @@
+{
+ "about": "What a Glass Product video must keep. Read by the director now; checked by craft.check in PLAN-STYLES S4.",
+ "max_elements_on_screen": 2,
+ "accent_per_scene": 1,
+ "pictures": "line",
+ "no_entrances": ["slam-entrance-moves", "chunk-slam", "glitch-cycle", "flying-words", "riso-print-hits", "paper-title-card", "chalk-write"],
+ "no_transitions": ["white-flash-logo-simplify-cut", "card-flock-tumble", "tear-streak-transitions", "mosaic-reframe", "eraser-wipe", "page-turn-transitions"]
+}

@@ -79,3 +79,20 @@
 .look-chart .kw-highlight .kw-bar { height: 42%; bottom: 8%; background: rgba(194, 65, 45, .2); }
 .look-chart .defn-term { color: var(--ink) !important; }
 .look-chart .chk-title { color: var(--ink) !important; }
+
+/* ---- glass: a launch film. A dark studio with a pool of light, frosted glass panels with a bright top edge, white-to-silver type, one cool blue */
+.look-glass .scene, .look-glass .cap-layer { --sh-color: transparent; }
+.look-glass :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .iconbig-badge, .quote-box) {
+  background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04)) !important; border: 1px solid rgba(255,255,255,.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 30px 80px rgba(0,0,0,.45) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.look-glass :is(.title, .kw-text, .defn-term, .chk-title) { color: transparent !important; background: linear-gradient(180deg, #FFFFFF 30%, #A9B0BC 100%); -webkit-background-clip: text; background-clip: text; letter-spacing: -.02em; }
+.look-glass :is(.bignum-val, .cmp-val, .bar-val, .stat-val) { font-weight: 300 !important; letter-spacing: -.04em; color: var(--ink); }
+.look-glass .bignum-bar { height: 2px !important; background: var(--accent); }
+.look-glass .kw-bar { height: 2px; bottom: 0; background: var(--accent); }
+.look-glass .cmp-side.b { color: var(--ink); }
+.look-glass .cmp-side.b .cmp-val { color: var(--accent); }
+.look-glass .cmp-vs { background: transparent; color: var(--muted); border: 1px solid rgba(255,255,255,.25); }
+.look-glass .bar { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.12)); border: 1px solid rgba(255,255,255,.3); box-shadow: none; }
+.look-glass .bar-col:last-child .bar { background: linear-gradient(180deg, var(--accent), rgba(143,184,255,.2)); }
+.look-glass .tag { background: rgba(255,255,255,.08) !important; color: var(--accent2) !important; border: 1px solid rgba(255,255,255,.16) !important; box-shadow: none !important; }
+.look-glass .iconbig-badge svg, .look-glass .iconbig-badge { color: var(--ink); }

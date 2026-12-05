@@ -111,3 +111,18 @@ def test_data_storytelling_is_the_third_style_made_for_real():
     d = MO.apply(_data(), "auto", seed="p3", style=styles.moves("dataviz"))
     assert {sc.get("tx") for sc in d["scenes"]} <= {None, "line-carry-transition"}
     assert {e["fx"] for sc in d["scenes"] for e in sc["elements"] if e.get("fx")} <= {m for v in styles.moves("dataviz")["entrances"].values() for m in v}
+
+
+def test_glass_product_is_the_fourth_style_made_for_real():
+    """A launch film in a dark studio. Checked on the battery film re-themed: the keyword captions drew the words not yet said in near-black on
+    the dark ground, so they vanished; the captions are plain white now, the spoken key word in blue."""
+    tiles = {s["id"]: s for s in styles.catalog()["styles"]}
+    t = tiles["glass-product"]
+    assert t["ready"] and t["kind"] == "explainer" and t["group"] == "3D & materials" and t["theme"] == "style-glass-product"
+    assert not (styles._dir() / "glass-product.json").exists() and len(styles.index()) == 66
+    theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-glass-product/theme.json").read_text(encoding="utf-8")))
+    assert theme.look == "glass" and theme.picture == "line" and theme.caption.style == "box" and theme.caption.style != "keyword"
+    css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
+    assert "backdrop-filter: blur(18px)" in css and ".look-glass .cmp-side.b .cmp-val" in css
+    d = MO.apply(_data(), "auto", seed="p4", style=styles.moves("glass-product"))
+    assert {sc.get("tx") for sc in d["scenes"]} <= {None, "shot-transitions"}

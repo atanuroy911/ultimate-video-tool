@@ -1,74 +1,47 @@
 {
   "name": "style-glass-product",
-  "label": "Glass Product Render",
+  "label": "Glass Product",
   "color": {
-    "bg": "#000000",
-    "bg2": "#151413",
-    "ink": "#AEAAA1",
-    "muted": "#77746E",
-    "accent": "#5F76A3",
-    "accent2": "#719CBD",
-    "card": "#0C0C0B",
-    "card_border": "#AEAAA1",
-    "caption_bg": "#000000",
-    "caption_ink": "#AEAAA1",
-    "highlight_bg": "#5F76A3",
-    "highlight_ink": "#000000",
-    "tag_bg": "#719CBD",
-    "tag_ink": "#000000",
-    "arc": "rgba(174,170,161,0.08)"
+    "bg": "#060608",
+    "bg2": "#1A1D24",
+    "ink": "#F2F3F5",
+    "muted": "#9AA0AA",
+    "accent": "#8FB8FF",
+    "accent2": "#C9D2E0",
+    "card": "transparent",
+    "card_border": "rgba(255,255,255,0.18)",
+    "caption_bg": "transparent",
+    "caption_ink": "#F2F3F5",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#8FB8FF",
+    "tag_bg": "transparent",
+    "tag_ink": "#C9D2E0",
+    "arc": "rgba(255,255,255,0.04)"
   },
   "font": {
-    "headline": [
-      "Inter Tight",
-      "Anek Bangla"
-    ],
-    "body": [
-      "Inter Tight",
-      "Hind Siliguri"
-    ],
-    "numeral": [
-      "Inter Tight",
-      "Anek Bangla"
-    ],
-    "caption": [
-      "Inter",
-      "Hind Siliguri"
-    ],
-    "headline_weight": 800
+    "headline": ["Inter Tight", "Anek Bangla"],
+    "body": ["Inter Tight", "Hind Siliguri"],
+    "numeral": ["Inter Tight", "Anek Bangla"],
+    "caption": ["Inter Tight", "Hind Siliguri"],
+    "headline_weight": 600
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
-    "shadow": {
-      "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
-    },
+    "radius": 28,
+    "stroke": 1,
+    "shadow": {"x": 0, "y": 0, "color": "rgba(0,0,0,0)", "blur": 0},
     "card_tilt": 0
   },
-  "background": {
-    "kind": "gradient",
-    "grain": 0.12,
-    "arcs": false,
-    "pattern": 0.35,
-    "animated": true
-  },
-  "motion": {
-    "preset": "smooth"
-  },
+  "background": {"kind": "gradient", "grain": 0.04, "arcs": false, "pattern": 0.0, "animated": false},
+  "motion": {"preset": "smooth"},
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
-    "words_per_line": 3,
-    "safe_bottom": {
-      "portrait": 380,
-      "landscape": 64
-    }
+    "weight": 600,
+    "size": 58,
+    "words_per_line": 4,
+    "safe_bottom": {"portrait": 380, "landscape": 64}
   },
-  "style": "lemo:glass-product",
-  "picture": "emoji"
+  "style": "glass-product",
+  "picture": "line",
+  "look": "glass"
 }

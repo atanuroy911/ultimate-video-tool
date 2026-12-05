@@ -1,0 +1,42 @@
+{
+ "id": "glass-product",
+ "slug": "glass-product",
+ "name": "Glass Product",
+ "group": "3D & materials",
+ "category": "3D & Materials",
+ "summary": "A launch film: a dark studio, frosted glass panels catching a strip of light, one cool blue accent, big calm type and numbers that land with precision.",
+ "uses": ["Product launches", "Consumer tech", "Feature explainers"],
+ "how": "Motion graphics on a dark studio ground: frosted glass cards, a light sweep across what arrives, slow blurred pushes between shots.",
+ "kind": "explainer",
+ "theme": "style-glass-product",
+ "needs": [],
+ "formats": ["9:16", "16:9", "1:1"],
+ "ready": true,
+ "essence": [
+  "A dark studio: near-black with a soft pool of light behind the subject. Nothing else on the ground.",
+  "Cards are frosted glass: translucent, blurred behind, a thin bright edge on top where the light catches.",
+  "White and silver type; one cool blue for the single word or number that matters.",
+  "Few things on screen, large and centred, with a lot of dark around them."
+ ],
+ "motion": [
+  "Things arrive slowly and settle precisely; a strip of light sweeps across them as they land (Light sweep).",
+  "Titles materialise from wide spacing into place; numbers count up to their value.",
+  "Between shots the camera pushes through a soft blur (Shot change). No bounces, slams or flashes."
+ ],
+ "native_moves": [
+  "The reveal: one big number or word alone in the dark, the light sweeping across it.",
+  "Side by side under glass: two values on two frosted cards, the better one in blue.",
+  "The feature list: three short lines, one at a time, each with a thin line icon."
+ ],
+ "type": [
+  "Inter Tight: headlines semi-bold and tight, numbers light and very large, labels small and quiet.",
+  "Captions are small and clean, the spoken key word slightly larger; never a heavy box."
+ ],
+ "pitfalls": [
+  "Colour emoji, cartoon shapes or paper textures: they break the studio at once.",
+  "Many things on screen: a launch film shows one thing at a time.",
+  "Fast or bouncy motion: premium means calm and exact.",
+  "Blue on more than one thing."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the glass product style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

@@ -3,7 +3,7 @@
 News for a feed, made to be understood with the sound off. The captions carry the story; the pictures prove it.
 
 ## The look
-- The ground is real: footage and photos of the subject. Where there is none, plain black, never an illustration or an emoji.
+- The ground is real-looking: footage and photos of the subject behind most beats (a phone on a hot dashboard, a charger on a desk). Stock when it is there; otherwise a photograph made on this computer, written as a photo (lens, light, place). Never an illustration or an emoji. Plain black only behind a fact card, and never for two beats in a row: a minute of text on black is a slideshow, not news.
 - Captions are the lead: big white condensed capitals with a black edge, three words a line, low in the frame.
 - One word per line is the news, and it sits on a yellow block. Yellow means "this is the point" and is used for nothing else.
 - Facts are sharp cards: no rounded corners, no shadows, a yellow bar on the left edge.

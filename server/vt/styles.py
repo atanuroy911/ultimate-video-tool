@@ -1,4 +1,4 @@
-"""Film styles: 66 looks adapted from lemo-opuscar (design/styles/<slug>.json, MIT, LemoLab), each with a theme the renderer draws
+"""Film styles: 66 looks adapted from lemo-opuscar (design/styles/<slug>.json, LemoLab; the bibles adapt its CC BY-NC 4.0 STYLE.md, see design/styles/CREDITS.md), each with a theme the renderer draws
 (design/themes/style-<slug>) and a style bible the director follows (essence, materials, colour, type, motion, camera, sound, native moves,
 pitfalls). Imported by scripts/import_lemo_styles.py.
 

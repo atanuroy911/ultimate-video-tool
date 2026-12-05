@@ -1,4 +1,4 @@
-"""Import the 67 film styles of lemo-opuscar (github.com/lemomo-ai/lemo-opuscar, MIT, LemoLab) as Video Tool styles.
+"""Import the 67 film styles of lemo-opuscar (github.com/lemomo-ai/lemo-opuscar, LemoLab: code MIT, STYLE.md CC BY-NC 4.0) as Video Tool styles.
 
     python scripts/import_lemo_styles.py <path to a lemo-opuscar checkout>
 

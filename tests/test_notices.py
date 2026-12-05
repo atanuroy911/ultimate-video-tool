@@ -72,3 +72,66 @@ def test_auto_themes_keep_every_text_readable():
             c = D.auto_theme(f"seed{i}", mood).color.model_dump()
             for a, b in pairs:
                 assert D.contrast(c[a], c[b]) >= 4.5, (mood, i, a, b, c[a], c[b])
+
+
+# W4.3: forced failures in the pipeline's optional stages: the video goes on, and the person is told in plain words.
+def _stage_self(tmp_path, **options):
+    from types import SimpleNamespace as N
+
+    audio = tmp_path / "cut.wav"
+    audio.write_bytes(b"x")
+    (tmp_path / "cuts.json").write_text("{}", encoding="utf-8")
+    opts = N(sound_events="on", aroll="auto", **options)
+    p = N(dir=tmp_path, cut_audio=audio, cuts_path=tmp_path / "cuts.json", script_path=tmp_path / "no-script.json", meta=lambda: N(options=opts))
+    return N(p=p, _say=lambda *a, **k: None)
+
+
+def test_a_failed_sound_listener_is_a_notice_not_a_stopped_video(tmp_path, monkeypatch):
+    import json
+
+    from vt import sounds
+    from vt.pipeline import Pipeline
+
+    me = _stage_self(tmp_path)
+    monkeypatch.setattr(sounds, "available", lambda: True)
+    monkeypatch.setattr(sounds, "analyze_project", lambda *a, **k: (_ for _ in ()).throw(OSError("no model")))
+    Pipeline.stage_sounds(me)                                                  # does not raise
+    got = notices.load(me.p)
+    assert got[-1]["stage"] == "sounds" and "skipped" in got[-1]["message"] and "OSError" in got[-1]["error"]
+    assert json.loads((tmp_path / "sounds_events.json").read_text(encoding="utf-8"))["events"] == []
+
+
+def test_a_failed_speaker_picture_is_a_notice_and_an_error_file(tmp_path, monkeypatch):
+    from vt import aroll
+    from vt.pipeline import Pipeline
+
+    me = _stage_self(tmp_path)
+    monkeypatch.setattr(aroll, "build", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("ffmpeg died")))
+    Pipeline.stage_aroll(me)
+    got = notices.load(me.p)
+    assert got[-1]["stage"] == "aroll" and "does not show the recording" in got[-1]["message"]
+    assert "RuntimeError" in (tmp_path / "aroll.error.json").read_text(encoding="utf-8")
+
+
+def test_an_online_voice_that_cannot_be_reached_says_so_in_plain_words(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    import pytest
+
+    from vt import tts
+
+    calls = []
+
+    class Down:
+        def __init__(self, *a, **k):
+            calls.append(1)
+
+        async def save(self, path):
+            raise ConnectionError("no network")
+
+    monkeypatch.setitem(sys.modules, "edge_tts", types.SimpleNamespace(Communicate=Down))
+    with pytest.raises(tts.TTSError) as e:
+        tts._synth_edge("hello", "en-US-AriaNeural", 1.0, tmp_path / "o.wav")
+    assert len(calls) == 3                                                     # tried three times first
+    assert "could not be reached (ConnectionError)" in str(e.value) and "offline voice" in str(e.value)

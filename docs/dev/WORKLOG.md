@@ -1111,3 +1111,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 
 - `client/studio/src/assistant/refs.ts`: REF_KINDS, VideoRef, Box, isRef. AgentChat's `AgentRef` and attach's `MediaRef` use it (was a loose `kind: string`). New `tests/assistant-refs.test.mjs` (in `npm run test:workbench`, 36/36): the Studio's, the desktop app's (acp-validate.js) and the server's (assistant_refs.py) kinds are the same list, and each kind passes the desktop check.
 - W13.2 was already complete in practice (one text from the desktop JS and the server Python, byte-identical on the shared fixture); ticked with that note.
+
+## 2026-12-05 (W4.3: forced failures tested; plan statuses brought up to date)
+
+- tests/test_notices.py 8/8: a failing sound listener and a failing speaker-picture step leave a plain-words notice (and sounds_events.json / aroll.error.json) without stopping the video; an online voice that cannot be reached is tried three times, then says so and points at the offline voice.
+- PLAN-WORKBENCH: W15.6 ticked (the owner merged #3 on 2026-12-02), W3.7 and W15.3 marked withdrawn (no scripted video runs, the owner's rule of 2026-11-24).
+- Left in PLAN-WORKBENCH: W4.3's tests for the other modules, W6.3's remaining raw colours (mostly the video's own look), W15.2's nightly browser job, and the deferred route split.

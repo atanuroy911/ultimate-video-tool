@@ -135,3 +135,17 @@ def test_an_online_voice_that_cannot_be_reached_says_so_in_plain_words(tmp_path,
         tts._synth_edge("hello", "en-US-AriaNeural", 1.0, tmp_path / "o.wav")
     assert len(calls) == 3                                                     # tried three times first
     assert "could not be reached (ConnectionError)" in str(e.value) and "offline voice" in str(e.value)
+
+
+def test_stock_suggestions_still_come_when_the_script_and_word_list_cannot_be_read(tmp_path, monkeypatch):
+    import sys
+    from types import SimpleNamespace as N
+
+    from vt.director import stock
+
+    (tmp_path / "scenes.json").write_text('{"not": "a scenes file"}', encoding="utf-8")           # the script part fails to read
+    words = [N(text=w) for w in ("harvest", "harvest", "tractor", "a")]
+    project = N(dir=tmp_path, transcript=lambda: N(words=words))
+    monkeypatch.setitem(sys.modules, "wordfreq", None)                                              # the word list is missing: import fails
+    got = stock.suggest(project)
+    assert set(got) == {"harvest", "tractor"}                                                       # no word list: the transcript's words, any query allowed

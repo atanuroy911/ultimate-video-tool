@@ -183,14 +183,18 @@ def suggest(project, limit: int = 6) -> list[str]:
             logging.getLogger(__name__).warning("stock search words from the context are optional: %s", _e, exc_info=True)
             pass
     try:
-        from wordfreq import zipf_frequency
-
         words = [w.text.strip(".,!?;:\"'").lower() for w in project.transcript().words]
         cand = {w for w in words if re.fullmatch(r"[a-z]{4,}", w)}
-        out += sorted(cand, key=lambda w: zipf_frequency(w, "en"))[:limit * 2]
-    except Exception as _e:  # noqa: BLE001 — word frequencies are optional
-        logging.getLogger(__name__).warning("word frequencies are optional: %s", _e, exc_info=True)
-        pass
+        try:
+            from wordfreq import zipf_frequency
+
+            rank = lambda w: zipf_frequency(w, "en")             # noqa: E731
+        except Exception as _e:  # noqa: BLE001 — without the word list the longest words go first (usually the specific ones)
+            logging.getLogger(__name__).warning("word frequencies are optional: %s", _e, exc_info=True)
+            rank = lambda w: (-len(w), w)                       # noqa: E731
+        out += sorted(cand, key=rank)[:limit * 2]
+    except Exception as _e:  # noqa: BLE001 — the transcript could not be read; the script's words are enough
+        logging.getLogger(__name__).warning("stock search words from the transcript are optional: %s", _e, exc_info=True)
     seen: list[str] = []
     for q in out:
         if q not in seen and zipf_ok(q):

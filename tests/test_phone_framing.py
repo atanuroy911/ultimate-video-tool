@@ -74,3 +74,24 @@ def test_a_scene_that_opens_on_an_empty_frame_is_reported(tmp_path):
     assert list(got) == [8.0]
     assert "first 3.0 s" in got[8.0] and "element 0 (big_number)" in got[8.0] and "at_word" in got[8.0]
     assert problems([got[8.0]]) == [got[8.0]], "it is a problem the revision acts on"
+
+
+def test_a_directors_placement_is_for_its_own_format_and_a_persons_for_every_format(ref):
+    """4. The director placed elements in 9:16 (the project's format, the one it looks at); the same fractions in 16:9 put labels on each other in
+    most scenes of the Infographic film. Another format now lays such an element out itself; a person's own placement still holds everywhere."""
+    from vt.compose import compose_project
+    from vt.schema import Icon
+
+    sf = ref.scenes()
+    first = ref.beats().beats[0].word_ids[0]
+    sf.scenes[0].elements = [Icon(name="battery", label="Not old age", at_word=first, x=0.5, y=0.3, scale=2.2),
+                             Icon(name="heart", label="Kept", at_word=first, x=0.2, y=0.7, scale=1.5, edited=True)]
+    ref.save_scenes(sf.model_copy(update={"planner": "claude"}))
+
+    def placed(aspect):
+        index = compose_project(ref, aspect)
+        return [(e.get("x"), e.get("scale")) for e in json.loads((index.parent / "data.json").read_text(encoding="utf-8"))["scenes"][0]["elements"]]
+
+    assert ref.meta().aspect == "9:16"
+    assert placed("9:16") == [(0.5, 2.2), (0.2, 1.5)]
+    assert placed("16:9") == [(None, 1.0), (0.2, 1.5)]

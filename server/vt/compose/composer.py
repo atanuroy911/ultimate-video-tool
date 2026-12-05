@@ -558,7 +558,11 @@ def _hand_cards_back(scenes: list[dict]) -> None:
 
 def resolve_composition(sf: ScenesFile, tr: Transcript, beats: Beats, theme: Theme, aspect: str,
                         duration: float, icons: Optional[dict[str, str]] = None, media: Optional[dict] = None,
-                        envelope: Optional[dict] = None, language: str = "bn") -> dict:
+                        envelope: Optional[dict] = None, language: str = "bn", placed_for: Optional[str] = None) -> dict:
+    """`placed_for`: the format an AI director placed elements in (the project's own). Where it set a position or size for that frame and nobody
+    edited the element, another format lays the element out itself: the director never saw that frame (style films 2026-12-06: a portrait stack
+    reused in 16:9 put labels on each other in most scenes). A person's own placement is kept in every format."""
+    reframe = placed_for is not None and placed_for != aspect and sf.planner in AI_PLANNERS
     fmt = {k: v for k, v in FORMATS[aspect].items() if k != "tag"}
     words_by_id = tr.by_id()
     kept = tr.kept()
@@ -578,6 +582,8 @@ def resolve_composition(sf: ScenesFile, tr: Transcript, beats: Beats, theme: The
             if el.type == "story":                     # Cartoon 2 draws the whole frame itself (runtime/vt-story.js); its times are already video seconds
                 story = _story_data(el, media or {})
                 continue
+            if reframe and not el.edited and not el.keyframes and (el.x is not None or el.y is not None or el.scale != 1):
+                el = el.model_copy(update={"x": None, "y": None, "scale": 1.0})
             d = el.model_dump(exclude_none=True)
             w = words_by_id[el.at_word]
             at = min(max(w.start - 0.04, start + (0 if i == 0 else 0.05)), max(start, end - 0.3))
@@ -963,7 +969,7 @@ def compose_project(project, aspect: Optional[str] = None, duration: Optional[fl
         sf, shot_media = SH.place_on_scenes(project, sf, aspect)
         media.update(shot_media)
     data = resolve_composition(sf, tr, beats, theme, aspect, duration, icons, media=media,
-                               envelope=speech_envelope(project.cut_audio) if project.cut_audio.exists() else None, language=meta.language)
+                               envelope=speech_envelope(project.cut_audio) if project.cut_audio.exists() else None, language=meta.language, placed_for=meta.aspect)
     if not captions:
         data["captions_enabled"] = False
     data["layers"] = layers_for_composition(project, duration)

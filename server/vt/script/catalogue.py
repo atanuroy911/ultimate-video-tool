@@ -41,7 +41,7 @@ VERBS: dict[str, tuple[str, float, tuple[str, ...]]] = {
     "fall": ("trips and falls", 1.0, ()),
     "celebrate": ("both arms up, cheering", 1.5, ()),
     "facepalm": ("hand on forehead: oops", 1.2, ()),
-    "write_board": ("writes on the board", 1.8, ("bubble",)),
+    "write_board": ("writes the bubble's words on the set's board or sign (up to 4 short lines); a board or sign nobody writes on stays blank", 1.8, ("bubble",)),
     "hold_sign": ("holds up a sign with text or a number", 2.0, ("bubble",)),
     "look_at": ("turns the head toward a prop or character", 0.7, ("target",)),
     "say": ("speaks: a speech bubble with the words, mouth moves", 2.0, ("bubble",)),
@@ -137,6 +137,8 @@ def catalogue_text() -> str:
         lines.append(f"  - {v}: {desc} (~{secs}s)" + (f"; needs {', '.join(req)}" if req else ""))
     lines += ["EMOTIONS: " + ", ".join(EMOTIONS), "SETS AND THEIR PROPS:"]
     lines += [f"  - {k}: {', '.join(v)}" for k, v in SETS.items()]
+    lines += ["  A board or sign is drawn empty: it carries words only through write_board. Put the scene's key fact on it, or leave the prop out "
+              "(style films 2026-12-06: a blank sign stood beside the figure in all 13 scenes while the facts floated elsewhere)."]
     lines += ["SIDES: " + ", ".join(SIDES), "CAMERA shot: " + ", ".join(SHOTS) + "; move: " + ", ".join(MOVES),
               "SFX: " + ", ".join(SFX), "special targets: " + ", ".join(SPECIAL_TARGETS) + " or a cast id or a prop of the scene's set"]
     return "\n".join(lines)

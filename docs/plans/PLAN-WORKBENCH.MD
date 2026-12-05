@@ -655,7 +655,7 @@ Before starting, read `E:\openfilm-a1b8d75\apps\desktop\src\agents.mjs` lines 1â
 
 ### W13 â€” Point at anything
 
-- [~] (2026-12-03: a media kind too, in acp-validate.js, both formatters and the shared cases) (2026-11-22: scene, element, time, range, word, layer, region kinds exist in client/desktop/acp-validate.js and AgentChat; refs.ts as one source not made) **W13.1 The reference kinds.** Define them in `client/studio/src/assistant/refs.ts`, extending the OpenChatCut-ported `occ/src/agent/selection-refs.ts` (do not duplicate it; make one of them the source and re-export):
+- [x] (2026-12-05: done. `client/studio/src/assistant/refs.ts` is the Studio's one list (REF_KINDS, VideoRef, Box, isRef); AgentChat's AgentRef and attach's MediaRef are built on it; tests/assistant-refs.test.mjs keeps it equal to acp-validate.js and assistant_refs.py. The kinds are the wire's flat fields, not the sketch below; OpenChatCut's selection-refs.ts stays its own agent's frame-based picks.) (2026-12-03: a media kind too) **W13.1 The reference kinds.** Define them in `client/studio/src/assistant/refs.ts`, extending the OpenChatCut-ported `occ/src/agent/selection-refs.ts` (do not duplicate it; make one of them the source and re-export):
   ```ts
   export type VideoRef =
     | { kind: 'scene'; scene: string; start: number; end: number; words: string }
@@ -670,7 +670,7 @@ Before starting, read `E:\openfilm-a1b8d75\apps\desktop\src\agents.mjs` lines 1â
   ```
   Port OpenFilm's `studio-refs.ts` formatting helpers (`clock`, `span`, `clipped`, `boxText`, `idOf`, `linkOfRef`) with the header, adapted to these kinds.
 
-- [~] (2026-11-22: one wire format in client/desktop/acp-instructions.js toPrompt and server/vt/assistant_refs.py with_refs, byte-identical on the shared tests/fixtures/refs.json; the Director route takes refs) **W13.2 The wire format** (one function, `toPrompt(text, refs)`, used by every backend):
+- [x] (2026-12-05: done as built: the Studio never formats references, it sends them; the desktop app (acp-instructions.js toPrompt, for Claude Code) and the server (assistant_refs.py with_refs, for the Director) write the same text, checked byte for byte on tests/fixtures/refs.json by test-acp-agents.js and tests/test_assistant_refs.py.) (2026-11-22: one wire format; the Director route takes refs) **W13.2 The wire format** (one function, `toPrompt(text, refs)`, used by every backend):
   ```
   Make [1] bigger and keep it clear of [2].
 

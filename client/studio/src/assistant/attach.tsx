@@ -4,8 +4,9 @@ import { Paperclip } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { toast } from "../store";
 import { Spinner } from "../ui";
+import type { VideoRef } from "./refs";
 
-export type MediaRef = { kind: "media"; media: string; label: string };
+export type MediaRef = VideoRef & { kind: "media"; media: string; label: string };
 
 export function AttachButton({ projectId, onAdded, disabled }: { projectId: string; onAdded: (ref: MediaRef) => void; disabled?: boolean }) {
   const input = useRef<HTMLInputElement>(null);

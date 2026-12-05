@@ -10,6 +10,7 @@ import { pieces, type VtLink } from "./links";
 import { blocks, type Inline } from "./markdown";
 import { applyEvent, workedLabel, type Turn as TurnOf } from "./turns";
 import "./assistant.css";
+import type { VideoRef } from "./refs";
 
 export interface AgentBridge {
   status(kind: string): Promise<{ found: boolean; logged_in: boolean; version: string; reason: string; adapter: boolean }>;
@@ -29,7 +30,7 @@ export type AgentEvent =
   | { type: "done"; stopReason: string }
   | { type: "error"; kind: "limit" | "login" | "other"; message: string };
 
-export interface AgentRef { kind: string; media?: string; scene?: string; index?: number; t?: number; from?: number; to?: number; label?: string; box?: { x: number; y: number; w: number; h: number } }
+export type AgentRef = VideoRef;                                    // the one list of kinds: ./refs.ts (W13.1)
 type Turn = TurnOf<AgentRef>;
 interface Card { requestId: string; what: string; title: string; detail: string }
 

@@ -1106,3 +1106,8 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 
 - `workbench/panes.ts` has one `runPane(action)` for the keys and the palette; `editorKeys.ts` lists Show/Hide the library (Ctrl+Shift+B), inspector (Ctrl+Alt+I), timeline (Ctrl+J), assistant (Ctrl+Alt+B), "Focus on the picture" (Ctrl+Alt+F) and "Type to the assistant" (Ctrl+L), titles following what is shown now.
 - Checked: tsc; e2e/workbench.mjs 25/25 (two new: the palette hides the timeline and shows its key, then shows it again).
+
+## 2026-12-05 (W13.1 and W13.2 ticked: one list of reference kinds)
+
+- `client/studio/src/assistant/refs.ts`: REF_KINDS, VideoRef, Box, isRef. AgentChat's `AgentRef` and attach's `MediaRef` use it (was a loose `kind: string`). New `tests/assistant-refs.test.mjs` (in `npm run test:workbench`, 36/36): the Studio's, the desktop app's (acp-validate.js) and the server's (assistant_refs.py) kinds are the same list, and each kind passes the desktop check.
+- W13.2 was already complete in practice (one text from the desktop JS and the server Python, byte-identical on the shared fixture); ticked with that note.

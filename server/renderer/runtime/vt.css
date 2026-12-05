@@ -149,7 +149,7 @@ svg.bg-pat { overflow: visible; }
 .quote-mark { position: absolute; left: calc(8px * var(--s)); top: calc(-34px * var(--s)); font-size: calc(190px * var(--s)); color: var(--accent-text, var(--accent)); font-family: var(--font-head); line-height: 1; font-weight: 800; }
 .bars { display: flex; align-items: flex-end; justify-content: center; gap: calc(30px * var(--s)); height: calc(560px * var(--s)); width: 100%; padding: 0 calc(20px * var(--s)); }
 .a169 .bars { height: calc(520px * var(--s)); }
-.bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1 1 0; height: 100%; gap: calc(10px * var(--s)); max-width: calc(220px * var(--s)); }
+.bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; flex: 1 1 0; min-width: min-content; height: 100%; gap: calc(10px * var(--s)); max-width: calc(220px * var(--s)); }
 .bar-track { flex: 1 1 auto; display: flex; align-items: flex-end; width: 100%; min-height: 0; }
 .bar { width: 100%; background: var(--accent); border: var(--stroke) solid var(--ink); border-radius: calc(var(--radius) * 0.5) calc(var(--radius) * 0.5) 0 0; transform-origin: 50% 100%;
   box-shadow: calc(var(--sh-x) * 0.6) 0 0 var(--sh-color); }

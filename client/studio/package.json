@@ -21,6 +21,7 @@
     "e2e:dashboard": "node e2e/dashboard.mjs",
     "e2e:a11y": "node e2e/a11y.mjs",
     "e2e:workbench": "node e2e/workbench.mjs",
+    "e2e:assistant": "node e2e/assistant-agent.mjs",
     "e2e:script": "node e2e/script.mjs",
     "e2e:sounds": "node e2e/sounds.mjs",
     "e2e:context": "node e2e/context.mjs",

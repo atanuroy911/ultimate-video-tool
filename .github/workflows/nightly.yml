@@ -98,10 +98,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      VT_DATA: ${{ runner.temp }}/vt-data
       VT_URL: http://localhost:5177
       VT_PROJECT: reference
     steps:
+      - run: echo "VT_DATA=$RUNNER_TEMP/vt-data" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with: { enable-cache: true }

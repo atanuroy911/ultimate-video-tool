@@ -33,6 +33,8 @@ Teaching
 - Only show numbers, names and terms the speaker actually said. Never invent facts.
 Continuity
 - Reuse the same cast and sets. Do not rename characters. Change the set only when the story moves to a new place.
+- One voice speaking to the viewer is one character, the same person (same name, same look) in every scene: the viewer follows them. Other
+  people appear only when the words are about them (a person in a hot car), next to the narrator, not instead of them.
 Social video
 - The first second already shows the subject (a hook). Keep the lower part of the screen free for captions. End with a clear closing beat (recap or call to action).
 Structure

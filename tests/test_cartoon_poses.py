@@ -57,3 +57,10 @@ def test_story_kit_preserves_real_poses_emotions_and_clothes(verb):
     assert cartoon.cast[0].clothes == "#8758ab"
     assert cartoon.cues[0].pose == verb
     assert cartoon.cues[0].expression == "confused"
+
+
+def test_the_director_is_taught_one_narrator_one_character():
+    """Style films round 2 (Cartoon, Claude): one narrator was drawn as four different people in turn, so the viewer had no one to follow."""
+    from vt.script.prompt import CRAFT_RULES
+
+    assert "One voice speaking to the viewer is one character" in CRAFT_RULES and "not instead of them" in CRAFT_RULES

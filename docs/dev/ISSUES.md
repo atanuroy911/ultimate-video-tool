@@ -4,6 +4,12 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
 
+- **Cartoon, round 2 (Claude), judged.** Far better than round 1's static figure: the place changes with the story (room, office, garden,
+  street), props and speech bubbles arrive on their words, the close is a cheering figure. Faults: one narrator was drawn as four different
+  people in turn (taught now: one voice is one character, others appear beside them); in 9:16 "Far faster" and a fire sat on the man's face at
+  42 s and the 0% card on the woman's head at 8 s (the review measures face cover, so the director let it pass; watch round 3); "Two things
+  wear it out" in yellow on the sky is hard to read; the last bubble "Same phone!" overlaps the closing line.
+
 - **Open: a landscape screen recording in a portrait video is too small to read** (Living Screencast, 9:16: the whole 16:9 window is a strip
   across the middle). An editor would crop to where the action is and follow it (the cursor, the part of the screen that changes). Needs a
   follow-the-action crop for protected recordings; the protection keeps the whole screen today.

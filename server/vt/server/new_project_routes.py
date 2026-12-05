@@ -80,6 +80,7 @@ async def create_project(audio: Optional[UploadFile] = File(None), audio_upload:
     start_now = start is None or start.strip().lower() in ("1", "true", "yes", "on")
     if aspect not in FORMATS:
         raise HTTPException(400, "aspect must be 9:16, 1:1 or 16:9")
+    _check_kind(kind)
     try:
         opts = json.loads(options or "{}")
     except json.JSONDecodeError:
@@ -177,6 +178,8 @@ def create_from_link(body: LinkBody) -> dict:
     Returns the download job; its result names the new project when it finishes."""
     from .. import ingest
 
+    _check_kind(body.kind)
+
     if body.aspect not in FORMATS:
         raise HTTPException(400, "aspect must be 9:16, 1:1 or 16:9")
     try:
@@ -215,6 +218,7 @@ def create_from_script(body: ScriptBody) -> dict:
 
     if body.aspect not in FORMATS:
         raise HTTPException(400, "aspect must be 9:16, 1:1 or 16:9")
+    _check_kind(body.kind)
     if not body.script.strip():
         raise HTTPException(400, "Write or paste the script first.")
     if len(tts.clean(body.script)) > tts.MAX_CHARS:
@@ -257,10 +261,26 @@ def voice_preview(body: ScriptBody) -> FileResponse:
     return FileResponse(out, media_type="audio/wav")
 
 
+KINDS = ("auto", "explainer", "infographic", "stick", "cartoon", "story", "emoji", "mixed", "reel")
+
+
+def _check_kind(kind: str) -> None:
+    if kind not in KINDS:
+        raise HTTPException(400, f"kind must be one of {', '.join(KINDS)}")
+
+
 def _set_kind(p: Project, kind: str) -> None:
+    """The video kind, as the gallery names it. Story and Reel are looks (their own engines), the others a Video Script kind; the editor sends
+    story and reel as options.look, and a kind of story or reel sent here means the same (style films 2026-12-06: they were silently dropped,
+    and both films came out as explainers)."""
     from ..script import service
 
-    if kind in ("stick", "emoji", "explainer", "infographic", "cartoon", "mixed") and kind != "explainer":
+    _check_kind(kind)
+    if kind in ("story", "reel"):
+        meta = p.meta()
+        if meta.options.look == "classic" and meta.options.recording_edit in ("auto", None, ""):
+            p.update_meta(options=meta.options.model_copy(update={"look": kind}))
+    elif kind not in ("auto", "explainer"):
         service.set_script_kind(p, kind)
 
 

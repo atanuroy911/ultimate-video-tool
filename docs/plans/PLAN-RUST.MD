@@ -75,7 +75,9 @@ R5 is our own page.
   (2026-12-05, the GPU process, measured three times each in real Chrome: a blank page 113 MB; the home page 328-401 MB, of which
   the video cards' pictures ~180 MB (full 1080x1920 covers and older PNG thumbnails shown 200 px wide): now `vt/thumbs.card` gives
   each card a 640 px copy, home page **172-181 MB**. The editor 414-421 MB, of which its media ~200 MB (one 1080x1920 shot video in
-  the preview, hardware-decoded) and the preview frame ~80 MB.)
+  the preview, hardware-decoded) and the preview frame ~80 MB. In the Studio a video more than 3 s from the playhead now lets go of its
+  source (vt-media.js `syncVideos`; the export, a top-level page, is untouched): editor 338-377 MB; the gain grows with the number of
+  video clips in a video.)
 
 ## Not doing
 

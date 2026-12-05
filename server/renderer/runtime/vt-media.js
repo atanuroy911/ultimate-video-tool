@@ -41,10 +41,20 @@
 
   /* keep video clips on the timeline when previewing in the Studio (the renderer drives video frames itself) */
   X.registerVideo = (node, start, end, trim, loop) => X.videos.push({ node, start, end, trim: trim || 0, loop: !!loop, dur: 0 });
+  /* In the Studio a video far from the playhead lets go of its picture: every decoded video holds a hardware decoder and its frames
+     (~200 MB of graphics memory for one 1080x1920 clip, PLAN-RUST.MD R5). It is loaded again a few seconds before it is needed. */
+  const NEAR = 3;
+  const park = (v, near) => {
+    const n = v.node;
+    if (!near && n.getAttribute("src")) { v.src = n.getAttribute("src"); n.removeAttribute("src"); try { n.load(); } catch (e) { /* gone */ } }
+    else if (near && !n.getAttribute("src") && v.src) { n.src = v.src; }
+  };
   X.syncVideos = (t) => {
     if (window.parent === window) return;
     for (const v of X.videos) {
       if (!v.node.isConnected) continue;
+      park(v, t >= v.start - NEAR && t <= v.end + NEAR);
+      if (!v.node.getAttribute("src")) continue;
       const local = Math.max(0, Math.min(t, v.end) - v.start) + v.trim;
       const d = v.node.duration;
       const at = v.loop && isFinite(d) && d > 0 ? local % d : local;

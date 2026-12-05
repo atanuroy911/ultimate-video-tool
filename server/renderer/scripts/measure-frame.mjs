@@ -62,7 +62,7 @@ for (const image of document.querySelectorAll("img[data-faces], video[data-faces
 const els = [...document.querySelectorAll(".el[data-el]")].filter((e) => shown(e) && !e.classList.contains("el-cartoon") && !e.classList.contains("el-story"))
   .map((e) => ({ node:e,label: `element ${e.getAttribute("data-el")} (${(/el-(\w+)/.exec(e.className) || [])[1] || "visual"})`, box: e.getBoundingClientRect() }));
 for(const item of document.querySelectorAll("[data-story-type]")) {
-  if(!shown(item) || ["person","group","particles"].includes(item.dataset.storyType)) continue;
+  if(!shown(item) || ["person","group","particles","overlay"].includes(item.dataset.storyType)) continue;   // overlay: a tint over the whole scene, on purpose over everything
   els.push({node:item,label:`story item (${item.dataset.storyType})`,box:item.getBoundingClientRect()});
 }
 const caps = [...document.querySelectorAll(".cap")].filter(shown).map((e) => ({node:e,label: "the caption", box: (e.querySelector(".cap-inner") || e).getBoundingClientRect() }));

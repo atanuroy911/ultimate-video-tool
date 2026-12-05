@@ -45,7 +45,7 @@ If it is right, say so and change nothing. If not, change whatever you need. Eac
 - x and y place an element: the centre of the element, as a fraction of the frame, 0 to 1 from the left and from the top. scale resizes it (1 is normal), rotation turns it. On a cartoon, move a character with its own x and y (feet) in `cast`, not by moving the whole set; `arrive` says when it appears (0 is already there), and entrance "none" removes an element's fade.
 - Any other field the element shows below can be changed too, for example a shorter text.
 - On a cartoon, set `cast` to the whole list again with new x values to move the characters across the set.
-- On a story element, add `item` (its number) and set that item's fields; its x and y are in design units, 0-540 across and 0-960 down.
+- On a story element, add `item` (its number) and set that item's fields, or remove just that item with "remove": true; its x and y are in design units, 0-540 across and 0-960 down.
 To take an element away, give it "remove": true; never set a field to "none".
 The captions always sit near the bottom of the frame.
 
@@ -96,11 +96,17 @@ def _scene_prompt(sc: Scene, words: str, facts: Optional[list[str]] = None) -> s
 
 def apply_changes(sc: Scene, changes: list[dict]) -> tuple[Scene, list[str]]:
     """The director's changes, one at a time: one the schema refuses is reported and the others stay."""
-    current, skipped, gone = sc, [], set()
+    current, skipped, gone, gone_items = sc, [], set(), set()       # removals wait until the end, so the numbers in later changes still match
     for ch in changes or []:
         i = ch.get("element")
         if not isinstance(i, int) or not 0 <= i < len(sc.elements):
             skipped.append(f"there is no element {i}")
+            continue
+        if ch.get("remove") and ch.get("item") is not None:          # one item of a story element, not the whole scene (style films 2026-12-06:
+            if not 0 <= ch["item"] < len(sc.elements[i].model_dump().get("items") or []):   # removing a tint took the car, the fire, the desk and the cup)
+                skipped.append(f"element {i} has no item {ch['item']}")
+            else:
+                gone_items.add((i, ch["item"]))
             continue
         if ch.get("remove"):
             gone.add(i)
@@ -126,6 +132,11 @@ def apply_changes(sc: Scene, changes: list[dict]) -> tuple[Scene, list[str]]:
             else:
                 details = str(e)
             skipped.append(f"element {i}: {details[:400]}")
+    if gone_items:
+        d = current.model_dump(exclude_none=True)
+        for i in {i for i, _ in gone_items}:
+            d["elements"][i]["items"] = [x for k, x in enumerate(d["elements"][i]["items"]) if (i, k) not in gone_items]
+        current = Scene.model_validate(d)
     if gone:
         d = current.model_dump(exclude_none=True)
         d["elements"] = [e for i, e in enumerate(d["elements"]) if i not in gone]

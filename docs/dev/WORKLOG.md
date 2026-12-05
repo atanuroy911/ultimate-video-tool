@@ -1137,3 +1137,8 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - On a fresh setup Ctrl+L made no Director pill: the reference went out as a one-off window event 250 ms later, and the Director's chat (lazy) was still "Opening the chat…". `src/assistant/pending.ts` (point / listen) keeps what was pointed at until the Director chat or Claude Code chat takes it on mount or on the ring. Review.tsx, DirectorChat.tsx and AgentChat.tsx use it.
 - e2e/assistant-agent.mjs made independent of the project: it blurs instead of clicking a fixed spot (that spot was a scene card in c2-mix, empty list space in a 3-scene sample), and the time link is 0:12 (the sample is 17.6 s).
 - Checked: assistant-agent 35/35 on the fresh reference sample and on c2-mix; ask-drag 16/16; occ_ask_range 9/9; tsc.
+
+## 2026-12-05 (W15.2 ticked: the nightly browser job)
+
+- `.github/workflows/nightly.yml` job `browser`: builds the reference sample in a fresh data folder, starts `vt server` (8795) and the editor (vite, 5177), and runs e2e:workbench, e2e:assistant (new script name), e2e:a11y (axe-core installed on the runner) and e2e:contrast; logs uploaded. The tell-the-owner issue now waits for it too. A manual run can pick one job (`only=browser`), which leaves the issue alone.
+- First run on GitHub (run 47481972370): workbench 25/25, assistant 35/35, a11y clean, contrast 14/14. Rehearsed on this PC first from an empty data folder; that rehearsal found the three fixes committed earlier today.

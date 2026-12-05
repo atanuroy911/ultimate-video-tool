@@ -35,3 +35,26 @@ def test_thumbnails_are_shrunk_to_640_on_the_long_side(projects_dir, tmp_path, m
         with Image.open(thumbs.thumbs_dir(p, "9:16") / name) as im:
             assert im.format == "JPEG" and im.size == (360, 640)
     assert thumbs.make_thumbnails(p, "9:16") == m                                    # unchanged scenes: the cached ones
+
+
+def test_a_big_picture_gets_a_small_card_copy_once(tmp_path):
+    import os
+    from types import SimpleNamespace
+
+    from PIL import Image
+
+    from vt import thumbs
+
+    p = SimpleNamespace(dir=tmp_path)
+    (tmp_path / "exports").mkdir()
+    big, small = tmp_path / "exports" / "cover.jpg", tmp_path / "exports" / "small.jpg"
+    Image.new("RGB", (1080, 1920), "red").save(big)
+    Image.new("RGB", (360, 640), "blue").save(small)
+    card = thumbs.card(p, big)
+    assert card != big and max(Image.open(card).size) == thumbs.MAX_SIDE
+    assert thumbs.card(p, small) == small                       # small already: used as it is
+    stamp = card.stat().st_mtime
+    assert thumbs.card(p, big) == card and card.stat().st_mtime == stamp       # made once
+    os.utime(big, (stamp + 10, stamp + 10))                     # a new cover: a new card
+    assert thumbs.card(p, big).stat().st_mtime >= stamp
+    assert thumbs.card(p, tmp_path / "missing.png") == tmp_path / "missing.png"

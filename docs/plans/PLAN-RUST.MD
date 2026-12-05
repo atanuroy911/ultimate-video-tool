@@ -72,6 +72,10 @@ R5 is our own page.
   only when a scene is 3D (`vt/compose/composer.py`, test `test_three_only_for_3d.py`). Code weight: the biggest piece is the HyperFrames
   kit the preview's handles need (one 4.5 MB file: its own 1.7 MB module, dockview, a full icon set, three JavaScript parsers);
   marking those packages side-effect free only trims it to 3.9 MB, so it stays as it is until HyperFrames ships smaller entry points.)
+  (2026-12-05, the GPU process, measured three times each in real Chrome: a blank page 113 MB; the home page 328-401 MB, of which
+  the video cards' pictures ~180 MB (full 1080x1920 covers and older PNG thumbnails shown 200 px wide): now `vt/thumbs.card` gives
+  each card a 640 px copy, home page **172-181 MB**. The editor 414-421 MB, of which its media ~200 MB (one 1080x1920 shot video in
+  the preview, hardware-decoded) and the preview frame ~80 MB.)
 
 ## Not doing
 

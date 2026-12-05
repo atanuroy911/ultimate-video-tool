@@ -294,7 +294,7 @@ def _activity(p: Project) -> dict:
         "export_count": len(mp4),
         "last_export": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(mp4[0].stat().st_mtime)) if mp4 else None,
         "last_export_url": f"/media/{p.id}/exports/{mp4[0].name}" if mp4 else None,
-        "cover_url": f"/media/{p.id}/exports/cover.jpg?v={int(cover.stat().st_mtime)}" if cover.exists() else None,
+        "cover_url": _card_url(p, cover) if cover.exists() else None,
     }
 
 
@@ -302,9 +302,17 @@ def _first_thumb(p: Project) -> Optional[str]:
     for a in FORMATS.values():
         m = read_json(thumbs_dir(p, a["aspect"]) / "manifest.json")
         if m and m.get("scenes"):
-            first = next(iter(m["scenes"].values()))
-            return f"/media/{p.id}/thumbs/{a['tag']}/{first}"
+            first = thumbs_dir(p, a["aspect"]) / next(iter(m["scenes"].values()))
+            return _card_url(p, first) if first.exists() else None
     return None
+
+
+def _card_url(p: Project, picture: Path) -> str:
+    """The home page shows a video's picture 200 px wide: a small copy when the picture is big (vt/thumbs.card)."""
+    from ..thumbs import card
+
+    f = card(p, picture)
+    return f"/media/{p.id}/{f.relative_to(p.dir).as_posix()}?v={int(f.stat().st_mtime)}"
 
 
 def load_settings() -> dict:

@@ -65,3 +65,25 @@ def make_thumbnails(project: Project, aspect: str) -> dict:
     manifest = {"hash": sig, "scenes": mapping}
     write_json(out / "manifest.json", manifest)
     return manifest
+
+
+def card(project: Project, src: Path) -> Path:
+    """A small copy of a picture for the home page's video cards (a cover, an older full-size thumbnail); the picture itself when it is
+    small already. Shown 200 px wide, a 1080x1920 picture held ~8 MB of graphics memory per card (PLAN-RUST.MD R5)."""
+    dst = project.dir / "thumbs" / "cards" / f"{src.parent.name}-{src.stem}.jpg"
+    try:
+        if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+            return dst
+        from PIL import Image
+
+        with Image.open(src) as im:
+            if max(im.size) <= MAX_SIDE:
+                return src
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        _shrink(src, dst)
+        return dst
+    except (OSError, ValueError) as e:                     # an unreadable picture: the card shows it as it is
+        import logging
+
+        logging.getLogger(__name__).warning("a card picture could not be made from %s: %s", src, e)
+        return src

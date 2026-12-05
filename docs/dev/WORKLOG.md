@@ -1149,3 +1149,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - The helper idle: plain Node 26 MB private, Electron's Node mode 24 MB private; the difference in working set is shared Chromium code.
 - So a Tauri client would save only the main process (~110 MB, window open); R3 is on hold in PLAN-RUST.MD with the numbers. The GPU process and the page are the bigger targets (R5).
 - The scratch server on 8791 had stopped (likely caught by the tree kill of the rehearsal servers); restarted with its usual folders.
+
+## 2026-12-05 (PLAN-RUST R5: the GPU process; the home page's pictures)
+
+- Measured Chrome's GPU process (real Chrome, three runs each): blank 113 MB, Settings ~104, home 328-401, editor (c2-mix) 414-421. Blocking parts: in the editor the audio/video cost ~200 MB (one 1080x1920 shot video in the preview), the preview frame ~80 MB, pictures ~0, blur/will-change ~0. On the home page the pictures cost ~180 MB: covers (exports/cover.jpg, 1080x1920) and thumbnails made before today's change (full-size PNGs), shown 200 px wide.
+- `vt/thumbs.card(project, picture)`: a 640 px JPEG copy in thumbs/cards/ when the picture is bigger, made once and again only when the picture changes; the home page's `cover_url` and `thumb` use it (app.py `_card_url`). Home page GPU process now 172-181 MB; its pictures decode to ~11 MB instead of ~89.
+- Checked: tests/test_thumbs_size.py (card: shrinks, keeps small ones, made once, remade for a new cover, a missing file is passed through), tests/test_api.py; 32 passed.

@@ -1,0 +1,42 @@
+{
+ "id": "ink-wash",
+ "slug": "ink-wash",
+ "name": "Ink Wash",
+ "group": "Hand-made",
+ "category": "Hand-drawn & Painting",
+ "summary": "Chinese ink wash painting on rice paper: a few brushstrokes for a mountain, a figure or a room, wide empty paper around them, far things pale and near things dark.",
+ "uses": ["Poetry and reflection", "Cultural stories", "Calm explainers"],
+ "how": "One ink painting for each stretch of speech, with captions written on the empty paper like inscriptions.",
+ "kind": "reel",
+ "theme": "style-ink-wash",
+ "needs": [],
+ "formats": ["9:16", "16:9", "1:1"],
+ "ready": true,
+ "essence": [
+  "Empty paper is part of the picture: one subject, painted with few strokes, with a lot of space around it.",
+  "Ink is the only colour, from a pale grey wash to warm black. Far is pale and soft, near is dark and sharp.",
+  "One small vermilion seal is the only red: beside a title, or on the one word that matters. Never a red block."
+ ],
+ "colour": [
+  "Ink only on warm rice paper: pale grey washes far away, warm black brushwork near, one tiny vermilion seal."
+ ],
+ "motion": [
+  "Things are painted in, not slid in: words are brushed on (Brush writing), scenes open inside a spreading drop of ink (Ink bloom).",
+  "Slow: a held painting with a slow push-in reads better than many cuts. Cut hard only for a shock or a decision."
+ ],
+ "native_moves": [
+  "The single stroke: a whole idea in one brushstroke across empty paper (a road, a river, a rising line).",
+  "Emptiness as the subject: what is missing is left as bare paper.",
+  "The handscroll: one long painting panned right to left for a journey or a history."
+ ],
+ "type": [
+  "Titles in an italic serif, ink-coloured, a small vermilion square after them like a seal.",
+  "Captions are inscriptions: italic serif in ink on the empty paper, no box."
+ ],
+ "pitfalls": [
+  "Colour in the pictures, or a red wash: only ink and one small seal.",
+  "Busy frames: when a picture gets crowded, remove ink rather than add it.",
+  "Boxes, borders and shadows: nothing in this style sits in a box."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the ink-wash style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

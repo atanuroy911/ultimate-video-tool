@@ -14,7 +14,7 @@ def catalogue():
            'slam-entrance-moves':'Slam','flying-words':'Flying words','gradient-word-sweep':'Colour sweep',
            'chalk-write':'Chalk writing','chalk-circle':'Chalk circle','eraser-wipe':'Eraser wipe',
            'chunk-slam':'Slam in','highlight-sweep':'Yellow highlight','streak-slide':'Slide in with speed lines',
-           'pencil-write':'Pencil writing','pencil-circle':'Pencil circle'}
+           'pencil-write':'Pencil writing','pencil-circle':'Pencil circle','brush-write':'Brush writing','ink-bloom':'Ink bloom'}
     return {kind:[{'id':name,'name':names.get(name,name.replace('-',' ').removesuffix(' moves').capitalize())} for name in re.findall(rf'\b{letter}\["([a-z0-9-]+)"\]\s*=',source)]
             for kind,letter in [('entrances','T'),('transitions','R'),('cameras','S')]}
 

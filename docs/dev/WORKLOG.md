@@ -1238,3 +1238,6 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   filter for pictures). Judged on the battery film re-themed, both formats. Two runtime faults found that hit every style: the arrival layout
   read an entrance's start scale as the element's size (a title stuck at 2.8x), and a style's own transition left the old scene under the new one
   on see-through grounds. Both fixed, with tests.
+- PLAN-STYLES S2, sixth style: Ink Wash made for real (made as a Reel; look `ink`, moves Brush writing and Ink bloom, italic Cormorant).
+  Judged on a reel copy re-themed: inline-SVG figures, emoji, bars and ring kept their colours until the look covered them. Round 2: Reel
+  failed on theme "auto" (fixed in f1d3749, needs a server restart); Cartoon running.

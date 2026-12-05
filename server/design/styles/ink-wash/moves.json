@@ -1,0 +1,18 @@
+{
+ "about": "The moves the Ink Wash style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": ["brush-write"],
+  "keyword": ["brush-write"],
+  "tag": ["brush-write"],
+  "quote": ["brush-write"],
+  "question": ["brush-write"],
+  "number": ["countdown-arc-scatter"],
+  "sticker": ["blur-slide"],
+  "icon": ["blur-slide"]
+ },
+ "transitions": ["ink-bloom"],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

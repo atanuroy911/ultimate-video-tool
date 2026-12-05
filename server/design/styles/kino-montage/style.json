@@ -5,12 +5,20 @@
  "group": "News & documentary",
  "category": "Edit & Documentary",
  "summary": "A montage poster in motion: photographs printed in ink on paper, one red, condensed capitals on tilted bands, numbers that hit, and hard cuts on a machine beat.",
- "uses": ["Histories", "Milestones", "Collective effort"],
+ "uses": [
+  "Histories",
+  "Milestones",
+  "Collective effort"
+ ],
  "how": "Pictures printed in ink on paper, titles on tilted red bands, big red numbers, hard cuts on the beat.",
  "kind": "mixed",
  "theme": "style-kino-montage",
  "needs": [],
- "formats": ["9:16", "16:9", "1:1"],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
  "ready": true,
  "essence": [
   "Three colours only: paper, ink and one red. Every photograph is printed in ink on paper.",
@@ -37,5 +45,8 @@
   "Soft fades and slow dissolves: a montage cuts.",
   "Red on red: a red block on a red ground turns ink."
  ],
- "source": "Video Tool's own words (2026-12). Inspired by the kino montage style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+ "source": "Video Tool's own words (2026-12). Inspired by the kino montage style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied.",
+ "colour": [
+  "Black-and-white documentary photograph printed in warm black ink on cream paper, high contrast, coarse print grain."
+ ]
 }

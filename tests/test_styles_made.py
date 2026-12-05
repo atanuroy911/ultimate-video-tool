@@ -141,3 +141,30 @@ def test_kino_montage_is_the_fifth_style_made_for_real():
     assert 'id: "vt-print"' in (RUNTIME / "vt.js").read_text(encoding="utf-8")
     d = MO.apply(_data(), "auto", seed="p5", style=styles.moves("kino-montage"))
     assert {sc.get("tx") for sc in d["scenes"]} <= {None, "beat-cut-moves", "wipe-transitions"}
+
+
+def test_ink_wash_is_the_sixth_style_made_for_real():
+    """An ink painting on rice paper, made as a Reel (one painting per stretch of speech). Checked on the battery film re-themed: the drawn
+    figure, the emoji, the bars and the ring kept their colours, so pictures in inline SVG are painted in ink too and the bars and ring are ink."""
+    tiles = {s["id"]: s for s in styles.catalog()["styles"]}
+    t = tiles["ink-wash"]
+    assert t["ready"] and t["kind"] == "reel" and t["group"] == "Hand-made" and t["theme"] == "style-ink-wash"
+    assert not (styles._dir() / "ink-wash.json").exists() and len(styles.index()) == 66
+    theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-ink-wash/theme.json").read_text(encoding="utf-8")))
+    assert theme.look == "ink" and theme.caption.style == "paper" and theme.color.accent.upper() == "#B02E22"
+    css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
+    assert "svg:not(.ring-svg)) { filter: url(#vt-ink)" in css and ".look-ink .bar-col .bar" in css and ".look-ink .ring-arc" in css
+    assert 'id: "vt-ink"' in (RUNTIME / "vt.js").read_text(encoding="utf-8")
+    d = MO.apply(_data(), "auto", seed="p6", style=styles.moves("ink-wash"))
+    assert {sc.get("tx") for sc in d["scenes"]} <= {None, "ink-bloom"}
+    from vt.reel.style import film_style_text
+    look = film_style_text("ink-wash")                     # what the picture model is told: an ink painting, no colour
+    assert look.startswith("Ink Wash style") and "ink" in look.lower() and "vermilion" in look
+
+
+def test_italic_cormorant_is_bundled_for_the_inscriptions():
+    css = (ROOT / "server/design/fonts/fonts.css")
+    js = (ROOT / "server/renderer/scripts/build-fonts.mjs").read_text(encoding="utf-8")
+    assert 'pkg: "cormorant-garamond", weights: [400, 600, 700], italic: true' in js
+    if css.exists():                                        # built by the installer (not in git)
+        assert "font-style: italic" in css.read_text(encoding="utf-8")

@@ -634,6 +634,22 @@
       root.appendChild(svg);
       return;
     }
+    if (look === "ink") {
+      // a picture becomes an ink wash on rice paper: no hue, the mid tones lifted pale like diluted ink, the darks warm black, the whites the paper,
+      // and the edges a little ragged where the ink bled into the fibres
+      const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
+      const f = svgEl("filter", { id: "vt-ink", "color-interpolation-filters": "sRGB" });
+      f.appendChild(svgEl("feTurbulence", { type: "fractalNoise", baseFrequency: "0.035", numOctaves: "2", seed: "3", result: "fibre" }));
+      f.appendChild(svgEl("feDisplacementMap", { in: "SourceGraphic", in2: "fibre", scale: "5", xChannelSelector: "R", yChannelSelector: "G", result: "bled" }));
+      f.appendChild(svgEl("feColorMatrix", { in: "bled", type: "saturate", values: "0" }));
+      const ct = svgEl("feComponentTransfer", {});
+      [["feFuncR", "0.118 0.301 0.517 0.716 0.866 0.949"], ["feFuncG", "0.106 0.286 0.499 0.696 0.844 0.925"], ["feFuncB", "0.090 0.262 0.465 0.652 0.793 0.871"]]
+        .forEach(([fn, v]) => ct.appendChild(svgEl(fn, { type: "table", tableValues: v })));
+      f.appendChild(ct);
+      svg.appendChild(f);
+      root.appendChild(svg);
+      return;
+    }
     if (look !== "chalk") return;
     const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
     const f = svgEl("filter", { id: "vt-chalk", x: "-4%", y: "-4%", width: "108%", height: "108%", "color-interpolation-filters": "sRGB" });

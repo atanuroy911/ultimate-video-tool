@@ -252,18 +252,6 @@
   "theme": "style-impasto"
  },
  {
-  "slug": "ink-wash",
-  "name": "Chinese Ink Wash",
-  "category": "Hand-drawn & Painting",
-  "uses": [
-   "Wuxia",
-   "Cultural brands",
-   "Poetry"
-  ],
-  "summary": "Xieyi ink painting on rice paper, animated: blank paper is space, one brushstroke is a mountain, a wave, a gesture or a cut.",
-  "theme": "style-ink-wash"
- },
- {
   "slug": "iso-infographic",
   "name": "Isometric Infographic",
   "category": "Information & Keynote",

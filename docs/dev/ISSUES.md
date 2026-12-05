@@ -4,6 +4,11 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
 
+- **Fixed: Reel by name failed with "theme 'auto' not found"** (round 2). Only the classic plan turned "auto" into a real theme; the reel
+  plan does it too now. Round 2's Reel is to be made again once the batch server is restarted.
+- **Fixed: a film style's picture words told the model about capitals, numbers and cuts** (Kino Montage), which it would paint as lettering.
+- **Open: picture prompts always say "vertical composition"**, also for a 16:9 film (vt/reel/style.py). Check whether landscape reels crop badly.
+
 - **Fixed: a title "settled" to 2.8x and ran off a landscape frame.** The no-empty-frame layout runs at 0 s, where an entrance shows its start
   (the Slam begins at 2.8x); it read that as the element's size, so when the second element arrived the first grew to 2.8x instead of its own
   size. Any style whose first element scales in was hit (Kino Montage check, battery film, 16:9 at 22 s). It now uses the resting size.

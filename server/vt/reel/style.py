@@ -34,9 +34,10 @@ def film_style_text(slug: str) -> str:
     clip = lambda t, n: " ".join(re.sub(r"\(.*?\)|\*", "", t).split()[:n])           # noqa: E731
     parts = [clip(b["summary"], 32)] + [clip(x, 22) for x in (b.get("colour") or [])[:1]]        # materials describe the film engine, not the picture
     # pictures never carry words (the captions do): clauses about notes, labels or type would make the model paint lettering
+    # nor clauses about the edit (capitals on bands, numbers that hit, cuts on the beat: Kino Montage 2026-12-06), painted as lettering
     # nor clauses about the film as an object (a journal page, a sheet that paints itself): the model paints a notebook instead of the scene
     wordy = re.compile(r"\b(note|notes|label|labels|annotation|annotations|text|type|lettering|subtitle|caption|written|title|journal|page|pages|"
-                       r"notebook|book|sheet|paints itself|draws itself|animated|animation|frame by frame|film)\b", re.I)
+                       r"notebook|book|sheet|paints itself|draws itself|animated|animation|frame by frame|film|capitals|numbers|cuts|beat)\b", re.I)
     keep = [c.strip() for p in parts for c in re.split(r"[,:;]", p) if c.strip() and not wordy.search(c)]
     return f"{b['name']} style, " + ", ".join(k.rstrip(".") for k in keep) + ", one clear subject, vertical composition"   # the style's name is the strongest cue
 

@@ -111,4 +111,27 @@
 .look-kino .cmp-vs { background: var(--ink); color: var(--bg); border-color: var(--ink); border-radius: 0; }
 .look-kino .bar { background: var(--ink); border: 0; border-radius: 0; box-shadow: none; }
 .look-kino .bar-col:last-child .bar { background: var(--accent); }
-.look-kino .tag { background: var(--ink) !important; color: var(--bg) !important; border-radius: 0 !important; font-family: "JetBrains Mono", monospace; text-transform: uppercase; box-shadow: none !important; }
+.look-kino .tag { background: var(--ink) !important; color: var(--bg) !important; border-radius: 0 !important; text-transform: uppercase; letter-spacing: .06em; box-shadow: none !important; }
+
+/* ---------- ink: an ink wash on rice paper (Ink Wash) ----------
+   Ink is the only colour, from pale wash to warm black; one small vermilion seal marks a title and the one word that matters. Nothing sits in a box:
+   cards are pale washes without borders, the winner is a dark wash with paper-white words, numbers are written large in ink. */
+.look-ink .scene :is(img, video, .bd-media, svg:not(.ring-svg)) { filter: url(#vt-ink); }   /* drawn figures and emoji are inline SVG: they are painted in ink too */
+.look-ink .scene, .look-ink .cap-layer { --sh-color: transparent; --radius: 2px; }
+.look-ink :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(30, 27, 23, 0.06) !important; border: 0 !important; box-shadow: none !important; }
+.look-ink .title { color: var(--ink) !important; font-style: italic; font-weight: 600; position: relative; }
+.look-ink .title::after { content: ""; display: inline-block; width: .32em; height: .32em; margin-left: .25em; vertical-align: .1em; background: var(--accent); border-radius: 1px; }
+.look-ink :is(.kw-text, .defn-term, .chk-title, .cmp-val) { color: var(--ink) !important; }
+.look-ink .kw-bar { background: var(--ink); opacity: .18; height: 36%; bottom: 8%; border-radius: 40% 60% 50% 45% / 60% 40% 55% 45%; }
+.look-ink .bignum-val { color: var(--ink); font-style: italic; }
+.look-ink .bignum-bar { background: var(--accent); border: 0; height: calc(10px * var(--s)) !important; width: calc(60px * var(--s)) !important; border-radius: 1px; }
+.look-ink .cmp-side.b { background: rgba(30, 27, 23, 0.82) !important; }
+.look-ink .cmp-side.b :is(.cmp-title, .cmp-val) { color: var(--bg) !important; opacity: 1; }
+.look-ink .cmp-vs { background: transparent; color: var(--muted); border: 0; font-style: italic; }
+.look-ink .bar-col .bar { background: var(--ink); opacity: .34; border: 0; border-radius: 2px; box-shadow: none; }
+.look-ink .bar-col:last-child .bar { opacity: .9; }
+.look-ink .tag { background: transparent !important; color: var(--ink) !important; border: 0 !important; box-shadow: none !important; font-style: italic; }
+.look-ink .tag::before { content: ""; display: inline-block; width: .5em; height: .5em; margin-right: .35em; background: var(--accent); vertical-align: .05em; }
+.look-ink .iconbig-badge { background: transparent !important; }
+.look-ink :is(.stat-val, .ring-val) { color: var(--ink) !important; }
+.look-ink .ring-arc { stroke: var(--ink) !important; }

@@ -1,0 +1,8 @@
+{
+ "about": "What an Ink Wash video must keep. Read by the director now; checked by craft.check in PLAN-STYLES S4.",
+ "colours": ["paper", "ink", "seal red"],
+ "red_per_scene": 1,
+ "pictures": "ink paintings on rice paper, no colour; line icons; no emoji",
+ "no_entrances": ["slam-entrance-moves", "chunk-slam", "glitch-cycle", "riso-print-hits", "impact-feedback", "highlight-sweep"],
+ "no_transitions": ["beat-cut-moves", "streak-slide", "white-flash-logo-simplify-cut", "shot-transitions", "gradient-transition", "print-texture-transitions"]
+}

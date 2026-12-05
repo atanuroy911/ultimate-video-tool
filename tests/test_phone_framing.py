@@ -57,3 +57,20 @@ def test_a_small_scene_in_a_tall_frame_is_reported_and_a_big_one_is_not(ref):
     assert problems(small) == small, "it is a problem the revision acts on, not information"
     comp, scene = _one_small_icon(ref, 2.6)
     assert not [f for f in H.frame_facts(comp, [t])[t] if "cover only" in f]
+
+
+def test_a_scene_that_opens_on_an_empty_frame_is_reported(tmp_path):
+    """3. The review looks at each scene once everything has arrived, so a scene whose first element came 3 s late (only the caption on a bare
+    board) looked fine. The frame facts now say so for any moment in that scene; a scene that opens on its element says nothing."""
+    from vt.director_review import problems
+    from vt.render.hyperframes import _bare_openings
+
+    (tmp_path / "data.json").write_text(json.dumps({"scenes": [
+        {"id": "s1", "start": 0.0, "end": 4.0, "elements": [{"type": "icon", "at": 0.06, "_i": 0}]},
+        {"id": "s2", "start": 4.0, "end": 10.0, "elements": [{"type": "keyword", "at": 8.4, "_i": 1}, {"type": "big_number", "at": 7.0, "_i": 0}]},
+        {"id": "s3", "start": 10.0, "end": 12.0, "elements": []},
+    ]}), encoding="utf-8")
+    got = _bare_openings(tmp_path, [1.0, 8.0, 11.0])
+    assert list(got) == [8.0]
+    assert "first 3.0 s" in got[8.0] and "element 0 (big_number)" in got[8.0] and "at_word" in got[8.0]
+    assert problems([got[8.0]]) == [got[8.0]], "it is a problem the revision acts on"

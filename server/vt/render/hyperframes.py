@@ -189,8 +189,36 @@ def _frame_measurements(comp_dir: Path, times: list[float], *args: str) -> dict:
 
 
 def frame_facts(comp_dir: Path, times: list[float]) -> dict[float, list[str]]:
-    """What covers what at these moments, measured on the real page. Nothing is changed."""
-    return _frame_measurements(comp_dir, times)
+    """What covers what at these moments, measured on the real page, and whether the scene at that moment opens on an empty frame. Nothing is changed."""
+    facts = _frame_measurements(comp_dir, times)
+    for t, lead in _bare_openings(comp_dir, times).items():
+        facts.setdefault(t, []).append(lead)
+    return facts
+
+
+BARE_OPENING = 1.5          # seconds a scene may show only its caption before something arrives
+
+
+def _bare_openings(comp_dir: Path, times: list[float]) -> dict[float, str]:
+    """Scenes whose first element arrives well after the scene starts: a frame with only the caption on it, which one look at the finished scene
+    never shows (style films 2026-12-05: the board sat empty for 3 s at 33.6 s while the review saw the scene full)."""
+    try:
+        scenes = json.loads((Path(comp_dir) / "data.json").read_text(encoding="utf-8")).get("scenes", [])
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for t in times:
+        sc = next((s for s in scenes if s.get("start", 0) <= t < s.get("end", 0)), None)
+        els = [e for e in (sc or {}).get("elements", []) if isinstance(e.get("at"), (int, float))]
+        if not els:
+            continue
+        first = min(els, key=lambda e: e["at"])
+        lead = first["at"] - sc["start"]
+        if lead >= BARE_OPENING:
+            out[t] = (f"For the first {lead:.1f} s of this scene ({sc['start']:.1f} to {first['at']:.1f} s) the frame shows nothing but the caption: "
+                      f"element {first.get('_i', 0)} ({first.get('type', 'element')}) is the first to arrive. Bring it in on an earlier word (at_word) "
+                      "so the scene opens on it, or open the scene on something else.")
+    return out
 
 
 def frame_acceptance(comp_dir: Path, times: list[float]) -> dict[float, dict]:

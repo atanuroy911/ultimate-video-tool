@@ -4,6 +4,15 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
 
+- **Fixed: a title "settled" to 2.8x and ran off a landscape frame.** The no-empty-frame layout runs at 0 s, where an entrance shows its start
+  (the Slam begins at 2.8x); it read that as the element's size, so when the second element arrived the first grew to 2.8x instead of its own
+  size. Any style whose first element scales in was hit (Kino Montage check, battery film, 16:9 at 22 s). It now uses the resting size.
+- **Fixed: on a paper or board ground the old scene stayed under the new one.** Scenes are see-through over the style's ground, and a style's
+  own transition kept the old scene for at least 0.6 s: a Wipe showed both scenes at once ("Roughly double" on top of "HEAT"), a Beat cut was no
+  cut. A wipe now takes the old scene off with the same edge; a cut-like recipe hides it at the cut.
+- **Open: a plain fade between two scenes on paper double-exposes cards for ~0.3 s** (Kino at 43.2 s: HEAT under the comparison). A montage
+  should cut; watch in the Kino film whether the director's fades read badly.
+
 - **Scenes opened on an empty frame for 2-3 s.** The director brings an element in on the word it is about; when that word comes late in the
   sentence (a number), the frame shows only the caption until then (Chalkboard 3.0 s at 33.6 s, Caption News 2.6 s at 27.6 s and 3.0 s at 33.6 s).
   The review looks at each scene once it is full, so it never saw this. Now a frame fact (a problem the revision acts on); the director decides the

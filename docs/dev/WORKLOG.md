@@ -1234,3 +1234,7 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   values fit their bars, stick boards get written on (taught), "small and empty" is not said beside a character, and story / reel are accepted by
   name when a project is made. Round 2 (round-02, Claude directing, server restarted with every fix): Story, Reel, Cartoon, Emoji, Mixed, then
   Caption News, Stick and Chalkboard again to compare.
+- PLAN-STYLES S2, fifth style: Kino Montage made for real (own folder, theme `style-kino-montage`, look `kino` with an ink-on-paper print
+  filter for pictures). Judged on the battery film re-themed, both formats. Two runtime faults found that hit every style: the arrival layout
+  read an entrance's start scale as the element's size (a title stuck at 2.8x), and a style's own transition left the old scene under the new one
+  on see-through grounds. Both fixed, with tests.

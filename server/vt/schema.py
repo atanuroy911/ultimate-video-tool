@@ -961,7 +961,7 @@ class Theme(BaseModel):
     style: str = ""               # Design Studio recipe this theme was made from (informational)
     palette: str = ""
     picture: Literal["emoji", "line"] = "emoji"   # line: drawn styles (blueprint, chalkboard, engraving) show line icons, never colour emoji
-    look: Literal["", "chalk", "news", "chart", "glass"] = ""   # a style's surface on top of the colours (renderer/runtime/vt-looks.css): chalk = everything written in chalk on slate; news = social news captions; chart = ink and pencil on paper; glass = frosted glass in a dark studio
+    look: Literal["", "chalk", "news", "chart", "glass", "kino"] = ""   # a style's surface on top of the colours (renderer/runtime/vt-looks.css): chalk = everything written in chalk on slate; news = social news captions; chart = ink and pencil on paper; glass = frosted glass in a dark studio; kino = an ink-and-red poster on paper, photographs printed in ink
 
 
 # --------------------------------------------------------------------------- project

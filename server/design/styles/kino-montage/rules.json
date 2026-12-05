@@ -1,0 +1,8 @@
+{
+ "about": "What a Kino Montage video must keep. Read by the director now; checked by craft.check in PLAN-STYLES S4.",
+ "colours": ["paper", "ink", "red"],
+ "red_per_scene": 1,
+ "pictures": "printed photographs; line icons; no emoji",
+ "no_entrances": ["blur-slide", "letterspace-materialize", "chalk-write", "pencil-write", "paper-title-card"],
+ "no_transitions": ["shot-transitions", "eraser-wipe", "page-turn-transitions", "circle-match-iris", "gradient-transition"]
+}

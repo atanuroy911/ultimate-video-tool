@@ -1,5 +1,6 @@
 """Motion graphics (vt/compose/motion.py + renderer/runtime/vt-motion.js): every shotcraft card is realised, choices are varied and stable."""
 import json
+from pathlib import Path
 import re
 
 from vt import paths
@@ -75,3 +76,23 @@ def test_a_placed_element_gets_its_style_move_and_numbers_count_in_a_range():
     motion = (paths.RUNTIME / "vt-motion.js").read_text(encoding="utf-8")
     count = motion[motion.index('T["countdown-arc-scatter"] ='):motion.index('T["countdown-arc-scatter"] =') + 700]
     assert "split(/(\d[\d,]*)/)" in count and "onComplete" in count
+
+
+def test_arrival_layout_uses_the_resting_size_not_an_entrance_start():
+    """flowStages runs at 0 s, where an entrance shows its start (the Slam at 2.8x). It read that as the element's size, so a title
+    'settled' to 2.8x when the list arrived and ran off a landscape frame (Kino Montage check, 2026-12-06)."""
+    js = (Path(__file__).resolve().parents[1] / "server/renderer/runtime/vt.js").read_text(encoding="utf-8")
+    body = js[js.index("function flowStages()"):js.index("let flowed = false")]
+    assert 'gsap.getProperty(w, "scale")' not in body and body.count("base = w._rest || 1") == 2
+    assert 'w._rest = 1.18' in js
+
+
+def test_a_wipe_takes_the_old_scene_off_and_a_cut_cuts():
+    """On a see-through ground (paper, a board) the old scene stayed whole under the new one: a wipe now clips the old scene off with the
+    same edge, and a cut-like recipe that leaves the old scene alone hides it at the cut, not 0.6 s later (Kino Montage check, 2026-12-06)."""
+    root = Path(__file__).resolve().parents[1] / "server/renderer/runtime"
+    motion = (root / "vt-motion.js").read_text(encoding="utf-8")
+    wipe = motion[motion.index('R["wipe-transitions"] ='):motion.index('R["white-flash-logo-simplify-cut"]')]
+    assert "tl.fromTo(prev" in wipe and "dirs[(k % 4) ^ 1]" in wipe
+    vt = (root / "vt.js").read_text(encoding="utf-8")
+    assert "ownTouchesPrev" in vt and "!ownTouchesPrev && own <= 0.2 ? own" in vt

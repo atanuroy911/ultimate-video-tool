@@ -96,3 +96,19 @@
 .look-glass .bar-col:last-child .bar { background: linear-gradient(180deg, var(--accent), rgba(143,184,255,.2)); }
 .look-glass .tag { background: rgba(255,255,255,.08) !important; color: var(--accent2) !important; border: 1px solid rgba(255,255,255,.16) !important; box-shadow: none !important; }
 .look-glass .iconbig-badge svg, .look-glass .iconbig-badge { color: var(--ink); }
+
+/* ---- kino: a montage poster. Paper, ink and one red; photographs printed in ink on paper; type in condensed capitals on tilted red bands */
+.look-kino .scene :is(img, video, .bd-media) { filter: url(#vt-print); }
+.look-kino .scene, .look-kino .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-kino :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--bg) !important; border: 4px solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-kino .title { display: inline-block; max-width: 100%; box-sizing: border-box; background: var(--accent); color: var(--bg) !important; padding: .04em .18em; text-transform: uppercase; letter-spacing: .01em; rotate: -4deg; }
+.look-kino :is(.kw-text, .defn-term, .chk-title, .cmp-val) { text-transform: uppercase; color: var(--ink) !important; letter-spacing: .01em; }
+.look-kino .kw-bar { height: 24%; bottom: 4%; border-radius: 0; background: var(--accent); opacity: 1; }
+.look-kino .bignum-val { color: var(--accent); }
+.look-kino .bignum-bar { height: calc(16px * var(--s)) !important; border-radius: 0; background: var(--ink); }
+.look-kino .cmp-side.b { background: var(--accent) !important; color: var(--bg); border-color: var(--accent) !important; }
+.look-kino .cmp-side.b :is(.cmp-title, .cmp-val) { color: var(--bg) !important; opacity: 1; }
+.look-kino .cmp-vs { background: var(--ink); color: var(--bg); border-color: var(--ink); border-radius: 0; }
+.look-kino .bar { background: var(--ink); border: 0; border-radius: 0; box-shadow: none; }
+.look-kino .bar-col:last-child .bar { background: var(--accent); }
+.look-kino .tag { background: var(--ink) !important; color: var(--bg) !important; border-radius: 0 !important; font-family: "JetBrains Mono", monospace; text-transform: uppercase; box-shadow: none !important; }

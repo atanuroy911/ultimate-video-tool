@@ -288,18 +288,6 @@
   "theme": "style-isometric-picture-book"
  },
  {
-  "slug": "kino-montage",
-  "name": "Constructivist Montage",
-  "category": "Edit & Documentary",
-  "uses": [
-   "Industry histories",
-   "Milestones",
-   "Collective effort"
-  ],
-  "summary": "Real archive footage, photographs and documents, printed as one ink-and-paper poster with a single red, and cut on a machine beat. Diagonal bands carry the type; windows cut along the axis hold the film; people are scissored out of photographs and stacked into structures; numbers count, documents are marked in red, and two images collide to make a third idea.",
-  "theme": "style-kino-montage"
- },
- {
   "slug": "lidar-survey",
   "name": "LiDAR Survey",
   "category": "Evidence Films",

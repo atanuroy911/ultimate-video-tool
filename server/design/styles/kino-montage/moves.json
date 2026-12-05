@@ -1,0 +1,18 @@
+{
+ "about": "The moves the Kino Montage style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": ["slam-entrance-moves"],
+  "keyword": ["riso-print-hits", "slam-entrance-moves"],
+  "tag": ["chunk-slam"],
+  "quote": ["typewriter-moves"],
+  "question": ["slam-entrance-moves"],
+  "number": ["countdown-arc-scatter"],
+  "sticker": ["impact-feedback"],
+  "icon": ["impact-feedback"]
+ },
+ "transitions": ["beat-cut-moves", "wipe-transitions"],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -126,3 +126,18 @@ def test_glass_product_is_the_fourth_style_made_for_real():
     assert "backdrop-filter: blur(18px)" in css and ".look-glass .cmp-side.b .cmp-val" in css
     d = MO.apply(_data(), "auto", seed="p4", style=styles.moves("glass-product"))
     assert {sc.get("tx") for sc in d["scenes"]} <= {None, "shot-transitions"}
+
+
+def test_kino_montage_is_the_fifth_style_made_for_real():
+    """A montage poster: paper, ink and one red; every picture printed in ink on paper by the look's own filter; cuts, not dissolves."""
+    tiles = {s["id"]: s for s in styles.catalog()["styles"]}
+    t = tiles["kino-montage"]
+    assert t["ready"] and t["kind"] == "mixed" and t["group"] == "News & documentary" and t["theme"] == "style-kino-montage"
+    assert not (styles._dir() / "kino-montage.json").exists() and len(styles.index()) == 66
+    theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-kino-montage/theme.json").read_text(encoding="utf-8")))
+    assert theme.look == "kino" and theme.color.accent.upper() == "#D52B1E" and theme.shape.radius == 0
+    css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
+    assert "filter: url(#vt-print)" in css and ".look-kino .title" in css
+    assert 'id: "vt-print"' in (RUNTIME / "vt.js").read_text(encoding="utf-8")
+    d = MO.apply(_data(), "auto", seed="p5", style=styles.moves("kino-montage"))
+    assert {sc.get("tx") for sc in d["scenes"]} <= {None, "beat-cut-moves", "wipe-transitions"}

@@ -1,74 +1,47 @@
 {
   "name": "style-kino-montage",
-  "label": "Constructivist Montage",
+  "label": "Kino Montage",
   "color": {
-    "bg": "#D52B1E",
-    "bg2": "#DA4439",
-    "ink": "#FFFFFF",
-    "muted": "#FCF1F0",
-    "accent": "#F7F3EA",
-    "accent2": "#F3F3F3",
-    "card": "#D83A2E",
-    "card_border": "#FFFFFF",
-    "caption_bg": "#801A12",
-    "caption_ink": "#FFFFFF",
-    "highlight_bg": "#F7F3EA",
-    "highlight_ink": "#000000",
-    "tag_bg": "#F3F3F3",
-    "tag_ink": "#000000",
-    "arc": "rgba(255,255,255,0.08)"
+    "bg": "#EDE4D0",
+    "bg2": "#E2D7BF",
+    "ink": "#141210",
+    "muted": "#4A443C",
+    "accent": "#D52B1E",
+    "accent2": "#141210",
+    "card": "#EDE4D0",
+    "card_border": "#141210",
+    "caption_bg": "#141210",
+    "caption_ink": "#EDE4D0",
+    "highlight_bg": "#D52B1E",
+    "highlight_ink": "#EDE4D0",
+    "tag_bg": "#141210",
+    "tag_ink": "#EDE4D0",
+    "arc": "rgba(20,18,16,0.06)"
   },
   "font": {
-    "headline": [
-      "IBM Plex Mono",
-      "Anek Bangla"
-    ],
-    "body": [
-      "IBM Plex Mono",
-      "Hind Siliguri"
-    ],
-    "numeral": [
-      "IBM Plex Mono",
-      "Anek Bangla"
-    ],
-    "caption": [
-      "Inter",
-      "Hind Siliguri"
-    ],
-    "headline_weight": 800
+    "headline": ["Big Shoulders Display", "Anek Bangla"],
+    "body": ["Barlow Condensed", "Hind Siliguri"],
+    "numeral": ["League Gothic", "Anek Bangla"],
+    "caption": ["Barlow Condensed", "Hind Siliguri"],
+    "headline_weight": 900
   },
   "shape": {
-    "radius": 4,
-    "stroke": 3,
-    "shadow": {
-      "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
-    },
+    "radius": 0,
+    "stroke": 4,
+    "shadow": {"x": 0, "y": 0, "color": "rgba(0,0,0,0)", "blur": 0},
     "card_tilt": 0
   },
-  "background": {
-    "kind": "paper",
-    "grain": 0.25,
-    "arcs": false,
-    "pattern": 0.35,
-    "animated": false
-  },
-  "motion": {
-    "preset": "snappy"
-  },
+  "background": {"kind": "paper", "grain": 0.18, "arcs": false, "pattern": 0.2, "animated": false},
+  "motion": {"preset": "snappy"},
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 700,
+    "size": 64,
     "words_per_line": 3,
-    "safe_bottom": {
-      "portrait": 380,
-      "landscape": 64
-    }
+    "safe_bottom": {"portrait": 380, "landscape": 64}
   },
-  "style": "lemo:kino-montage",
-  "picture": "emoji"
+  "style": "kino-montage",
+  "picture": "line",
+  "look": "kino"
 }

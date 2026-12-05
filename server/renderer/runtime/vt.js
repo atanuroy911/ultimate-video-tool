@@ -622,6 +622,18 @@
   /* The SVG filters a look uses (vt-looks.css refers to them by id). Fixed seeds: every render of a frame is the same.
      chalk: the edges wobble a little and the strokes break up where the chalk skipped over the board's grain. */
   function addLookFilters(root, look) {
+    if (look === "kino") {                       // a photograph printed in ink on paper: grey, an S-curve, then ink for the darks and paper for the lights
+      const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
+      const f = svgEl("filter", { id: "vt-print", "color-interpolation-filters": "sRGB" });
+      f.appendChild(svgEl("feColorMatrix", { type: "saturate", values: "0" }));
+      const ct = svgEl("feComponentTransfer", {});
+      [["feFuncR", "0.078 0.09 0.2 0.62 0.88 0.929"], ["feFuncG", "0.071 0.08 0.19 0.6 0.85 0.894"], ["feFuncB", "0.063 0.07 0.17 0.55 0.78 0.816"]]
+        .forEach(([fn, v]) => ct.appendChild(svgEl(fn, { type: "table", tableValues: v })));
+      f.appendChild(ct);
+      svg.appendChild(f);
+      root.appendChild(svg);
+      return;
+    }
     if (look !== "chalk") return;
     const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
     const f = svgEl("filter", { id: "vt-chalk", x: "-4%", y: "-4%", width: "108%", height: "108%", "color-interpolation-filters": "sRGB" });
@@ -869,7 +881,7 @@
           w.style.cssText="position:absolute;inset:0;max-width:none";
           el.insertBefore(w,stage);
         } else {
-          if (sc.layout === "hero" && i === 0) w.style.transform = "scale(1.18)";
+          if (sc.layout === "hero" && i === 0) { w.style.transform = "scale(1.18)"; w._rest = 1.18; }
           wrappers.push(w);
         }
         designCss(w, e);
@@ -880,17 +892,21 @@
       // scene visibility + transition
       const kind = sc.transition_in || "cut";
       const first = si === 0;
-      let tdur = 0, own = null;
+      let tdur = 0, own = null, ownTouchesPrev = false;
       if (first) tl.set(el, { opacity: 1 }, 0);
       else {
         const wipeEl = kind === "wipe" ? wipe : null;
+        const before = scenesLayer.children[si - 1] ? gsap.getTweensOf(scenesLayer.children[si - 1]).length : 0;
         own = sc.tx && window.VTX.motionTrans ? window.VTX.motionTrans(sc.tx, tl, el, scenesLayer.children[si - 1], sc.start, W, H, si, sc.id) : null;   // a shot recipe (vt-motion.js)
+        ownTouchesPrev = !!scenesLayer.children[si - 1] && gsap.getTweensOf(scenesLayer.children[si - 1]).length > before;
         tdur = own != null ? own : sceneIn(tl, el, kind, sc.start, W, H, wipeEl);
       }
       // previous scene fades out while the new one comes in
       if (si > 0 && own != null) {                // the recipe animates the old scene itself: hide it only once the recipe is over (else its end state wins)
         const prev = scenesLayer.children[si - 1];
-        tl.set(prev, { opacity: 0 }, sc.start + Math.max(own, 0.6) + 0.02);
+        // a cut-like recipe that leaves the old scene alone (Beat cut, Streak slide, a flash) cuts it at once: on a see-through ground (paper, a board)
+        // the old scene's cards stayed under the new ones for 0.6 s (Kino Montage check 2026-12-06)
+        tl.set(prev, { opacity: 0 }, sc.start + (!ownTouchesPrev && own <= 0.2 ? own : Math.max(own, 0.6) + 0.02));
       } else if (si > 0) {
         const prev = scenesLayer.children[si - 1];
         const od = Math.max(0.01, tdur * 0.8);
@@ -1078,7 +1094,7 @@
         const items = jobs.filter(j=>!j.inst.backdrop).map((j) => ({ w: j.w, at: j.w._at })).filter((x) => x.w && x.w.isConnected && typeof x.at === "number");
         const times = Array.from(new Set(items.map((x) => Math.round(x.at * 1000) / 1000))).sort((a, b) => a - b);
         if (items.length === 1) {                                                // one element in the whole scene: let it fill its stage instead of sitting small in a big frame
-          const w = items[0].w, base = gsap.getProperty(w, "scale") || 1;
+          const w = items[0].w, base = w._rest || 1;          // its resting size: at 0 s an entrance may be showing its start (the Slam begins at 2.8x)
           const wide = stage.clientWidth > stage.clientHeight;
           const k = Math.min(1.6, (stage.clientHeight * 0.7) / Math.max(1, w.offsetHeight), (stage.clientWidth * (wide ? 0.5 : 0.8)) / Math.max(1, w.offsetWidth));
           if (k > 1.15) tl.set(w, { scale: base * k }, 0);
@@ -1127,7 +1143,8 @@
         // alone on screen: larger (up to 1.7x), settling to its normal size when the next one arrives
         const alone = items.filter((x) => here(x, times[0]));
         if (alone.length === 1) {
-          const w = alone[0].w, base = gsap.getProperty(w, "scale") || 1, r = P[0].get(w);
+          const w = alone[0].w, base = w._rest || 1, r = P[0].get(w);   // not gsap.getProperty at 0 s: that read the Slam's start, so the title "settled" to 2.8x
+                                                                    // when the list arrived and ran off a landscape frame (Kino Montage check, 2026-12-06)
           const k = Math.min(1.7, (stage.clientHeight * 0.78) / Math.max(1, r.h), (stage.clientWidth * 0.5) / Math.max(1, r.w));
           if (k > 1.15) {
             tl.set(w, { scale: base * k }, 0);

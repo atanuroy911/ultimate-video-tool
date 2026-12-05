@@ -1,0 +1,41 @@
+{
+ "id": "kino-montage",
+ "slug": "kino-montage",
+ "name": "Kino Montage",
+ "group": "News & documentary",
+ "category": "Edit & Documentary",
+ "summary": "A montage poster in motion: photographs printed in ink on paper, one red, condensed capitals on tilted bands, numbers that hit, and hard cuts on a machine beat.",
+ "uses": ["Histories", "Milestones", "Collective effort"],
+ "how": "Pictures printed in ink on paper, titles on tilted red bands, big red numbers, hard cuts on the beat.",
+ "kind": "mixed",
+ "theme": "style-kino-montage",
+ "needs": [],
+ "formats": ["9:16", "16:9", "1:1"],
+ "ready": true,
+ "essence": [
+  "Three colours only: paper, ink and one red. Every photograph is printed in ink on paper.",
+  "Type is condensed capitals: on a tilted red band, or as a block of ink. Never a polite centred heading.",
+  "The key number is red and bigger than the words that explain it.",
+  "Two images side by side make a third idea: the old way against the new, the problem against the answer."
+ ],
+ "motion": [
+  "Hard cuts on the beat; things hit their place (Slam) rather than drift in.",
+  "Numbers count up and land; the key word is printed in with a misregistered red and ink (Print hits).",
+  "Documents and quotes are typed (Typewriter)."
+ ],
+ "native_moves": [
+  "The collision: two pictures or two values side by side, the winner on red.",
+  "The slogan band: a short line in capitals on a tilted red band across the frame.",
+  "The hammer number: one huge red number, cut in on the beat, its unit small in ink."
+ ],
+ "type": [
+  "Headlines in Big Shoulders Display, black weight, capitals; numbers in League Gothic; tags in a mono face on an ink tab.",
+  "Captions on an ink bar, paper-coloured type, the spoken key word on red."
+ ],
+ "pitfalls": [
+  "Any colour other than paper, ink and red, including colour photographs and emoji.",
+  "Soft fades and slow dissolves: a montage cuts.",
+  "Red on red: a red block on a red ground turns ink."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the kino montage style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

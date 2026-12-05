@@ -3,7 +3,7 @@
 // person's own choice and is kept, Focus (Ctrl+Alt+F) hides the side panes and brings back the ones that were open, and the pane keys work
 // everywhere in the editor (also while the director works or the new timeline has the keyboard).
 import { useCallback, useEffect, useRef, useState } from "react";
-import { paneAction } from "./shortcuts";
+import { paneAction, type PaneAction } from "./shortcuts";
 
 export function useEditorPanes({ onPalette, onFocusAssistant }: { onPalette: () => void; onFocusAssistant: () => void }) {
   const [library, libraryState] = useState(() => window.innerWidth >= 1400);      // below 1400 px the preview needs the room; the library opens with Ctrl+Shift+B
@@ -46,6 +46,20 @@ export function useEditorPanes({ onPalette, onFocusAssistant }: { onPalette: () 
 
   const on = useRef({ onPalette, onFocusAssistant });
   on.current = { onPalette, onFocusAssistant };
+  // One way to act on a pane, for the keys and for the command palette alike.
+  const runPane = useCallback((act: PaneAction) => {
+    if (act === "library") setLibrary(!now.current.library);
+    else if (act === "inspector") setInspector(!now.current.inspector);
+    else if (act === "timeline") setTimeline((t) => !t);
+    else if (act === "assistant") setAssistant((a) => !a);
+    else if (act === "palette") on.current.onPalette();
+    else if (act === "focus") toggleFocus();
+    else if (act === "focus-assistant") {
+      setAssistant(true);
+      on.current.onFocusAssistant();
+      setTimeout(() => document.querySelector<HTMLTextAreaElement>(".wb-assistant textarea")?.focus(), 60);
+    }
+  }, [setLibrary, setInspector, toggleFocus]);
   useEffect(() => {
     const onPaneKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
@@ -54,21 +68,11 @@ export function useEditorPanes({ onPalette, onFocusAssistant }: { onPalette: () 
       const act = paneAction(e, typing);
       if (!act) return;
       e.preventDefault();
-      if (act === "library") setLibrary(!now.current.library);
-      else if (act === "inspector") setInspector(!now.current.inspector);
-      else if (act === "timeline") setTimeline((t) => !t);
-      else if (act === "assistant") setAssistant((a) => !a);
-      else if (act === "palette") on.current.onPalette();
-      else if (act === "focus") toggleFocus();
-      else if (act === "focus-assistant") {
-        setAssistant(true);
-        on.current.onFocusAssistant();
-        setTimeout(() => document.querySelector<HTMLTextAreaElement>(".wb-assistant textarea")?.focus(), 60);
-      }
+      runPane(act);
     };
     window.addEventListener("keydown", onPaneKey);
     return () => window.removeEventListener("keydown", onPaneKey);
-  }, [setLibrary, setInspector, toggleFocus]);
+  }, [runPane]);
 
-  return { shown: { library, inspector, timeline, assistant }, setLibrary, setInspector, setTimeline, setAssistant, toggleFocus };
+  return { shown: { library, inspector, timeline, assistant }, setLibrary, setInspector, setTimeline, setAssistant, toggleFocus, runPane };
 }

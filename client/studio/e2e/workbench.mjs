@@ -93,6 +93,22 @@ await page.keyboard.press("Control+j");
 await page.waitForTimeout(250);
 check("while typing in a field, Ctrl+J does not hide the timeline", !!(await box("timeline")));
 check("what was typed is still there", (await page.evaluate(() => document.activeElement?.value)) === "hello");
+await page.keyboard.press("Control+a"); await page.keyboard.press("Delete");
+
+// 5b. the same pane actions in the command palette (W7.3), with their keys shown
+const fromPalette = async (words) => {
+  await page.keyboard.press("Control+Shift+P");
+  await page.locator(".cmdk input").fill(words);
+  await page.waitForTimeout(150);
+  const row = await page.locator(".cmdk [role=option]").first().textContent().catch(() => "");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  return row || "";
+};
+{ const row = await fromPalette("hide the timeline");
+  check("the palette hides the timeline, and shows its key", (await box("timeline")) === null && /Ctrl\+J/.test(row), row); }
+{ const row = await fromPalette("show the timeline");
+  check("and shows it again", !!(await box("timeline")), row); }
 
 // 6. the divider by keyboard, and double-click resets
 const asstIndex = await page.evaluate(() => { const a = document.querySelector(".wb-assistant").getBoundingClientRect().left; return [...document.querySelectorAll(".wb-seam-x")].findIndex((s) => Math.abs(s.getBoundingClientRect().left - (a - 1)) < 3); });

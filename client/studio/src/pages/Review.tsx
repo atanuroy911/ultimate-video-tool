@@ -151,8 +151,8 @@ function ReviewEditor() {
   const sceneIndexById = useMemo(() => Object.fromEntries(scenes.map((s, i) => [s.id, i])), [scenes]);
   const { set } = dialogs;
   const commands = useMemo(() => editorCommands({ r, id, kind, nav, player, playing, safe, scene, scenes, idx, timeOf, seek, goScene, pickScene, exportNow, progress,
-    setSafe, setBin: set.bin, setChat: set.chat, setConfirmDel: set.del, setKeys: set.keys, setRedoOpen: set.redo, setToolsOpen: set.tools, resetSizes }),
-  [r.canUndo, r.canRedo, safe, playing, scene, scenes, idx, kind, id]); // eslint-disable-line react-hooks/exhaustive-deps
+    setSafe, setBin: set.bin, setChat: set.chat, setConfirmDel: set.del, setKeys: set.keys, setRedoOpen: set.redo, setToolsOpen: set.tools, resetSizes, pane: panes.runPane, shown: panes.shown }),
+  [r.canUndo, r.canRedo, safe, playing, scene, scenes, idx, kind, id, panes.shown.library, panes.shown.inspector, panes.shown.timeline, panes.shown.assistant]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (r.project.error) return <div className="page-inner"><div className="banner err">Could not open this video: {r.project.error}. <Link to="/">Back to projects</Link></div></div>;
   if (!p || r.sc.loading) return <div className="page-inner"><div className="row muted"><Spinner /> Opening your video…</div></div>;

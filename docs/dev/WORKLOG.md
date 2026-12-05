@@ -1101,3 +1101,8 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - 186 -> 163 raw colours (`scripts/dev/raw-colors-baseline.json` lowered): white text on the accent is `var(--on-accent)` (dark text in the dark theme, as the design system pairs them), `var(--x, fallback)` forms dropped where the token is defined in both themes, the retention bar in Export uses --warn/--err, Settings rows use --border, script review's issue edge --warn.
 - Checked: tsc, `e2e/a11y.mjs` with axe-core (installed into E:/UltimateVideoTool/scratch/axe): no serious or critical violations in either theme (only "page has no h1", minor).
 - What remains is mostly the video's own look in the UI (thumbnail overlays, previews on black, the job log's dark terminal, the brand mark): left as raw colours on purpose.
+
+## 2026-12-05 (W7.3 ticked: the pane actions in the command palette)
+
+- `workbench/panes.ts` has one `runPane(action)` for the keys and the palette; `editorKeys.ts` lists Show/Hide the library (Ctrl+Shift+B), inspector (Ctrl+Alt+I), timeline (Ctrl+J), assistant (Ctrl+Alt+B), "Focus on the picture" (Ctrl+Alt+F) and "Type to the assistant" (Ctrl+L), titles following what is shown now.
+- Checked: tsc; e2e/workbench.mjs 25/25 (two new: the palette hides the timeline and shows its key, then shows it again).

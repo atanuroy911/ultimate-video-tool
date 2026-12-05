@@ -12,6 +12,7 @@ import '../occ.css';
 import { ChatMessage } from '../src/components/chat/ChatMessage';
 import { ChatRunStatus } from '../src/components/chat/ChatRunStatus.tsx';
 import type { DisplayMessage } from '../src/agent/agent-session';
+import { listen } from '../../assistant/pending';
 
 interface Said { from: string; text: string; ok?: boolean; at?: string }
 interface DirectorResult { ok: boolean; reply: string; previous_state?: Record<string, unknown> | null; changed_scenes?: string[]; removed_scenes?: string[] }
@@ -49,11 +50,10 @@ export default function DirectorChat({ projectId, onStarted, onChanged, onRunnin
   const box = useRef<HTMLTextAreaElement>(null);
   const mention = useMention(draft, setDraft, (r) => addTo(refs, setRefs, r as { kind: string; label?: string }));
   useGrow(box, draft);
-  useEffect(() => {
-    const on = (e: Event) => { const r = (e as CustomEvent).detail; if (r?.kind) setRefs((all) => (all.some((x) => JSON.stringify(x) === JSON.stringify(r)) ? all : [...all, r].slice(-8))); };
-    window.addEventListener('vt-ask-director', on);
-    return () => window.removeEventListener('vt-ask-director', on);
-  }, []);
+  useEffect(() => listen('vt-ask-director', (x) => {                // what was pointed at, also while this chat was still loading
+    const r = x as { kind: string; label?: string } | null;
+    if (r?.kind) setRefs((all) => (all.some((y) => JSON.stringify(y) === JSON.stringify(r)) ? all : [...all, r].slice(-8)));
+  }), []);
   const [job, setJob] = useState<Job | null>(null);
   const [steps, setSteps] = useState<string[]>([]);
   const [error, setError] = useState('');

@@ -11,6 +11,7 @@ import { blocks, type Inline } from "./markdown";
 import { applyEvent, workedLabel, type Turn as TurnOf } from "./turns";
 import "./assistant.css";
 import type { VideoRef } from "./refs";
+import { listen } from "./pending";
 
 export interface AgentBridge {
   status(kind: string): Promise<{ found: boolean; logged_in: boolean; version: string; reason: string; adapter: boolean }>;
@@ -84,16 +85,12 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
   const box = useRef<HTMLTextAreaElement>(null);
   const mention = useMention(draft, setDraft, (r) => addTo(refs, setRefs, r as unknown as AgentRef));
   useGrow(box, draft);
-  useEffect(() => {
-    const on = (e: Event) => {
-      const r = (e as CustomEvent).detail as AgentRef;
-      if (!r || !r.kind) return;
-      setRefs((all) => (all.some((x) => JSON.stringify(x) === JSON.stringify(r)) ? all : [...all, r].slice(-8)));
-      setTimeout(() => box.current?.focus(), 30);
-    };
-    window.addEventListener("vt-ask-about", on);
-    return () => window.removeEventListener("vt-ask-about", on);
-  }, []);
+  useEffect(() => listen("vt-ask-about", (x) => {                   // what was pointed at, also while this chat was still loading
+    const r = x as AgentRef;
+    if (!r || !r.kind) return;
+    setRefs((all) => (all.some((y) => JSON.stringify(y) === JSON.stringify(r)) ? all : [...all, r].slice(-8)));
+    setTimeout(() => box.current?.focus(), 30);
+  }), []);
   useEffect(() => {                                                      // O6: the Studio's "Ask agent about this element" starts a message here
     const on = (e: Event) => {
       const text = String((e as CustomEvent).detail?.text || "");

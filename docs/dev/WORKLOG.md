@@ -1131,3 +1131,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - HyperFrames' canvas layer (inside our preview) and our assistant pane body had an aria-label without a role: role="group" is set on HyperFrames' labelled divs by a small observer in HfCanvas.tsx; the pane body is role="region".
 - e2e/a11y.mjs waits for finite animations to end before axe runs (a banner fading in was measured mid-fade).
 - Checked: a11y on the fresh setup and on the scratch server: no serious or critical violations; tsc.
+
+## 2026-12-05 (pointing survives a chat that is still loading)
+
+- On a fresh setup Ctrl+L made no Director pill: the reference went out as a one-off window event 250 ms later, and the Director's chat (lazy) was still "Opening the chat…". `src/assistant/pending.ts` (point / listen) keeps what was pointed at until the Director chat or Claude Code chat takes it on mount or on the ring. Review.tsx, DirectorChat.tsx and AgentChat.tsx use it.
+- e2e/assistant-agent.mjs made independent of the project: it blurs instead of clicking a fixed spot (that spot was a scene card in c2-mix, empty list space in a 3-scene sample), and the time link is 0:12 (the sample is 17.6 s).
+- Checked: assistant-agent 35/35 on the fresh reference sample and on c2-mix; ask-drag 16/16; occ_ask_range 9/9; tsc.

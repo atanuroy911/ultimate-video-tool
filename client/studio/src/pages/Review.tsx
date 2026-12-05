@@ -30,6 +30,7 @@ import { useReview } from "../review/useReview";
 import { useLayers } from "../review/useLayers";
 import * as LOps from "../review/layerOps";
 import type { LClip, MediaItem } from "../types";
+import { point } from "../assistant/pending";
 
 export default function ReviewPage() {
   const { id = "" } = useParams();
@@ -60,7 +61,7 @@ function ReviewEditor() {
     setAssistant(true);
     const claude = !!(window as any).vtDesktop?.agents && assistantTabRef.current !== "director";
     if (claude) setAssistantTab("claude");
-    setTimeout(() => window.dispatchEvent(new CustomEvent(claude ? "vt-ask-about" : "vt-ask-director", { detail: ref })), 250);
+    point(claude ? "vt-ask-about" : "vt-ask-director", ref);        // kept until that chat is on screen (src/assistant/pending.ts)
   };
   const { sel, setSel, selected, setSelected, selEl, setSelEl, selAction, setSelAction, setSelectedWord, videoSel, setVideoSel, selLayer, setSelLayer } = useSelection();
   const layers = useLayers(id, r.noteLayers);

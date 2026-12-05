@@ -4,7 +4,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-05 (W7.3 regression, fixed)
 
-- **The palette's pane titles broke Ctrl+L for the Director.** W7.3 (dce4818) made the palette's titles follow which panes were open, so the editor's command list was rebuilt on every pane change; in a plain browser Ctrl+L then made no Director pill (e2e/assistant-agent.mjs 33/35). Found while rehearsing the nightly browser job. Fixed: fixed titles ("Show or hide the timeline"), no dependency on the panes; assistant-agent 35/35, workbench 25/25. Lesson: run e2e/assistant-agent.mjs after any change to the editor's keys or commands.
+- **The palette's pane titles broke Ctrl+L for the Director.** W7.3 (dce4818) made the palette's titles follow which panes were open, so the editor's command list was rebuilt on every pane change; in a plain browser Ctrl+L then made no Director pill (e2e/assistant-agent.mjs 33/35). Found while rehearsing the nightly browser job. Fixed: fixed titles ("Show or hide the timeline"), no dependency on the panes; assistant-agent 35/35, workbench 25/25. Lesson: run e2e/assistant-agent.mjs after any change to the editor's keys or commands. Deeper cause found the same day: Ctrl+L's reference was a one-off event sent 250 ms later, lost when the lazily loaded chat was not mounted yet (first open, slow machine, a busier render). Fixed for good: `src/assistant/pending.ts` keeps it until the chat takes it; closed.
 
 ## 2026-12-05 (PLAN-RUST R1a)
 

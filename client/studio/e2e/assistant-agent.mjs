@@ -21,7 +21,7 @@ let posted = null;
 await plain.route("**/director/chat**", async (route) => { posted = route.request().postDataJSON(); await route.fulfill({ status: 409, contentType: "application/json", body: JSON.stringify({ detail: "test stops here" }) }); });
 await plain.evaluate(() => window.dispatchEvent(new CustomEvent("vt-select-scene", { detail: "s2" })));
 await plain.waitForTimeout(400);
-await plain.mouse.click(5, 500);
+await plain.evaluate(() => document.activeElement?.blur?.());
 await plain.keyboard.press("Control+l");
 const dpill = plain.locator(".occ-chat .agent-pill, .agent-pills-draft .agent-pill").first();
 check("Ctrl+L points the Director at the selected scene", await dpill.waitFor({ timeout: 5000 }).then(async () => /Scene \d/.test(await dpill.textContent()), () => false));
@@ -48,7 +48,7 @@ await page.addInitScript(() => {
       calls.push(["send", text, refs, (images || []).map((i) => i.mime + ":" + i.data.length)]);
       emit({ type: "step", id: "t1", title: "Set caption style", tool: "mcp__video-tool__set_caption_style", status: "in_progress" });
       emit({ type: "text", text: "Making " });
-      emit({ type: "text", text: "it bigger in [scene 3](vt://scene/s3), see [the end](vt://t/20) and [bad](https://evil.example)." });
+      emit({ type: "text", text: "it bigger in [scene 3](vt://scene/s3), see [the end](vt://t/12) and [bad](https://evil.example)." });
       emit({ type: "step", id: "t1", title: "Set caption style", status: "completed" });
       if (/command/.test(text)) emit({ type: "permission", requestId: "r1", tool: "Bash", what: "run a command", title: "Run: dir", detail: JSON.stringify({ command: "dir C:\\Users" }) });
       else if (/limit/.test(text)) emit({ type: "error", kind: "login", message: "Claude Code is not signed in. Sign in, then try again." });
@@ -86,7 +86,7 @@ check("the reply streams in and the finished steps fold into one row", await pag
 check("a vt:// link is a button and an outside link is plain text", await page.locator(".agent-link", { hasText: "scene 3" }).isVisible() && await page.locator(".agent-turn a").count() === 0);
 await page.locator(".agent-link", { hasText: "the end" }).click();
 await page.waitForTimeout(400);
-check("clicking a time link moves the playhead", /0:20|0:19|0:2\d/.test(await page.locator(".wb-viewer").textContent()), (await page.locator(".wb-viewer").textContent()).slice(-40));
+check("clicking a time link moves the playhead", /0:1[12]/.test(await page.locator(".wb-viewer").textContent()), (await page.locator(".wb-viewer").textContent()).slice(-40));
 check("the chosen model is passed to the agent", (await page.evaluate(() => window.__calls)).some((c) => c[0] === "open" && c[4] === "sonnet"));
 check("a new conversation was opened for this video", (await page.evaluate(() => window.__calls)).some((c) => c[0] === "open" && c[2] === pid && !c[3]));
 

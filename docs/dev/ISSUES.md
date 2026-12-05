@@ -19,6 +19,13 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   one; in the Infographic film the same fractions in 16:9 put labels on each other in most scenes. Now another format lays such an element out
   itself; a person's own placement still holds everywhere. Closed (re-composed 16:9 has no overlaps).
 - **A mosaic cut and a bar chart looked broken** (flat tiles over a striped ground for 0.6 s; "300-500600-1000" run together). Closed.
+- **Story and Reel sent by name were dropped.** `/api/projects/from-script` (and the upload and link routes) knew only the Video Script kinds;
+  kind story or reel was ignored without a word, so both films were explainers. Story and Reel now set the look, an unknown kind is refused. Closed.
+- **Claude's usage limit ran out mid-batch** (about 02:20): Emoji, Cartoon, Story, Reel and Mixed were directed by the local AI, and the app said
+  so on each project (ai_notice). Good behaviour; it also showed the local AI's plans again: Story/Reel/Mixed near-identical ("600 lasts / 1000
+  hundred", a fairy for "myth"), Cartoon one figure standing still for 60 s with no content. Local plan quality stays High (see 2026-12-05).
+- **Sanity frames fought each other in character scenes.** "Covers the body" and "small and empty" pushed a stick film's facts to the top edge.
+  "Small and empty" is no longer said of a frame with a character on it. Closed.
 - **Stick: the same figure beside a blank sign for 60 s.** Claude gave the set a sign and never wrote on it (the sign shows words only
   through `write_board`); the facts sat at the very top of the portrait frame, some cut off, and "3 habits" lay over the 80 % ring. Taught in the
   stick vocabulary (7b8da09); the cut-off and overlap are already frame facts, so check whether the review acted on them. Medium.

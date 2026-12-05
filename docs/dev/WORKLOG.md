@@ -1229,3 +1229,8 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Judged so far: Explainer (Claude: facts right, small in portrait, labels collide on the bar chart), Chalkboard (the look works, the editing does
   not: empty board for long spells), Caption News (strong captions, no pictures, small text at the top of a black frame). See ISSUES 2026-12-06.
 - Next: the rest of the batch (infographic, stick, emoji, cartoon, story, reel, mixed), then restart the scratch server with the fixes and make round 2.
+- Round 1 finished (10 films). Claude's limit ran out after Stick; Emoji, Cartoon, Story, Reel and Mixed were made by the local AI. More fixes:
+  16:9 lays out what the director placed for 9:16 (the overlaps in Infographic), the mosaic cut reveals the new shot instead of blank tiles, bar
+  values fit their bars, stick boards get written on (taught), "small and empty" is not said beside a character, and story / reel are accepted by
+  name when a project is made. Round 2 (round-02, Claude directing, server restarted with every fix): Story, Reel, Cartoon, Emoji, Mixed, then
+  Caption News, Stick and Chalkboard again to compare.

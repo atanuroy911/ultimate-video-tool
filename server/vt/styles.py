@@ -5,11 +5,18 @@ pitfalls). Imported by scripts/import_lemo_styles.py.
     vt styles [--category ...]          the list (Studio: New video, Look; MCP module style.list)
     vt styles show <slug>               one style bible (module style.get)
     for_theme(name) / brief(slug)       what a planner adds to its instructions when a project uses a style theme
+    catalog()                           every style as a gallery tile, the video kinds first (PLAN-STYLES S1): /api/styles
+    preview_file(slug, name)            a style's preview picture or loop, when it has one
+
+A style is either a folder, design/styles/<slug>/style.json (the format of PLAN-STYLES section 5: the eight video kinds use it now), or one
+of the 66 adapted film styles, design/styles/<slug>.json with its entry in index.json. Film styles are listed with `ready: false` until
+their signature moves exist in the renderer (PLAN-STYLES S2); the gallery shows only ready styles.
 """
 from __future__ import annotations
 
 import json
 from functools import lru_cache
+from pathlib import Path
 from typing import Any, Optional
 
 from . import paths
@@ -35,12 +42,76 @@ def listing(category: str = "", use: str = "") -> list[dict[str, Any]]:
     return out
 
 
+def _safe(slug: str) -> bool:
+    return bool(slug) and "/" not in slug and "\\" not in slug and ".." not in slug
+
+
 def get(slug: str) -> Optional[dict[str, Any]]:
     slug = slug.removeprefix("style-")
-    f = _dir() / f"{slug}.json"
-    if not f.exists() or "/" in slug or "\\" in slug:
+    if not _safe(slug):
         return None
-    return json.loads(f.read_text(encoding="utf-8"))
+    for f in (_dir() / slug / "style.json", _dir() / f"{slug}.json"):
+        if f.exists():
+            return json.loads(f.read_text(encoding="utf-8"))
+    return None
+
+
+# the gallery's groups, in order; the film styles' categories fall into them
+GROUPS = ["Explainers", "Stories", "Shorts & social", "News & documentary", "Hand-made", "Graphic & type", "Retro & games", "3D & materials"]
+CATEGORY_GROUP = {
+    "Information & Keynote": "Explainers", "Cartoon & Anime": "Stories", "Evidence Films": "News & documentary",
+    "Edit & Documentary": "News & documentary", "Hand-drawn & Painting": "Hand-made", "Print & Printmaking": "Hand-made",
+    "East Asian Traditions": "Hand-made", "Graphic & Type": "Graphic & type", "Games": "Retro & games", "Cinema & Eras": "Retro & games",
+    "Materials & 3D": "3D & materials",
+}
+KIND_ORDER = ["explainer", "infographic", "mixed", "stick", "cartoon", "story", "reel", "emoji"]
+PREVIEWS = {"poster": "poster.webp", "loop": "loop.mp4"}
+
+
+def preview_file(slug: str, name: str) -> Optional[Path]:
+    """design/styles/<slug>/preview/<poster.webp|loop.mp4> when the style has one (made by our renderer, PLAN-STYLES S5)."""
+    if not _safe(slug) or name not in PREVIEWS.values():
+        return None
+    f = _dir() / slug / "preview" / name
+    return f if f.is_file() else None
+
+
+def _theme_colours(theme: str) -> list[str]:
+    f = paths.ROOT / "design" / "themes" / theme / "theme.json"
+    try:
+        c = json.loads(f.read_text(encoding="utf-8")).get("color", {})
+    except (OSError, ValueError):
+        return []
+    return [c[k] for k in ("bg", "ink", "accent", "accent2") if isinstance(c.get(k), str)]
+
+
+def _tile(s: dict[str, Any], kind_pack: bool) -> dict[str, Any]:
+    slug = s.get("id") or s["slug"]
+    return {
+        "id": slug, "name": s["name"],
+        "group": s.get("group") or CATEGORY_GROUP.get(s.get("category", ""), "Graphic & type"),
+        "summary": s.get("summary", ""), "uses": list(s.get("uses", []))[:3], "how": s.get("how", ""),
+        "kind": s.get("kind"),                          # the video kind it is made with; None = the director picks
+        "theme": s.get("theme"),                        # the look it sets; None = the person's or the automatic choice
+        "colours": _theme_colours(s["theme"]) if s.get("theme") else [],
+        "needs": list(s.get("needs", [])), "formats": list(s.get("formats", ["9:16", "16:9", "1:1"])),
+        "ready": bool(s.get("ready", kind_pack)),
+        **{k: (f"/api/styles/{slug}/preview/{v}" if preview_file(slug, v) else None) for k, v in PREVIEWS.items()},
+    }
+
+
+def catalog() -> dict[str, Any]:
+    """Every style as a gallery tile: the video kinds first (in KIND_ORDER), then the film styles by group. `groups` is the chip order."""
+    packs = []
+    for d in sorted(_dir().iterdir()):
+        f = d / "style.json"
+        if d.is_dir() and f.exists():
+            packs.append(_tile(json.loads(f.read_text(encoding="utf-8")), kind_pack=True))
+    packs.sort(key=lambda s: KIND_ORDER.index(s["id"]) if s["id"] in KIND_ORDER else len(KIND_ORDER))
+    seen = {s["id"] for s in packs}
+    films = [_tile(s, kind_pack=False) for s in index() if s["slug"] not in seen]
+    films.sort(key=lambda s: GROUPS.index(s["group"]) if s["group"] in GROUPS else len(GROUPS))
+    return {"groups": GROUPS, "styles": packs + films}
 
 
 def for_theme(theme: str) -> Optional[dict[str, Any]]:
@@ -52,7 +123,9 @@ def brief(slug: str, keep: int = 4) -> str:
     s = get(slug)
     if not s:
         return ""
-    lines = [f"STYLE: {s['name']} ({s['category']}). {s['summary']}"]
+    lines = [f"STYLE: {s['name']} ({s.get('category') or s.get('group', '')}). {s.get('summary', '')}"]
+    if s.get("how"):
+        lines.append(f"How it is made: {s['how']}")
     for key, title in (("essence", "What it is"), ("motion", "How it moves"), ("camera", "Camera"), ("native_moves", "Native moves (use one at the peak)"),
                        ("type", "Type and captions"), ("pitfalls", "Avoid")):
         if s.get(key):

@@ -1,0 +1,21 @@
+{
+ "id": "stick",
+ "name": "Stick figures",
+ "group": "Stories",
+ "summary": "Little people act out what you say.",
+ "uses": [
+  "Stories",
+  "Humour",
+  "Everyday situations"
+ ],
+ "how": "Jointed stick figures act out the lines, point, gesture and hold signs.",
+ "kind": "stick",
+ "theme": null,
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true
+}

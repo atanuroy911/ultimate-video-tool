@@ -1,0 +1,21 @@
+{
+ "id": "explainer",
+ "name": "Motion graphics",
+ "group": "Explainers",
+ "summary": "Titles, icons, charts and pictures that move with your words.",
+ "uses": [
+  "Business and finance",
+  "Tech explainers",
+  "Presentations"
+ ],
+ "how": "Kinetic titles, stat cards, clean animated charts and icons.",
+ "kind": "explainer",
+ "theme": null,
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true
+}

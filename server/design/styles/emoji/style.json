@@ -1,0 +1,20 @@
+{
+ "id": "emoji",
+ "name": "Emoji",
+ "group": "Shorts & social",
+ "summary": "Big expressive emoji that react to every line.",
+ "uses": [
+  "Shorts and reels",
+  "Hooks and punchlines"
+ ],
+ "how": "Large emoji react to each key sentence and its feeling.",
+ "kind": "emoji",
+ "theme": null,
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true
+}

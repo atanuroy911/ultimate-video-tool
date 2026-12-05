@@ -1093,6 +1093,13 @@
 "api_style"
 ],
 [
+"/api/styles/{slug}/preview/{name}",
+[
+"GET"
+],
+"api_style_preview"
+],
+[
 "/api/projects/{pid}/craft",
 [
 "GET"

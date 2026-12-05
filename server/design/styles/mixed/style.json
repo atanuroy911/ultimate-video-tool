@@ -1,0 +1,23 @@
+{
+ "id": "mixed",
+ "name": "Footage and graphics",
+ "group": "Explainers",
+ "summary": "Your own video alternating with motion graphics, titles and animations.",
+ "uses": [
+  "Talking-head videos",
+  "Video essays",
+  "Podcast clips"
+ ],
+ "how": "Keeps the speaker's footage, cuts it tight and adds graphics between the shots.",
+ "kind": "mixed",
+ "theme": null,
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true
+}

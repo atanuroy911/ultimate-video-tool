@@ -1,0 +1,21 @@
+{
+ "id": "infographic",
+ "name": "Infographic",
+ "group": "Explainers",
+ "summary": "Charts, numbers and diagrams explain the facts in your narration.",
+ "uses": [
+  "Numbers and comparisons",
+  "Clear steps",
+  "Reports"
+ ],
+ "how": "Charts, labels and diagrams follow the spoken facts.",
+ "kind": "infographic",
+ "theme": null,
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true
+}

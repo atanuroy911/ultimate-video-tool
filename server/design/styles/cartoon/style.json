@@ -1,0 +1,21 @@
+{
+ "id": "cartoon",
+ "name": "Cartoon",
+ "group": "Stories",
+ "summary": "Drawn characters in painted places.",
+ "uses": [
+  "Character stories",
+  "Lessons",
+  "Kids and family"
+ ],
+ "how": "Full-colour drawn characters in painted backgrounds.",
+ "kind": "cartoon",
+ "theme": null,
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true
+}

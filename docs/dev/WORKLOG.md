@@ -1181,3 +1181,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 
 - Checked: full Python suite 2094 passed, 1 failed: `test_api_lists_directors` looked for /api/directors in `app.routes`, where FastAPI lists an included router as one entry. `app.all_routes()` now walks into routers; the test, `scripts/count_facts.py` and `scripts/audit_capabilities.py` (which had been missing every route inside a router, the older ones too) use it. That test, test_route_table and test_api: 42 passed. STATUS facts: 287 API routes, unchanged.
 - After the commit: scratch server restarted; the moved routes answer (health, settings, directors, projects, scenes, decisions, jobs, exports; an unknown /api path is still a 404); e2e workbench 25/25; assistant-agent 35/35 three times out of four (the first run, right after the restart, stopped with an uncaught error whose text was not kept; see ISSUES).
+
+## 2026-12-05 (PLAN-STYLES S1: one style format, one list)
+
+- The eight video kinds are now style folders in the format of PLAN-STYLES section 5: `server/design/styles/<kind>/style.json` (name, group, summary, made for, how it is made, kind, theme, needs, formats, ready), with the words the editor already used. Cartoon 1 / Cartoon 2 are named "Cartoon" / "Storybook" there (one name per thing); the New page is unchanged until S6.
+- `vt/styles.py`: `catalog()` lists every style as a gallery tile, the kinds first, then the 66 film styles by group (their categories fall into 8 gallery groups), each film style with its theme's four colours and `ready: false` until its moves exist (S2). `get()` reads both formats and refuses paths; `brief()` works for both; `preview_file()` finds a style's poster or loop.
+- `GET /api/styles` is the gallery (no client used the old list; the MCP module style.list still lists the film bibles); `GET /api/styles/<slug>/preview/<poster.webp|loop.mp4>` serves previews. The golden route table gained that one route.
+- Checked: tests/test_styles_catalog.py (4: order and fields, the kinds match the editor's VideoStyle list, both formats and path safety, a preview listed and served); route table; designer, director, story kit, motion, packaging, modules, MCP scope, CLI modules, test_api (369 passed).
+- Next: S2, the move kit and our own bibles for the first eight film styles.
+

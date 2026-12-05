@@ -116,7 +116,7 @@ director and the editor's inspector both read the same files, so a move the dire
 - [x] **S0 Inventory.** (done 2026-12-05: [STYLE-INVENTORY.md](../dev/STYLE-INVENTORY.md), `scripts/dev/style_inventory.py`; no signature move is rendered, 50 of 66 draw emoji pictures, 30 bibles lack their essence) For each of the 66 styles and 8 kinds, list what renders today, which moves it needs, and which exist. Output:
   `docs/dev/STYLE-INVENTORY.md`. Pick the first 8 styles by use (proposed: Caption News, Data Storytelling, Chalkboard, Glass Product,
   Living Screencast, Kino Montage, Ink Wash, Cel Anime 80s, plus the 8 existing kinds).
-- [ ] **S1 Format.** `vt/styles.py` reads the folder format, and the old JSON is still read. The 8 kinds and 66 looks are listed through it.
+- [x] **S1 Format.** (done 2026-12-05: the eight kinds are folders `design/styles/<kind>/style.json`; `styles.catalog()` lists 74 tiles, kinds first, film styles `ready: false`, in 8 groups; `GET /api/styles` is the gallery and `/api/styles/<slug>/preview/<poster.webp|loop.mp4>` serves previews; tests/test_styles_catalog.py) `vt/styles.py` reads the folder format, and the old JSON is still read. The 8 kinds and 66 looks are listed through it.
   `/api/styles` returns tiles (id, name, group, uses, needs, poster, loop). Tests.
 - [ ] **S2 Kit and our own bibles for the first 8.** Move library (`design/moves/`) with the moves these styles need, in the runtime. Each has
   tuned numbers with ranges and a stand-in test (renders, stays in range, is the same in preview and export). Each of the 8 styles gets

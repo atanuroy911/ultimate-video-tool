@@ -1,0 +1,21 @@
+{
+ "id": "story",
+ "name": "Storybook",
+ "group": "Stories",
+ "summary": "A drawn storybook: people, rooms and streets; phones, letters and numbers appear on the words.",
+ "uses": [
+  "Family stories",
+  "Dialogues",
+  "Life lessons"
+ ],
+ "how": "Flat drawn characters in rooms and streets; objects appear on the words.",
+ "kind": "story",
+ "theme": null,
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true
+}

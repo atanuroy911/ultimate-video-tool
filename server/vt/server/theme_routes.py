@@ -30,11 +30,13 @@ def api_themes() -> list[dict]:
 
 
 @router.get("/api/styles")
-def api_styles(use: str = "", category: str = "") -> list[dict]:
-    """The film styles (vt/styles.py): each sets the project theme to `theme`; the poster-like preview is the theme's own colours."""
+def api_styles() -> dict:
+    """The style gallery (vt/styles.py catalog, PLAN-STYLES S1): the video kinds and the film styles as tiles, and the group order.
+    A tile's `kind` is the video kind it is made with and `theme` the look it sets; `ready` is false until the style can be made as it
+    should look; `poster` / `loop` are its preview files when it has them."""
     from .. import styles
 
-    return styles.listing(category, use)
+    return styles.catalog()
 
 
 @router.get("/api/styles/{slug}")
@@ -45,6 +47,16 @@ def api_style(slug: str) -> dict:
     if s is None:
         raise HTTPException(404, "no such style")
     return s
+
+
+@router.get("/api/styles/{slug}/preview/{name}")
+def api_style_preview(slug: str, name: str):
+    from .. import styles
+
+    f = styles.preview_file(slug, name)
+    if f is None:
+        raise HTTPException(404, "this style has no such preview")
+    return FileResponse(f, headers={"Cache-Control": "max-age=3600"})
 
 
 @router.get("/api/projects/{pid}/craft")

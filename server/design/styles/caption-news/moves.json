@@ -1,0 +1,18 @@
+{
+ "about": "The moves the Caption News style allows (see chalkboard/moves.json for how they are used). The white flash is not in the list: it marks the turn of the story once, so the director places it by name.",
+ "entrances": {
+  "title": ["chunk-slam"],
+  "keyword": ["chunk-slam", "highlight-sweep"],
+  "tag": ["chunk-slam", "pill-slot-cycle"],
+  "quote": ["highlight-sweep"],
+  "question": ["chunk-slam"],
+  "number": ["countdown-arc-scatter"],
+  "sticker": ["chunk-slam"],
+  "icon": ["chunk-slam", "impact-feedback"]
+ },
+ "transitions": ["beat-cut-moves", "streak-slide"],
+ "openings": ["crash-zoom-punch"],
+ "outros": [],
+ "camera": ["crash-zoom-punch"],
+ "rhythm": []
+}

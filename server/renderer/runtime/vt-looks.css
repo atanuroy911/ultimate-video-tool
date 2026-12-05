@@ -35,3 +35,18 @@
 /* chalk-circle: the loop the teacher draws round the word that matters (vt-motion.js) */
 .chalk-ring { position: absolute; inset: -18% -10%; pointer-events: none; overflow: visible; }
 .chalk-ring path { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+/* ---- news: social-video news that reads with the sound off. Black ground, white condensed capitals, one key word on a yellow block,
+   sharp edges, no shadows, no rounded corners */
+.look-news .scene, .look-news .cap-layer { --sh-color: transparent; --radius: 3px; }
+.look-news :is(.title, .kw-text, .quote-text, .fl-node, .vcard-box, .chk) { text-transform: uppercase; letter-spacing: .01em; }
+.look-news .title { color: var(--ink) !important; }          /* yellow is kept for the one word that is the point */
+.look-news :is(.vcard-box, .chk, .fl-node, .iconbig-badge, .tag) { box-shadow: none !important; }
+.look-news :is(.vcard-box, .chk, .fl-node) { border: 0; border-left: calc(12px * var(--s)) solid var(--accent); border-radius: 0; }
+.look-news .iconbig-badge { border-radius: 0; border: 0; background: var(--accent); color: #000; }
+.look-news .iconbig-badge svg { stroke: #000; }
+.look-news .tag { border: 0; border-radius: 0; }
+.look-news .kw-bar { background: var(--accent); border-radius: 0; }
+/* captions: big white capitals with a black edge; the spoken key word sits on the yellow block */
+.look-news .cap .w { text-transform: uppercase; }
+.look-news .cap .w.hl { color: var(--hl-ink) !important; background: var(--hl-bg); -webkit-text-stroke: 0; text-shadow: none; padding: 0 .14em; }

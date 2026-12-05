@@ -1,0 +1,43 @@
+{
+ "id": "caption-news",
+ "slug": "caption-news",
+ "name": "Caption News",
+ "group": "News & documentary",
+ "category": "Edit & Documentary",
+ "summary": "Social-video news that works with the sound off: huge captions are the lead, one key word on a yellow block, numbers that roll, hard cuts on the beat.",
+ "uses": ["Social news", "Report explainers", "Data shorts"],
+ "how": "Footage or pictures as the ground with big condensed captions over them; facts as sharp cards with a source line.",
+ "kind": "mixed",
+ "theme": "style-caption-news",
+ "needs": ["footage"],
+ "formats": ["9:16", "16:9", "1:1"],
+ "ready": true,
+ "essence": [
+  "The captions are the lead actor: big white condensed capitals with a black edge, a few words at a time, readable with the sound off.",
+  "One word per line carries the news, on a yellow block. Yellow means 'this is the point', nothing else.",
+  "Every number has its source on screen in the same shot.",
+  "Real footage and photos where there are some; plain black where there are none. No illustrations, no emoji."
+ ],
+ "motion": [
+  "Words slam in as a chunk (Slam in); the key word gets the yellow block swept behind it (Yellow highlight).",
+  "Numbers roll up to their value.",
+  "Hard cuts, often on the beat; a card can slide in with speed lines (Slide in with speed lines); a white flash only at the turn of the story.",
+  "Something moves in every shot within half a second; nothing sits still for more than a second."
+ ],
+ "native_moves": [
+  "The number, then its source: the figure rolls up on a card, then the line of the report that says it, highlighted in yellow.",
+  "The turn: a hard stop, a white flash, then the fact that changes the story.",
+  "The verdict: the last caption is the one-line takeaway over the strongest picture."
+ ],
+ "type": [
+  "Barlow Condensed, heavy, in capitals. Captions three words a line; the key word bigger.",
+  "Never two lines of caption where one will do; split the sentence instead."
+ ],
+ "pitfalls": [
+  "Words stronger than the source: write what the report says.",
+  "Yellow on more than one word per line.",
+  "A number without its source in the same shot.",
+  "Slow fades, soft rounded cards, shadows: they turn news into a slideshow."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the caption-news style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

@@ -1205,3 +1205,15 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   route tests pass; tests/test_style_chalkboard.py (5) new.
 - Next: the other seven first styles (Caption News, Data Storytelling, Glass Product, Living Screencast, Kino Montage, Ink Wash, Cel Anime 80s), then S3.
 
+## 2026-12-05 (PLAN-STYLES S2, second style: Caption News)
+- `server/design/styles/caption-news/` in our own words (style.json, bible.md, moves.json, rules.json); the adapted file and index entry are gone.
+  Made as Footage and graphics (needs footage), group News & documentary.
+- The theme's colours were a muddy brown and pink read wrongly from the source; now black ground, white, news yellow #FFD400, alert red,
+  Barlow Condensed 800, sharp corners, no shadows, keyword captions. Look `news` in vt-looks.css: capitals, white headlines (yellow only for the
+  point), cards with a yellow left bar, the spoken key word on a yellow block.
+- Moves: Slam in (`chunk-slam`), Yellow highlight (`highlight-sweep`), Slide in with speed lines (`streak-slide`). Automatic transitions are hard
+  beat cuts and the streak slide; the white flash came up twice on the test video, so it is left to the director by name.
+- Checked by eye (styles-out/before, after, mid-news). tests/test_style_chalkboard.py renamed tests/test_styles_made.py (6 tests); style, motion,
+  composer and caption tests pass.
+- Next: Data Storytelling, Glass Product, Living Screencast, Kino Montage, Ink Wash, Cel Anime 80s.
+

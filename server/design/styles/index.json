@@ -84,18 +84,6 @@
   "theme": "style-briefing-board"
  },
  {
-  "slug": "caption-news",
-  "name": "Caption News",
-  "category": "Edit & Documentary",
-  "uses": [
-   "Social news",
-   "Report explainers",
-   "Data shorts"
-  ],
-  "summary": "Social-video news that reads with the sound off. Real footage, photos and the source document are the ground; huge captions are the lead actor, slammed in a chunk at a time with one keyword on a yellow block. Hard cuts on a music grid, numbers that roll, a source tag that slides in whenever a figure appears, and the original document highlighted on screen before its number is believed. 16:9, built for a feed.",
-  "theme": "style-caption-news"
- },
- {
   "slug": "cel-anime-80s",
   "name": "80s Cel Anime",
   "category": "Cartoon & Anime",

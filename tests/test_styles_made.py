@@ -1,5 +1,5 @@
-"""PLAN-STYLES S2, the first film style made for real: Chalkboard has its own look (chalk on slate), its own moves (chalk writing, the
-chalk loop, the eraser wipe) and its own words (bible.md), and the motion picker keeps to the style's moves."""
+"""PLAN-STYLES S2, film styles made for real: each has its own look, its own moves and its own words (bible.md), and the motion picker
+keeps to the style's moves. Chalkboard first (chalk on slate), then Caption News (social news captions)."""
 import json
 import re
 from pathlib import Path
@@ -80,3 +80,16 @@ def test_the_chalk_theme_and_its_runtime():
     assert 'id: "vt-chalk"' in js and 'id: "vt-chalk-picture"' in js and '"look-" + D.theme.look' in js
     composer = (ROOT / "server/vt/compose/composer.py").read_text(encoding="utf-8")
     assert 'href="runtime/vt-looks.css"' in composer and re.search(r'"vt-looks\.css"', composer)
+
+
+def test_caption_news_is_the_second_style_made_for_real():
+    tiles = {s["id"]: s for s in styles.catalog()["styles"]}
+    t = tiles["caption-news"]
+    assert t["ready"] and t["kind"] == "mixed" and t["group"] == "News & documentary" and t["needs"] == ["footage"]
+    assert not (styles._dir() / "caption-news.json").exists() and len(styles.index()) == 66
+    theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-caption-news/theme.json").read_text(encoding="utf-8")))
+    assert theme.look == "news" and theme.color.accent == "#FFD400" and theme.caption.style == "keyword"
+    assert ".look-news" in (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
+    d = MO.apply(_data(), "auto", seed="p2", style=styles.moves("caption-news"))
+    assert {sc.get("tx") for sc in d["scenes"]} <= {None, "beat-cut-moves", "streak-slide"}      # the white flash is the director's, once
+    assert "chunk-slam" in {e["fx"] for sc in d["scenes"] for e in sc["elements"]}

@@ -29,7 +29,7 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | Video Script vocabulary | stick verbs: 57, places (sets): 23, roles: 23, accessories: 16, hairs: 5, toon characters: 4, toon scenes: 4 |
 | animals recognised (distinct emoji) | 34 |
 | shotcraft cards mapped | 124 |
-| motion recipes in vt-motion.js | text entrances (T): 33, transitions (R): 17, scene moves (S): 15, total: 65 |
+| motion recipes in vt-motion.js | text entrances (T): 35, transitions (R): 18, scene moves (S): 15, total: 68 |
 | themes (design/themes) | built in: dark-neon, minimal, paper, style-archive-lighttable, style-art-deco, style-ascii-crt, style-backrooms, style-blueprint, style-brick-toy, style-briefing-board, style-caption-news, style-cel-anime-80s, style-chalkboard, style-circuit-board, style-city-symphony, style-countdown, style-crayon-book, style-dark-keynote, style-data-physical, style-dataviz, style-desktop-flythrough, style-engraving, style-game-show, style-glass-product, style-halftone-dossier, style-hd-2d, style-hologram-hud, style-impasto, style-ink-wash, style-iso-infographic, style-isometric-picture-book, style-kino-montage, style-lidar-survey, style-living-screencast, style-lowpoly-island, style-memphis-diorama, style-microgame, style-microscope, style-midcentury-toon, style-news-package, style-newsreel, style-one-line, style-paper-lantern, style-paper-popup, style-papercut-red, style-pictogram-motion, style-pixel-rpg, style-printed-long-take, style-risograph, style-rubber-hose, style-satellite-briefing, style-scifi-toon, style-shadow-puppet, style-silent-film, style-silkscreen-poster, style-spy-titles, style-stained-glass, style-swiss-motion, style-teardown, style-telestrator, style-tilt-shift, style-transit-map, style-ukiyoe, style-urban-sketch, style-visual-investigation, style-watercolor, style-white-model, style-whiteboard, style-woodcut, auto-generated for projects: 64 |
 | use-case profiles | 5 |
 | music tracks (assets/music) | 10 |
@@ -39,8 +39,8 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | MCP tools / prompts | 52, 4 |
 | REST API | api routes: 288, methods: 292 |
 | downloadable models (vt/models.py) | 4 |
-| python source | files: 296, lines: 52659 |
-| renderer runtime (js+css) lines | 4832 |
+| python source | files: 296, lines: 52660 |
+| renderer runtime (js+css) lines | 4851 |
 | studio source | files: 374, lines: 46452, pages: AIAssistants, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 98 |
 | pytest files | 211 |

@@ -1,0 +1,10 @@
+{
+ "about": "What a Caption News video must keep. Read by the director now; checked by craft.check in PLAN-STYLES S4.",
+ "max_words_per_caption_line": 3,
+ "yellow_words_per_line": 1,
+ "pictures": "footage or photos; no emoji",
+ "every_number_has_a_source": true,
+ "no_entrances": ["typewriter-moves", "letterspace-materialize", "paper-title-card", "chalk-write"],
+ "no_transitions": ["page-turn-transitions", "card-flip-reveal", "eraser-wipe"],
+ "max_still_seconds": 1.0
+}

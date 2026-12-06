@@ -1262,3 +1262,4 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   number, not under `set`, and the review dropped them silently. Fixed (both forms read, partial refusals, empty changes reported).
 - Round 4: Glass Product and Kino Montage made with Claude and judged (see ISSUES). The empty-opening fact names the scene's first word.
   Full suite: all pass except the YouTube network test (YouTube asked for a sign-in).
+- Ink Wash (round 4, Claude) judged: the best so far; its wide film now shows the painting as a 4:3 sheet instead of a narrow strip.

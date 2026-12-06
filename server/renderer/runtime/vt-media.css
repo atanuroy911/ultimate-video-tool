@@ -110,7 +110,13 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 86%, transparent 100%), linear-gradient(to right, transparent 13%, #000 18%, #000 82%, transparent 87%);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 0%, #000 5%, #000 86%, transparent 100%), linear-gradient(to right, transparent 13%, #000 18%, #000 82%, transparent 87%);
   mask-composite: intersect; }
-.a169 .bd.bd-paperfit .bd-media, .a11 .bd.bd-paperfit .bd-media { top: 3%; height: 80% !important; width: 100%; bottom: auto; object-fit: contain; }
+.a11 .bd.bd-paperfit .bd-media { top: 3%; height: 80% !important; width: 100%; bottom: auto; object-fit: contain; }
+/* a wide frame: the painting as a 4:3 sheet cut around its subject (object-position is the head with headroom), feathered into the paper. Shown whole
+   ("contain"), a tall painting was a narrow strip a seventh of the frame wide in a sea of empty paper (Ink Wash round 4) */
+.a169 .bd.bd-paperfit .bd-media { top: 3%; height: 80% !important; width: auto; aspect-ratio: 4 / 3; left: 0; right: 0; margin: 0 auto; bottom: auto; object-fit: cover;   /* centred by its margins: GSAP folds a CSS translate into its own transform */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 88%, transparent 100%), linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent 0%, #000 6%, #000 88%, transparent 100%), linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-composite: intersect; }
 .el[class*="text-look-"] :is(.title,.kw-text) { color:var(--letter-ink,var(--accent-text)); }
 .text-look-outline :is(.title,.kw-text) { color:transparent!important;-webkit-text-stroke:calc(2px * var(--s)) var(--letter-ink,var(--ink)); }
 .text-look-neon :is(.title,.kw-text) { color:var(--letter-ink,#fff)!important;text-shadow:0 0 .06em #fff,0 0 .2em var(--accent),0 0 .45em var(--accent);background:#11182c;padding:.2em .35em;border-radius:.15em; }

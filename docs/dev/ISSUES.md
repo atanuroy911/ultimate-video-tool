@@ -8,6 +8,9 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   covers most of the big number" and moved both, writing the fields beside the element number instead of under `set`. The review read only
   `set`, so nothing changed and nothing was reported; the overlap stayed in both formats. Both ways are read now, a field the element does
   not have is refused alone (the move still happens), and a change that sets nothing is reported. Round 4's films were made before this fix.
+- **Ink Wash round 4 (Claude): the best film so far.** One monk carries every scene (path, desk, car, bed), the ink look holds, seals are
+  quiet. Fixed: in 16:9 the tall painting was shown whole, a strip a seventh of the frame wide in empty paper; it is now a 4:3 sheet cut
+  around its subject (the new head focus) and feathered into the paper, about four times the area.
 - **Kino Montage round 4 (Claude):** a real poster language (red slabs, tilted labels, condensed capitals), but no photographs at all and
   three moments of bare paper (s8 opened on the caption alone for 3 s). The director was told and answered twice: once with a valid earlier
   word, once with `arrive`, a cartoon character's field, which a compare card refuses. The empty-opening fact now names the scene's first

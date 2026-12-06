@@ -225,3 +225,23 @@ def test_paper_captions_never_colour_the_emphasis_word_with_a_transparent_colour
         d = json.loads(f.read_text(encoding="utf-8"))
         if (d.get("caption") or {}).get("style") == "paper":
             assert d["color"].get("highlight_bg", "").lower() not in ("transparent", ""), f.parent.name
+
+
+def test_every_runtime_stylesheet_closes_its_comments():
+    """An unclosed /* swallowed the rules after it: the ink look's pictures came out in colour (2026-12-06, caught by eye before commit)."""
+    import re
+    from pathlib import Path
+
+    for f in (Path(__file__).resolve().parents[1] / "server/renderer/runtime").glob("*.css"):
+        rest = re.sub(r"/\*.*?\*/", "", f.read_text(encoding="utf-8"), flags=re.S)
+        assert "/*" not in rest and "*/" not in rest, f.name
+
+
+def test_a_painting_on_paper_fills_a_wide_frame_as_a_sheet_cut_around_its_subject():
+    """Ink Wash round 4: a tall painting shown whole in 16:9 was a strip a seventh of the frame wide."""
+    import re
+    from pathlib import Path
+
+    css = (Path(__file__).resolve().parents[1] / "server/renderer/runtime/vt-media.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.a169 \.bd\.bd-paperfit \.bd-media \{([^}]*)\}", css).group(1)
+    assert "aspect-ratio: 4 / 3" in rule and "object-fit: cover" in rule and "margin: 0 auto" in rule and "translate:" not in rule

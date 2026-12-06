@@ -112,7 +112,7 @@ for(const e of [...els,...caps]) {
   const textNodes=[];
   const walker=document.createTreeWalker(e.node,NodeFilter.SHOW_TEXT);
   while(walker.nextNode()) if(walker.currentNode.textContent.trim()) textNodes.push(walker.currentNode);
-  let small=false,low=false,platform=false;
+  let small=false,low=false,platform=false,unseen=false;
   for(const text of textNodes) {
     const node=text.parentElement;if(!shown(node))continue;
     const s=getComputedStyle(node),rect=node.getBoundingClientRect();
@@ -120,15 +120,25 @@ for(const e of [...els,...caps]) {
     if(parseFloat(s.fontSize)*scale < 34*W/1080)small=true;
     if(H>W && (rect.right>W*.88 || rect.bottom>H*.84))platform=true;
     let bg=null;
-    for(let p=node;p&&p.nodeType===1;p=p.parentElement){
+    // a box drawn behind the text inside the same element (a look's highlight block is a sibling, not a parent: yellow words on a yellow
+    // block read as an empty card and were never reported, Caption News 2026-12-06)
+    const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+    for(const p of e.node.querySelectorAll("*")){
+      if(p===node||p.contains(node)||node.contains(p)||!shown(p))continue;
+      const pr=p.getBoundingClientRect();if(cx<pr.left||cx>pr.right||cy<pr.top||cy>pr.bottom)continue;
+      const ps=getComputedStyle(p);if(ps.backgroundImage!=="none")continue;
+      const c=rgba(ps.backgroundColor);if(c&&(c.length<4||c[3]===1)){bg=c;break;}
+    }
+    if(!bg)for(let p=node;p&&p.nodeType===1;p=p.parentElement){
       const ps=getComputedStyle(p);if(ps.backgroundImage!=="none")break;
       const c=rgba(ps.backgroundColor);if(c&&(c.length<4||c[3]===1)){bg=c;break;}
     }
     const fg=rgba(s.color);
-    if(bg&&fg&&(fg.length<4||fg[3]===1)){const a=lum(fg),b=lum(bg);if((Math.max(a,b)+.05)/(Math.min(a,b)+.05)<4.5)low=true;}
+    if(bg&&fg&&(fg.length<4||fg[3]===1)){const a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(ratio<4.5)low=true;if(ratio<1.6)unseen=true;}
   }
   if(small)add(`${e.label} has letters smaller than the phone reading target (34 px at 1080 wide).`);
-  if(low)add(`${e.label} has low text contrast on a solid background (below 4.5:1).`);
+  if(unseen)add(`${e.label}'s text is the same colour as the box behind it: the words cannot be seen.`);
+  else if(low)add(`${e.label} has low text contrast on a solid background (below 4.5:1).`);
   if(platform)add(`${e.label} has text in the platform button or bottom-caption zone (right 12% or bottom 16% of a portrait frame).`);
 }
 const said = (...needles) => facts.some((f) => needles.every((n) => f.includes(n)));

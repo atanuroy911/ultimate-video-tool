@@ -9,7 +9,7 @@ from typing import Callable, Optional
 
 from .schema import Scene
 
-TOOLS = ("set", "remove", "focus", "redraw", "caption", "look", "keep")
+TOOLS = ("set", "remove", "focus", "redraw", "caption", "undo", "look", "keep")
 
 # the brief's tool list: one line and one example each (Anthropic, "Writing effective tools for agents": few clear tools, an example beats a description)
 GUIDE = """Your tools. Each action is one JSON object in `actions` and names the fault it fixes with "fixes": the number of the fault in `faults`, counting from 1 (look and keep: the fault they are about).
@@ -27,6 +27,7 @@ Every action answers on your next look: "done", "refused" (why, and what to do i
   {"tool": "redraw", "fixes": 1, "draw": "close-up of a cracked phone on a desk"}
   Add "element": n to redraw a picture element instead of the background.
 - caption: move this scene's captions up or down: "y" is their bottom edge, 0 top to 1 bottom. {"tool": "caption", "fixes": 1, "y": 0.8}
+- undo: put the scene back as it was before your last look's changes, when they made it worse. {"tool": "undo", "fixes": 1}
 - look: see this scene at another moment on your next look, in seconds from the scene's start. {"tool": "look", "at": 1.5}
 - keep: leave a measured problem as it is on purpose, and say why. {"tool": "keep", "fact": "Element 2 (icon) covers 12% of element 1 (title).", "why": "the icon is a badge on the title"}"""
 
@@ -42,7 +43,8 @@ class Context:
     faults: Optional[list] = None                                       # this look's faults: when given, every change must name the one it fixes
     seen: str = ""                                                      # what the director said it sees: a redraw must describe a different picture
     portrait: bool = False                                              # a 9:16 video: the phone's buttons cover the bottom 16 %
-    touched: set = field(default_factory=set)                           # (element, item, field) set in this look: a second value for the same field is refused
+    touched: set = field(default_factory=set)
+    undo: Optional[Scene] = None                                        # the scene before the last look's changes                           # (element, item, field) set in this look: a second value for the same field is refused
     before: set = field(default_factory=set)                            # actions of earlier looks at this scene: the same one again is a repeat
 
 
@@ -161,6 +163,10 @@ def _act(sc: Scene, action: dict, ctx: Context) -> tuple[Scene, str]:
             return Scene.model_validate(d), f"done: element {el} is a new picture of: {draw[:120]}."
         bd = sc.backdrop.model_copy(update={"media": media, "fx": None, "fy": None})   # a new picture has its own subject
         return sc.model_copy(update={"backdrop": bd}), f"done: the background is a new picture of: {draw[:120]}. {ctx.redraws_left} redraw(s) left."
+    if tool == "undo":
+        if ctx.undo is None or ctx.undo == sc:
+            return sc, "refused: there is nothing to undo: your last look changed nothing in this scene."
+        return ctx.undo, "done: the scene is back as it was before your last look's changes."
     if tool == "caption":
         try:
             y = float(action.get("y"))

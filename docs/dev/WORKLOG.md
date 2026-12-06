@@ -1292,3 +1292,8 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   now answered by the tools: captions moved under the phone's buttons (refused below 0.84 in portrait), one field set three times in a look
   (refused), removals renumbering the rest mid-look (removals run last), redraws asked of scenes without a picture (the refusal names the
   icons and emoji to change instead). `video.contact_sheet` shows the whole cut on one sheet.
+- Perception, from the contact sheet of Caption News: two "empty yellow cards" were words painted the colour of the block behind them. The
+  highlight-sweep move turned its wrapper black while the word inside kept the accent; it now gives the word `--accent-on`. The measurement
+  looked only at parents for the background and missed the block (a sibling); it now checks boxes inside the element too and says "the words
+  cannot be seen". e4b's fourth run (16 changes, 371 s) made a card run 28 % off the frame: the next look now names the new problems its last
+  change made, and an `undo` tool puts the scene back.

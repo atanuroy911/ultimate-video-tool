@@ -309,7 +309,8 @@ def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: Non
     ctx = Context(draw=draw if draw is not None else _drawer(p), redraws_left=_setting("director_redraws", REDRAWS), portrait=p.meta().aspect == "9:16")
     report: dict[str, Any] = {"at": now_iso(), "rounds": [], "changed": 0, "turns": turns}
     base = _parts(_frame_times(comp, p.scenes()))                              # (part, scene, moment): a scene the cut shows in several parts is looked at part by part
-    state = {part: {"sid": sid, "at": at, "turns": [], "done": False, "kept": [], "told": None, "claimed": False, "look": None, "stalls": 0, "before": set()}
+    state = {part: {"sid": sid, "at": at, "turns": [], "done": False, "kept": [], "told": None, "claimed": False, "look": None, "stalls": 0, "before": set(),
+                    "undo": None, "bad": None}
              for part, sid, at in base}
     measured, stale, calls = None, False, 0
     for turn in range(turns):
@@ -351,6 +352,10 @@ def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: Non
             span = spans.get(sid)
             prompt = _scene_prompt(sc, words, facts.get(at), history=st["turns"], turn=turn, turns=turns, kept=st["kept"], told=st["told"],
                                    moment=(at - span[0]) if span else None)
+            worse = [f for f in bad if st.get("changed_last") and st["bad"] is not None and f not in st["bad"]]   # new problems since its last change
+            if worse:
+                prompt = ("Your last look's changes made new problems in this frame:\n" + "\n".join("- " + f for f in worse) +
+                          '\nFix them, or put the scene back with {"tool": "undo"}.\n\n') + prompt
             st["told"] = None
             try:
                 calls += 1
@@ -362,7 +367,7 @@ def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: Non
                 rows.append({"scene": sid, "part": part, "turn": turn + 1, "error": str(e)[:200]})
                 st["done"] = True
                 continue
-            ctx.look_at, ctx.kept, ctx.before = None, st["kept"], st["before"]
+            ctx.look_at, ctx.kept, ctx.before, ctx.undo = None, st["kept"], st["before"], st["undo"]
             ctx.faults = _faults(answer) if "faults" in answer else None
             ctx.seen = str(answer.get("what_i_see") or "")
             new, done_actions = sc, []
@@ -377,7 +382,9 @@ def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: Non
             st["turns"].append({"saw": answer.get("what_i_see", ""), "faults": _faults(answer), "actions": done_actions, "finished": finished})
             moved = changed or any(x["answer"].startswith("done") and x["action"].get("tool") in ("keep", "look") for x in done_actions)
             st["stalls"] = 0 if moved or finished else st["stalls"] + 1
+            st["bad"], st["changed_last"] = bad, changed
             if changed:
+                st["undo"] = sc                                                 # what undo puts back on the next look
                 scenes[sid] = new
             if finished and not changed:
                 still = unkept(facts.get(at), st["kept"])

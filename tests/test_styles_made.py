@@ -245,3 +245,19 @@ def test_a_painting_on_paper_fills_a_wide_frame_as_a_sheet_cut_around_its_subjec
     css = (Path(__file__).resolve().parents[1] / "server/renderer/runtime/vt-media.css").read_text(encoding="utf-8")
     rule = re.search(r"\.a169 \.bd\.bd-paperfit \.bd-media \{([^}]*)\}", css).group(1)
     assert "aspect-ratio: 4 / 3" in rule and "object-fit: cover" in rule and "margin: 0 auto" in rule and "translate:" not in rule
+
+
+def test_a_highlight_sweep_gives_the_word_the_ink_that_reads_on_the_accent():
+    """Caption News, 2026-12-06: the sweep turned its wrapper black and the word inside stayed accent on the accent block, an empty card."""
+    from vt import paths
+
+    js = (paths.RENDERER / "runtime" / "vt-motion.js").read_text(encoding="utf-8")
+    sweep = next(line for line in js.splitlines() if 'T["highlight-sweep"]' in line)
+    assert '"--letter-ink": "var(--accent-on)"' in sweep and '"#000"' not in sweep
+
+
+def test_text_the_colour_of_the_box_behind_it_is_measured():
+    from vt import paths
+
+    m = (paths.RENDERER / "scripts" / "measure-frame.mjs").read_text(encoding="utf-8")
+    assert "the words cannot be seen" in m and "e.node.querySelectorAll(\"*\")" in m, "a sibling block behind the text counts, not only parents"

@@ -96,7 +96,7 @@
   T["pencil-circle"] = (tl, w, at) => T["chalk-circle"](tl, w, at);     // the red pencil loop round the value that matters
   // news (PLAN-STYLES S2): a chunk of words slammed in at once; a yellow block swept behind the word that matters
   T["chunk-slam"] = (tl, w, at) => { tl.fromTo(w, { scale: 1.22, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.12, ease: "power4.out", clearProps: "transform" }, at); };
-  T["highlight-sweep"] = (tl, w, at) => { w.style.position = w.style.position || "relative"; const bar = overlay(w, { left: "-3%", right: "-3%", top: "8%", bottom: "4%", background: "var(--accent)", transformOrigin: "left center", zIndex: "-1" }); tl.fromTo(w, { opacity: 0 }, { opacity: 1, duration: 0.08 }, at); tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power2.inOut" }, at + 0.1); tl.fromTo(w, { color: "" }, { color: "#000", duration: 0.05 }, at + 0.25); };
+  T["highlight-sweep"] = (tl, w, at) => { w.style.position = w.style.position || "relative"; const bar = overlay(w, { left: "-3%", right: "-3%", top: "8%", bottom: "4%", background: "var(--accent)", transformOrigin: "left center", zIndex: "-1" }); tl.fromTo(w, { opacity: 0 }, { opacity: 1, duration: 0.08 }, at); tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power2.inOut" }, at + 0.1); tl.set(w, { color: "var(--accent-on)", "--letter-ink": "var(--accent-on)" }, at + 0.25); };
   X.motion = { text: T };
 
   /* ---------- scene transitions ---------- */

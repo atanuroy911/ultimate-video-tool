@@ -630,3 +630,20 @@ def test_a_director_is_never_asked_to_do_a_step_inside_its_own_task(monkeypatch)
         assert len(asked) == before, "nothing was sent to the helper"
     finally:
         scope._current.reset(marker)
+
+
+def test_a_change_that_made_the_frame_worse_is_told_and_can_be_undone(ref, monkeypatch):
+    # gemma4:e4b scaled a card until 28% of it ran off the frame (2026-12-06): the next look names the new problem and offers undo
+    OFF = "element 0 (title) is 28% outside the frame."
+    prompts = []
+    answers = iter([MOVES, RIGHT, {"people": [], "what_i_see": "", "faults": [{"what": "my change pushed it off", "element": 0}], "actions": [{"tool": "undo", "fixes": 1}]}, RIGHT])
+
+    def ask(prompt, *a, **k):
+        prompts.append(prompt)
+        return next(answers)
+
+    before = ref.scenes().scenes[0].elements[0].opacity
+    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG] if n == 1 else [OFF] if n == 2 else [], 2.0: []}, ask)
+    assert "made new problems" in prompts[2] and OFF in prompts[2] and '"undo"' in prompts[2]
+    assert report["rounds"][1][0]["actions"][0]["answer"].startswith("done: the scene is back")
+    assert ref.scenes().scenes[0].elements[0].opacity == before

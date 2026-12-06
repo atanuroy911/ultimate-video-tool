@@ -189,3 +189,28 @@ def test_logged_seconds_are_the_module_own_not_the_wait_for_a_lock(tmp_path):
         release.set()
         holder.join(5)
         _REGISTRY.pop("test.quick", None)
+
+
+def test_the_processor_is_shared_so_a_waiting_plan_does_not_block_its_director():
+    """The plan stage held "cpu" while it waited for Claude; Claude's own calls (also "cpu") then waited for it until they timed out."""
+    from concurrent.futures import ThreadPoolExecutor
+    from vt.modules.resources import acquire
+
+    held, release = threading.Event(), threading.Event()
+
+    def plan():
+        with acquire(("cpu",)):
+            held.set()
+            release.wait(5)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        waiting = pool.submit(plan)
+        assert held.wait(2)
+
+        def director_call():
+            with acquire(("cpu",)):
+                return True
+
+        assert pool.submit(director_call).result(timeout=1)
+        release.set()
+        waiting.result(timeout=2)

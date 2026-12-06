@@ -4,6 +4,10 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
 
+- **Fixed: a Reel directed by Claude hung for good.** Every pipeline stage held a process-wide "cpu" lock; the plan stage held it while it
+  waited for Claude, and every module Claude called to make that plan needed "cpu" too, so each waited until its call timed out (six calls,
+  five minutes each, round 3). "cpu" is shared now; only devices (the graphics card, ComfyUI) are one at a time.
+
 - **Cartoon, round 2 (Claude), judged.** Far better than round 1's static figure: the place changes with the story (room, office, garden,
   street), props and speech bubbles arrive on their words, the close is a cheering figure. Faults: one narrator was drawn as four different
   people in turn (taught now: one voice is one character, others appear beside them); in 9:16 "Far faster" and a fire sat on the man's face at

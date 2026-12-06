@@ -8,6 +8,9 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   covers most of the big number" and moved both, writing the fields beside the element number instead of under `set`. The review read only
   `set`, so nothing changed and nothing was reported; the overlap stayed in both formats. Both ways are read now, a field the element does
   not have is refused alone (the move still happens), and a change that sets nothing is reported. Round 4's films were made before this fix.
+- **Cel Anime 80s round 4 (Claude):** no TV sets now; one heroine in a yellow jacket carries the film through neon rooms, a rain street,
+  a lab. Fixed: a wide crop framed a small glowing figure above a burning phone (the subject outline joined both); only parts at least half
+  the size of the largest count now. The heroine is drawn twice side by side in one picture (the picture model).
 - **Ink Wash round 4 (Claude): the best film so far.** One monk carries every scene (path, desk, car, bed), the ink look holds, seals are
   quiet. Fixed: in 16:9 the tall painting was shown whole, a strip a seventh of the frame wide in empty paper; it is now a 4:3 sheet cut
   around its subject (the new head focus) and feathered into the paper, about four times the area.

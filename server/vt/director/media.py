@@ -136,7 +136,7 @@ def figure_focus(rgb: np.ndarray, faces: list[list[float]]) -> Optional[tuple[fl
     lab, n = _ndi().label(mask)                    # the raw matte, not the person mask: the face finder's boxes on a drawing are often wrong
     if n:
         sizes = _ndi().sum(mask, lab, index=range(1, n + 1))
-        mask = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 0.25 * sizes.max() and v >= 0.004 * mask.size])   # the subjects, not specks
+        mask = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 0.5 * sizes.max() and v >= 0.004 * mask.size])   # the subjects (two people of a size), not specks or a small glowing shape above them (Cel Anime round 4: a hot car framed on a sun figure, not the burning phone)
     ys, xs = np.nonzero(mask)
     if len(xs) < 6:
         return None

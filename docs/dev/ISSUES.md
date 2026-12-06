@@ -8,6 +8,12 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   covers most of the big number" and moved both, writing the fields beside the element number instead of under `set`. The review read only
   `set`, so nothing changed and nothing was reported; the overlap stayed in both formats. Both ways are read now, a field the element does
   not have is refused alone (the move still happens), and a change that sets nothing is reported. Round 4's films were made before this fix.
+- **Mixed round 4 (Claude):** good content in a cheerful sticker look. In 16:9 the "Battery University tests" title lands on the list
+  before it; in 9:16 the "Most new phones have one" label is faded. Caption News, Stick and Chalkboard of round 4 were made by the local AI
+  (Claude's limit again, 15:20): not judged; the batch was stopped and they are remade in round 5 with Emoji.
+- **Emoji round 4 (Claude):** clear and friendly in 16:9 (one big emoji and one keyword per beat, real numbers). In 9:16 three faults:
+  the "Battery" title runs off the right edge over the phone, the "old rule" label sits under the beaker, "Battery University's" is an empty
+  frame. Made before the review fix (the director's revisions were dropped); to be remade with every fix to see what the revision repairs.
 - **Cel Anime 80s round 4 (Claude):** no TV sets now; one heroine in a yellow jacket carries the film through neon rooms, a rain street,
   a lab. Fixed: a wide crop framed a small glowing figure above a burning phone (the subject outline joined both); only parts at least half
   the size of the largest count now. The heroine is drawn twice side by side in one picture (the picture model).

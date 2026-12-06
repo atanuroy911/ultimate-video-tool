@@ -1264,3 +1264,5 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   Full suite: all pass except the YouTube network test (YouTube asked for a sign-in).
 - Ink Wash (round 4, Claude) judged: the best so far; its wide film now shows the painting as a 4:3 sheet instead of a narrow strip.
 - Cel Anime 80s (round 4, Claude) judged: the style works; the wide crop ignores small glowing shapes now.
+- Emoji (round 4, Claude) judged: 16:9 clear, 9:16 has overlaps the dropped revision should have fixed; remake after the batch with a restarted server.
+- Round 4 stopped after Mixed (Claude's limit again at 15:20; Caption News, Stick, Chalkboard fell to the local AI). Round 5 (Emoji, Caption News, Stick, Chalkboard) is set for 20:47 with a restarted server carrying every fix.

@@ -1286,3 +1286,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   writes it under constrained decoding), faults are counted from 1, a caption tool moves a scene's captions, a caption's fade is not
   reported. Phase C: `scene.act` and `scene.look` are modules, so Claude Code and Codex reach the same tools over MCP (`module_call`), with
   the repeat memory and redraw budget kept in director_tools.json.
+- Phase D: a director on the person's computer checks the cut with its own loop (a review task over scene.look and scene.act through MCP,
+  like VIVID's coding agents); if that fails without a limit, the same director looks one frame at a time; a limit pauses. Third local run:
+  e2b fixed half of what was measured (2 faults left of 4, no harm); e4b acted 20 times, often rightly, and showed four more harness faults,
+  now answered by the tools: captions moved under the phone's buttons (refused below 0.84 in portrait), one field set three times in a look
+  (refused), removals renumbering the rest mid-look (removals run last), redraws asked of scenes without a picture (the refusal names the
+  icons and emoji to change instead). `video.contact_sheet` shows the whole cut on one sheet.

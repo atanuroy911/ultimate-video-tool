@@ -164,15 +164,16 @@ def test_every_ai_step_of_a_video_a_computer_directs_goes_to_that_computer(ref, 
         pl.stage_compose(force=True)                               # the last look at every scene
         publish.build_kit(ref, cover=False)                        # the title
     kinds = [m["type"] for m in laptop.sent]
-    assert kinds.count("direct") == 1 and kinds.count("ask") >= 3, kinds
-    assert any(m["type"] == "ask" and m["images"] for m in laptop.sent), "the last look sent the frames"
+    assert kinds.count("direct") == 2 and kinds.count("ask") >= 2, kinds
+    review = [m for m in laptop.sent if m["type"] == "direct"][1]
+    assert "scene.look" in review["prompt"] and "scene.act" in review["prompt"], "the last look is a task it runs with its own loop over our tools (PLAN-AGENTIC D)"
     assert any("title" in m["prompt"].lower() or "hashtag" in m["prompt"].lower() for m in laptop.sent if m["type"] == "ask"), "the title was asked of it too"
     assert used == [], f"another mind was asked: {used}"
     rows = talk.load(ref.dir)
     assert {r["who"] for r in rows} == {"claude-pc"}, "one director on the record: " + str(sorted({r["who"] for r in rows}))
     assert {r["model"] for r in rows if r["kind"] == "ask"} == {"sonnet"}
     assert any(r["kind"] == "tool" for r in rows), "the tool it called is on the record under the same name"
-    assert {"context", "compose"} <= {r["stage"] for r in rows if r["kind"] == "ask"}
+    assert "context" in {r["stage"] for r in rows if r["kind"] == "ask"} and "compose" in {r["stage"] for r in rows if r["kind"] == "sent"}
 
 
 def test_a_computer_that_cannot_answer_says_why_in_plain_words(monkeypatch):

@@ -102,13 +102,13 @@ Each phase ends with tests, a commit and a push to `workbench`, and the WORKLOG 
 5. The anchor grid: each element's cells, and the free cells. `set` accepts `"cell": "B1"` as well as x/y.
 6. Tests use the gemma run's real answers as fixtures: each must be refused or closed, never applied.
 
-**C. Scene tools as modules** (`scene.act`, `scene.look` built 2026-12-06; `video.contact_sheet` and calling them from the guided loop through the executor are next).
+**C. Scene tools as modules** (`scene.act`, `scene.look`, `video.contact_sheet` and a caption tool built 2026-12-06; calling them from the guided loop through the executor is next).
 - `scene.set`, `scene.remove`, `scene.focus`, `scene.redraw`, `scene.look` (frame plus facts plus grid), `scene.keep`, and `video.contact_sheet`
   join the registry with typed results.
 - The guided loop calls them through the executor, so every action is in the call log with its reason.
 - MCP gets them automatically.
 
-**D. Agent mode for directors on the person's computer.**
+**D. Agent mode for directors on the person's computer** (built 2026-12-06: `client_review` in director_review.py; not yet run with a real Claude because of its usage limit).
 - After planning, the helper gets a review task with a short brief and our MCP tools (`scene.look`, `scene.*`, `video.contact_sheet`,
   `video.verify`).
 - Claude Code or Codex runs its own loop until verify passes or its budget runs out.

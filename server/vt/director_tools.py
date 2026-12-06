@@ -41,6 +41,8 @@ class Context:
     kept: list[dict] = field(default_factory=list)
     faults: Optional[list] = None                                       # this look's faults: when given, every change must name the one it fixes
     seen: str = ""                                                      # what the director said it sees: a redraw must describe a different picture
+    portrait: bool = False                                              # a 9:16 video: the phone's buttons cover the bottom 16 %
+    touched: set = field(default_factory=set)                           # (element, item, field) set in this look: a second value for the same field is refused
     before: set = field(default_factory=set)                            # actions of earlier looks at this scene: the same one again is a repeat
 
 
@@ -105,15 +107,21 @@ def _act(sc: Scene, action: dict, ctx: Context) -> tuple[Scene, str]:
             if not fields:
                 return sc, f'refused: set changed nothing; give the fields to change in "fields", for example {{"tool": "set", "element": {el}, "fields": {{"y": 0.3}}}}.'
             change["set"] = fields
+            twice = [k for k in fields if (el, action.get("item"), k) in ctx.touched]
+            if twice:                                                   # gemma4:e4b set element 0 three times in one look, one value per fault: only the last counted
+                return sc, (f"refused: you already set {', '.join(twice)} of element {el} in this look. Give each field one value per look; "
+                            "one change can fix several faults.")
         new, skipped = apply_changes(sc, [change])
         if skipped:
             what = "; ".join(skipped)
             return new, (f"partly done; refused: {what}" if new != sc else f"refused: {what}. Use only the fields the element shows, with values of the same kind.")
         target = f"element {el}" + (f" item {action['item']}" if action.get("item") is not None else "")
+        if tool == "set":
+            ctx.touched |= {(el, action.get("item"), k) for k in change["set"]}
         if new == sc and tool == "set":
             return sc, (f"no change: {target} already has " + ", ".join(f"{k}={v!r}" for k, v in change["set"].items()) +
                         ". If it is still wrong, change something else about it, or another element.")
-        return new, (f"done: removed {target}." if tool == "remove" else f"done: {target} now has " + ", ".join(f"{k}={v!r}" for k, v in change["set"].items()) + ".")
+        return new, (f"done: removed {target} (on your next look the elements after it are numbered one lower)." if tool == "remove" else f"done: {target} now has " + ", ".join(f"{k}={v!r}" for k, v in change["set"].items()) + ".")
     if tool == "focus":
         if sc.backdrop is None:
             return sc, "refused: this scene has no background picture to focus; move a picture element with set instead."
@@ -139,7 +147,7 @@ def _act(sc: Scene, action: dict, ctx: Context) -> tuple[Scene, str]:
             if not 0 <= el < len(sc.elements) or "media" not in sc.elements[el].model_dump():
                 return sc, f"refused: element {el} is not a picture; leave out \"element\" to redraw the scene's background picture."
         elif sc.backdrop is None:
-            return sc, "refused: this scene has no background picture; name a picture element with \"element\"."
+            return sc, "refused: this scene has no picture to redraw. " + _what_shows(sc)
         if ctx.draw is None:
             return sc, "refused: no picture server is connected; fix the frame with set, focus or remove instead."
         ctx.redraws_left -= 1
@@ -158,8 +166,10 @@ def _act(sc: Scene, action: dict, ctx: Context) -> tuple[Scene, str]:
             y = float(action.get("y"))
         except (TypeError, ValueError):
             return sc, 'refused: caption needs "y": where the bottom edge of the captions sits, 0 top to 1 bottom (on a phone, 0.8 keeps them clear of the buttons).'
-        if not 0.3 <= y <= 0.95:
-            return sc, f"refused: y {y} would put the captions out of reading place; use 0.3 to 0.95."
+        low = 0.84 if ctx.portrait else 0.95                           # gemma4:e4b moved captions to 0.85-0.9, into the phone's buttons (2026-12-06)
+        if not 0.3 <= y <= low:
+            return sc, (f"refused: y {y} puts the captions " + ("under the phone's buttons (the bottom 16 % of a portrait frame)" if y > low else "too high to read as captions") +
+                        f"; use 0.3 to {low}. To clear room below an element, move the element up instead.")
         if sc.caption.y == y:
             return sc, f"no change: the captions already sit at y={y}."
         return sc.model_copy(update={"caption": sc.caption.model_copy(update={"y": y})}), f"done: the captions' bottom edge is at y={y}."
@@ -175,3 +185,16 @@ def _act(sc: Scene, action: dict, ctx: Context) -> tuple[Scene, str]:
         return sc, 'refused: keep needs "fact" (the measured line, as written) and "why" (why it is right as it is).'
     ctx.kept.append({"fact": fact, "why": why})
     return sc, "done: kept as it is."
+
+
+def _what_shows(sc: Scene) -> str:
+    """What a director can change instead when a scene has no picture to redraw: its icons, emoji and picture elements."""
+    shown = []
+    for i, e in enumerate(sc.elements):
+        d = e.model_dump(exclude_none=True)
+        fields = [k for k in ("media", "icon", "emoji", "name") if d.get(k)]
+        if fields:
+            shown.append(f"element {i} ({d.get('type', 'element')}: {', '.join(fields)})")
+    if shown:
+        return "What this scene shows comes from " + "; ".join(shown) + ": change those fields with set, or redraw a picture element with \"element\"."
+    return "It shows only text and cards: change their text or place with set, or keep the scene as it is."

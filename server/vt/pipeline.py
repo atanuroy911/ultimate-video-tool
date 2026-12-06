@@ -947,7 +947,18 @@ class Pipeline:
             return                                                       # a rule draft or the person's own edits: nobody to ask
         from .ai import providers as AIP
 
-        chosen = self._director_provider(self.director())
+        who = self.director()
+        if who.startswith(("claude@", "codex@")):                       # agent mode (PLAN-AGENTIC D): it checks the cut with its own loop over our tools
+            from .director_review import client_review
+
+            try:
+                done = client_review(self.p, who, lambda f, m: self._say("compose", 0.05 + 0.9 * f, m))
+                if done.get("ok") or done.get("paused"):
+                    return
+            except Exception as e:                                       # noqa: BLE001 — the same director still looks, one frame at a time
+                log.warning("agent review of %s failed: %s", self.p.id, e)
+            (self.p.dir / "director_review.json").unlink(missing_ok=True)
+        chosen = self._director_provider(who)
         with (AIP.use_provider(chosen) if chosen is not None else nullcontext()):
             if not AIP.ai_enabled():
                 return

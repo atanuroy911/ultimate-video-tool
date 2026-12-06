@@ -306,7 +306,7 @@ def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: Non
     tr, beats = p.transcript(), p.beats()
     by_beat = {b.id: b.text for b in beats.beats}
     turns = _setting("director_turns", TURNS)
-    ctx = Context(draw=draw if draw is not None else _drawer(p), redraws_left=_setting("director_redraws", REDRAWS))
+    ctx = Context(draw=draw if draw is not None else _drawer(p), redraws_left=_setting("director_redraws", REDRAWS), portrait=p.meta().aspect == "9:16")
     report: dict[str, Any] = {"at": now_iso(), "rounds": [], "changed": 0, "turns": turns}
     base = _parts(_frame_times(comp, p.scenes()))                              # (part, scene, moment): a scene the cut shows in several parts is looked at part by part
     state = {part: {"sid": sid, "at": at, "turns": [], "done": False, "kept": [], "told": None, "claimed": False, "look": None, "stalls": 0, "before": set()}
@@ -366,7 +366,9 @@ def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: Non
             ctx.faults = _faults(answer) if "faults" in answer else None
             ctx.seen = str(answer.get("what_i_see") or "")
             new, done_actions = sc, []
-            for a in _actions(answer):
+            ctx.touched = set()
+            acts = _actions(answer)                                             # removals last, so the numbers in the other actions still match
+            for a in [x for x in acts if x.get("tool") != "remove"] + [x for x in acts if x.get("tool") == "remove"]:
                 new, said = act(new, a, ctx)
                 done_actions.append({"action": a, "answer": said})
             st["look"] = ctx.look_at
@@ -471,3 +473,94 @@ def remeasure(p: Project) -> None:
     report["scenes_hash"] = file_hash(p.scenes_path)
     report["remeasured"] = now_iso()
     write_json(p.dir / REPORT, report)
+
+
+AGENT_ACTIONS = 60                           # actions a director on the person's computer may take over the whole cut in agent mode
+
+
+def client_review_prompt(project_id: str, scenes: list[str]) -> str:
+    """The review task for Claude Code or Codex on the person's computer (PLAN-AGENTIC phase D): it runs its own loop over our tools, the
+    way VIVID's coding agents did (Claude Code 32.4 -> 55.1 with inspection, review and memory tools)."""
+    from .director_tools import GUIDE
+
+    return (
+        f"Review and fix your own cut of Video Tool project {project_id}, scene by scene, exactly as the viewer will see it. Use only the Video Tool MCP tools.\n"
+        f"The scenes: {', '.join(scenes)}.\n"
+        "For each scene:\n"
+        '1. Look: call module_call_tool with module_id "scene.look" and inputs {"scene": "<id>"}. It gives the moment (`at`), exact measurements of '
+        "the frame (what covers what, what runs off, letters too small, where everything is on a 3 by 3 grid and which cells are free) and the "
+        "scene's numbered elements. To see the frame itself, call preview_frames with that moment.\n"
+        '2. Fix: call module_call_tool with module_id "scene.act" and inputs {"scene": "<id>", "action": {...}}, one action per call. Each answers '
+        '"done", "refused" (why, and what to do instead), "no change" or "repeat". Read the answer; never repeat a refused action.\n'
+        "3. Look again to see what your change did. Go on until the scene is right.\n"
+        "The goal for every scene: the frame is clear and shows what the narrator is saying; every word can be read; nothing covers a face; "
+        "nothing runs off the frame; the picture shows the right thing; it is attractive enough to keep watching. A measured problem you judge "
+        'right as it is: the keep action with the fact and why. Leave correct parts alone.\n\n'
+        + GUIDE.replace('names the fault it fixes with "fixes": the number of the fault in `faults`, counting from 1 (look and keep: the fault they are about).',
+                        'is the "action" of one scene.act call; "fixes" is not needed here.')
+        + f"\n\nUse at most {AGENT_ACTIONS} actions in all. Finish when every scene looks right and its measurements are clean. Do not render or publish."
+    )
+
+
+def client_review(p: Project, who: str, progress: Callable[[float, str], None] = lambda f, m: None) -> dict:
+    """Agent mode: the director on the person's computer reviews the cut with its own loop over scene.look and scene.act (MCP). What it kept and
+    what is still measured wrong afterwards go in the same report as the guided loop's. A usage limit pauses; nobody else finishes the review."""
+    from . import directors
+    from .render.hyperframes import frame_facts
+
+    report = read_json(p.dir / REPORT, None)
+    if report and report.get("scenes_hash") == file_hash(p.scenes_path):
+        return report
+    assistant, _, device = who.partition("@")
+    (p.dir / "director_tools.json").unlink(missing_ok=True)                    # a fresh memory of repeats and a fresh redraw budget for this review
+    sf = p.scenes()
+    progress(0.05, f"{'Codex' if assistant == 'codex' else 'Claude'} is checking the cut")
+    result = directors.broker.request(device, p.id, client_review_prompt(p.id, [s.id for s in sf.scenes]), directors.direct_timeout(), assistant=assistant)
+    report = {"at": now_iso(), "mode": "agent", "director": who, "ok": bool(result.get("ok")), "rounds": [], "changed": 0}
+    if not result.get("ok"):
+        reason = str(result.get("reason") or result.get("error") or "the review did not finish")[:240]
+        if result.get("error_kind") == "limit" or "limit" in reason.lower():
+            report["paused"] = reason
+        else:
+            report["error"] = reason
+    memory = read_json(p.dir / "director_tools.json", {}) or {}
+    report["kept"] = memory.get("kept", {})
+    report["actions"] = sum(len(v) for v in (memory.get("before") or {}).values())
+    tag = FORMATS[p.meta().aspect]["tag"]
+    try:
+        times = _frame_times(p.comp_dir / tag, p.scenes())
+        report["left"] = _left((times, frame_facts(p.comp_dir / tag, [t for _, t in times])) if times else None, report["kept"])
+    except Exception as e:                                                      # noqa: BLE001
+        report["left"], report["facts_error"] = [], str(e)[:200]
+    report["scenes_hash"] = file_hash(p.scenes_path)
+    write_json(p.dir / REPORT, report)
+    return report
+
+
+def contact_sheet(p: Project, out: Optional[Path] = None, width: int = 1600) -> Path:
+    """One picture of the whole cut: a frame of every scene part, in order, each labelled with its scene and moment (VIVID and WeVisCut give their agents
+    the same, to judge pacing and whether the scenes look like one video)."""
+    from PIL import ImageDraw
+
+    from .render.hyperframes import snapshot
+
+    tag = FORMATS[p.meta().aspect]["tag"]
+    parts = _parts(_frame_times(p.comp_dir / tag, p.scenes()))
+    if not parts:
+        raise ValueError("the cut has no scenes to show; compose the video first")
+    files = snapshot(p.comp_dir / tag, p.dir / "snapshots" / "sheet", [at for _, _, at in parts])
+    frames = [Image.open(f).convert("RGB") for f in files]
+    cols = 6 if frames[0].height > frames[0].width else 4
+    w = width // cols
+    h = round(w * frames[0].height / frames[0].width)
+    rows = -(-len(frames) // cols)
+    sheet = Image.new("RGB", (cols * w, rows * (h + 26)), "white")
+    draw = ImageDraw.Draw(sheet)
+    for n, ((part, _, at), im) in enumerate(zip(parts, frames)):
+        x, y = (n % cols) * w, (n // cols) * (h + 26)
+        sheet.paste(im.resize((w - 4, h)), (x + 2, y + 24))
+        draw.text((x + 6, y + 5), f"{part}  {at:.1f} s", fill="black")
+    out = out or p.dir / "snapshots" / "contact_sheet.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out)
+    return out

@@ -125,3 +125,70 @@ def test_the_captions_can_be_moved_and_a_small_model_must_name_its_fault(ref):
     same, said = act(sc, {"tool": "caption", "y": 0.1}, Context())
     assert said.startswith("refused")
     assert SCHEMA["properties"]["actions"]["items"]["required"] == ["tool", "fixes"], "constrained decoding then always writes the fault's number"
+
+
+def test_a_director_on_the_persons_computer_reviews_with_its_own_loop(ref, monkeypatch):
+    """PLAN-AGENTIC phase D: the helper gets a review task; the director acts through scene.act; the report keeps what it kept and measures the rest."""
+    from vt import director_review as R, directors
+    from vt.modules.executor import Executor
+    from vt.pipeline import compose_all
+    import vt.render.hyperframes as H
+
+    compose_all(ref)
+    sid = ref.scenes().scenes[0].id
+    asked = {}
+
+    def request(device, project, prompt, timeout, assistant="claude"):
+        asked.update(device=device, prompt=prompt, assistant=assistant)
+        ex = Executor(ref.dir)
+        ex.call("scene.act", {"scene": sid, "action": {"tool": "set", "element": 0, "cell": "B1"}}, caller="claude", why="covers the face", force=True)
+        ex.call("scene.act", {"scene": sid, "action": {"tool": "keep", "fact": "element 0 (title) has letters too small to read on a phone.", "why": "a quiet subtitle"}}, caller="claude", why="intended", force=True)
+        return {"ok": True}
+
+    monkeypatch.setattr(directors.broker, "request", request)
+    monkeypatch.setattr(H, "frame_facts", lambda comp, times: {t: ["element 0 (title) has letters too small to read on a phone."] for t in times})
+    report = R.client_review(ref, "claude@pc1")
+    assert asked["device"] == "pc1" and "scene.look" in asked["prompt"] and "scene.act" in asked["prompt"] and sid in asked["prompt"]
+    assert '"fixes" is not needed here' in asked["prompt"]
+    assert report["mode"] == "agent" and report["ok"] and report["actions"] == 1
+    assert sid not in [row["scene"] for row in report["left"]] and report["left"], "the kept fact is not left for the person; the other scenes still are"
+    assert ref.scenes().scenes[0].elements[0].x == 0.5
+
+
+def test_a_usage_limit_in_agent_mode_pauses_the_review(ref, monkeypatch):
+    from vt import director_review as R, directors
+    import vt.render.hyperframes as H
+
+    monkeypatch.setattr(directors.broker, "request", lambda *a, **k: {"ok": False, "error_kind": "limit", "reason": "Claude's usage limit was reached"})
+    monkeypatch.setattr(H, "frame_facts", lambda comp, times: {})
+    report = R.client_review(ref, "claude@pc1")
+    assert "limit" in report["paused"] and not report["ok"]
+
+
+def test_what_gemma4_e4b_got_wrong_is_answered_by_the_tools(ref):
+    """Its second run (2026-12-06): captions moved under the phone's buttons, one field set three times in a look, a redraw on a scene of cards."""
+    sc = _scene(ref, backdrop=False)
+    same, said = act(sc, {"tool": "caption", "y": 0.9}, Context(portrait=True))
+    assert said.startswith("refused") and "buttons" in said
+    ctx = Context()
+    once, said = act(sc, {"tool": "set", "element": 0, "fields": {"y": 0.25}}, ctx)
+    assert said.startswith("done")
+    same, said = act(once, {"tool": "set", "element": 0, "fields": {"y": 0.45}}, ctx)
+    assert same == once and said.startswith("refused") and "already set y" in said
+    same, said = act(sc, {"tool": "redraw", "draw": "a battery on a hot dashboard, close-up"}, Context(draw=lambda *a: "m1"))
+    assert said.startswith("refused") and "no picture to redraw" in said
+
+
+def test_the_contact_sheet_shows_every_scene(ref, monkeypatch, tmp_path):
+    from PIL import Image
+
+    import vt.render.hyperframes as H
+    from vt.modules.executor import Executor
+    from vt.pipeline import compose_all
+
+    compose_all(ref)
+    shot = tmp_path / "f.png"
+    Image.new("RGB", (90, 160), "red").save(shot)
+    monkeypatch.setattr(H, "snapshot", lambda comp, out, times, **k: [shot for _ in times])
+    r = Executor(ref.dir).call("video.contact_sheet", {}, caller="claude", why="see the pacing", force=True)
+    assert r.ok and r.output["scenes"] >= 1 and (ref.dir / r.output["sheet"]).exists()

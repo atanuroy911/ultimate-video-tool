@@ -12,6 +12,10 @@ from ..workspace import Workspace
 MEMORY = "director_tools.json"          # what the director already did per scene (a repeat is answered as one) and the video's redraws left
 
 
+class EmptyIn(BaseModel):
+    pass
+
+
 class ActIn(BaseModel):
     scene: str = Field(min_length=1, max_length=40, description="The scene id, for example s3.")
     action: dict[str, Any] = Field(description='One action: {"tool": "set"|"remove"|"focus"|"redraw"|"look"|"keep", ...}, as in the director\'s tool guide '
@@ -50,7 +54,7 @@ def act(ws: Workspace, inputs: ActIn) -> ActOut:
         return ActOut(answer=f"refused: there is no scene {inputs.scene!r}; the scenes are {', '.join(scenes)}.", changed=False)
     memory = read_json(project.dir / MEMORY, {}) or {}
     ctx = Context(draw=_drawer(project), redraws_left=int(memory.get("redraws_left", _setting("director_redraws", REDRAWS))),
-                  before=set(memory.get("before", {}).get(inputs.scene, [])))
+                  before=set(memory.get("before", {}).get(inputs.scene, [])), portrait=project.meta().aspect == "9:16")
     new, answer = run(scenes[inputs.scene], inputs.action, ctx)
     if str(inputs.action.get("tool")) in CHANGES:
         memory.setdefault("before", {})[inputs.scene] = sorted(ctx.before | {key(inputs.action)})
@@ -113,3 +117,30 @@ def look(ws: Workspace, inputs: LookIn) -> LookOut:
     facts = frame_facts(comp, [at]).get(at, [])
     els = [{"element": i, **e.model_dump(exclude_none=True, exclude_defaults=True, exclude={"edited", "id"})} for i, e in enumerate(sc.elements)]
     return LookOut(frame=str(frame.relative_to(project.dir)).replace("\\", "/"), at=at, facts=facts, elements=els)
+
+
+class SheetOut(BaseModel):
+    sheet: str = Field(description="One PNG in the project folder with a frame of every scene, in order, labelled with scene and moment.")
+    scenes: int = Field(description="How many frames it shows.")
+
+
+@module(
+    id="video.contact_sheet", version=1, summary="See the whole cut at once: one frame of every scene, in order, on one sheet.",
+    when_to_use="To judge pacing, variety and whether the scenes look like one video, before and after fixing scenes.",
+    when_not_to_use="To read one scene's measurements: use scene.look.",
+    inputs=EmptyIn, outputs=SheetOut, requires=("scenes",), produces=(),
+    cost=Cost("fast", ("cpu",), 15.0), effects="none", determinism="pure", grounding=(),
+    fallback=None, fallback_reason="It only renders.",
+    examples=(Example(inputs={}, outputs={"sheet": "snapshots/contact_sheet.png", "scenes": 8}),),
+    toolboxes=("autonomous", "studio", "full"), plain_name="Looking at the whole cut", native_outputs=True,
+    log_line=lambda i, o: f"Made a contact sheet of {o.scenes} frames.",
+)
+def sheet(ws: Workspace, inputs: EmptyIn) -> SheetOut:
+    from ...director_review import _frame_times, contact_sheet
+    from ...compose import FORMATS
+    from ...project import Project
+
+    project = Project(ws.root.name, ws.root.parent)
+    out = contact_sheet(project)
+    n = len(_frame_times(project.comp_dir / FORMATS[project.meta().aspect]["tag"], project.scenes()))
+    return SheetOut(sheet=str(out.relative_to(project.dir)).replace("\\", "/"), scenes=n)

@@ -4,6 +4,9 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
 
+- **Open: an icon that does not draw leaves an empty card, and nothing measures it.** Caption News round 4 (local AI), contact sheet: s5#3
+  and s8#2 are plain yellow boxes, the icon inside them missing. The frame measurement should say "element N shows nothing" so the director
+  can fix it (PLAN-AGENTIC: perception). Same film: a laundry-basket icon stands for "heat", s7's numbers read "1000 hundred".
 - **Fixed: a scene shown in several parts was reviewed as one.** The loop keyed its state by scene, so the director of a two- or three-part
   scene was asked about it two or three times a look, each answer judged against another part's frame. State is per part now.
 - **Local director (gemma4:e2b) did not converge.** In its first loop it never said finished, repeated actions and redrew pictures from what

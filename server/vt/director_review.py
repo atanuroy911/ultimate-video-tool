@@ -505,7 +505,8 @@ def client_review_prompt(project_id: str, scenes: list[str]) -> str:
         'right as it is: the keep action with the fact and why. Leave correct parts alone.\n\n'
         + GUIDE.replace('names the fault it fixes with "fixes": the number of the fault in `faults`, counting from 1 (look and keep: the fault they are about).',
                         'is the "action" of one scene.act call; "fixes" is not needed here.')
-        + f"\n\nUse at most {AGENT_ACTIONS} actions in all. Finish when every scene looks right and its measurements are clean. Do not render or publish."
+        + f"\n\nUse at most {AGENT_ACTIONS} actions in all. When you think the cut is finished, call module_call_tool with module_id \"video.verify\": "
+        "it checks the cut's length, every scene and the measured faults left; fix what it names, or keep it with the reason. Do not render or publish."
     )
 
 
@@ -591,3 +592,34 @@ def fixed(report: dict) -> list[dict]:
     for row in report.get("done") or []:
         out.append({"scene": row.get("scene"), "what": str(row.get("answer", "")).split(":", 1)[-1].strip()[:200]})
     return out
+
+
+def verify(p: Project) -> dict:
+    """The delivery gate (PLAN-AGENTIC decision 6): is the cut whole, as long as the narration, every scene in it, and no measured fault left
+    that the director did not keep on purpose? Each check says what is wrong in plain words. Nothing is changed."""
+    from .render.hyperframes import frame_facts
+
+    checks = []
+    tag = FORMATS[p.meta().aspect]["tag"]
+    data = read_json(p.comp_dir / tag / "data.json", None)
+    if not data:
+        return {"passed": False, "checks": [{"name": "composed", "ok": False, "says": "The cut is not composed yet."}]}
+    words = p.transcript().words
+    said = max((w.end for w in words), default=0.0)
+    length = float(data.get("duration") or 0)
+    checks.append({"name": "length", "ok": length >= said - 0.05, "says": f"The cut lasts {length:.1f} s and the narration {said:.1f} s." +
+                   ("" if length >= said - 0.05 else " The end of the narration is cut off.")})
+    sf = p.scenes()
+    shown = {s.get("src") or s.get("id") for s in data.get("scenes", []) if s.get("end", 0) > s.get("start", 0)}
+    missing = [s.id for s in sf.scenes if s.id not in shown]
+    checks.append({"name": "scenes", "ok": not missing, "says": "Every scene is in the cut." if not missing else f"Scenes not in the cut: {', '.join(missing)}."})
+    report = read_json(p.dir / REPORT, {}) or {}
+    times = _frame_times(p.comp_dir / tag, sf)
+    try:
+        left = _left((times, frame_facts(p.comp_dir / tag, [t for _, t in times])) if times else None, report.get("kept") or {})
+        n = sum(len(r["facts"]) for r in left)
+        checks.append({"name": "faults", "ok": not left, "says": "No measured fault is left." if not left else
+                       f"{n} measured fault(s) left in scene(s) {', '.join(dict.fromkeys(r['scene'] for r in left))}.", "left": left})
+    except Exception as e:                                                      # noqa: BLE001 — an unmeasured cut is not called clean
+        checks.append({"name": "faults", "ok": False, "says": f"The frames could not be measured ({str(e)[:120]})."})
+    return {"passed": all(c["ok"] for c in checks), "checks": checks}

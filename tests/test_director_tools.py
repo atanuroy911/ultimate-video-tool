@@ -210,3 +210,18 @@ def test_the_quality_check_lists_what_the_director_fixed_and_a_pause(ref):
         said = client.get(f"/api/projects/{ref.id}/look-at").json()
     assert [r["what"] for r in said["fixed"]] == ["the card covers Maya's eyes", "the captions' bottom edge is at y=0.8."]
     assert said["fixed"][0]["number"] == 1 and "limit" in said["paused"]
+
+
+def test_the_delivery_gate_says_what_is_not_finished(ref, monkeypatch):
+    import vt.render.hyperframes as H
+    from vt.director_review import client_review_prompt, verify
+    from vt.pipeline import compose_all
+
+    compose_all(ref)
+    monkeypatch.setattr(H, "frame_facts", lambda comp, times: {t: [] for t in times})
+    ok = verify(ref)
+    assert ok["passed"] and {c["name"] for c in ok["checks"]} == {"length", "scenes", "faults"}
+    monkeypatch.setattr(H, "frame_facts", lambda comp, times: {t: ["element 0 (title) runs off the frame."] for t in times})
+    bad = verify(ref)
+    assert not bad["passed"] and "measured fault" in next(c for c in bad["checks"] if c["name"] == "faults")["says"]
+    assert "video.verify" in client_review_prompt(ref.id, ["s1"])

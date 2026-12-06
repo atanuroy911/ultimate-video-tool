@@ -146,3 +146,25 @@ def sheet(ws: Workspace, inputs: EmptyIn) -> SheetOut:
     out = contact_sheet(project)
     n = len(_frame_times(project.comp_dir / FORMATS[project.meta().aspect]["tag"], project.scenes()))
     return SheetOut(sheet=str(out.relative_to(project.dir)).replace("\\", "/"), scenes=n)
+
+
+class VerifyOut(BaseModel):
+    passed: bool = Field(description="Whether every check passed.")
+    checks: list[dict[str, Any]] = Field(description="Each check: name, ok, and what it says in plain words.")
+
+
+@module(
+    id="video.verify", version=1, summary="Check the cut before it is done: its length, every scene in it, and no measured fault left unkept.",
+    when_to_use="When you think the cut is finished, and before you stop.", when_not_to_use="To see a frame: use scene.look.",
+    inputs=EmptyIn, outputs=VerifyOut, requires=("scenes", "transcript"), produces=(),
+    cost=Cost("fast", ("cpu",), 15.0), effects="none", determinism="pure", grounding=(),
+    fallback=None, fallback_reason="It only measures.",
+    examples=(Example(inputs={}, outputs={"passed": True, "checks": []}),),
+    toolboxes=("autonomous", "studio", "full"), plain_name="Checking the finished cut", native_outputs=True,
+    log_line=lambda i, o: "Every check passed." if o.passed else "Not finished: " + "; ".join(c["says"] for c in o.checks if not c["ok"])[:200],
+)
+def verify(ws: Workspace, inputs: EmptyIn) -> VerifyOut:
+    from ...director_review import verify as run
+    from ...project import Project
+
+    return VerifyOut(**run(Project(ws.root.name, ws.root.parent)))

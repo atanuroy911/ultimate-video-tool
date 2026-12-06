@@ -532,6 +532,7 @@ def client_review(p: Project, who: str, progress: Callable[[float, str], None] =
             report["error"] = reason
     memory = read_json(p.dir / "director_tools.json", {}) or {}
     report["kept"] = memory.get("kept", {})
+    report["done"] = memory.get("done", [])
     report["actions"] = sum(len(v) for v in (memory.get("before") or {}).values())
     tag = FORMATS[p.meta().aspect]["tag"]
     try:
@@ -570,4 +571,23 @@ def contact_sheet(p: Project, out: Optional[Path] = None, width: int = 1600) -> 
     out = out or p.dir / "snapshots" / "contact_sheet.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out)
+    return out
+
+
+def fixed(report: dict) -> list[dict]:
+    """What the director changed, one line each, for the Quality check: the fault it named (guided mode) or what the tool answered (agent mode)."""
+    out = []
+    for rnd in report.get("rounds") or []:
+        for row in rnd:
+            if not row.get("changed"):
+                continue
+            faults = row.get("faults") or []
+            for a in row.get("actions") or []:
+                if not str(a.get("answer", "")).startswith(("done", "partly")) or a.get("action", {}).get("tool") in ("look", "keep"):
+                    continue
+                n = a.get("action", {}).get("fixes")
+                what = faults[n - 1].get("what") if isinstance(n, int) and 0 < n <= len(faults) else a["answer"].split(":", 1)[-1].strip()
+                out.append({"scene": row.get("scene"), "what": str(what)[:200]})
+    for row in report.get("done") or []:
+        out.append({"scene": row.get("scene"), "what": str(row.get("answer", "")).split(":", 1)[-1].strip()[:200]})
     return out

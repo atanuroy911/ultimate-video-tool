@@ -119,7 +119,7 @@ Each phase ends with tests, a commit and a push to `workbench`, and the WORKLOG 
   one loop with checkpoints.
 - The fixed pipeline stays as the L0 recipe and as the fallback, step by step.
 
-**F. The delivery gate and the person's view.**
+**F. The delivery gate and the person's view** (the view built 2026-12-06: fixed list and pause in the Quality check; `video.verify` next).
 - `video.verify` runs the checks in decision 6.
 - The Quality check shows a short "What the director fixed" list (one line per fix, folded by default) and what is left.
 - Uncluttered: one list and one button to open Details.

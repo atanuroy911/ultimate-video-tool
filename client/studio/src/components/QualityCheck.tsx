@@ -20,6 +20,8 @@ interface LookAt {
   left: { scene: string; number?: number | null; facts: string[] }[];
   changed: { scene: string; number?: number | null; says: string[] }[];
   guard_current: boolean;
+  fixed?: { scene: string; number?: number | null; what: string }[];
+  paused?: string;
 }
 interface Checklist {
   questions: { id: string; q: string }[];
@@ -72,6 +74,15 @@ export default function QualityCheck({ pid, judges, file, onChecked }: { pid: st
         </div>
       )}
       {look && look.looked && look.current && look.left.length === 0 && <span className="small muted" data-testid="look-none">The director looked at every scene, and nothing is left to fix.</span>}
+      {look?.paused && <span className="small warn-text" data-testid="look-paused">The director stopped checking the cut: {look.paused}</span>}
+      {look && (look.fixed?.length ?? 0) > 0 && (
+        <details data-testid="look-fixed">
+          <summary className="small">The director fixed {look.fixed!.length} {look.fixed!.length === 1 ? "thing" : "things"}</summary>
+          <div className="col" style={{ gap: 3, marginTop: 4 }}>
+            {look.fixed!.map((r, i) => <span key={i} className="small muted">Scene {r.number ?? r.scene}: {r.what}</span>)}
+          </div>
+        </details>
+      )}
       {look && look.changed.length > 0 && (
         <div className="col" style={{ gap: 3 }} data-testid="look-changed">
           <span className="small"><strong>Changed by the layout guard</strong>{!look.guard_current && " (the plan has changed since)"}</span>

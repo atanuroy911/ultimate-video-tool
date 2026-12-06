@@ -69,6 +69,8 @@ def act(ws: Workspace, inputs: ActIn) -> ActOut:
     if errs:
         return ActOut(answer="refused: the plan check undid it: " + "; ".join(errs[:3])[:400], changed=False)
     project.save_scenes(trial)
+    memory.setdefault("done", []).append({"scene": inputs.scene, "answer": answer})     # for the Quality check's "what the director fixed"
+    write_json(project.dir / MEMORY, memory)
     compose_all(project)
     return ActOut(answer=answer, changed=True)
 

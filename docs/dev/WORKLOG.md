@@ -1297,3 +1297,6 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   looked only at parents for the background and missed the block (a sibling); it now checks boxes inside the element too and says "the words
   cannot be seen". e4b's fourth run (16 changes, 371 s) made a card run 28 % off the frame: the next look now names the new problems its last
   change made, and an `undo` tool puts the scene back.
+- Phase F (the person's view): the Quality check has a folded "The director fixed N things" list (the fault it named, or what the tool
+  answered in agent mode) and says when the director stopped at its usage limit. Claude's limit had reset by 14:00 UTC: round 5 started
+  with Caption News directed by Claude through the helper, its review in agent mode.

@@ -192,3 +192,21 @@ def test_the_contact_sheet_shows_every_scene(ref, monkeypatch, tmp_path):
     monkeypatch.setattr(H, "snapshot", lambda comp, out, times, **k: [shot for _ in times])
     r = Executor(ref.dir).call("video.contact_sheet", {}, caller="claude", why="see the pacing", force=True)
     assert r.ok and r.output["scenes"] >= 1 and (ref.dir / r.output["sheet"]).exists()
+
+
+def test_the_quality_check_lists_what_the_director_fixed_and_a_pause(ref):
+    from fastapi.testclient import TestClient
+
+    from vt.server.app import app
+    from vt.util import file_hash, write_json
+
+    sid = ref.scenes().scenes[0].id
+    write_json(ref.dir / "director_review.json", {"left": [], "scenes_hash": file_hash(ref.scenes_path), "paused": "Claude's usage limit was reached.",
+        "rounds": [[{"scene": sid, "changed": True, "faults": [{"what": "the card covers Maya's eyes"}],
+                     "actions": [{"action": {"tool": "set", "fixes": 1}, "answer": "done: element 0 now has y=0.2."},
+                                 {"action": {"tool": "keep", "fixes": 1}, "answer": "done: kept as it is."}]}]],
+        "done": [{"scene": sid, "answer": "done: the captions' bottom edge is at y=0.8."}]})
+    with TestClient(app) as client:
+        said = client.get(f"/api/projects/{ref.id}/look-at").json()
+    assert [r["what"] for r in said["fixed"]] == ["the card covers Maya's eyes", "the captions' bottom edge is at y=0.8."]
+    assert said["fixed"][0]["number"] == 1 and "limit" in said["paused"]

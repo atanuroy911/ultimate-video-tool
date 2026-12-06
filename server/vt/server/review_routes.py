@@ -104,10 +104,14 @@ def look_at(pid: str) -> dict[str, Any]:
     review = read_json(project.dir / REVIEW, None) or {}
     guard = read_json(project.dir / GUARD, None) or {}
     left = [{**row, "number": number.get(row.get("scene"))} for row in review.get("left", [])]
+    from ..director_review import fixed as fixed_list
+
+    fixed = [{**row, "number": number.get(row.get("scene"))} for row in fixed_list(review)]
     return {
         "planner": sf.planner if sf else "",
         "looked": "left" in review and not review.get("facts_error"), "left": left, "current": review.get("scenes_hash") == now,
         "changed": guard.get("scenes", []), "guard_current": guard.get("scenes_hash") == now,
+        "fixed": fixed, "paused": review.get("paused", ""),
     }
 
 

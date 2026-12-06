@@ -88,6 +88,7 @@
 .look-glass :is(.title, .kw-text, .defn-term, .chk-title) { color: transparent !important; background: linear-gradient(180deg, #FFFFFF 30%, #A9B0BC 100%); -webkit-background-clip: text; background-clip: text; letter-spacing: -.02em; }
 .look-glass :is(.bignum-val, .cmp-val, .bar-val, .stat-val) { font-weight: 300 !important; letter-spacing: -.04em; color: var(--ink); }
 .look-glass .bignum-bar { height: 2px !important; background: var(--accent); }
+.look-glass .wipe { background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.10) 35%, rgba(255,255,255,.16) 50%, rgba(255,255,255,.10) 65%, rgba(255,255,255,0) 100%); -webkit-backdrop-filter: blur(28px) saturate(1.2); backdrop-filter: blur(28px) saturate(1.2); }   /* the director's wipe as a frosted pane sweeping across, not a flat accent slab (Glass Product round 3) */
 .look-glass .kw-bar { height: 2px; bottom: 0; background: var(--accent); }
 .look-glass .cmp-side.b { color: var(--ink); }
 .look-glass .cmp-side.b .cmp-val { color: var(--accent); }

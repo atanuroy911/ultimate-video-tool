@@ -12,8 +12,8 @@
     "card_border": "#2B251D",
     "caption_bg": "#F4EEDF",
     "caption_ink": "#2B251D",
-    "highlight_bg": "transparent",
-    "highlight_ink": "#C2412D",
+    "highlight_bg": "#C2412D",
+    "highlight_ink": "#F4EEDF",
     "tag_bg": "transparent",
     "tag_ink": "#2E5E9E",
     "arc": "rgba(43,37,29,0.06)"

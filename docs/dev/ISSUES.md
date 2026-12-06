@@ -4,6 +4,37 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
 
+- **Fixed: the director's fixes were dropped without a word.** Round 4, Data Storytelling (Claude): the director saw "the compare card
+  covers most of the big number" and moved both, writing the fields beside the element number instead of under `set`. The review read only
+  `set`, so nothing changed and nothing was reported; the overlap stayed in both formats. Both ways are read now, a field the element does
+  not have is refused alone (the move still happens), and a change that sets nothing is reported. Round 4's films were made before this fix.
+- **Kino Montage round 4 (Claude):** a real poster language (red slabs, tilted labels, condensed capitals), but no photographs at all and
+  three moments of bare paper (s8 opened on the caption alone for 3 s). The director was told and answered twice: once with a valid earlier
+  word, once with `arrive`, a cartoon character's field, which a compare card refuses. The empty-opening fact now names the scene's first
+  word ("set its at_word to w99, Stop").
+- **Open: a placed element and the automatic layout do not know about each other.** Same film, s7: the director placed the big number by
+  hand on a frame where the icon had not arrived yet; the stack then centred the icon right under it. The guard reports it to the
+  director ("element 0 covers 79% of element 1"), but the one revision was already used. Glass Product round 4 has the same in its last scene (a "no" icon on
+  the "Same phone" title, both formats); otherwise it reads premium and calm (frosted cards, chrome type, the frosted wipe).
+- **Fixed: wide films cut the heads off.** Pictures are made once in the project's shape (9:16) and cropped for 16:9. Every Reel scene
+  stored its own crop focus as 0.5 (the default), which overrode the picture's, so the crop took the middle third: in 16:9 nearly every head
+  was cut at the top. The picture's own focus was poor too for drawings (the face finder misses drawn faces; the detail estimate landed on
+  the desk). Now: a scene's focus is unset unless someone sets it; a picture's focus comes from the cut-out model's outline of the subject
+  (centred when it fits the crop, else its top, the head, about 38 % down the frame); the slow camera zoom grows from that point instead of
+  the frame's middle. Checked on the Reel re-composed: every face in the wide film is whole. Photos with a face the face finder sees keep
+  the face as focus. Faces are still blank (no eyes or mouth) in a few Reel pictures; that is the picture model.
+- **Fixed: Cel Anime 80s painted an old TV in 13 of 16 pictures.** The style's summary says "played on an old television"; the picture
+  prompt dropped clauses about how the film is played. Picture prompts also said "vertical composition" in wide projects: they follow the
+  project's shape now.
+- **Fixed: Data Storytelling captions lost the emphasis word** ("and ___ percent"): paper captions paint it in the highlight background
+  colour, which the theme left transparent.
+- **Glass Product: the director's wipe was a flat bright-blue slab** sweeping across; under the glass look it is a frosted pane now.
+- **Round 3 judged.** Reel (Claude): one narrator held across every scene (the one-narrator teaching works), a calm pencil world. Ink Wash
+  (local AI): a real ink painting look, seals and pale far mountains; the picture sits high with empty paper below in 9:16, captions small.
+  Data Storytelling, Glass Product, Kino Montage, Chalkboard, Caption News, Stick, Emoji, Mixed (local AI: Claude's limit was reached after
+  the Reel): the same thin plan in every style (a steps list, "600 lasts / 1000 hundred" cards, "Not care"), no pictures in Kino Montage.
+  These are the local director's content, not the styles: remake with Claude (round 4) before judging the styles' craft.
+
 - **Fixed: a Reel directed by Claude hung for good.** Every pipeline stage held a process-wide "cpu" lock; the plan stage held it while it
   waited for Claude, and every module Claude called to make that plan needed "cpu" too, so each waited until its call timed out (six calls,
   five minutes each, round 3). "cpu" is shared now; only devices (the graphics card, ComfyUI) are one at a time.

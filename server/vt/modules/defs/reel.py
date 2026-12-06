@@ -139,7 +139,7 @@ def generated_still(ws: Workspace, inputs: StillIn) -> StillOut:
     meta = project.meta()
     reading = read_json(project.dir / "reel_reading.json", {}) or {}
     style = drawing_style(meta.options.reel_style if meta.options.reel_style in STYLES else reading.get("style", "cartoon"), meta.theme)
-    prompt = prompt_for(inputs.draw, style, reading.get("character") or FIGURE.get(style, ""))
+    prompt = prompt_for(inputs.draw, style, reading.get("character") or FIGURE.get(style, ""), aspect=meta.aspect)
     seed = inputs.seed if inputs.seed is not None else int(hashlib.sha1(f"{project.id}:{inputs.scene}:{prompt}".encode()).hexdigest()[:7], 16)
     client = ComfyClient(_url(inputs.url))
     try:

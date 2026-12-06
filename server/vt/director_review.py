@@ -41,7 +41,7 @@ SCHEMA = {
 SYSTEM = """You are the director of this video, looking at one frame of your own cut, exactly as the viewer will see it. Judge it the way a viewer would: is the \
 frame clear, does it show what the narrator is saying, can every word be read, is anyone's face covered, is it attractive enough to keep watching?
 
-If it is right, say so and change nothing. If not, change whatever you need. Each change names an element by its number and either removes it or sets fields on it:
+If it is right, say so and change nothing. If not, change whatever you need. Each change names an element by its number and either removes it or sets fields on it, for example {"element": 0, "set": {"x": 0.5, "y": 0.2, "scale": 0.7}}:
 - x and y place an element: the centre of the element, as a fraction of the frame, 0 to 1 from the left and from the top. scale resizes it (1 is normal), rotation turns it. On a cartoon, move a character with its own x and y (feet) in `cast`, not by moving the whole set; `arrive` says when it appears (0 is already there), and entrance "none" removes an element's fade.
 - Any other field the element shows below can be changed too, for example a shorter text.
 - On a cartoon, set `cast` to the whole list again with new x values to move the characters across the set.
@@ -111,27 +111,36 @@ def apply_changes(sc: Scene, changes: list[dict]) -> tuple[Scene, list[str]]:
         if ch.get("remove"):
             gone.add(i)
             continue
-        fields = ch.get("set") or {}
+        # the fields go under "set"; the director also writes them beside "element" ({"element": 0, "x": 0.5, "y": 0.12, "scale": 0.6}): the same change,
+        # which was dropped without a word (style films round 4: a big number left under a compare card the director had moved off it)
+        fields = ch.get("set") or {k: v for k, v in ch.items() if k not in ("element", "item", "remove", "set")}
         if not fields:
+            skipped.append(f"the change to element {i} set nothing")
             continue
-        d = current.model_dump(exclude_none=True)
-        el = d["elements"][i]
-        if ch.get("item") is not None:
-            items = el.get("items") or []
-            if not 0 <= ch["item"] < len(items):
-                skipped.append(f"element {i} has no item {ch['item']}")
-                continue
-            items[ch["item"]].update(fields)
-        else:
-            el.update(fields)
+        if ch.get("item") is not None and not 0 <= ch["item"] < len((current.model_dump(exclude_none=True)["elements"][i].get("items") or [])):
+            skipped.append(f"element {i} has no item {ch['item']}")
+            continue
+
+        def attempt(part: dict):
+            d = current.model_dump(exclude_none=True)
+            el = d["elements"][i]
+            (el["items"][ch["item"]] if ch.get("item") is not None else el).update(part)
+            return Scene.model_validate(d)
+
         try:
-            current = Scene.model_validate(d)
+            current = attempt(fields)
         except Exception as e:
             if hasattr(e, "errors"):
                 details = "; ".join(f"{'.'.join(map(str, error['loc']))}: {error['msg']}" for error in e.errors()[:3])
             else:
                 details = str(e)
-            skipped.append(f"element {i}: {details[:400]}")
+            refused = []
+            for k, v in fields.items():                                 # one field the element does not have must not cost the others (the move and the size)
+                try:
+                    current = attempt({k: v})
+                except Exception:  # noqa: BLE001 — reported below
+                    refused.append(k)
+            skipped.append(f"element {i}: {', '.join(refused)} not changed ({details[:300]})" if refused and len(refused) < len(fields) else f"element {i}: {details[:400]}")
     if gone_items:
         d = current.model_dump(exclude_none=True)
         for i in {i for i, _ in gone_items}:

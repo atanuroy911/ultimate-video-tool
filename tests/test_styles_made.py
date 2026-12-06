@@ -202,3 +202,26 @@ def test_living_screencast_is_the_eighth_style_made_for_real():
     assert ".look-screen.a169 .scene.has-backdrop .bd { inset: auto; left: 50%; top: 3.5%; height: 82%" in css   # captions below the window, never on its text
     d = MO.apply(_data(), "auto", seed="p8", style=styles.moves("living-screencast"))
     assert {sc.get("tx") for sc in d["scenes"]} <= {None, "beat-cut-moves"}
+
+
+def test_pictures_are_not_told_how_the_film_is_played_and_follow_the_projects_shape():
+    """Cel Anime 80s round 3: 'played on an old television' put a TV set in 13 of 16 pictures; a 16:9 film asked for vertical pictures."""
+    from vt.reel.style import film_style_text, prompt_for
+
+    look = film_style_text("cel-anime-80s").lower()
+    assert "television" not in look and "videotape" not in look and "cel anime" in look
+    assert "wide composition" in prompt_for("a cat", "line-art", aspect="16:9") and "vertical" not in prompt_for("a cat", "line-art", aspect="16:9")
+    assert "vertical composition" in prompt_for("a cat", "line-art")
+
+
+def test_paper_captions_never_colour_the_emphasis_word_with_a_transparent_colour():
+    """Data Storytelling round 3: paper captions paint the emphasis word in highlight_bg, which was transparent: 'and ___ percent'."""
+    import json
+    from pathlib import Path
+
+    files = list((Path(__file__).resolve().parents[1] / "server/design/themes").glob("*/theme.json"))
+    assert files
+    for f in files:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if (d.get("caption") or {}).get("style") == "paper":
+            assert d["color"].get("highlight_bg", "").lower() not in ("transparent", ""), f.parent.name

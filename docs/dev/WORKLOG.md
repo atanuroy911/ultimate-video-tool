@@ -1253,3 +1253,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   the day. Round 3 (round-03, Claude): Reel, Data Storytelling, Glass Product, Kino Montage, Ink Wash, Cel Anime 80s, then Emoji, Mixed,
   Caption News, Stick, Chalkboard. Fades between card scenes on a see-through ground now dip instead of double-exposing; the director is
   taught one narrator, one character (the server must be restarted again for that).
+- Round 3 judged (Reel by Claude; the rest by the local AI after Claude's limit). Fixes: wide films keep the heads (scene focus unset by
+  default, picture focus from the cut-out model's outline with headroom, the camera zoom grows from the subject), Cel Anime 80s pictures no
+  longer show a TV set (the playing clause is not sent to the picture model; prompts follow the project's shape), Data Storytelling's emphasis
+  word is visible again, Glass Product's wipe is a frosted pane. Next: round 4 with Claude for the styles the local AI made.
+- Round 4 started (round-04, Claude Sonnet directing): Data Storytelling done, far better content than the local AI's (300-500 against
+  600-1000 cycles, hot car against cool desk, keep it at 20-80 %). Its review revision was lost: the director wrote fields beside the element
+  number, not under `set`, and the review dropped them silently. Fixed (both forms read, partial refusals, empty changes reported).
+- Round 4: Glass Product and Kino Montage made with Claude and judged (see ISSUES). The empty-opening fact names the scene's first word.
+  Full suite: all pass except the YouTube network test (YouTube asked for a sign-in).

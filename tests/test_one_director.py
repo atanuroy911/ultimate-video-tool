@@ -749,3 +749,18 @@ def test_every_connection_is_told_which_server_process_it_reached():
     with TestClient(app, client=("127.0.0.1", 50000)) as client, client.websocket_connect("/ws") as ws:
         hello = ws.receive_json()
     assert hello["type"] == "hello" and hello["boot"] == directors.BOOT and len(directors.BOOT) == 12
+
+
+def test_a_change_written_without_set_is_still_made_and_one_unknown_field_costs_only_itself():
+    """Style films round 4: the director answered {"element": 0, "x": 0.5, "y": 0.12, "scale": 0.6, "at_word": "w106"}; it was dropped without a word."""
+    from vt import director_review as R
+    from vt.schema import Scene
+
+    sc = Scene.model_validate({"id": "s1", "beats": [], "elements": [{"type": "big_number", "value": "600", "label": "cycles", "at_word": "w1"}]})
+    moved, skipped = R.apply_changes(sc, [{"element": 0, "x": 0.5, "y": 0.12, "scale": 0.6, "at_word": "w106"}])
+    e = moved.elements[0]
+    assert (e.x, e.y, e.scale, e.at_word) == (0.5, 0.12, 0.6, "w106") and not skipped
+    moved, skipped = R.apply_changes(sc, [{"element": 0, "set": {"x": 0.3, "glow": "lots"}}])
+    assert moved.elements[0].x == 0.3 and skipped and "glow" in skipped[0]
+    same, skipped = R.apply_changes(sc, [{"element": 0}])
+    assert same == sc and skipped == ["the change to element 0 set nothing"]

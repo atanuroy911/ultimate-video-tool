@@ -408,7 +408,7 @@ def _keep_clear_of_people(scene_d: dict, sc, media: dict, aspect: str) -> None:
     if not grid.any():
         return
     out_aspect = FORMATS[aspect]["width"] / FORMATS[aspect]["height"]
-    occ = PE.to_output(grid, m["w"] / m["h"], out_aspect, bd.fx, bd.fy, bd.motion if m.get("kind") == "video" or bd.motion != "none" else "none")
+    occ = PE.to_output(grid, m["w"] / m["h"], out_aspect, bd.fx if bd.fx is not None else m.get("fx", 0.5), bd.fy if bd.fy is not None else m.get("fy", 0.5), bd.motion if m.get("kind") == "video" or bd.motion != "none" else "none")
     tall = out_aspect < 1
     # the captions live in the lower part (9:16: above the platform buttons' zone, lower 30 %; wide pictures: the lower 20 %): never use it
     rect = PE.largest_free_rect(occ, 0.04, 0.66 if tall else 0.78, 0.30 if tall else 0.22, 0.12 if tall else 0.20)

@@ -837,8 +837,8 @@ class Backdrop(BaseModel):
     model_config = STRICT
     media: str
     motion: Literal["kenburns", "pan", "none"] = "kenburns"
-    fx: float = Field(default=0.5, ge=0, le=1, description="subject position, 0 left to 1 right (the crop and the camera move keep it in frame)")
-    fy: float = Field(default=0.5, ge=0, le=1)
+    fx: Optional[float] = Field(default=None, ge=0, le=1, description="subject position, 0 left to 1 right (the crop and the camera move keep it in frame); unset: the picture's own (MediaItem.fx)")
+    fy: Optional[float] = Field(default=None, ge=0, le=1)
     person: Optional[list[str]] = Field(default=None, description="where the person is in the picture, as a coarse 48 x 27 grid of 0/1 characters (vt/people.py): elements are only placed where nobody is")
     offset: Optional[float] = Field(default=None, ge=0, description="where in the media the scene starts, in seconds; set for the A-roll, whose picture is already cut to the edited voice")
     scrim: Scrim = Field(default_factory=Scrim)

@@ -306,7 +306,7 @@ def picture_shots(project, plan: PlanDoc) -> list[dict]:
     for moment in (m for m in plan.moments if m.medium == "made"):
         place = plan.idea.places.get(moment.place, "")
         character = cast_for(moment.draw, plan.idea.cast) or plan.idea.character
-        shots.append({"id": moment.id, "draw": moment.draw, "place": moment.place, "place_description": place, "prompt": prompt_for(moment.draw, style, character, place)})
+        shots.append({"id": moment.id, "draw": moment.draw, "place": moment.place, "place_description": place, "prompt": prompt_for(moment.draw, style, character, place, project.meta().aspect)})
     return shots
 
 

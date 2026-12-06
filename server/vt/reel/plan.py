@@ -150,7 +150,7 @@ def build_reel_plan(project, *, progress: Progress = lambda f, m: None, use_ai: 
             on_moment(slot.id, {"status": "waiting" if medium != "made" else "making"})
         place = plan.idea.places.get(moment.place, "") if (plan is not None and moment is not None and moment.place) else ""
         cast = cast_for(_draw_for(slot), plan.idea.cast) if plan is not None else ""
-        prompt = prompt_for(_draw_for(slot), style, cast or reading.character, place)
+        prompt = prompt_for(_draw_for(slot), style, cast or reading.character, place, meta.aspect)
         record: dict[str, Any] = {"slot": slot.id, "beats": [b.id for b in slot.beats], "seconds": round(slot.seconds, 2), "words": slot.words, "card": slot.card, "prompt": prompt}
         media_id: Optional[str] = None
         if medium == "repeat" and last_media:

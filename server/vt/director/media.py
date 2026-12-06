@@ -112,6 +112,49 @@ def face_focus(faces: list[list[float]], fallback: tuple[float, float]) -> tuple
     return round(min(0.85, max(0.15, x + w / 2)), 3), round(min(0.85, max(0.15, y + h / 2)), 3)
 
 
+HEADROOM = 0.38          # where a head sits in a wide crop of a tall picture, from the top of the frame: eyes near the upper third, never cut
+
+
+def figure_focus(rgb: np.ndarray, faces: list[list[float]]) -> Optional[tuple[float, float]]:
+    """The crop position (CSS object-position) for a picture whose main subject the cut-out model can find (drawn people too, whose faces
+    the face finder misses): a subject that fits in the crop is centred; a taller one (a person, a person at a desk) is framed by its top, the head, with headroom.
+    Aimed at the tightest crop the picture gets (a 16:9 frame from a 9:16 picture). None when the model is not on this computer."""
+    from PIL import Image
+
+    from .. import cutout
+    from ..people import _ndi
+
+    if not cutout.ready():
+        return None
+    try:
+        a = cutout.matte(Image.fromarray(rgb))
+    except Exception:  # noqa: BLE001 — a picture the model cannot read keeps the estimate from its detail
+        return None
+    h0, w0 = a.shape
+    k = 160 / max(h0, w0)
+    mask = np.asarray(Image.fromarray((a * 255).astype("uint8")).resize((max(8, int(w0 * k)), max(8, int(h0 * k))), Image.BILINEAR)) > 100
+    lab, n = _ndi().label(mask)                    # the raw matte, not the person mask: the face finder's boxes on a drawing are often wrong
+    if n:
+        sizes = _ndi().sum(mask, lab, index=range(1, n + 1))
+        mask = np.isin(lab, [i + 1 for i, v in enumerate(sizes) if v >= 0.25 * sizes.max() and v >= 0.004 * mask.size])   # the subjects, not specks
+    ys, xs = np.nonzero(mask)
+    if len(xs) < 6:
+        return None
+    h, w = mask.shape
+    t, b = int(ys.min()), int(ys.max())
+    src = rgb.shape[1] / max(1, rgb.shape[0])
+    ch = min(1.0, src / (16 / 9))                                        # the crop's height as a fraction of the picture's
+    if (b - t + 1) / h <= 0.85 * ch:                                     # the whole subject fits in the crop: its middle
+        hx, hy, at = ((xs.min() + xs.max()) / 2 + .5) / w, ((t + b) / 2 + .5) / h, 0.5
+    else:                                                                # taller than the crop (a person, a person at a desk): its top, the head
+        top = ys <= t + max(2, int(min(0.3 * (b - t + 1), 0.15 * h)))
+        hx, hy, at = ((xs[top].min() + xs[top].max()) / 2 + .5) / w, (ys[top].mean() + .5) / h, HEADROOM
+    fy = 0.5 if ch >= 0.999 else (hy - at * ch) / (1 - ch)
+    cw = min(1.0, (16 / 9) / src) if src > 16 / 9 else min(1.0, (9 / 16) / src)    # a wide picture in a tall frame: the head in the middle
+    fx = 0.5 if cw >= 0.999 else (hx - cw / 2) / (1 - cw)
+    return round(float(np.clip(fx, 0.0, 1.0)), 3), round(float(np.clip(fy, 0.0, 1.0)), 3)
+
+
 def _unique_id(project, stem: str) -> str:
     base = slugify(stem) or "media"
     base = re.sub(r"[^a-z0-9-]", "", base.lower())[:24] or "media"
@@ -202,7 +245,8 @@ def add_media(project, src: Path, *, caption: str = "", tags: Optional[list[str]
         small.thumbnail((160, 160))
         fx, fy = subject_position(np.asarray(small))
         faces = detect_faces(np.asarray(im.convert("RGB")))
-        fx, fy = face_focus(faces, (fx, fy))
+        figure = None if faces and source != "comfyui" else figure_focus(np.asarray(im.convert("RGB")), faces)   # a face on a photo is reliable; on a drawing it often is not
+        fx, fy = figure or face_focus(faces, (fx, fy))
         item = MediaItem(id=mid, file=f"media/{out.name}", kind="image", caption=caption, tags=tags or [], width=im.width, height=im.height, fx=fx, fy=fy,
                          faces=faces, source=source, credit=credit, licence=licence)
     else:

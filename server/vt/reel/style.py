@@ -37,7 +37,8 @@ def film_style_text(slug: str) -> str:
     # nor clauses about the edit (capitals on bands, numbers that hit, cuts on the beat: Kino Montage 2026-12-06), painted as lettering
     # nor clauses about the film as an object (a journal page, a sheet that paints itself): the model paints a notebook instead of the scene
     wordy = re.compile(r"\b(note|notes|label|labels|annotation|annotations|text|type|lettering|subtitle|caption|written|title|journal|page|pages|"
-                       r"notebook|book|sheet|paints itself|draws itself|animated|animation|frame by frame|film|capitals|numbers|cuts|beat)\b", re.I)
+                       r"notebook|book|sheet|paints itself|draws itself|animated|animation|frame by frame|film|capitals|numbers|cuts|beat|"
+                       r"played|television|tv|videotape|tape|screen|monitor)\b", re.I)   # nor how it is played: the look adds the tape (a TV set in 13 of 16 Cel Anime 80s pictures, round 3)
     keep = [c.strip() for p in parts for c in re.split(r"[,:;]", p) if c.strip() and not wordy.search(c)]
     return f"{b['name']} style, " + ", ".join(k.rstrip(".") for k in keep) + ", one clear subject, vertical composition"   # the style's name is the strongest cue
 
@@ -48,7 +49,7 @@ def cast_for(draw: str, cast: dict) -> str:
     return "; ".join(f"{n}: {cast[n].strip().rstrip('.')}" for _, n in found)
 
 
-def prompt_for(draw: str, style: str, character: str = "", place: str = "") -> str:
+def prompt_for(draw: str, style: str, character: str = "", place: str = "", aspect: str = "9:16") -> str:
     """The picture prompt: what to show, where (the place's description: each picture is painted alone, so it must say where and how big),
     the recurring figure (if any), then the look. Pictures never carry words: the captions do.
     `style` is one of STYLES or 'film:<slug>' for one of the 66 film styles."""
@@ -58,6 +59,8 @@ def prompt_for(draw: str, style: str, character: str = "", place: str = "") -> s
     else:
         where = f" Setting: {place.strip().rstrip('.')}." if place.strip() else ""
     who = f" The same recurring figure: {character}." if character else ""
+    if aspect != "9:16":                                            # the picture is made in the project's shape: say so (wide films asked for "vertical" pictures)
+        s = s.replace("vertical composition", "wide composition" if aspect == "16:9" else "square composition")
     return f"{draw.strip().rstrip('.')}.{where}{who} {s}. {NO_TEXT}."
 
 

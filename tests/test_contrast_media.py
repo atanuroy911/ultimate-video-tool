@@ -107,7 +107,9 @@ def test_images_are_normalised_and_get_a_subject_position(proj, tmp_path):
     im.save(f)
     item = M.add_media(proj, f, caption="a family")
     assert item.kind == "image" and max(item.width, item.height) <= 2400 and (proj.dir / item.file).exists()
-    assert item.fx > 0.55 and 0.2 <= item.fy <= 0.8                  # the subject is on the right
+    assert item.fx > 0.55                                             # the subject is on the right
+    ch = (3000 / 2000) / (16 / 9)                                     # a 16:9 window of this 3:2 picture (object-position fy)
+    assert item.fy * (1 - ch) <= 0.35 and item.fy * (1 - ch) + ch >= 0.55   # and the crop keeps all of it
     assert [m.id for m in proj.meta().media] == [item.id]
     again = M.add_media(proj, f)
     assert again.id != item.id                                        # ids stay unique

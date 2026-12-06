@@ -160,3 +160,50 @@ def test_the_crop_follows_the_head_of_the_person_in_each_scene():
         assert x0 < cx - 0.04 and x1 > cx + 0.04
     assert 0.1 < fy < 0.5
     assert AR.head_focus([], 16 / 9, (0.4, 0.3)) == (0.4, 0.3) and AR.head_focus(["0" * PE.GW] * PE.GH, 16 / 9, (0.4, 0.3)) == (0.4, 0.3)
+
+
+def _matte(monkeypatch, alpha):
+    from vt import cutout
+
+    monkeypatch.setattr(cutout, "ready", lambda: True)
+    monkeypatch.setattr(cutout, "matte", lambda im: alpha)
+
+
+def test_a_drawn_person_taller_than_a_wide_crop_is_framed_by_the_head_with_headroom(monkeypatch):
+    """Round 3 Reel: portrait pictures cropped from the middle for 16:9 cut every head off. The crop now aims at the top of the subject."""
+    from vt.director.media import HEADROOM, figure_focus
+
+    a = np.zeros((1280, 720), dtype="float32")
+    a[300:1280, 200:520] = 1.0                       # a person at a desk: head at the top of the shape, desk to the bottom edge
+    _matte(monkeypatch, a)
+    fx, fy = figure_focus(np.zeros((1280, 720, 3), dtype="uint8"), [])
+    ch = (720 / 1280) / (16 / 9)
+    top = fy * (1 - ch)                              # where the 16:9 window starts (object-position)
+    assert fx == 0.5 and top < 300 / 1280 < top + ch * HEADROOM    # the top of the head is inside the frame, with room above it
+
+
+def test_a_small_subject_that_fits_the_crop_is_centred(monkeypatch):
+    from vt.director.media import figure_focus
+
+    a = np.zeros((1280, 720), dtype="float32")
+    a[800:900, 300:420] = 1.0                        # a phone on a table
+    _matte(monkeypatch, a)
+    fx, fy = figure_focus(np.zeros((1280, 720, 3), dtype="uint8"), [])
+    ch = (720 / 1280) / (16 / 9)
+    top = fy * (1 - ch)
+    assert abs((top + ch / 2) - 850 / 1280) < 0.02
+
+
+def test_without_the_model_on_disk_the_focus_is_left_to_the_detail_estimate(monkeypatch):
+    from vt import cutout
+    from vt.director.media import figure_focus
+
+    monkeypatch.setattr(cutout, "ready", lambda: False)
+    assert figure_focus(np.zeros((64, 36, 3), dtype="uint8"), []) is None
+
+
+def test_a_scene_backdrop_without_its_own_focus_uses_the_pictures():
+    from vt.schema import Backdrop
+
+    b = Backdrop(media="m")
+    assert b.fx is None and b.fy is None and "fx" not in b.model_dump(exclude_none=True)

@@ -142,7 +142,7 @@ def preview_moment(ws: Workspace, inputs: PreviewIn) -> PreviewOut:
     if plan is None:
         raise PD.PlanError("There is no plan yet.")
     m = plan.moment(inputs.moment)
-    prompt = prompt_for(m.draw, drawing_style(plan.idea.style, project.meta().theme), cast_for(m.draw, plan.idea.cast) or plan.idea.character, plan.idea.places.get(m.place, ""))
+    prompt = prompt_for(m.draw, drawing_style(plan.idea.style, project.meta().theme), cast_for(m.draw, plan.idea.cast) or plan.idea.character, plan.idea.places.get(m.place, ""), project.meta().aspect)
     media = ""
     note = "These are the words the picture will be asked for. The real picture can look different."
     if inputs.still:

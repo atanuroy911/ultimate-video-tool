@@ -203,9 +203,11 @@ def _bare_openings(comp_dir: Path, times: list[float]) -> dict[float, str]:
     """Scenes whose first element arrives well after the scene starts: a frame with only the caption on it, which one look at the finished scene
     never shows (style films 2026-12-05: the board sat empty for 3 s at 33.6 s while the review saw the scene full)."""
     try:
-        scenes = json.loads((Path(comp_dir) / "data.json").read_text(encoding="utf-8")).get("scenes", [])
+        data = json.loads((Path(comp_dir) / "data.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+    scenes = data.get("scenes", [])
+    words = [w for c in data.get("captions", []) for w in c.get("words", []) if w.get("id")]
     out = {}
     for t in times:
         sc = next((s for s in scenes if s.get("start", 0) <= t < s.get("end", 0)), None)
@@ -215,9 +217,12 @@ def _bare_openings(comp_dir: Path, times: list[float]) -> dict[float, str]:
         first = min(els, key=lambda e: e["at"])
         lead = first["at"] - sc["start"]
         if lead >= BARE_OPENING:
+            opening = next((w for w in words if w.get("start", -1) >= sc["start"] - 0.05), None)
+            # the word to name: "set at_word" alone was answered with a cartoon's `arrive`, which a compare card does not have (style films round 4)
+            how = (f'set its at_word to "{opening["id"]}" ("{opening.get("text", "")}", the first word of the scene)' if opening else "set its at_word to an earlier word")
             out[t] = (f"For the first {lead:.1f} s of this scene ({sc['start']:.1f} to {first['at']:.1f} s) the frame shows nothing but the caption: "
-                      f"element {first.get('_i', 0)} ({first.get('type', 'element')}) is the first to arrive. Bring it in on an earlier word (at_word) "
-                      "so the scene opens on it, or open the scene on something else.")
+                      f"element {first.get('_i', 0)} ({first.get('type', 'element')}) is the first to arrive. To open the scene on it, {how}; "
+                      "or open the scene on something else.")
     return out
 
 

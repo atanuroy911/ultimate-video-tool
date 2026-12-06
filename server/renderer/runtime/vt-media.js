@@ -69,13 +69,14 @@
     if (motion === "none") return;
     const span = Math.max(0.5, t1 - t0);
     const dx = (0.5 - fx) * 6, dy = (0.5 - fy) * 6;
+    const toward = Math.round(fx * 100) + "% " + Math.round(fy * 100) + "%";   // the zoom grows from the subject (the same point object-position aligns), so it never pushes a head out of the top
     if (motion === "drift-in" || motion === "drift-out") {          // calm looks (watercolour, ink): a slow eased drift, alternating in and out, never a fast zoom that shimmers on a painting
       const a = motion === "drift-in" ? 1.0 : 1.06, b = motion === "drift-in" ? 1.06 : 1.0;
-      tl.fromTo(el, { scale: a, xPercent: 0, yPercent: 0 }, { scale: b, xPercent: dx / 3, yPercent: dy / 3, duration: span, ease: "sine.inOut" }, t0);
+      tl.fromTo(el, { scale: a, xPercent: 0, yPercent: 0, transformOrigin: toward }, { scale: b, xPercent: 0, yPercent: 0, duration: span, ease: "sine.inOut" }, t0);
       return;
     }
     if (motion === "pan") tl.fromTo(el, { scale: 1.16, xPercent: -4, yPercent: dy / 2 }, { scale: 1.16, xPercent: 4, yPercent: dy / 2, duration: span, ease: "none" }, t0);
-    else tl.fromTo(el, { scale: 1.02, xPercent: 0, yPercent: 0 }, { scale: 1.14, xPercent: dx, yPercent: dy, duration: span, ease: "none" }, t0);
+    else tl.fromTo(el, { scale: 1.02, xPercent: 0, yPercent: 0, transformOrigin: toward }, { scale: 1.14, xPercent: 0, yPercent: 0, duration: span, ease: "none" }, t0);
   }
 
   /* ---------- scene backdrop ---------- */

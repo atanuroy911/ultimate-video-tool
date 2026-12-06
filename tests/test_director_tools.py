@@ -82,16 +82,46 @@ def test_guided_mode_refuses_what_a_small_model_did(ref):
     sc = _scene(ref)
     seen = "Two boxes with numbers: '600 lasts' and '1000 hundred'. Below them is the text 'CELL LASTS'."
     ctx = Context(draw=lambda *a: "m2", faults=[{"what": "the picture is unclear"}], seen=seen)
-    same, said = act(sc, {"tool": "redraw", "fixes": 0, "draw": "The screen shows two boxes with numbers: '600 lasts' and '1000 hundred'. Below them is the text 'CELL LASTS'."}, ctx)
+    same, said = act(sc, {"tool": "redraw", "fixes": 1, "draw": "The screen shows two boxes with numbers: '600 lasts' and '1000 hundred'. Below them is the text 'CELL LASTS'."}, ctx)
     assert said.startswith("refused") and "picture you see" in said
     scale = sc.elements[0].scale
-    same, said = act(sc, {"tool": "set", "element": 0, "fixes": 0, "fields": {"scale": scale}}, ctx)
+    same, said = act(sc, {"tool": "set", "element": 0, "fixes": 1, "fields": {"scale": scale}}, ctx)
     assert same == sc and said.startswith("no change")
     same, said = act(sc, {"tool": "set", "element": 0, "fields": {"x": 0.5}}, ctx)
     assert said.startswith("refused") and "fixes" in said
-    new, said = act(sc, {"tool": "set", "element": 0, "fixes": 0, "cell": "B1"}, ctx)
+    new, said = act(sc, {"tool": "set", "element": 0, "fixes": 1, "cell": "B1"}, ctx)
     assert (new.elements[0].x, round(new.elements[0].y, 3)) == (0.5, 0.167) and said.startswith("done")
-    same, said = act(new, {"tool": "set", "element": 0, "fixes": 0, "cell": "B1"}, ctx)
+    same, said = act(new, {"tool": "set", "element": 0, "fixes": 1, "cell": "B1"}, ctx)
     assert said.startswith("repeat")
-    same, said = act(sc, {"tool": "set", "element": 0, "fixes": 0, "cell": "Z9"}, ctx)
+    same, said = act(sc, {"tool": "set", "element": 0, "fixes": 1, "cell": "Z9"}, ctx)
     assert said.startswith("refused") and "A1 to C3" in said
+
+
+def test_the_scene_tools_are_modules_for_directors_on_mcp(ref):
+    """PLAN-AGENTIC phase C: Claude Code or Codex reach the same tools through module_call, with the same answers and the same repeat memory."""
+    from vt.modules.executor import Executor
+    from vt.pipeline import compose_all
+
+    compose_all(ref)
+    sid = ref.scenes().scenes[0].id
+    ex = Executor(ref.dir)
+    first = ex.call("scene.act", {"scene": sid, "action": {"tool": "set", "element": 0, "cell": "B1"}}, caller="claude", why="the title covers the face", force=True)
+    assert first.ok and first.output["changed"] and first.output["answer"].startswith("done")
+    assert ref.scenes().scenes[0].elements[0].x == 0.5
+    again = ex.call("scene.act", {"scene": sid, "action": {"tool": "set", "element": 0, "cell": "B1"}}, caller="claude", why="again", force=True)
+    assert again.output["answer"].startswith("repeat") and not again.output["changed"]
+    none = ex.call("scene.act", {"scene": "nope", "action": {"tool": "remove", "element": 0}}, caller="claude", why="x", force=True)
+    assert none.output["answer"].startswith("refused") and sid in none.output["answer"]
+
+
+def test_the_captions_can_be_moved_and_a_small_model_must_name_its_fault(ref):
+    from vt.director_review import SCHEMA
+
+    sc = _scene(ref)
+    new, said = act(sc, {"tool": "caption", "y": 0.8}, Context())
+    assert new.caption.y == 0.8 and said.startswith("done")
+    same, said = act(new, {"tool": "caption", "y": 0.8}, Context())
+    assert said.startswith("no change")
+    same, said = act(sc, {"tool": "caption", "y": 0.1}, Context())
+    assert said.startswith("refused")
+    assert SCHEMA["properties"]["actions"]["items"]["required"] == ["tool", "fixes"], "constrained decoding then always writes the fault's number"

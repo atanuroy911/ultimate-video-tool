@@ -108,7 +108,7 @@ const lum = rgb => rgb.slice(0,3).map(n=>{n/=255;return n<=.04045?n/12.92:((n+.0
 for(const e of [...els,...caps]) {
   let opacity=1;
   for(let node=e.node;node&&node.nodeType===1;node=node.parentElement) opacity*=Number(getComputedStyle(node).opacity);
-  if(opacity>=.3 && opacity<.95) add(`${e.label} is partly transparent (${Math.round(opacity*100)}% opacity) at this moment.`);
+  if(opacity>=.3 && opacity<.95 && !caps.includes(e)) add(`${e.label} is partly transparent (${Math.round(opacity*100)}% opacity) at this moment.`);
   const textNodes=[];
   const walker=document.createTreeWalker(e.node,NodeFilter.SHOW_TEXT);
   while(walker.nextNode()) if(walker.currentNode.textContent.trim()) textNodes.push(walker.currentNode);

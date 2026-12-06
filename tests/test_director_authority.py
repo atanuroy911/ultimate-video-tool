@@ -469,7 +469,7 @@ def _look(ref, monkeypatch, measure, answers):
 
 
 RIGHT = {"people": [], "what_i_see": "", "faults": [], "actions": []}
-MOVES = {"people": [], "what_i_see": "", "faults": [{"what": "the tag is too small", "element": 0}], "actions": [{"tool": "set", "element": 0, "fixes": 0, "fields": {"opacity": .9}}]}
+MOVES = {"people": [], "what_i_see": "", "faults": [{"what": "the tag is too small", "element": 0}], "actions": [{"tool": "set", "element": 0, "fixes": 1, "fields": {"opacity": .9}}]}
 MOVES_DONE = {"people": [], "what_i_see": "", "finished": True, "actions": [{"tool": "set", "element": 0, "fields": {"opacity": .9}}]}   # the older form: finished with its last change
 TAG = "element 1 (tag) has letters too small to read on a phone."
 
@@ -513,7 +513,7 @@ def test_a_director_that_never_finishes_stops_at_its_looks(ref, monkeypatch):
         n = next(tries)
         if n == 1:
             return RIGHT
-        return {**MOVES, "actions": [{"tool": "set", "element": 0, "fixes": 0, "fields": {"opacity": round(0.5 + n / 100, 2)}}]}
+        return {**MOVES, "actions": [{"tool": "set", "element": 0, "fixes": 1, "fields": {"opacity": round(0.5 + n / 100, 2)}}]}
 
     report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG], 2.0: []}, ask)
     assert report["calls"] == 5 and report["open"] == [ids[0]] and report["left"][0]["facts"] == [TAG]

@@ -442,7 +442,7 @@ def test_the_director_sees_each_scene_and_what_it_decides_is_applied(ref, monkey
         calls.append((prompt, len(images)))
         if len(calls) == 1:
             return {"people": ["Maya: a card covers her eyes"], "what_i_see": "the card covers her face", "faults": [{"what": "the card covers Maya's eyes", "element": 0}],
-                    "actions": [{"tool": "set", "element": 0, "fixes": 0, "fields": {"x": 0.5, "y": 0.2, "scale": 0.8}}, {"tool": "set", "element": 99, "fixes": 0, "fields": {"x": 1}}]}
+                    "actions": [{"tool": "set", "element": 0, "fixes": 1, "fields": {"x": 0.5, "y": 0.2, "scale": 0.8}}, {"tool": "set", "element": 99, "fixes": 1, "fields": {"x": 1}}]}
         return {"people": ["Maya: whole face visible"], "what_i_see": "clear", "faults": [], "actions": []}
 
     provider = AIP.FakeProvider(director)
@@ -572,8 +572,8 @@ def test_one_refused_change_costs_only_its_own_scene(ref, monkeypatch):
     monkeypatch.setattr(H, "frame_facts", lambda *a, **k: {})
     monkeypatch.setattr(R, "_png", lambda f: b"x")
     answers = iter([
-        {"people": [], "what_i_see": "", "faults": [{"what": "too bright"}], "actions": [{"tool": "set", "element": 0, "fixes": 0, "fields": {"opacity": .9}}]},
-        {"people": [], "what_i_see": "", "faults": [{"what": "too early"}], "actions": [{"tool": "set", "element": 0, "fixes": 0, "fields": {"at_word": "nope"}}]},
+        {"people": [], "what_i_see": "", "faults": [{"what": "too bright"}], "actions": [{"tool": "set", "element": 0, "fixes": 1, "fields": {"opacity": .9}}]},
+        {"people": [], "what_i_see": "", "faults": [{"what": "too early"}], "actions": [{"tool": "set", "element": 0, "fixes": 1, "fields": {"at_word": "nope"}}]},
         {"people": [], "what_i_see": "", "faults": [], "actions": []},
         {"people": [], "what_i_see": "", "faults": [], "actions": []},
     ])

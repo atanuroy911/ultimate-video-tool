@@ -38,7 +38,7 @@ SCHEMA = {
         }, "required": ["what"]}},
         "actions": {"type": "array", "items": {"type": "object", "properties": {
             "tool": {"type": "string", "enum": list(TOOLS)},
-            "fixes": {"type": "integer", "minimum": 0},
+            "fixes": {"type": "integer", "minimum": 1},
             "element": {"type": "integer", "minimum": 0},
             "cell": {"type": "string"},
             "item": {"type": "integer", "minimum": 0},
@@ -47,7 +47,7 @@ SCHEMA = {
             "draw": {"type": "string"},
             "at": {"type": "number"},
             "fact": {"type": "string"}, "why": {"type": "string"},
-        }, "required": ["tool"]}},
+        }, "required": ["tool", "fixes"]}},                                  # required, so a local model's constrained answer always names its fault (gemma4:e2b left it out)
     },
     "required": ["people", "what_i_see", "faults", "actions"],
 }
@@ -63,12 +63,12 @@ How to work:
 them, and what? In `what_i_see`, say what sits on top of what, and what a viewer reads first.
 2. Judge. In `faults`, list what is wrong in this frame, the worst first, each with the element it is about. Every measured problem is a fault \
 unless you keep it with the reason. Something that is already right is not a fault. No faults means the scene is finished: then give no actions.
-3. Fix. For each fault, one action that names it with "fixes". Use the fewest actions; leave correct parts alone.
+3. Fix. For each fault, one action that names it with "fixes" (fault 1 is the first in your list). Use the fewest actions; leave correct parts alone.
 4. Read the answers to your earlier actions. "refused", "no change" and "repeat" mean that action did nothing: do something different.
 
 """ + GUIDE + """
 
-The captions always sit near the bottom of the frame. Return only the JSON.
+The captions sit near the bottom of the frame; move them with the caption tool. Return only the JSON.
 
 """ + notes("plan")
 
@@ -142,7 +142,7 @@ def _history(turns: list[dict]) -> str:
     for n, t in enumerate(turns, 1):
         lines.append(f"Look {n}: you saw: {t.get('saw', '')[:300]}" + (" You said it was finished." if t.get("finished") else ""))
         if t.get("faults"):
-            lines.append("  faults: " + "; ".join(f"{k}. {x.get('what', '')}" for k, x in enumerate(t["faults"]))[:600])
+            lines.append("  faults: " + "; ".join(f"{k}. {x.get('what', '')}" for k, x in enumerate(t["faults"], 1))[:600])
         lines += [f"- {json.dumps(a['action'], ensure_ascii=False)} -> {a['answer']}" for a in t.get("actions", [])]
         if not t.get("actions"):
             lines.append("- (no actions)")

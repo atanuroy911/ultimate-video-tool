@@ -9,23 +9,24 @@ from typing import Callable, Optional
 
 from .schema import Scene
 
-TOOLS = ("set", "remove", "focus", "redraw", "look", "keep")
+TOOLS = ("set", "remove", "focus", "redraw", "caption", "look", "keep")
 
 # the brief's tool list: one line and one example each (Anthropic, "Writing effective tools for agents": few clear tools, an example beats a description)
-GUIDE = """Your tools. Each action is one JSON object in `actions` and names the fault it fixes with "fixes": the fault's number in `faults` (look and keep need none).
+GUIDE = """Your tools. Each action is one JSON object in `actions` and names the fault it fixes with "fixes": the number of the fault in `faults`, counting from 1 (look and keep: the fault they are about).
 Every action answers on your next look: "done", "refused" (why, and what to do instead), "no change" (it already was so) or "repeat" (you did it before and the fault stayed).
-- set: change fields of an element, or of one item of a story element. {"tool": "set", "element": 0, "fixes": 0, "fields": {"x": 0.5, "y": 0.2, "scale": 0.7}}
+- set: change fields of an element, or of one item of a story element. {"tool": "set", "element": 0, "fixes": 1, "fields": {"x": 0.5, "y": 0.2, "scale": 0.7}}
   Or place it in a free cell of the grid: {"tool": "set", "element": 2, "fixes": 1, "cell": "B1"} (the measurements list where things are and the free cells).
   x and y are the element's centre as a fraction of the frame (0 to 1 from the left and from the top); scale resizes (1 is normal); rotation turns it;
   at_word ("w12") is the word it appears on; entrance "none" removes its fade; any other field it shows can be changed too, for example a shorter text.
   On a story element add "item": its number, and set that item's fields (x and y in design units, 0-540 across, 0-960 down).
   On a cartoon, move a character with its own x and y in `cast` (set `cast` to the whole list again), not by moving the set.
-- remove: take an element away, or one item of a story element. {"tool": "remove", "element": 2, "fixes": 0} or {"tool": "remove", "element": 1, "item": 3, "fixes": 0}
-- focus: where the subject of the scene's picture is, so the crop and the camera keep it in frame. {"tool": "focus", "fixes": 0, "x": 0.5, "y": 0.3}
+- remove: take an element away, or one item of a story element. {"tool": "remove", "element": 2, "fixes": 1} or {"tool": "remove", "element": 1, "item": 3, "fixes": 1}
+- focus: where the subject of the scene's picture is, so the crop and the camera keep it in frame. {"tool": "focus", "fixes": 1, "x": 0.5, "y": 0.3}
 - redraw: paint the scene's picture again from a new description, when what it shows is wrong (a second head, a TV that is not in the story,
   the wrong place). Describe the NEW picture you want, not the one you see: what to show, where, and how big, in one sentence. Costs a minute.
-  {"tool": "redraw", "fixes": 0, "draw": "close-up of a cracked phone on a desk"}
+  {"tool": "redraw", "fixes": 1, "draw": "close-up of a cracked phone on a desk"}
   Add "element": n to redraw a picture element instead of the background.
+- caption: move this scene's captions up or down: "y" is their bottom edge, 0 top to 1 bottom. {"tool": "caption", "fixes": 1, "y": 0.8}
 - look: see this scene at another moment on your next look, in seconds from the scene's start. {"tool": "look", "at": 1.5}
 - keep: leave a measured problem as it is on purpose, and say why. {"tool": "keep", "fact": "Element 2 (icon) covers 12% of element 1 (title).", "why": "the icon is a badge on the title"}"""
 
@@ -43,7 +44,7 @@ class Context:
     before: set = field(default_factory=set)                            # actions of earlier looks at this scene: the same one again is a repeat
 
 
-CHANGES = ("set", "remove", "focus", "redraw")
+CHANGES = ("set", "remove", "focus", "redraw", "caption")
 CELLS = {c + r: ((i + 0.5) / 3, (j + 0.5) / 3) for i, c in enumerate("ABC") for j, r in enumerate("123")}
 
 
@@ -65,9 +66,9 @@ def act(sc: Scene, action: dict, ctx: Context) -> tuple[Scene, str]:
     tool = str((action or {}).get("tool") or "").strip().lower()
     if tool in CHANGES and ctx.faults is not None:
         n = action.get("fixes")
-        if not isinstance(n, int) or not 0 <= n < len(ctx.faults):
+        if not isinstance(n, int) or not 1 <= n <= len(ctx.faults):        # counted from 1, as people and models count (gemma4:e4b wrote 1 for its only fault)
             return sc, ('refused: list the fault first in `faults`, then name it with "fixes": its number.' if not ctx.faults else
-                        f'refused: name the fault this fixes with "fixes": 0 to {len(ctx.faults) - 1}. A change that fixes no fault is not made.')
+                        f'refused: name the fault this fixes with "fixes": {"1" if len(ctx.faults) == 1 else f"1 to {len(ctx.faults)}"}. A change that fixes no fault is not made.')
     if tool in CHANGES and key(action) in ctx.before:
         return sc, "repeat: you did exactly this on an earlier look and the fault is still there. Do something else, or keep it with the reason."
     new, said = _act(sc, action, ctx)
@@ -152,6 +153,16 @@ def _act(sc: Scene, action: dict, ctx: Context) -> tuple[Scene, str]:
             return Scene.model_validate(d), f"done: element {el} is a new picture of: {draw[:120]}."
         bd = sc.backdrop.model_copy(update={"media": media, "fx": None, "fy": None})   # a new picture has its own subject
         return sc.model_copy(update={"backdrop": bd}), f"done: the background is a new picture of: {draw[:120]}. {ctx.redraws_left} redraw(s) left."
+    if tool == "caption":
+        try:
+            y = float(action.get("y"))
+        except (TypeError, ValueError):
+            return sc, 'refused: caption needs "y": where the bottom edge of the captions sits, 0 top to 1 bottom (on a phone, 0.8 keeps them clear of the buttons).'
+        if not 0.3 <= y <= 0.95:
+            return sc, f"refused: y {y} would put the captions out of reading place; use 0.3 to 0.95."
+        if sc.caption.y == y:
+            return sc, f"no change: the captions already sit at y={y}."
+        return sc.model_copy(update={"caption": sc.caption.model_copy(update={"y": y})}), f"done: the captions' bottom edge is at y={y}."
     if tool == "look":
         try:
             at = float(action.get("at"))

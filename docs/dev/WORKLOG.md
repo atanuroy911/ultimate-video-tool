@@ -1280,3 +1280,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   supersedes PLAN-SELF-FIX's steps and finishes PLAN-DIRECTOR-MODULES' agent level. Phase B built: faults first (no faults = finished),
   every change names its fault, typed answers (done, refused, no change, repeat), two looks without progress hand the scene to the person,
   a redraw must describe a new picture, a 3 by 3 grid of where things are and free cells (set takes "cell"), state per part of a scene.
+- Guided mode measured on the same copy: gemma4:e2b 24 calls, 114 s, no harmful change (was 48 calls, 201 s); e4b 24 calls, 216 s. Neither
+  fixed anything: both left out `fixes`, e4b counted faults from 1, and four of the faults left were about the caption, which no tool could
+  touch (two were a caption fading between phrases, a false fact). Fixed in the harness: `fixes` is required in the schema (a local model
+  writes it under constrained decoding), faults are counted from 1, a caption tool moves a scene's captions, a caption's fade is not
+  reported. Phase C: `scene.act` and `scene.look` are modules, so Claude Code and Codex reach the same tools over MCP (`module_call`), with
+  the repeat memory and redraw budget kept in director_tools.json.

@@ -102,7 +102,7 @@ Each phase ends with tests, a commit and a push to `workbench`, and the WORKLOG 
 5. The anchor grid: each element's cells, and the free cells. `set` accepts `"cell": "B1"` as well as x/y.
 6. Tests use the gemma run's real answers as fixtures: each must be refused or closed, never applied.
 
-**C. Scene tools as modules.**
+**C. Scene tools as modules** (`scene.act`, `scene.look` built 2026-12-06; `video.contact_sheet` and calling them from the guided loop through the executor are next).
 - `scene.set`, `scene.remove`, `scene.focus`, `scene.redraw`, `scene.look` (frame plus facts plus grid), `scene.keep`, and `video.contact_sheet`
   join the registry with typed results.
 - The guided loop calls them through the executor, so every action is in the call log with its reason.

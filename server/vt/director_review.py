@@ -1,8 +1,9 @@
-"""The director looks at its own cut: a frame of every scene goes back to the AI that planned the video, and what it decides is applied.
+"""The director fixes its own cut (docs/plans/PLAN-SELF-FIX.MD): it looks at a frame of every scene, acts with its tools (vt/director_tools.py), sees
+the new frame and what each action answered, and goes on until it says the scene is finished and the measurements agree, or its looks run out.
 
-The AI sees what the viewer would see and can change anything about what is on screen: move, resize or remove an element, change its fields, move a
-character, move a story item. Nothing here judges the frame; code only keeps a change the plan's schema accepts. A director working from the person's
-computer does the same through MCP (preview_frames, update_scene). Every prompt and answer is in Details, AI conversations (vt/ai/talk.py).
+The same loop serves every director: Claude on this computer or the person's, Codex, the local AI. Each look is one JSON answer checked against
+SCHEMA. Nothing here judges the frame; code only runs the actions the plan's schema accepts and says why it refused the others. What is still wrong
+when the looks run out is listed in the Quality check for the person. Every prompt and answer is in Details, AI conversations (vt/ai/talk.py).
 """
 from __future__ import annotations
 
@@ -12,44 +13,62 @@ from typing import Any, Callable, Optional
 
 from PIL import Image
 
+from . import paths
 from .compose import FORMATS
+from .director_tools import GUIDE, TOOLS, Context, act
 from .house_rules import prompt as notes
 from .project import Project
 from .schema import Scene, validate_scenes
 from .util import file_hash, now_iso, read_json, write_json
 
 REPORT = "director_review.json"
-ROUNDS = 1                                   # one look and one revision (owner decision 9): what is still wrong after it is listed for the person, who fixes it in the editor
+TURNS = 4                                    # looks per scene (setting director_turns): the director loops until finished, then the person has the last word
+REDRAWS = 2                                  # new pictures per video (setting director_redraws): a minute each on the picture server
 MAX_SCENES = 12
+MAX_ACTIONS = 12                             # actions in one answer
 
 SCHEMA = {
     "type": "object",
     "properties": {
         "people": {"type": "array", "items": {"type": "string"}},
         "what_i_see": {"type": "string"},
-        "looks_right": {"type": "boolean"},
-        "changes": {"type": "array", "items": {"type": "object", "properties": {
+        "faults": {"type": "array", "items": {"type": "object", "properties": {
+            "what": {"type": "string"},
             "element": {"type": "integer", "minimum": 0},
-            "remove": {"type": "boolean"},
+        }, "required": ["what"]}},
+        "actions": {"type": "array", "items": {"type": "object", "properties": {
+            "tool": {"type": "string", "enum": list(TOOLS)},
+            "fixes": {"type": "integer", "minimum": 0},
+            "element": {"type": "integer", "minimum": 0},
+            "cell": {"type": "string"},
             "item": {"type": "integer", "minimum": 0},
-            "set": {"type": "object"},
-        }, "required": ["element"]}},
+            "fields": {"type": "object"},
+            "x": {"type": "number"}, "y": {"type": "number"},
+            "draw": {"type": "string"},
+            "at": {"type": "number"},
+            "fact": {"type": "string"}, "why": {"type": "string"},
+        }, "required": ["tool"]}},
     },
-    "required": ["people", "what_i_see", "looks_right", "changes"],
+    "required": ["people", "what_i_see", "faults", "actions"],
 }
 
-SYSTEM = """You are the director of this video, looking at one frame of your own cut, exactly as the viewer will see it. Judge it the way a viewer would: is the \
-frame clear, does it show what the narrator is saying, can every word be read, is anyone's face covered, is it attractive enough to keep watching?
+SYSTEM = """You are the director of this video. You are checking your own cut scene by scene, exactly as the viewer will see it, and you fix what is \
+wrong yourself with the tools below. Each look shows you the frame as it is now, exact measurements of it, and what your earlier actions did.
 
-If it is right, say so and change nothing. If not, change whatever you need. Each change names an element by its number and either removes it or sets fields on it, for example {"element": 0, "set": {"x": 0.5, "y": 0.2, "scale": 0.7}}:
-- x and y place an element: the centre of the element, as a fraction of the frame, 0 to 1 from the left and from the top. scale resizes it (1 is normal), rotation turns it. On a cartoon, move a character with its own x and y (feet) in `cast`, not by moving the whole set; `arrive` says when it appears (0 is already there), and entrance "none" removes an element's fade.
-- Any other field the element shows below can be changed too, for example a shorter text.
-- On a cartoon, set `cast` to the whole list again with new x values to move the characters across the set.
-- On a story element, add `item` (its number) and set that item's fields, or remove just that item with "remove": true; its x and y are in design units, 0-540 across and 0-960 down.
-To take an element away, give it "remove": true; never set a field to "none".
-The captions always sit near the bottom of the frame.
+The goal for every scene: the frame is clear and shows what the narrator is saying; every word can be read; nothing covers a face; nothing runs off \
+the frame; the picture shows the right thing; it is attractive enough to keep watching.
 
-Look before you decide. In `people`, write one line for each person or character: can you see their eyes, nose and mouth, or does something sit in front of them, and what? In `what_i_see`, say what sits on top of what, and what a viewer reads first. Only then answer `looks_right` and give your changes. Return only the JSON.
+How to work:
+1. Look. In `people`, write one line for each person or character: can you see their eyes, nose and mouth, or does something sit in front of \
+them, and what? In `what_i_see`, say what sits on top of what, and what a viewer reads first.
+2. Judge. In `faults`, list what is wrong in this frame, the worst first, each with the element it is about. Every measured problem is a fault \
+unless you keep it with the reason. Something that is already right is not a fault. No faults means the scene is finished: then give no actions.
+3. Fix. For each fault, one action that names it with "fixes". Use the fewest actions; leave correct parts alone.
+4. Read the answers to your earlier actions. "refused", "no change" and "repeat" mean that action did nothing: do something different.
+
+""" + GUIDE + """
+
+The captions always sit near the bottom of the frame. Return only the JSON.
 
 """ + notes("plan")
 
@@ -68,15 +87,47 @@ def _frame_times(comp_dir: Path, sf) -> list[tuple[str, float]]:
     return out[:MAX_SCENES]
 
 
+def _parts(times: list[tuple[str, float]]) -> list[tuple[str, str, float]]:
+    """(part, scene, moment) for every moment: the scene's id, or 's5#2' for the second part of a scene the cut shows in several parts."""
+    seen: dict[str, int] = {}
+    out = []
+    for sid, at in times:
+        seen[sid] = seen.get(sid, 0) + 1
+        out.append((sid if seen[sid] == 1 else f"{sid}#{seen[sid]}", sid, at))
+    return out
+
+
+def _spans(comp_dir: Path) -> dict[str, tuple[float, float]]:
+    """Each scene's start and end in the cut, for a look at another moment."""
+    data = read_json(comp_dir / "data.json", {}) or {}
+    out: dict[str, tuple[float, float]] = {}
+    for s in data.get("scenes", []):                                           # a scene in several parts spans from its first start to its last end
+        sid, start, end = s.get("src") or s.get("id"), float(s.get("start", 0)), float(s.get("end", 0))
+        out[sid] = (min(start, out[sid][0]), max(end, out[sid][1])) if sid in out else (start, end)
+    return out
+
+
 def problems(facts: Optional[list[str]]) -> list[str]:
     """The measured facts that are about something wrong. 'Nothing covers any character' and 'Empty across the frame' are information for the director, not trouble."""
-    return [f for f in facts or [] if f != "Nothing covers any character." and not f.startswith("Empty across the frame")]
+    return [f for f in facts or [] if f != "Nothing covers any character." and not f.startswith(("Empty across the frame", "Where things are"))]
 
 
-def _left(measured: Optional[tuple[list[tuple[str, float]], dict]]) -> list[dict]:
-    """What is still wrong in the cut as it now stands, scene by scene: the Quality check lists it for the person (code never fixes it behind the director's back)."""
+def _same_fact(a: str, b: str) -> bool:
+    a, b = " ".join(a.lower().split()).rstrip("."), " ".join(b.lower().split()).rstrip(".")
+    return bool(a) and bool(b) and (a == b or a in b or b in a)
+
+
+def unkept(facts: Optional[list[str]], kept: list[dict]) -> list[str]:
+    """The problems the director has not kept on purpose."""
+    return [f for f in problems(facts) if not any(_same_fact(f, k.get("fact", "")) for k in kept)]
+
+
+def _left(measured: Optional[tuple[list[tuple[str, float]], dict]], kept: Optional[dict[str, list[dict]]] = None) -> list[dict]:
+    """What is still wrong in the cut as it now stands, scene by scene: the Quality check lists it for the person (code never fixes it behind the director's back).
+    A fact the director kept on purpose is not listed: it is in the report's `kept`, with the reason."""
     times, facts = measured or ([], {})
-    return [{"scene": sid, "at": at, "facts": bad} for sid, at in times if (bad := problems(facts.get(at)))]
+    kept = kept or {}
+    return [{"scene": sid, "at": at, "facts": bad} for sid, at in times if (bad := unkept(facts.get(at), kept.get(sid, [])))]
 
 
 def _png(path: Path, side: int = 768) -> bytes:
@@ -85,13 +136,98 @@ def _png(path: Path, side: int = 768) -> bytes:
     return png(Image.open(path), side)
 
 
-def _scene_prompt(sc: Scene, words: str, facts: Optional[list[str]] = None) -> str:
+def _history(turns: list[dict]) -> str:
+    """What the director did on its earlier looks at this scene, and what each action answered."""
+    lines = []
+    for n, t in enumerate(turns, 1):
+        lines.append(f"Look {n}: you saw: {t.get('saw', '')[:300]}" + (" You said it was finished." if t.get("finished") else ""))
+        if t.get("faults"):
+            lines.append("  faults: " + "; ".join(f"{k}. {x.get('what', '')}" for k, x in enumerate(t["faults"]))[:600])
+        lines += [f"- {json.dumps(a['action'], ensure_ascii=False)} -> {a['answer']}" for a in t.get("actions", [])]
+        if not t.get("actions"):
+            lines.append("- (no actions)")
+    return "\n".join(lines)
+
+
+def _scene_prompt(sc: Scene, words: str, facts: Optional[list[str]] = None, *, history: Optional[list[dict]] = None, turn: int = 0, turns: int = TURNS,
+                  kept: Optional[list[dict]] = None, told: Optional[list[str]] = None, moment: Optional[float] = None) -> str:
     from .visuals.choices import prompt as visual_choices
 
     els = [{"element": i, **e.model_dump(exclude_none=True, exclude_defaults=True, exclude={"edited", "id"})} for i, e in enumerate(sc.elements)]
-    measured = "Measured on this exact frame (exact numbers; your eyes can miss these):\n" + "\n".join("- " + f for f in facts) + "\nFor each problem fact, give one change to the element it names. Change only what those facts name; leave correct parts alone. This is your one revision.\n\n" if facts else ""
+    parts = []
+    if told:
+        parts.append("You said this scene was finished, but these measured problems are still there. Fix each one, or keep it with the reason:\n" + "\n".join("- " + f for f in told))
+    if facts:
+        parts.append("Measured on this exact frame (exact numbers; your eyes can miss these):\n" + "\n".join("- " + f for f in facts) +
+                     "\nFor each problem fact, give one action on the element it names, or keep it with the reason. Change only what those facts name; leave correct parts alone.")
+    if kept:
+        parts.append("You kept on purpose: " + "; ".join(f"{k['fact']} ({k['why']})" for k in kept))
+    if history:
+        parts.append("Your earlier looks at this scene:\n" + _history(history))
+    left = turns - turn
+    parts.append(f"This is look {turn + 1} of {turns} at this scene" + (" (the last one: what is still wrong after it goes to the person)." if left == 1 else ".") +
+                 (f" The frame is {moment:.1f} s into the scene." if moment is not None else ""))
+    if sc.backdrop is not None:
+        parts.append(f"The scene's background picture: {sc.backdrop.media}" + (f", framed on ({sc.backdrop.fx:.2f}, {sc.backdrop.fy:.2f})." if sc.backdrop.fx is not None and sc.backdrop.fy is not None else "."))
     choices = visual_choices([(sc.id, words)])
-    return f'{measured}The narrator is saying: "{words}"\n\nWhat is on screen in this frame, by number:\n{json.dumps(els, ensure_ascii=False, indent=1)}' + ("\n\n" + choices if choices else "")
+    return "\n\n".join(parts) + f'\n\nThe narrator is saying: "{words}"\n\nWhat is on screen in this frame, by number:\n{json.dumps(els, ensure_ascii=False, indent=1)}' + ("\n\n" + choices if choices else "")
+
+
+def _setting(key: str, default: int) -> int:
+    try:
+        return max(1, int((read_json(paths.SETTINGS, {}) or {}).get(key) or default))
+    except (TypeError, ValueError):
+        return default
+
+
+def _actions(answer: dict) -> list[dict]:
+    """The answer's actions; an answer in the older form ("changes": [{"element", "set"} or {"element", "remove"}]) is read the same way."""
+    if isinstance(answer.get("actions"), list):
+        return [a for a in answer["actions"] if isinstance(a, dict)][:MAX_ACTIONS]
+    out = []
+    for ch in answer.get("changes") or []:
+        if not isinstance(ch, dict):
+            continue
+        a = {"tool": "remove" if ch.get("remove") else "set", **{k: v for k, v in ch.items() if k != "remove"}}
+        if "set" in a:
+            a["fields"] = a.pop("set")
+        out.append(a)
+    return out[:MAX_ACTIONS]
+
+
+def _faults(answer: dict) -> list[dict]:
+    return [x for x in answer.get("faults") or [] if isinstance(x, dict) and str(x.get("what") or "").strip()]
+
+
+def _finished(answer: dict) -> bool:
+    """No faults is finished (a small model forgot a separate flag: gemma4:e2b never said finished in 48 looks, 2026-12-06); an older answer says it itself."""
+    if "faults" in answer:
+        return not _faults(answer)
+    return bool(answer.get("finished", answer.get("looks_right")))
+
+
+STALL = 2                                    # looks in a row in which nothing changed and nothing was kept: the scene goes to the person
+
+
+def _is_limit(e: Exception) -> bool:
+    return "limit" in str(e).lower() and ("usage" in str(e).lower() or "daily" in str(e).lower())
+
+
+def _drawer(p: Project) -> Callable[[str, str, Optional[int]], str]:
+    """Draw a new picture for a scene on the picture server; the description is kept, so the person's own redraw starts from it."""
+    def draw(sid: str, text: str, element: Optional[int]) -> str:
+        from .modules.executor import Executor
+
+        r = Executor(p.dir).call("fill.generated_still", {"draw": text, "scene": sid}, caller="director", why="The director redraws a picture it judged wrong.",
+                                 force=True, skip_prerequisites=True)
+        if not r.ok:
+            raise RuntimeError(r.fix or r.summary)
+        if element is None:
+            saved = read_json(p.dir / "scene_direction.json", {}) or {}
+            saved.setdefault(sid, {})["picture_prompt"] = text
+            write_json(p.dir / "scene_direction.json", saved)
+        return r.output["media"]["id"]
+    return draw
 
 
 def apply_changes(sc: Scene, changes: list[dict]) -> tuple[Scene, list[str]]:
@@ -153,8 +289,10 @@ def apply_changes(sc: Scene, changes: list[dict]) -> tuple[Scene, list[str]]:
     return current, skipped
 
 
-def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: None, compose: Optional[Callable[[Project], Any]] = None, provider=None) -> dict:
-    """The director looks at the whole cut (ROUNDS: one look and one revision). Returns the report it also writes to director_review.json, with what is left to look at."""
+def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: None, compose: Optional[Callable[[Project], Any]] = None, provider=None,
+           draw: Optional[Callable[[str, str, Optional[int]], str]] = None) -> dict:
+    """The director's loop over the whole cut. Every turn renders the scenes still open, asks about each, runs its actions, keeps what the plan accepts
+    and composes the cut again. Returns the report it also writes to director_review.json: every look (`rounds`), what was kept on purpose, what is left."""
     from .ai.providers import AIUnavailable, complete_json
     from .pipeline import compose_all
     from .render.hyperframes import frame_facts, snapshot
@@ -164,74 +302,134 @@ def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: Non
     if report and report.get("scenes_hash") == file_hash(p.scenes_path):       # this exact plan was already looked at
         return report
     tag = FORMATS[p.meta().aspect]["tag"]
+    comp = p.comp_dir / tag
     tr, beats = p.transcript(), p.beats()
     by_beat = {b.id: b.text for b in beats.beats}
-    report = {"at": now_iso(), "rounds": [], "changed": 0}
-    measured, stale = None, False                                               # the latest measurement of the cut, and whether the cut changed since
-    for rnd in range(ROUNDS):
-        sf = p.scenes()
-        times = _frame_times(p.comp_dir / tag, sf)
-        if not times:
+    turns = _setting("director_turns", TURNS)
+    ctx = Context(draw=draw if draw is not None else _drawer(p), redraws_left=_setting("director_redraws", REDRAWS))
+    report: dict[str, Any] = {"at": now_iso(), "rounds": [], "changed": 0, "turns": turns}
+    base = _parts(_frame_times(comp, p.scenes()))                              # (part, scene, moment): a scene the cut shows in several parts is looked at part by part
+    state = {part: {"sid": sid, "at": at, "turns": [], "done": False, "kept": [], "told": None, "claimed": False, "look": None, "stalls": 0, "before": set()}
+             for part, sid, at in base}
+    measured, stale, calls = None, False, 0
+    for turn in range(turns):
+        open_ = [part for part, _, _ in base if not state[part]["done"]]
+        if not open_ or report.get("paused"):
             break
-        files = snapshot(p.comp_dir / tag, p.dir / "snapshots" / "review", [t for _, t in times])
-        if len(files) != len(times):
-            raise RuntimeError(f"{len(files)} frames came back for {len(times)} scenes")
+        sf = p.scenes()
+        scenes = {s.id: s for s in sf.scenes}
+        spans = _spans(comp)
+        moments = []
+        for part in open_:
+            st, span = state[part], spans.get(state[part]["sid"])
+            at = st["at"]
+            if st["look"] is not None and span:                                 # the director asked to see another moment
+                at = round(min(span[1] - 0.05, span[0] + st["look"]), 3)
+            moments.append((part, at))
+        files = snapshot(comp, p.dir / "snapshots" / "review", [t for _, t in moments])
+        if len(files) != len(moments):
+            raise RuntimeError(f"{len(files)} frames came back for {len(moments)} scenes")
         try:
-            facts = frame_facts(p.comp_dir / tag, [t for _, t in times])
+            facts = frame_facts(comp, [t for _, t in moments])
         except Exception as e:                                                  # noqa: BLE001  the director still has its eyes
             facts, report["facts_error"] = {}, str(e)[:200]
-        measured, stale = (times, facts), False
-        round_changed, seen = 0, []
-        scenes = {s.id: s for s in sf.scenes}
-        for n, ((sid, at), frame) in enumerate(zip(times, files)):
-            progress((rnd + n / len(times)) / ROUNDS, f"The director is looking at scene {n + 1} of {len(times)}")
+        if turn == 0:
+            measured, stale = (moments, facts), False
+        rows: list[dict] = []
+        for n, ((part, at), frame) in enumerate(zip(moments, files)):
+            st = state[part]
+            sid = st["sid"]
             sc = scenes[sid]
-            words = " ".join(by_beat.get(b, "") for b in sc.beats)
-            try:
-                answer = complete_json(_scene_prompt(sc, words, facts.get(at)), SCHEMA, [_png(frame)], system=SYSTEM, provider=provider, cache=False, retries=1, max_tokens=1500, timeout=240, temperature=0.2)
-            except AIUnavailable as e:
-                seen.append({"scene": sid, "error": str(e)[:200]})
+            st["look"] = None
+            bad = unkept(facts.get(at), st["kept"])
+            if st["claimed"] and not bad and at == st["at"]:                     # it said finished with its last changes, and the new frame measures clean
+                st["done"] = True
+                rows.append({"scene": sid, "part": part, "turn": turn + 1, "closed": "finished; the new frame measures clean"})
                 continue
-            new, skipped = apply_changes(sc, [] if answer.get("looks_right") else answer.get("changes"))
+            progress((turn + n / len(moments)) / turns, f"The director is looking at scene {list(state).index(part) + 1} of {len(state)}" + (f" (look {turn + 1})" if turn else ""))
+            words = " ".join(by_beat.get(b, "") for b in sc.beats)
+            span = spans.get(sid)
+            prompt = _scene_prompt(sc, words, facts.get(at), history=st["turns"], turn=turn, turns=turns, kept=st["kept"], told=st["told"],
+                                   moment=(at - span[0]) if span else None)
+            st["told"] = None
+            try:
+                calls += 1
+                answer = complete_json(prompt, SCHEMA, [_png(frame)], system=SYSTEM, provider=provider, cache=False, retries=1, max_tokens=2000, timeout=240, temperature=0.2)
+            except AIUnavailable as e:
+                if _is_limit(e):                                                # one director per video: a limit pauses the loop, no other AI finishes it
+                    report["paused"] = str(e)[:240]
+                    break
+                rows.append({"scene": sid, "part": part, "turn": turn + 1, "error": str(e)[:200]})
+                st["done"] = True
+                continue
+            ctx.look_at, ctx.kept, ctx.before = None, st["kept"], st["before"]
+            ctx.faults = _faults(answer) if "faults" in answer else None
+            ctx.seen = str(answer.get("what_i_see") or "")
+            new, done_actions = sc, []
+            for a in _actions(answer):
+                new, said = act(new, a, ctx)
+                done_actions.append({"action": a, "answer": said})
+            st["look"] = ctx.look_at
             changed = new != sc
+            finished = _finished(answer)
+            st["turns"].append({"saw": answer.get("what_i_see", ""), "faults": _faults(answer), "actions": done_actions, "finished": finished})
+            moved = changed or any(x["answer"].startswith("done") and x["action"].get("tool") in ("keep", "look") for x in done_actions)
+            st["stalls"] = 0 if moved or finished else st["stalls"] + 1
             if changed:
                 scenes[sid] = new
-                round_changed += 1
-            seen.append({"scene": sid, "people": answer.get("people", []), "saw": answer.get("what_i_see", ""), "measured": facts.get(at, []), "changed": changed, "skipped": skipped})
-        report["rounds"].append(seen)
-        if not round_changed:
-            break
-        kept = sf                                                               # a change the plan refuses costs only its own scene
-        round_changed = 0
-        for row in seen:
+            if finished and not changed:
+                still = unkept(facts.get(at), st["kept"])
+                if still and not any(t.get("told") for t in st["turns"][:-1]):  # told once which measured problems are still there
+                    st["told"], st["turns"][-1]["told"] = still, True
+                else:
+                    st["done"] = True
+            st["claimed"] = finished and changed
+            if not st["done"] and st["stalls"] >= STALL:                        # two looks that did nothing: more looks will not either
+                st["done"], st["stalled"] = True, True
+            rows.append({"scene": sid, "part": part, "turn": turn + 1, "faults": _faults(answer), "people": answer.get("people", []), "saw": answer.get("what_i_see", ""), "measured": facts.get(at, []),
+                         "changed": changed, "finished": finished, "actions": done_actions,
+                         "skipped": [x["answer"] for x in done_actions if x["answer"].startswith(("refused", "partly"))]})
+        report["rounds"].append(rows)
+        kept_plan, round_changed = sf, 0                                       # a change the plan refuses costs only its own scene
+        for row in rows:
             sid = row.get("scene")
             if not row.get("changed"):
                 continue
-            trial = kept.model_copy(update={"scenes": [scenes[s.id] if s.id == sid else s for s in kept.scenes]})
+            trial = kept_plan.model_copy(update={"scenes": [scenes[s.id] if s.id == sid else s for s in kept_plan.scenes]})
             errs = validate_scenes(trial, tr, beats)
             if errs:
                 row["changed"], row["refused"] = False, "; ".join(errs[:3])
+                st = state[row["part"]]
+                st["claimed"] = False
+                if st["turns"]:                                                 # the director hears it on its next look
+                    st["turns"][-1]["actions"].append({"action": {"tool": "(the whole scene)"}, "answer": f"refused: the plan check undid this look's changes: {row['refused'][:300]}"})
             else:
-                kept, round_changed = trial, round_changed + 1
-        if not round_changed:
-            break
-        try:                                                                    # a slide recording stays clean after the director's revision too
-            from . import aroll as AR
-            AR.keep_screen_clear(kept, p)
-        except Exception as e:                                                  # noqa: BLE001 — the revision is valid without it
-            import logging
-            logging.getLogger(__name__).warning("keep_screen_clear after review: %s", e, exc_info=True)
-        p.save_scenes(kept)
-        report["changed"] += round_changed
-        compose(p)
-        stale = True
-    if stale:                                                                   # the last round changed the cut: measure what it looks like now
+                kept_plan, round_changed = trial, round_changed + 1
+        if round_changed:
+            try:                                                                # a slide recording stays clean after the director's changes too
+                from . import aroll as AR
+                AR.keep_screen_clear(kept_plan, p)
+            except Exception as e:                                              # noqa: BLE001 — the change is valid without it
+                import logging
+                logging.getLogger(__name__).warning("keep_screen_clear after review: %s", e, exc_info=True)
+            p.save_scenes(kept_plan)
+            report["changed"] += round_changed
+            compose(p)
+            stale = True
+    report["calls"] = calls
+    report["kept"] = {}
+    for st in state.values():
+        report["kept"].setdefault(st["sid"], []).extend(st["kept"])
+    report["kept"] = {k: v for k, v in report["kept"].items() if v}
+    report["open"] = list(dict.fromkeys(state[part]["sid"] for part, _, _ in base if not state[part]["done"]))
+    report["stalled"] = list(dict.fromkeys(st["sid"] for st in state.values() if st.get("stalled")))
+    if stale:                                                                   # the cut changed since it was measured: measure what it looks like now
         try:
-            times = _frame_times(p.comp_dir / tag, p.scenes())
-            measured = (times, frame_facts(p.comp_dir / tag, [t for _, t in times])) if times else None
+            times = _frame_times(comp, p.scenes())
+            measured = (times, frame_facts(comp, [t for _, t in times])) if times else None
         except Exception as e:                                                  # noqa: BLE001
             measured, report["facts_error"] = None, str(e)[:200]
-    report["left"] = _left(measured)
+    report["left"] = _left(measured, report["kept"])
     report["scenes_hash"] = file_hash(p.scenes_path)
     write_json(p.dir / REPORT, report)
     return report
@@ -267,7 +465,7 @@ def remeasure(p: Project) -> None:
     try:
         measured = (times, frame_facts(p.comp_dir / tag, [t for _, t in times])) if times else None
         report.pop("facts_error", None)
-        report["left"] = _left(measured)
+        report["left"] = _left(measured, report.get("kept"))
     except Exception as e:                                                      # noqa: BLE001
         report["facts_error"] = str(e)[:200]
     report["scenes_hash"] = file_hash(p.scenes_path)

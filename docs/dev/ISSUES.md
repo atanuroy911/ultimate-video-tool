@@ -4,6 +4,16 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
 
+- **Fixed: a scene shown in several parts was reviewed as one.** The loop keyed its state by scene, so the director of a two- or three-part
+  scene was asked about it two or three times a look, each answer judged against another part's frame. State is per part now.
+- **Local director (gemma4:e2b) did not converge.** In its first loop it never said finished, repeated actions and redrew pictures from what
+  it saw. Guided mode (PLAN-AGENTIC phase B) now refuses those answers and closes a scene after two looks without progress; to be measured
+  again, also with gemma4:e4b.
+- **Changed: the director fixes its own cut in a loop (PLAN-SELF-FIX).** Faults the director could not fix came back to a person every
+  round: it had one look, one revision and three moves, and never saw what its change did. Now each scene stays open until the director
+  says finished and the measurements agree, up to four looks. It has six tools (set, remove, focus, redraw, look, keep), and each answers
+  "done" or "refused, do this instead". A fact it keeps on purpose is not listed for the person. A usage limit pauses the loop. Not yet run
+  on a real film (Claude's limit until it resets; gemma 4 next).
 - **Fixed: the director's fixes were dropped without a word.** Round 4, Data Storytelling (Claude): the director saw "the compare card
   covers most of the big number" and moved both, writing the fields beside the element number instead of under `set`. The review read only
   `set`, so nothing changed and nothing was reported; the overlap stayed in both formats. Both ways are read now, a field the element does

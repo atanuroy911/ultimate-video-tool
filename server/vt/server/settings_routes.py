@@ -43,7 +43,7 @@ def _public_settings(s: dict) -> dict:
 def put_settings(body: dict[str, Any]) -> dict:
     s = load_settings()
     for k in ("default_theme", "default_aspect", "default_pace", "default_music", "llm_mode", "ollama_url", "ollama_model", "llm_auto_download", "pexels_key", "pixabay_key",
-              "ai_provider", "ai_script", "openai_url", "openai_model", "openai_key", "anthropic_model", "anthropic_key", "elevenlabs_key", "elevenlabs_model", "claude_cli_path", "claude_cli_model", "claude_cli_daily_cap", "autopilot", "comfy_url", "plan_review", "director_order", "director_wait_seconds"):
+              "ai_provider", "ai_script", "openai_url", "openai_model", "openai_key", "anthropic_model", "anthropic_key", "elevenlabs_key", "elevenlabs_model", "claude_cli_path", "claude_cli_model", "claude_cli_daily_cap", "autopilot", "comfy_url", "plan_review", "director_order", "director_wait_seconds", "director_turns", "director_redraws"):
         if k in body:
             s[k] = body[k]
     if "director_model" in body:                                          # which Claude directs (Sonnet, Opus, ...): one name the helper accepts, never free text

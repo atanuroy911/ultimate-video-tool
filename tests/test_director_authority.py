@@ -451,7 +451,7 @@ def _look(ref, monkeypatch, measure, answers):
 
     ids = [s.id for s in ref.scenes().scenes][:2]
     monkeypatch.setattr(R, "_frame_times", lambda comp, plan: [(ids[0], 1.0), (ids[1], 2.0)])
-    monkeypatch.setattr(H, "snapshot", lambda *a, **k: [Path("a.png"), Path("b.png")])
+    monkeypatch.setattr(H, "snapshot", lambda comp, out, times, **k: [Path("a.png") for _ in times])
     asked = []
 
     def facts(comp, times):
@@ -460,31 +460,88 @@ def _look(ref, monkeypatch, measure, answers):
 
     monkeypatch.setattr(H, "frame_facts", facts)
     monkeypatch.setattr(R, "_png", lambda f: b"x")
-    answers = iter(answers)
-    monkeypatch.setattr(P, "complete_json", lambda *a, **k: next(answers))
+    if callable(answers):
+        monkeypatch.setattr(P, "complete_json", answers)
+    else:
+        answers = iter(answers)
+        monkeypatch.setattr(P, "complete_json", lambda *a, **k: next(answers))
     return R.review(ref, compose=lambda p: None), asked, ids
 
 
-RIGHT = {"people": [], "what_i_see": "", "looks_right": True, "changes": []}
-MOVES = {"people": [], "what_i_see": "", "looks_right": False, "changes": [{"element": 0, "set": {"opacity": .9}}]}
+RIGHT = {"people": [], "what_i_see": "", "faults": [], "actions": []}
+MOVES = {"people": [], "what_i_see": "", "faults": [{"what": "the tag is too small", "element": 0}], "actions": [{"tool": "set", "element": 0, "fixes": 0, "fields": {"opacity": .9}}]}
+MOVES_DONE = {"people": [], "what_i_see": "", "finished": True, "actions": [{"tool": "set", "element": 0, "fields": {"opacity": .9}}]}   # the older form: finished with its last change
 TAG = "element 1 (tag) has letters too small to read on a phone."
 
 
 def test_what_the_director_leaves_is_stored_for_the_quality_check(ref, monkeypatch):
-    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG, "Empty across the frame: y 0.70 to 0.84."], 2.0: ["Nothing covers any character."]}, [RIGHT, RIGHT])
+    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG, "Empty across the frame: y 0.70 to 0.84."], 2.0: ["Nothing covers any character."]}, [RIGHT, RIGHT, RIGHT])
     assert report["left"] == [{"scene": ids[0], "at": 1.0, "facts": [TAG]}], "information for the director is not trouble"
-    assert len(asked) == 1 and report["changed"] == 0
+    assert len(asked) == 2 and report["changed"] == 0, "told once that a measured problem is still there, then the person gets it"
+    assert report["rounds"][1][0]["scene"] == ids[0] and report["calls"] == 3
 
 
-def test_the_director_looks_once_and_what_is_left_is_measured_after_its_change(ref, monkeypatch):
-    # one look and one revision (owner decision 9): the director changes a scene, the cut is composed again and measured once more; the person fixes what is left in the editor
-    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG] if n == 1 else [], 2.0: []}, [MOVES, RIGHT, RIGHT, RIGHT])
-    assert report["left"] == [] and len(asked) == 2 and report["changed"] == 1 and len(report["rounds"]) == 1, "no second look: the answers of a second round were never asked for"
+def test_the_director_looks_again_after_its_change_until_the_scene_is_finished(ref, monkeypatch):
+    # the director's loop (PLAN-SELF-FIX): it changes a scene, sees the new frame and closes it when it says finished; what is left is measured on the last cut
+    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG] if n == 1 else [], 2.0: []}, [MOVES, RIGHT, RIGHT])
+    assert report["left"] == [] and len(asked) == 3 and report["changed"] == 1 and len(report["rounds"]) == 2 and report["calls"] == 3
+    assert report["open"] == []
+
+
+def test_a_change_said_to_be_final_closes_without_another_question_when_the_new_frame_is_clean(ref, monkeypatch):
+    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG] if n == 1 else [], 2.0: []}, [MOVES_DONE, RIGHT])
+    assert report["calls"] == 2 and report["rounds"][1][0]["closed"] and report["left"] == []
+
+
+def test_a_fact_kept_on_purpose_is_not_left_for_the_person(ref, monkeypatch):
+    keep = {"people": [], "what_i_see": "", "finished": True, "actions": [{"tool": "keep", "fact": TAG, "why": "a small stamp, meant to be read second"}]}
+    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG], 2.0: []}, [keep, RIGHT, RIGHT])
+    assert report["left"] == [] and report["kept"][ids[0]][0]["why"].startswith("a small stamp")
+
+
+def test_a_director_that_repeats_itself_hands_the_scene_to_the_person(ref, monkeypatch):
+    # gemma4:e2b, 2026-12-06: the same change look after look; a repeat is refused, and two looks without progress close the scene
+    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG], 2.0: []}, [MOVES, RIGHT] + [MOVES] * 3)
+    assert report["calls"] == 4 and report["stalled"] == [ids[0]] and report["open"] == [] and report["left"][0]["facts"] == [TAG]
+    assert report["rounds"][1][0]["actions"][0]["answer"].startswith("repeat")
+
+
+def test_a_director_that_never_finishes_stops_at_its_looks(ref, monkeypatch):
+    tries = iter(range(100))
+
+    def ask(*a, **k):
+        n = next(tries)
+        if n == 1:
+            return RIGHT
+        return {**MOVES, "actions": [{"tool": "set", "element": 0, "fixes": 0, "fields": {"opacity": round(0.5 + n / 100, 2)}}]}
+
+    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG], 2.0: []}, ask)
+    assert report["calls"] == 5 and report["open"] == [ids[0]] and report["left"][0]["facts"] == [TAG]
+
+
+def test_a_change_that_names_no_fault_is_not_made(ref, monkeypatch):
+    loose = {"people": [], "what_i_see": "", "faults": [], "actions": [{"tool": "set", "element": 0, "fields": {"opacity": .9}}]}
+    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [], 2.0: []}, [loose, RIGHT])
+    assert report["changed"] == 0 and report["rounds"][0][0]["actions"][0]["answer"].startswith("refused")
+
+
+def test_a_usage_limit_pauses_the_loop_and_no_other_ai_finishes_it(ref, monkeypatch):
+    from vt.ai.providers import AIUnavailable
+
+    answers = iter([MOVES])
+
+    def ask(*a, **k):
+        for answer in answers:
+            return answer
+        raise AIUnavailable("Claude's usage limit was reached. It works again when the limit resets.")
+
+    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG], 2.0: []}, ask)
+    assert "usage limit" in report["paused"] and report["calls"] == 2 and len(report["rounds"]) == 1
 
 
 def test_a_cut_the_director_changed_is_listed_with_what_is_still_wrong(ref, monkeypatch):
-    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG], 2.0: ["Nothing covers any character."]}, [MOVES, RIGHT])
-    assert len(asked) == 2 and report["left"] == [{"scene": ids[0], "at": 1.0, "facts": [TAG]}] and report["changed"] == 1
+    report, asked, ids = _look(ref, monkeypatch, lambda n: {1.0: [TAG], 2.0: ["Nothing covers any character."]}, [MOVES, RIGHT, RIGHT, RIGHT])
+    assert len(asked) == 4 and report["left"] == [{"scene": ids[0], "at": 1.0, "facts": [TAG]}] and report["changed"] == 1
 
 
 def test_a_cut_that_could_not_be_measured_is_not_called_clean(ref, monkeypatch):

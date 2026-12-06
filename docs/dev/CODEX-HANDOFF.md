@@ -90,6 +90,11 @@ Engines: Ollama (the local AI), ComfyUI (pictures, clips, some voices), Edge TTS
 8. Decide, don't ask, unless it touches the owner's own systems or services (then ask, and give them the exact commands).
 9. **English only for now.** Bangla is paused (it is in a bad state); lab runs use English cases; defaults are English everywhere.
 10. **Teach the director, not one-off edits.** When a picture or a script is wrong, fix the rule or the prompt that made it, then re-run.
+11. **The director fixes its own cut (2026-12-06, docs/plans/PLAN-SELF-FIX.MD).** `vt/director_review.py` is a loop: the director looks at each
+    scene, acts with the tools in `vt/director_tools.py` (set, remove, focus, redraw, look, keep), sees the new frame and what every action
+    answered, and goes on until it says finished and the measurements agree, or its looks run out (`director_turns`, default 4). A taste fault
+    in a test film is fixed by improving that loop, its tools or its brief, never by patching the case in code. A usage limit pauses the loop;
+    no other AI finishes the video.
 
 ## Environment
 

@@ -1266,3 +1266,17 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Cel Anime 80s (round 4, Claude) judged: the style works; the wide crop ignores small glowing shapes now.
 - Emoji (round 4, Claude) judged: 16:9 clear, 9:16 has overlaps the dropped revision should have fixed; remake after the batch with a restarted server.
 - Round 4 stopped after Mixed (Claude's limit again at 15:20; Caption News, Stick, Chalkboard fell to the local AI). Round 5 (Emoji, Caption News, Stick, Chalkboard) is set for 20:47 with a restarted server carrying every fix.
+- Owner, 2026-12-06: stop fixing faults by hand round after round; the tool should be the perfect agent harness for the AI, local or Claude.
+  Round 5 was cancelled. Research (Anthropic's agent and tool-writing guides; render-then-critique agents such as Kubrick, Cutscene Agent and
+  Thinking on Shots; gemma 4 tool calling in Ollama) went into docs/plans/PLAN-SELF-FIX.MD. Built F2-F4: `vt/director_tools.py` (six tools,
+  each answering done or refused-with-what-to-do) and the loop in `vt/director_review.py` (open scenes only, history and refusals in each
+  prompt, finished checked against the measurements, keep, look, redraw budget 2 per video, limit pauses). One JSON answer per look, so
+  Claude, Codex and the local AI run the same loop. Tests: tests/test_director_tools.py and the loop tests in test_director_authority.py.
+- First real run of the loop, gemma4:e2b on a copy of Caption News (8 scenes): 48 calls, 201 s, 2 changes, no scene finished before the
+  last look. It redrew pictures with the words it used to describe them, repeated changes, set values already set, never said finished.
+  Harness bug found: a scene the cut shows in parts shared one state, so it was asked about three times a look.
+- Owner: re-evaluate, research other agentic video tools, finish the old idea, one comprehensive plan, then implement. Research (VIVID,
+  WeVisCut, Code2Video, DataReel, EditDuet, ViMax, OpenMontage, Kinocut) and the re-evaluation are in docs/plans/PLAN-AGENTIC.MD, which
+  supersedes PLAN-SELF-FIX's steps and finishes PLAN-DIRECTOR-MODULES' agent level. Phase B built: faults first (no faults = finished),
+  every change names its fault, typed answers (done, refused, no change, repeat), two looks without progress hand the scene to the person,
+  a redraw must describe a new picture, a 3 by 3 grid of where things are and free cells (set takes "cell"), state per part of a scene.

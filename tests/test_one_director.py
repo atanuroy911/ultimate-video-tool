@@ -441,8 +441,9 @@ def test_the_director_sees_each_scene_and_what_it_decides_is_applied(ref, monkey
     def director(system, prompt, schema, images):
         calls.append((prompt, len(images)))
         if len(calls) == 1:
-            return {"people": ["Maya: a card covers her eyes"], "what_i_see": "the card covers her face", "looks_right": False, "changes": [{"element": 0, "set": {"x": 0.5, "y": 0.2, "scale": 0.8}}, {"element": 99, "set": {"x": 1}}]}
-        return {"people": ["Maya: whole face visible"], "what_i_see": "clear", "looks_right": True, "changes": []}
+            return {"people": ["Maya: a card covers her eyes"], "what_i_see": "the card covers her face", "faults": [{"what": "the card covers Maya's eyes", "element": 0}],
+                    "actions": [{"tool": "set", "element": 0, "fixes": 0, "fields": {"x": 0.5, "y": 0.2, "scale": 0.8}}, {"tool": "set", "element": 99, "fixes": 0, "fields": {"x": 1}}]}
+        return {"people": ["Maya: whole face visible"], "what_i_see": "clear", "faults": [], "actions": []}
 
     provider = AIP.FakeProvider(director)
     report = R.review(ref, provider=provider)
@@ -451,6 +452,8 @@ def test_the_director_sees_each_scene_and_what_it_decides_is_applied(ref, monkey
     assert calls[0][1] == 1 and "element" in calls[0][0], "it saw the frame and the numbered elements"
     assert report["changed"] == 1 and "no element 99" in report["rounds"][0][0]["skipped"][0]
     assert report["rounds"][0][0]["saw"] == "the card covers her face"
+    again = [c[0] for c in calls if "Your earlier looks" in c[0]]
+    assert again and "no element 99" in again[0] and "now has x=0.5" in again[0], "the next look shows what each action answered"
     before = len(calls)
     assert R.review(ref, provider=provider)["changed"] == 1 and len(calls) == before, "the same plan is not looked at again"
     assert FORMATS and isinstance(first, Scene)
@@ -565,14 +568,14 @@ def test_one_refused_change_costs_only_its_own_scene(ref, monkeypatch):
     ids = [s.id for s in sf.scenes][:2]
     first_time, second_time = 1.0, 2.0
     monkeypatch.setattr(R, "_frame_times", lambda comp, plan: [(ids[0], first_time), (ids[1], second_time)])
-    monkeypatch.setattr(H, "snapshot", lambda *a, **k: [Path("a.png"), Path("b.png")])
+    monkeypatch.setattr(H, "snapshot", lambda comp, out, times, **k: [Path("a.png") for _ in times])
     monkeypatch.setattr(H, "frame_facts", lambda *a, **k: {})
     monkeypatch.setattr(R, "_png", lambda f: b"x")
     answers = iter([
-        {"people": [], "what_i_see": "", "looks_right": False, "changes": [{"element": 0, "set": {"opacity": .9}}]},
-        {"people": [], "what_i_see": "", "looks_right": False, "changes": [{"element": 0, "set": {"at_word": "nope"}}]},
-        {"people": [], "what_i_see": "", "looks_right": True, "changes": []},
-        {"people": [], "what_i_see": "", "looks_right": True, "changes": []},
+        {"people": [], "what_i_see": "", "faults": [{"what": "too bright"}], "actions": [{"tool": "set", "element": 0, "fixes": 0, "fields": {"opacity": .9}}]},
+        {"people": [], "what_i_see": "", "faults": [{"what": "too early"}], "actions": [{"tool": "set", "element": 0, "fixes": 0, "fields": {"at_word": "nope"}}]},
+        {"people": [], "what_i_see": "", "faults": [], "actions": []},
+        {"people": [], "what_i_see": "", "faults": [], "actions": []},
     ])
     monkeypatch.setattr(P, "complete_json", lambda *a, **k: next(answers))
     report = R.review(ref, compose=lambda p: None)

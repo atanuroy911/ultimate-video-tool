@@ -168,6 +168,15 @@ if (facts.some((f) => f !== "Nothing covers any character.")) {             // w
   const room = free.filter(([a, b]) => b - a >= 0.08).map(([a, b]) => `y ${a.toFixed(2)} to ${b.toFixed(2)}`);
   if (room.length) facts.push(`Empty across the frame: ${room.join(", ")}.`);
 }
+if (els.length) {                                                          // where everything is, as named cells (Code2Video's anchor grid): "move it to B1" instead of guessed numbers
+  const cols = "ABC", cells = [];
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) cells.push({ name: cols[i] + (j + 1), box: { left: W * i / 3, right: W * (i + 1) / 3, top: H * j / 3, bottom: H * (j + 1) / 3 } });
+  const on = (b) => cells.filter((c) => { const a = area(both(b, c.box)); return a > 0.12 * area(c.box) || a > 0.5 * area(b); }).map((c) => c.name);
+  const things = [...els.map((e) => [e.label, e.box]), ...caps.map((c) => ["the caption", c.box]), ...faces.map((f) => [`${f.name}'s face`, f.box])];
+  const used = new Set(things.flatMap(([, b]) => on(b)));
+  const free = cells.map((c) => c.name).filter((n) => !used.has(n));
+  facts.push(`Where things are (3 by 3 cells: A B C from the left, 1 2 3 from the top): ${things.map(([l, b]) => `${l} ${on(b).join(" ") || "none"}`).join("; ")}. Free cells: ${free.join(" ") || "none"}.`);
+}
 if (!acceptance) return facts;
 
 // Acceptance needs exact thresholds, rather than the rounded, filtered text

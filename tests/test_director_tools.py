@@ -225,3 +225,11 @@ def test_the_delivery_gate_says_what_is_not_finished(ref, monkeypatch):
     bad = verify(ref)
     assert not bad["passed"] and "measured fault" in next(c for c in bad["checks"] if c["name"] == "faults")["says"]
     assert "video.verify" in client_review_prompt(ref.id, ["s1"])
+
+
+def test_a_director_in_its_own_project_session_may_use_the_scene_tools():
+    """Round 5 (Claude, 2026-12-06): scene.look was refused in the director's session, the review task gave up after 5 turns with nothing fixed."""
+    from vt.mcp import scope
+
+    for module in ("scene.act", "scene.look", "video.contact_sheet", "video.verify"):
+        assert module in scope._PROJECT_MODULES, module

@@ -28,6 +28,7 @@ list_shots get_shot write_shot set_scene_shot set_shot_edits get_shot_frame make
 # may call it; a project_id argument alone does not make a capability scoped.
 _PROJECT_MODULES = set("""
 asr.from_subtitles asr.transcribe
+scene.act scene.look video.contact_sheet video.verify
 audio.align_words audio.beats audio.clean audio.cut audio.detect_language audio.edit audio.emphasis audio.events
 audio.find_retakes audio.find_silences audio.pause_sentences audio.prosody audio.saliency audio.speak_script
 audio.speak_sentence audio.speakers audio.tighten audio.voices

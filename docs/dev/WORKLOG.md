@@ -1300,3 +1300,14 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Phase F (the person's view): the Quality check has a folded "The director fixed N things" list (the fault it named, or what the tool
   answered in agent mode) and says when the director stopped at its usage limit. Claude's limit had reset by 14:00 UTC: round 5 started
   with Caption News directed by Claude through the helper, its review in agent mode.
+- Round 5, Caption News directed by Claude Sonnet, review in agent mode. First try: every scene.look was refused (the tools were missing
+  from a project session's scope) and Claude gave up; fixed. Second try (7 min): Claude looked, made 8 changes and kept 4 facts with reasons.
+  It removed the duplicate "Charging limit" label (s11) and rebuilt s9's icon whose label was clipped ("Hea…"). Left for an editor: "HABITS"
+  twice in s1 (title and caption), a doubled tick in s9's card. Two harness faults: (1) its keep of s2 said "element 1 (quote) text…" and
+  the fact said "element 1 (quote)'s text…", so the fact stayed in the person's list: kept facts now match without punctuation and with
+  small wording differences, never across elements. (2) The fact "the words cannot be seen" was about the quote's decorative mark (yellow on
+  the yellow sweep block), not the words; Claude saw readable words and kept it. The fact now quotes the text it means, and the sweep fades
+  the quote mark and clears the quote's accent border (a real render bug: both poked out of the block as stray yellow tabs).
+- Phase H: with the setting `director_trace` (or VT_DIRECTOR_TRACE=1) every guided look (brief, prompt, frame copy, answer, tool answers)
+  and every agent-mode scene.look / scene.act call is appended to the project's director_trace.jsonl; scripts/lab/export_traces.py turns
+  them into chat examples (looks whose actions were all accepted) and agent sequences. Off by default.

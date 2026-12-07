@@ -233,3 +233,14 @@ def test_a_director_in_its_own_project_session_may_use_the_scene_tools():
 
     for module in ("scene.act", "scene.look", "video.contact_sheet", "video.verify"):
         assert module in scope._PROJECT_MODULES, module
+
+
+def test_a_kept_fact_quoted_loosely_still_names_the_measured_fact():
+    # round 5: Claude kept "element 1 (quote) text is the same colour as the box behind it" and the fact stayed in the person's list
+    from vt.director_review import _same_fact
+    fact = "element 1 (quote)'s text \"“\" is the same colour as the box behind it: it cannot be seen."
+    assert _same_fact(fact, "element 1 (quote) text is the same colour as the box behind it")
+    assert _same_fact("element 0 (icon) has text in the platform button or bottom-caption zone (right 12% or bottom 16% of a portrait frame).",
+                      "element 0 (icon) has text in the platform button or bottom-caption zone")
+    assert not _same_fact(fact, "element 2 (quote) text is the same colour as the box behind it"), "another element is another fact"
+    assert not _same_fact(fact, "element 1 (quote) is cut off at the right edge")

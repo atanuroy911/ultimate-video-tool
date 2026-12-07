@@ -108,7 +108,7 @@ Each phase ends with tests, a commit and a push to `workbench`, and the WORKLOG 
 - The guided loop calls them through the executor, so every action is in the call log with its reason.
 - MCP gets them automatically.
 
-**D. Agent mode for directors on the person's computer** (built 2026-12-06: `client_review` in director_review.py; not yet run with a real Claude because of its usage limit).
+**D. Agent mode for directors on the person's computer** (built 2026-12-06: `client_review` in director_review.py; first real run, Claude Sonnet on Caption News round 5: 8 changes, 4 facts kept with reasons, two harness faults found and fixed).
 - After planning, the helper gets a review task with a short brief and our MCP tools (`scene.look`, `scene.*`, `video.contact_sheet`,
   `video.verify`).
 - Claude Code or Codex runs its own loop until verify passes or its budget runs out.
@@ -136,7 +136,7 @@ Each phase ends with tests, a commit and a push to `workbench`, and the WORKLOG 
 
 The directors compared: Claude Sonnet, gemma4:e4b and gemma4:e2b. The local default is picked by the bench, not by name.
 
-**H. Trajectories for a local director.**
+**H. Trajectories for a local director** (built 2026-12-06: `director_trace` setting or VT_DIRECTOR_TRACE=1; scripts/lab/export_traces.py).
 - Each look's prompt, frame reference, answer and tool results are saved as one record (`director_trace.jsonl`, scratch projects only by
   default).
 - A small script exports the Claude runs as training data.

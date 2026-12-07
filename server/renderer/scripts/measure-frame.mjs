@@ -112,7 +112,7 @@ for(const e of [...els,...caps]) {
   const textNodes=[];
   const walker=document.createTreeWalker(e.node,NodeFilter.SHOW_TEXT);
   while(walker.nextNode()) if(walker.currentNode.textContent.trim()) textNodes.push(walker.currentNode);
-  let small=false,low=false,platform=false,unseen=false;
+  let small=false,low=false,platform=false,unseen="";
   for(const text of textNodes) {
     const node=text.parentElement;if(!shown(node))continue;
     const s=getComputedStyle(node),rect=node.getBoundingClientRect();
@@ -134,10 +134,10 @@ for(const e of [...els,...caps]) {
       const c=rgba(ps.backgroundColor);if(c&&(c.length<4||c[3]===1)){bg=c;break;}
     }
     const fg=rgba(s.color);
-    if(bg&&fg&&(fg.length<4||fg[3]===1)){const a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(ratio<4.5)low=true;if(ratio<1.6)unseen=true;}
+    if(bg&&fg&&(fg.length<4||fg[3]===1)){const a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(ratio<4.5)low=true;if(ratio<1.6&&!unseen)unseen=text.textContent.trim().slice(0,40);}
   }
   if(small)add(`${e.label} has letters smaller than the phone reading target (34 px at 1080 wide).`);
-  if(unseen)add(`${e.label}'s text is the same colour as the box behind it: the words cannot be seen.`);
+  if(unseen)add(`${e.label}'s text "${unseen}" is the same colour as the box behind it: it cannot be seen.`);
   else if(low)add(`${e.label} has low text contrast on a solid background (below 4.5:1).`);
   if(platform)add(`${e.label} has text in the platform button or bottom-caption zone (right 12% or bottom 16% of a portrait frame).`);
 }

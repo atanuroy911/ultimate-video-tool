@@ -39,7 +39,7 @@ class ActOut(BaseModel):
     log_line=lambda i, o: o.answer[:160],
 )
 def act(ws: Workspace, inputs: ActIn) -> ActOut:
-    from ...director_review import REDRAWS, _drawer, _setting
+    from ...director_review import REDRAWS, _drawer, _setting, trace
     from ...director_tools import CHANGES, Context, key
     from ...director_tools import act as run
     from ...pipeline import compose_all
@@ -63,15 +63,19 @@ def act(ws: Workspace, inputs: ActIn) -> ActOut:
         memory.setdefault("kept", {}).setdefault(inputs.scene, []).extend(ctx.kept)
     write_json(project.dir / MEMORY, memory)
     if new == scenes[inputs.scene]:
+        trace(project, {"mode": "agent", "tool": "scene.act", "scene": inputs.scene, "action": inputs.action, "answer": answer, "changed": False})
         return ActOut(answer=answer, changed=False)
     trial = sf.model_copy(update={"scenes": [new if s.id == inputs.scene else s for s in sf.scenes]})
     errs = validate_scenes(trial, project.transcript(), project.beats())
     if errs:
-        return ActOut(answer="refused: the plan check undid it: " + "; ".join(errs[:3])[:400], changed=False)
+        answer = "refused: the plan check undid it: " + "; ".join(errs[:3])[:400]
+        trace(project, {"mode": "agent", "tool": "scene.act", "scene": inputs.scene, "action": inputs.action, "answer": answer, "changed": False})
+        return ActOut(answer=answer, changed=False)
     project.save_scenes(trial)
     memory.setdefault("done", []).append({"scene": inputs.scene, "answer": answer})     # for the Quality check's "what the director fixed"
     write_json(project.dir / MEMORY, memory)
     compose_all(project)
+    trace(project, {"mode": "agent", "tool": "scene.act", "scene": inputs.scene, "action": inputs.action, "answer": answer, "changed": True})
     return ActOut(answer=answer, changed=True)
 
 
@@ -100,7 +104,7 @@ class LookOut(BaseModel):
 )
 def look(ws: Workspace, inputs: LookIn) -> LookOut:
     from ...compose import FORMATS
-    from ...director_review import _frame_times, _spans
+    from ...director_review import _frame_times, _spans, trace
     from ...project import Project
     from ...render.hyperframes import frame_facts, snapshot
 
@@ -118,6 +122,7 @@ def look(ws: Workspace, inputs: LookIn) -> LookOut:
     frame = snapshot(comp, project.dir / "snapshots" / "look", [at])[0]
     facts = frame_facts(comp, [at]).get(at, [])
     els = [{"element": i, **e.model_dump(exclude_none=True, exclude_defaults=True, exclude={"edited", "id"})} for i, e in enumerate(sc.elements)]
+    trace(project, {"mode": "agent", "tool": "scene.look", "scene": inputs.scene, "at": at, "measured": facts, "elements": els}, frame)
     return LookOut(frame=str(frame.relative_to(project.dir)).replace("\\", "/"), at=at, facts=facts, elements=els)
 
 

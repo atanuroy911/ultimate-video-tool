@@ -647,3 +647,41 @@ def test_a_change_that_made_the_frame_worse_is_told_and_can_be_undone(ref, monke
     assert "made new problems" in prompts[2] and OFF in prompts[2] and '"undo"' in prompts[2]
     assert report["rounds"][1][0]["actions"][0]["answer"].startswith("done: the scene is back")
     assert ref.scenes().scenes[0].elements[0].opacity == before
+
+
+# ---- trajectories (PLAN-AGENTIC phase H) ----------------------------------------------------------------------------------------------------------------------------
+
+
+def test_every_look_is_kept_as_a_trajectory_only_when_asked(ref, monkeypatch):
+    import json
+    import vt.director_review as R
+
+    monkeypatch.setattr(R, "tracing", lambda: True)
+    _look(ref, monkeypatch, lambda n: {1.0: [TAG] if n == 1 else [], 2.0: []}, [MOVES, RIGHT, RIGHT])
+    recs = [json.loads(x) for x in (ref.dir / R.TRACE).read_text(encoding="utf-8").splitlines()]
+    assert len(recs) == 3 and all(r["mode"] == "guided" and r["prompt"] and r["system"] for r in recs)
+    assert recs[0]["answer"] == MOVES and recs[0]["changed"] and recs[0]["results"][0]["answer"].startswith("done")
+    (ref.dir / R.REPORT).unlink()
+    (ref.dir / R.TRACE).unlink()
+    monkeypatch.setattr(R, "tracing", lambda: False)
+    _look(ref, monkeypatch, lambda n: {1.0: [TAG], 2.0: []}, [RIGHT, RIGHT, RIGHT])
+    assert not (ref.dir / R.TRACE).exists(), "a person's project does not grow a trajectory nobody asked for"
+
+
+def test_the_export_keeps_only_looks_whose_actions_were_accepted(tmp_path):
+    import json
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "lab"))
+    from export_traces import export
+
+    d = tmp_path / "p1"
+    d.mkdir()
+    good = {"mode": "guided", "director": "claude-cli", "system": "brief", "prompt": "look", "answer": MOVES, "results": [{"answer": "done: set"}], "changed": True}
+    bad = {**good, "results": [{"answer": "refused: no fault 3"}]}
+    agent = {"mode": "agent", "tool": "scene.act", "scene": "s1", "action": {"tool": "keep"}, "answer": "done", "changed": False}
+    (d / "director_trace.jsonl").write_text("\n".join(json.dumps(r) for r in (good, bad, agent)), encoding="utf-8")
+    out = export(tmp_path, tmp_path / "out.jsonl")
+    assert out["looks"] == 1 and out["sequences"] == 1
+    first = json.loads((tmp_path / "out.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    assert [m["role"] for m in first["messages"]] == ["system", "user", "assistant"] and json.loads(first["messages"][2]["content"]) == MOVES
+    assert export(tmp_path, tmp_path / "o2.jsonl", director="local")["looks"] == 0

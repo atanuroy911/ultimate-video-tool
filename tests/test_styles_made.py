@@ -254,10 +254,11 @@ def test_a_highlight_sweep_gives_the_word_the_ink_that_reads_on_the_accent():
     js = (paths.RENDERER / "runtime" / "vt-motion.js").read_text(encoding="utf-8")
     sweep = next(line for line in js.splitlines() if 'T["highlight-sweep"]' in line)
     assert '"--letter-ink": "var(--accent-on)"' in sweep and '"#000"' not in sweep
+    assert ".quote-mark" in sweep and "opacity: 0" in sweep, "round 5: the quote mark stayed accent on the accent bar, a stray fragment"
 
 
 def test_text_the_colour_of_the_box_behind_it_is_measured():
     from vt import paths
 
     m = (paths.RENDERER / "scripts" / "measure-frame.mjs").read_text(encoding="utf-8")
-    assert "the words cannot be seen" in m and "e.node.querySelectorAll(\"*\")" in m, "a sibling block behind the text counts, not only parents"
+    assert "cannot be seen" in m and "e.node.querySelectorAll(\"*\")" in m, "a sibling block behind the text counts, not only parents"

@@ -4,6 +4,13 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
 
+- **Fixed: the director's kept fact stayed in the person's list because it was quoted loosely.** Round 5 (Claude, agent mode): "element 1
+  (quote) text is…" did not match "element 1 (quote)'s text is…". Matching now ignores punctuation and small wording differences.
+- **Fixed: "the words cannot be seen" when only a quote mark could not be.** The highlight sweep left the quote's decorative mark and its
+  left border in the accent on the accent block (stray yellow tabs). The fact now quotes the text it means; the sweep fades the mark and
+  clears the border.
+- **Caption News round 5 (Claude, after its own review):** clean and readable; the director fixed s9 and s11 itself. Left: "HABITS" shown
+  twice in s1 (title and caption at once), a doubled tick in s9's compare card. Taste calls for the director; to watch in the next films.
 - **Fixed: words the colour of the block behind them (an "empty card"), and nothing measured it.** Caption News round 4, contact sheet:
   s5#3 and s8#2 looked like plain yellow boxes. They were keywords whose highlight sweep left the word yellow on its yellow block. The sweep
   now inks the word with `--accent-on`, and the measurement says "the words cannot be seen" when a box behind text matches it. Same film: a laundry-basket icon stands for "heat", s7's numbers read "1000 hundred".

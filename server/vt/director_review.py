@@ -113,8 +113,23 @@ def problems(facts: Optional[list[str]]) -> list[str]:
 
 
 def _same_fact(a: str, b: str) -> bool:
-    a, b = " ".join(a.lower().split()).rstrip("."), " ".join(b.lower().split()).rstrip(".")
-    return bool(a) and bool(b) and (a == b or a in b or b in a)
+    """Whether a kept fact names this measured fact. A director quotes facts loosely ("element 1 (quote) text is…" for "element 1 (quote)'s text is…"),
+    so punctuation and small wording differences do not count; a different element does."""
+    import re
+
+    def words(t: str) -> str:
+        return " ".join(re.sub(r"[^a-z0-9]+", " ", t.lower().replace("'s ", " ").replace("’s ", " ")).split())
+    a, b = words(a), words(b)
+    if not a or not b:
+        return False
+    if a == b or a in b or b in a:
+        return True
+    el = re.compile(r"^element (\d+)")
+    ea, eb = el.match(a), el.match(b)
+    if ea is None or eb is None or ea.group(1) != eb.group(1):
+        return False
+    wa, wb = set(a.split()), set(b.split())
+    return len(wa & wb) / min(len(wa), len(wb)) >= 0.8
 
 
 def unkept(facts: Optional[list[str]], kept: list[dict]) -> list[str]:
@@ -178,6 +193,34 @@ def _setting(key: str, default: int) -> int:
         return max(1, int((read_json(paths.SETTINGS, {}) or {}).get(key) or default))
     except (TypeError, ValueError):
         return default
+
+
+TRACE = "director_trace.jsonl"           # every look as one record (docs/plans/PLAN-AGENTIC.MD phase H): data a local director could learn from later
+
+
+def tracing() -> bool:
+    """Trajectories are kept only when asked for (the setting "director_trace" or VT_DIRECTOR_TRACE=1), so a person's projects stay small."""
+    import os
+    if os.environ.get("VT_DIRECTOR_TRACE", "").strip() in ("1", "true", "yes"):
+        return True
+    return bool((read_json(paths.SETTINGS, {}) or {}).get("director_trace"))
+
+
+def trace(p: Project, record: dict, frame: Optional[Path] = None) -> None:
+    """Append one look or one tool call to the project's trajectory; the frame is copied beside it, since review snapshots are overwritten."""
+    if not tracing():
+        return
+    import shutil
+    path = p.dir / TRACE
+    n = sum(1 for _ in path.open(encoding="utf-8")) if path.exists() else 0
+    rec = {"at": now_iso(), "project": p.id, **record}
+    if frame is not None and Path(frame).exists():
+        keep = p.dir / "trace" / f"{n:04d}.png"
+        keep.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(frame, keep)
+        rec["frame"] = str(keep.relative_to(p.dir)).replace("\\", "/")
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
 def _actions(answer: dict) -> list[dict]:
@@ -395,6 +438,8 @@ def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: Non
             st["claimed"] = finished and changed
             if not st["done"] and st["stalls"] >= STALL:                        # two looks that did nothing: more looks will not either
                 st["done"], st["stalled"] = True, True
+            trace(p, {"mode": "guided", "director": getattr(provider, "name", None) or str(provider or ""), "scene": sid, "part": part, "turn": turn + 1,
+                      "system": SYSTEM, "prompt": prompt, "answer": answer, "results": done_actions, "measured": facts.get(at, []), "changed": changed}, frame)
             rows.append({"scene": sid, "part": part, "turn": turn + 1, "faults": _faults(answer), "people": answer.get("people", []), "saw": answer.get("what_i_see", ""), "measured": facts.get(at, []),
                          "changed": changed, "finished": finished, "actions": done_actions,
                          "skipped": [x["answer"] for x in done_actions if x["answer"].startswith(("refused", "partly"))]})

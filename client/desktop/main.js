@@ -3,6 +3,11 @@ const {app,BrowserWindow,Menu,ipcMain,shell,session,dialog}=require('electron');
 const path=require('path'),fs=require('fs'),os=require('os'),crypto=require('crypto');
 // The app's own folder (UVT_DEV_HOME/client when run from source). The helper uses the same one: its servers, its device name and its log live beside the app's.
 const home=(!app.isPackaged&&process.env.UVT_DEV_HOME)?path.join(process.env.UVT_DEV_HOME,'client'):path.join(app.getPath('appData'),'Video Tool');
+// "--vt-uninstall": the uninstaller runs this before it removes the program. Everything this app put on the computer goes (docs/plans/PLAN-UNINSTALL.MD);
+// Electron's own files go to a temporary folder meanwhile, so the app's folder can be removed while this runs.
+if(process.argv.includes('--vt-uninstall')){app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'vt-uninstall-')));
+  (async()=>{try{await require('./helper-control').stop(home);}catch{}const un=require('./uninstall');const done=un.run(un.plan());
+    try{fs.writeFileSync(path.join(os.tmpdir(),'video-tool-uninstall.json'),JSON.stringify(done,null,1));}catch{}app.exit(0);})();return;}
 app.setPath('userData',home);fs.mkdirSync(home,{recursive:true});
 const helper=require('./helper-control'),helperPath=path.join(__dirname,'helper.js'),version=app.getVersion();
 const ensureHelper=()=>helper.ensure({home,helperPath,version});

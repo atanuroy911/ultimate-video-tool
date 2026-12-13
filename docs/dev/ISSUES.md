@@ -2,6 +2,13 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-13 (uninstall)
+
+- **Fixed: uninstalling left Video Tool all over the computer.** Models and engines in folders chosen in setup, Ollama's keys in the home
+  folder, the renderer's browser cache, the Video Tool tools in Claude Code / Codex / Claude Desktop (an assistant then fails to start
+  them), login tasks, update caches and temporary folders all stayed. Now recorded where they are made and removed by `vt uninstall`,
+  which both uninstallers run. Still to check on a real install (PLAN-UNINSTALL U5).
+
 ## 2026-12-06 (style films: Explainer, Chalkboard and Caption News judged)
 
 - **Fixed: the director's kept fact stayed in the person's list because it was quoted loosely.** Round 5 (Claude, agent mode): "element 1

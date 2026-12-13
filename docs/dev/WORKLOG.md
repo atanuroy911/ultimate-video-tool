@@ -1319,3 +1319,19 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   Phase G bench script: scripts/lab/director_bench.py (same starting cut per director; faults before/after, looks, answers by kind, time,
   contact sheets). Both real runs (bench and the fixed server review) stopped with the session on 2026-12-07 and E:\UltimateVideoTool is
   no longer on this PC (E: is another volume since 2026-12-12), so neither could be finished.
+
+## 2026-12-13 (uninstall that leaves nothing; the environment moved to C:)
+
+- The owner cleaned E: by hand (E:\UltimateVideoTool, E:\UVT-Client, E:\UVT-Server) and asked for an uninstall that cleans up
+  everything. Survey: the uninstallers removed the program, the login entry and, on "remove everything", %APPDATA%\<app>; left were the
+  folders chosen in setup (models, engines), ComfyUI and Ollama we installed into them, Ollama's keys in %USERPROFILE%\.ollama (it ignores
+  HOME on Windows), the renderer's browser cache %USERPROFILE%\.cache\hyperframes, the `video-tool` MCP entries in Claude Code, Codex and
+  Claude Desktop (this session's Claude Code still failed to start `video-tool` from the deleted venv), login tasks from `vt engine
+  service`, update caches, temporary folders, the old %LOCALAPPDATA%\VideoTool, and the dev installer's folder and shortcuts.
+- Built (docs/plans/PLAN-UNINSTALL.MD U1–U4): `vt/footprint.py` records each of these where it is made and `vt uninstall [--all] [--yes]`
+  removes them (never a drive, the home folder or a code checkout; a folder the person had keeps their files). The server's uninstaller
+  runs it with its own Python and removes the rest of its folder; the client's runs `--vt-uninstall` (client/desktop/uninstall.js) before
+  electron-builder deletes the program. One question in the server's uninstaller: keep my videos or not; everything else goes either way.
+  `dev-install -Action Uninstall [-All]` does the same for a development install.
+- The development environment is rebuilt at %LOCALAPPDATA%\UltimateVideoToolDev (owner: use C:, not E:): uv in tools\uv, the venv in
+  env\workbench (cu124, with test tools), built mostly from uv's existing cache; the network ran at about 40 KB/s.

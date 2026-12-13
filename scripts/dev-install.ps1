@@ -1,9 +1,9 @@
 param(
-  [ValidateSet('Install','Update','Launch','Check')][string]$Action='Install',
+  [ValidateSet('Install','Update','Launch','Check','Uninstall')][string]$Action='Install',
   [ValidateSet('client','server','both')][string]$Role='both',
   [string]$Root=(Join-Path $env:LOCALAPPDATA 'UltimateVideoToolDev'),
   [string]$Source=(Split-Path $PSScriptRoot -Parent),
-  [string]$ServerUrl='', [switch]$NoUpdate, [switch]$NoLaunch, [switch]$NoShortcuts
+  [string]$ServerUrl='', [switch]$All, [switch]$NoUpdate, [switch]$NoLaunch, [switch]$NoShortcuts
 )
 $ErrorActionPreference='Stop'
 $Root=[IO.Path]::GetFullPath($Root);$Source=[IO.Path]::GetFullPath($Source)
@@ -23,7 +23,7 @@ if(!$nodePath){
   }
 }
 $arguments=@((Join-Path $Source 'scripts\dev-install.mjs'),'--action',$Action.ToLowerInvariant(),'--role',$Role,'--source',$Source,'--root',$Root)
-if($ServerUrl){$arguments+=@('--server-url',$ServerUrl)};if($NoUpdate){$arguments+='--no-update'};if($NoLaunch){$arguments+='--no-launch'};if($NoShortcuts){$arguments+='--no-shortcuts'}
+if($ServerUrl){$arguments+=@('--server-url',$ServerUrl)};if($All){$arguments+='--all'};if($NoUpdate){$arguments+='--no-update'};if($NoLaunch){$arguments+='--no-launch'};if($NoShortcuts){$arguments+='--no-shortcuts'}
 & $nodePath @arguments
 if($LASTEXITCODE -ne 0){throw "Development setup failed (exit $LASTEXITCODE). Existing projects and edits were preserved."}
 if(!$NoShortcuts -and $Action -in @('Install','Update')){

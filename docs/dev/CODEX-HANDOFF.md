@@ -100,6 +100,9 @@ Engines: Ollama (the local AI), ComfyUI (pictures, clips, some voices), Edge TTS
     and `video.verify`: on the person's computer through the helper (`client_review`), on the server's computer through Claude Code with one
     stdio MCP connection held to the project (`server_review`, `VT_MCP_PROJECT`). Trajectories: setting `director_trace`; the bench is
     scripts/lab/director_bench.py.
+13. **Nothing may be left behind (2026-12-13, docs/plans/PLAN-UNINSTALL.MD).** Anything new that writes outside the data folder calls
+    `vt.footprint.record` / `record_dir` before it creates it (a folder, a file, a login task, an assistant entry), so `vt uninstall` and
+    the uninstallers remove it. A test in `tests/test_uninstall.py` should cover each new kind.
 
 ## Environment
 

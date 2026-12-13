@@ -104,4 +104,21 @@ function connect(id, remote, bridge) {
   return { ok: true, note: "Connected. Quit and reopen Claude Desktop to load it." };
 }
 
-module.exports = { status, connect, files, TOML_BLOCK };
+/** Take Video Tool out of one assistant (the uninstall does this for every assistant it is in). */
+function disconnect(id) {
+  if (!LABELS[id]) throw new Error("unknown assistant " + id);
+  if (id === "codex") {
+    const f = files.codex();
+    if (fs.existsSync(f)) fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace(TOML_BLOCK, "").trimEnd() + "\n");
+    return { ok: true };
+  }
+  if (id === "claude-code") {
+    const exe = which("claude");
+    if (exe) spawnSync(exe, ["mcp", "remove", "--scope", "user", NAME], { windowsHide: true, shell: WIN });
+  }
+  const f = files[id](), data = readJson(f);
+  if (data.mcpServers && data.mcpServers[NAME]) { delete data.mcpServers[NAME]; writeJson(f, data); }
+  return { ok: true };
+}
+
+module.exports = { status, connect, disconnect, connectedTo, files, TOML_BLOCK, LABELS };

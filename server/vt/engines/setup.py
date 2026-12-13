@@ -314,6 +314,8 @@ def new_folder(parent: str, name: str) -> dict[str, Any]:
     p = Path(parent).expanduser()
     if not p.is_absolute() or not p.is_dir():
         raise ValueError("Open a folder first.")
+    from .. import footprint
+    footprint.record_dir(p / name, "a folder made in Video Tool's folder picker")
     (p / name).mkdir(exist_ok=True)
     return folders(str(p / name))
 

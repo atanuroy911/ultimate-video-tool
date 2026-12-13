@@ -13,7 +13,7 @@
     "dist": "electron-builder --publish never",
     "dist:client": "electron-builder --publish never",
     "dist:dir": "electron-builder --dir --publish never",
-    "test": "node test-director-runner.js && node test-director-scope.js && node test-acp-agents.js && node test-mcp-bridge.js && node test-helper.js && node test-helper-control.js && node test-transport.js && node test-updates.js"
+    "test": "node test-director-runner.js && node test-director-scope.js && node test-acp-agents.js && node test-mcp-bridge.js && node test-helper.js && node test-helper-control.js && node test-transport.js && node test-updates.js && node test-uninstall.js"
   },
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "0.81.2",
@@ -39,6 +39,7 @@
       "server-keys.js",
       "discover.js",
       "assistants.js",
+      "uninstall.js",
       "director-runner.js",
       "codex-runner.js",
       "helper.js",

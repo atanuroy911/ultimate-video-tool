@@ -44,4 +44,13 @@ async function request(home, method, route, body) {
   return r.body;
 }
 
-module.exports = { status, ensure, request };
+/** Stop the running helper (the uninstall does this before it removes the helper's folder). */
+async function stop(home, wait = 5000) {
+  const have = await status(home);
+  if (!have) return false;
+  await call(have.run, "POST", "/stop", {});
+  for (const began = Date.now(); Date.now() - began < wait && (await status(home)); ) await pause(200);
+  return true;
+}
+
+module.exports = { status, ensure, request, stop };

@@ -1050,3 +1050,29 @@ def catalog_refresh() -> None:
 
     es = CT.refresh(lambda m: console.print(m), discover=True)
     console.print(CT.summary(es))
+
+
+@app.command()
+def uninstall(all_: bool = typer.Option(False, "--all", help="remove your videos too"),
+              yes: bool = typer.Option(False, "--yes", help="do it (without this, only list what would be removed)"),
+              other_edition: bool = typer.Option(False, "--other-edition", help="the other Video Tool edition stays on this computer: keep what both use"),
+              as_json: bool = typer.Option(False, "--json", help="print the list as JSON (the uninstallers read it)")) -> None:
+    """Remove everything Video Tool put on this computer: settings, models, engines, caches, login tasks and the tools it added to AI
+    assistants. Your videos stay unless --all. The program itself is removed by its uninstaller."""
+    import json as _json
+
+    from . import footprint
+
+    items = footprint.plan(keep_videos=not all_, other_edition=other_edition)
+    if yes:
+        items = footprint.run(items)
+    if as_json:
+        print(_json.dumps(items, ensure_ascii=False))
+        return
+    for it in items:
+        verb = {"remove": "remove", "empty": "empty", "keep": "keep"}[it["action"]]
+        done = it.get("done")
+        mark = "" if done is None else ("  [green]done[/green]" if done is True else f"  [red]{done}[/red]")
+        console.print(f"{verb:7} {it['where']}  [dim]{it.get('what', '')}{(' - ' + it['why']) if it.get('why') else ''}[/dim]{mark}")
+    if not yes:
+        console.print("[yellow]nothing was removed[/yellow]: add --yes to do it")

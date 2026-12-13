@@ -8,8 +8,8 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const args=process.argv.slice(2),options={action:'install',role:'both',source:repo,root:path.join(os.homedir(),'.ultimate-video-tool-dev')};
-for(let i=0;i<args.length;i++){const key=args[i].replace(/^--/,'');if(['no-update','no-launch','no-shortcuts','json'].includes(key))options[key]=true;else if(['action','role','source','root','server-url'].includes(key))options[key]=args[++i];else throw new Error('Unknown option: '+args[i]);}
-if(!['install','update','launch','check'].includes(options.action)||!['client','server','both'].includes(options.role))throw new Error('Use action install/update/launch/check and role client/server/both.');
+for(let i=0;i<args.length;i++){const key=args[i].replace(/^--/,'');if(['no-update','no-launch','no-shortcuts','json','all'].includes(key))options[key]=true;else if(['action','role','source','root','server-url'].includes(key))options[key]=args[++i];else throw new Error('Unknown option: '+args[i]);}
+if(!['install','update','launch','check','uninstall'].includes(options.action)||!['client','server','both'].includes(options.role))throw new Error('Use action install/update/launch/check/uninstall and role client/server/both.');
 const root=path.resolve(options.root),source=path.resolve(options.source),win=process.platform==='win32',roles=options.role==='both'?['server','client']:[options.role];
 if(root===path.parse(root).root)throw new Error('Choose a private installation folder, not a drive or filesystem root.');
 const env={...process.env,PATH:path.dirname(process.execPath)+path.delimiter+process.env.PATH,UV_CACHE_DIR:path.join(root,'cache/uv'),UV_PYTHON_INSTALL_DIR:path.join(root,'tools/python'),UV_PROJECT_ENVIRONMENT:path.join(root,'env/server'),PYTHONIOENCODING:'utf-8',HYPERFRAMES_NO_TELEMETRY:'1',DO_NOT_TRACK:'1'};
@@ -76,6 +76,28 @@ async function launch(){
 }
 async function check(){const state=await readJSON(stateFile);const report={source,root,node:process.version,installedRoles:state.roles||[],clientSource:await exists(path.join(source,'client/studio/package.json')),serverSource:await exists(path.join(source,'server/pyproject.toml')),clientEditorBuilt:await exists(path.join(source,'client/studio/dist/index.html')),serverPython:await exists(python),serverStatus:await readJSON(path.join(root,'state/server/server-status.json'),null)};console.log(JSON.stringify(report,null,2));return report;}
 if(options.action==='check'){await check();process.exit(0);}
+// Everything the development install put on this computer goes (docs/plans/PLAN-UNINSTALL.MD): what Video Tool recorded (models, engines,
+// caches, login tasks, the tools in the AI assistants) through `vt uninstall`, then the shortcuts and this folder. The videos stay unless
+// --all. The code checkout is never touched.
+async function uninstall(){
+  const home=path.resolve(os.homedir());
+  if(root===home||home.startsWith(root+path.sep)||await exists(path.join(root,'.git')))throw new Error('Refusing to remove '+root+': not a private installation folder.');
+  const data=path.join(root,'data/server'),projects=path.join(data,'projects');
+  env.VT_DATA=data;
+  if(await exists(python))await run(python,['-m','vt.cli','uninstall','--yes',...(options.all?['--all']:[])],path.join(source,'server'),true).catch(e=>console.warn('vt uninstall: '+e.message));
+  for(const role of ['client','server']){
+    const name='Ultimate Video Tool '+role+' (Development)';
+    if(win)await fs.rm(path.join(process.env.APPDATA||'',  'Microsoft/Windows/Start Menu/Programs',name+'.lnk'),{force:true});
+    else await fs.rm(path.join(home,'.local/share/applications','ultimate-video-tool-dev-'+role+'.desktop'),{force:true});
+  }
+  async function empty(dir){for(const item of await fs.readdir(dir,{withFileTypes:true})){const full=path.join(dir,item.name);if(full===projects)continue;
+    if(projects.startsWith(full+path.sep))await empty(full);else await fs.rm(full,{recursive:true,force:true});}}
+  if(!await exists(root))return;
+  if(options.all||!await exists(projects))await fs.rm(root,{recursive:true,force:true});
+  else{await empty(root);console.log('Your videos stay in '+projects+'.');}
+  console.log('Removed the development install from '+root+'.');
+}
+if(options.action==='uninstall'){await uninstall();process.exit(0);}
 for(const role of roles){if(!await exists(path.join(source,role,role==='client'?'desktop/package.json':'pyproject.toml')))throw new Error('Source does not contain the selected '+role+' product.');}
 await fs.mkdir(root,{recursive:true});const lock=path.join(root,'install.lock');let handle;
 try{handle=await fs.open(lock,'wx');}catch(error){

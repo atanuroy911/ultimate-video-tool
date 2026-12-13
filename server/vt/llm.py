@@ -228,6 +228,10 @@ def start_server(url: Optional[str] = None, wait: float = 40.0, *, program_dir=N
         home = paths.DATA / "engines" / "ollama-home"
         home.mkdir(parents=True, exist_ok=True)
         env["HOME"] = str(home)
+    from . import footprint
+    footprint.record_dir(env["OLLAMA_MODELS"], "the local AI models")
+    if WIN:                                                                             # Ollama keeps its keys in the person's home folder on Windows, whatever HOME says
+        footprint.record_dir(Path(os.environ.get("USERPROFILE") or Path.home()) / ".ollama", "the local AI engine's keys and history")
     kw: dict[str, Any] = {"creationflags": 0x08000000 | 0x00000008} if WIN else {"start_new_session": True}   # detached: survives this process
     proc = subprocess.Popen([str(exe), "serve"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **kw)
     if getattr(proc, "pid", None):
@@ -270,6 +274,8 @@ def install_local(progress: ProgressFn = noop_progress, *, program_dir=None) -> 
         except Exception as e:
             raise LLMUnavailable(f"Could not download the local AI engine ({type(e).__name__}). Check the internet connection.") from e
         progress("llm", 0.62, "Unpacking")
+        from . import footprint
+        footprint.record_dir(dest, "the local AI engine")                     # removed by the uninstall (docs/plans/PLAN-UNINSTALL.MD)
         dest.mkdir(parents=True, exist_ok=True)
         tar = str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "tar.exe") if WIN else "tar"
         args = [tar, "-xf", str(arc), "-C", str(dest)]

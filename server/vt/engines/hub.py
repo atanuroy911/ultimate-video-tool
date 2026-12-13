@@ -191,8 +191,13 @@ def service_files(*, python: str = "", port: int = 8790, name: str = "", target:
 
 
 def apply_service(spec: dict[str, Any]) -> list[str]:
+    from .. import footprint
+
     done = []
+    if spec.get("remove"):
+        footprint.record("task", spec.get("installed") or " ".join(spec["remove"][0]), what="starts Video Tool at login", remove=spec["remove"])
     for path, text in spec["files"].items():
+        footprint.record("file", path, created=not Path(path).exists(), what="starts Video Tool at login")
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(text)

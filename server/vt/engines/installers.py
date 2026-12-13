@@ -324,6 +324,8 @@ class ComfyInstaller(Installer):
         if plan.problems:
             raise RuntimeError(" ".join(plan.problems))
         cc = compute if compute is not None else max((g["compute"] for g in gpus()), default=0.0)
+        from .. import footprint
+        footprint.record_dir(self.root, "the picture engine (ComfyUI)")
         self.root.parent.mkdir(parents=True, exist_ok=True)
         if not (self.root / "main.py").exists():
             progress("comfy", 0.01, "Downloading ComfyUI")
@@ -362,6 +364,8 @@ class ComfyInstaller(Installer):
 
     def _link_models(self) -> None:
         """ComfyUI reads its models from `extra_model_paths.yaml`, so the big files stay in models_dir and the program folder stays small."""
+        from .. import footprint
+        footprint.record_dir(self.models, "the picture models")
         self.models.mkdir(parents=True, exist_ok=True)
         self.root.mkdir(parents=True, exist_ok=True)
         (self.root / "extra_model_paths.yaml").write_text(

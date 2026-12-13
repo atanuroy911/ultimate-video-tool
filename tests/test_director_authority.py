@@ -443,7 +443,7 @@ def test_the_pipeline_reads_the_guard_only_for_plans_no_ai_directed(ref, monkeyp
 # ---- the director's last look keeps what is left -------------------------------------------------------------------------------------------------------------------
 
 
-def _look(ref, monkeypatch, measure, answers):
+def _look(ref, monkeypatch, measure, answers, only=None):
     """The director's last look with stand-ins for the page and the AI: (report, what the page was asked, the two scenes)."""
     import vt.ai.providers as P
     import vt.director_review as R
@@ -465,7 +465,7 @@ def _look(ref, monkeypatch, measure, answers):
     else:
         answers = iter(answers)
         monkeypatch.setattr(P, "complete_json", lambda *a, **k: next(answers))
-    return R.review(ref, compose=lambda p: None), asked, ids
+    return R.review(ref, compose=lambda p: None, only=only), asked, ids
 
 
 RIGHT = {"people": [], "what_i_see": "", "faults": [], "actions": []}
@@ -685,3 +685,10 @@ def test_the_export_keeps_only_looks_whose_actions_were_accepted(tmp_path):
     first = json.loads((tmp_path / "out.jsonl").read_text(encoding="utf-8").splitlines()[0])
     assert [m["role"] for m in first["messages"]] == ["system", "user", "assistant"] and json.loads(first["messages"][2]["content"]) == MOVES
     assert export(tmp_path, tmp_path / "o2.jsonl", director="local")["looks"] == 0
+
+
+def test_after_an_agent_ran_out_of_time_only_the_scenes_it_did_not_reach_are_looked_at(ref, monkeypatch):
+    # 2026-12-13, Kunming (44 scenes): Claude's own review reached 28 scenes in 30 minutes; the fallback began again at scene 1
+    ids = [s.id for s in ref.scenes().scenes][:2]
+    report, asked, _ = _look(ref, monkeypatch, lambda n: {1.0: [TAG], 2.0: [TAG]}, [RIGHT, RIGHT, RIGHT], only={ids[1]})
+    assert {row["scene"] for rnd in report["rounds"] for row in rnd} == {ids[1]}

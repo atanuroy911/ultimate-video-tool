@@ -768,3 +768,19 @@ def test_a_change_written_without_set_is_still_made_and_one_unknown_field_costs_
     assert moved.elements[0].x == 0.3 and skipped and "glow" in skipped[0]
     same, skipped = R.apply_changes(sc, [{"element": 0}])
     assert same == sc and skipped == ["the change to element 0 set nothing"]
+
+
+def test_the_director_that_planned_the_video_reviews_it_even_when_a_check_says_otherwise(ref, monkeypatch):
+    """Kunming, 2026-12-13: Claude on the server planned the video; at the review its sign-in check timed out under load,
+    the first available AI was the local one (not even installed), and every look at the cut failed. Whoever planned it reviews it."""
+    from vt import director_review, directors
+    from vt.pipeline import Pipeline
+
+    ref.save_scenes(ref.scenes().model_copy(update={"planner": "claude"}))
+    directors.record(ref, "claude-server", requested="claude-server")
+    asked = []
+    monkeypatch.setattr(Pipeline, "director", lambda self: "local")
+    monkeypatch.setattr(director_review, "server_review", lambda p, say, **k: asked.append(p.id) or {"ok": True})
+    monkeypatch.setattr(director_review, "review", lambda *a, **k: asked.append("another mind"))
+    Pipeline(ref).stage_compose(force=True)
+    assert asked == [ref.id]

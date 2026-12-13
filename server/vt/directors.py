@@ -340,7 +340,16 @@ def _local_ready() -> tuple[bool, str]:
         s = llm.settings()
         if s.get("llm_mode") == "off":
             return False, "The local AI is turned off in Settings."
-        return True, "Runs on this server."
+        url = s.get("ollama_url") or ""
+        if llm.reachable(url, timeout=0.5):
+            return True, "Runs on this server."
+        if not llm.is_local(url):
+            return False, f"The AI server at {url} does not answer."
+        if llm.binary():
+            return True, "Runs on this server; it starts when a video needs it."
+        if s.get("llm_auto_download"):
+            return True, "Runs on this server; it downloads the first time a video needs it."
+        return False, "The local AI is not installed."
     except Exception as e:  # noqa: BLE001 — status must never make the New page fail; the reason is shown
         return False, str(e)[:160]
 

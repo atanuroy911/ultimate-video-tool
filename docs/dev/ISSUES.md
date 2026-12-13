@@ -4,6 +4,10 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-13 (uninstall)
 
+- **Fixed: Claude planned the video and the local AI was asked to review it.** 2026-12-13, Kunming rerun: Claude on this PC's sign-in
+  check (30 s) failed under load, so the review went to the first AI left, the local one, listed as ready though Ollama was not installed;
+  every look failed. The review now goes to whoever planned the video, and the local AI is ready only if it answers or can start.
+- **Fixed: a review that ran out of time started over.** Claude reached 28 of 44 scenes in 30 minutes; the fallback began at s1 again.
 - **Fixed: one dead online voice stopped the whole video.** 2026-12-13, Kunming script: bn-BD-PradeepNeural and bn-BD-NabanitaNeural
   returned no audio ("NoAudioReceived") while the internet and the Indian Bangla voices worked; the error blamed the connection. Now a
   voice that fails on its first sentence is replaced for the whole script by one of the same language and gender, and the report says so.

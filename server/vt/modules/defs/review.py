@@ -122,7 +122,7 @@ def look(ws: Workspace, inputs: LookIn) -> LookOut:
     frame = snapshot(comp, project.dir / "snapshots" / "look", [at])[0]
     facts = frame_facts(comp, [at]).get(at, [])
     els = [{"element": i, **e.model_dump(exclude_none=True, exclude_defaults=True, exclude={"edited", "id"})} for i, e in enumerate(sc.elements)]
-    trace(project, {"mode": "agent", "tool": "scene.look", "scene": inputs.scene, "at": at, "measured": facts, "elements": els}, frame)
+    trace(project, {"mode": "agent", "tool": "scene.look", "scene": inputs.scene, "moment": at, "measured": facts, "elements": els}, frame)
     from ...util import read_json, write_json
     memory = read_json(project.dir / MEMORY, {}) or {}
     memory["looked"] = sorted(set(memory.get("looked", [])) | {inputs.scene})       # the review counts only if the director looked

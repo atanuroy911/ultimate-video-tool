@@ -947,7 +947,9 @@ class Pipeline:
             return                                                       # a rule draft or the person's own edits: nobody to ask
         from .ai import providers as AIP
 
-        who = self.director()
+        planned_by = str((self.p.meta().director or {}).get("who") or "")
+        who = planned_by if planned_by and planned_by != "rules" else self.director()   # one director per video: whoever planned it reviews it; a slow sign-in check never hands the cut to another AI
+        only = None
         if who.startswith(("claude@", "codex@")) or who == "claude-server":   # agent mode (PLAN-AGENTIC D, E): it checks the cut with its own loop over our tools
             from .director_review import client_review, server_review
 
@@ -956,9 +958,14 @@ class Pipeline:
                 done = server_review(self.p, say) if who == "claude-server" else client_review(self.p, who, say)
                 if done.get("ok") or done.get("paused"):
                     return
+                looked = set(done.get("looked") or [])
             except Exception as e:                                       # noqa: BLE001 — the same director still looks, one frame at a time
                 log.warning("agent review of %s failed: %s", self.p.id, e)
+                looked = set()
             (self.p.dir / "director_review.json").unlink(missing_ok=True)
+            only = {s.id for s in sf.scenes} - looked if looked else None  # it stopped part way (its time ran out): the rest, not all again
+            if only is not None and not only:
+                return
         chosen = self._director_provider(who)
         with (AIP.use_provider(chosen) if chosen is not None else nullcontext()):
             if not AIP.ai_enabled():
@@ -966,7 +973,7 @@ class Pipeline:
             from .director_review import review
 
             try:
-                review(self.p, lambda f, m: self._say("compose", 0.05 + 0.9 * f, m))
+                review(self.p, lambda f, m: self._say("compose", 0.05 + 0.9 * f, m), only=only)
             except Exception as e:                                       # noqa: BLE001 — the cut as planned is still a video
                 from .notices import record as record_notice
                 record_notice(self.p, "compose", "The director's look at the finished cut was skipped, so it was not revised.", e)

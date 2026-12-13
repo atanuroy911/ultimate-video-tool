@@ -312,3 +312,24 @@ def test_a_stdio_session_started_for_one_project_keeps_its_limits():
     finally:
         scope._held = None
         scope._current.set(None)
+
+
+def test_the_time_for_claude_on_the_server_grows_with_the_scenes(ref, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    from vt import director_review as R
+    from vt.ai import providers as AIP
+    import vt.render.hyperframes as H
+
+    monkeypatch.setattr(AIP, "find_claude", lambda: "claude.exe")
+    monkeypatch.setattr(AIP, "login_status", lambda force=False: {"found": True, "logged_in": True, "reason": ""})
+    monkeypatch.setattr(H, "frame_facts", lambda comp, times: {})
+    seen = {}
+
+    def run(args, **k):
+        seen["timeout"] = k["timeout"]
+        return SimpleNamespace(stdout=json.dumps({"result": "ok", "is_error": False}), stderr="", returncode=0)
+
+    R.server_review(ref, run=run)
+    assert seen["timeout"] == max(1800.0, 120.0 * len(ref.scenes().scenes))

@@ -1340,3 +1340,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   Nabanita) returned no audio, the Indian Bangla ones (Bashkar, Tanishaa) worked. Fixed in vt/tts.py: when an online voice fails on its
   first sentence, another voice of the same language and gender (`_replace_dead_voice`) takes every sentence of it, so one narrator stays
   one voice, and the voice report says which (`substituted`).
+- Kunming run 2 (bn-IN-BashkarNeural, Claude on this PC): Claude's review in agent mode looked at s1–s28 of 44, changed scenes and kept
+  facts, then its 30 minutes ran out; the fallback started over at s1, and on the rerun the review went to the local AI (not installed),
+  so every look failed. Fixed: the agent's time grows with the scenes (2 minutes a scene, at least 30); after it stops part way only the
+  scenes it did not reach are looked at; the review is done by whoever planned the video (meta.director), never by the first AI a slow
+  sign-in check leaves; the local AI is listed as ready only if it answers, is installed, or downloads itself; a look's moment no longer
+  overwrites the time of its trace line.

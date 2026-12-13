@@ -213,7 +213,7 @@ def trace(p: Project, record: dict, frame: Optional[Path] = None) -> None:
     import shutil
     path = p.dir / TRACE
     n = sum(1 for _ in path.open(encoding="utf-8")) if path.exists() else 0
-    rec = {"at": now_iso(), "project": p.id, **record}
+    rec = {**record, "at": now_iso(), "project": p.id}                         # the time of the record; a look's moment in the video is "moment"
     if frame is not None and Path(frame).exists():
         keep = p.dir / "trace" / f"{n:04d}.png"
         keep.parent.mkdir(parents=True, exist_ok=True)
@@ -333,8 +333,8 @@ def apply_changes(sc: Scene, changes: list[dict]) -> tuple[Scene, list[str]]:
 
 
 def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: None, compose: Optional[Callable[[Project], Any]] = None, provider=None,
-           draw: Optional[Callable[[str, str, Optional[int]], str]] = None) -> dict:
-    """The director's loop over the whole cut. Every turn renders the scenes still open, asks about each, runs its actions, keeps what the plan accepts
+           draw: Optional[Callable[[str, str, Optional[int]], str]] = None, only: Optional[set[str]] = None) -> dict:
+    """The director's loop over the whole cut (`only`: just these scenes). Every turn renders the scenes still open, asks about each, runs its actions, keeps what the plan accepts
     and composes the cut again. Returns the report it also writes to director_review.json: every look (`rounds`), what was kept on purpose, what is left."""
     from .ai.providers import AIUnavailable, complete_json
     from .pipeline import compose_all
@@ -352,6 +352,8 @@ def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: Non
     ctx = Context(draw=draw if draw is not None else _drawer(p), redraws_left=_setting("director_redraws", REDRAWS), portrait=p.meta().aspect == "9:16")
     report: dict[str, Any] = {"at": now_iso(), "rounds": [], "changed": 0, "turns": turns}
     base = _parts(_frame_times(comp, p.scenes()))                              # (part, scene, moment): a scene the cut shows in several parts is looked at part by part
+    if only is not None:                                                        # the scenes an agent-mode review did not reach before its time ran out
+        base = [b for b in base if b[1] in only]
     state = {part: {"sid": sid, "at": at, "turns": [], "done": False, "kept": [], "told": None, "claimed": False, "look": None, "stalls": 0, "before": set(),
                     "undo": None, "bad": None}
              for part, sid, at in base}
@@ -603,7 +605,7 @@ def _agent_report(p: Project, who: str, result: dict) -> dict:
 SERVER_TOOLS = ("module_call", "preview_frames", "frame_facts")      # what Claude Code on the server may call in a review, all limited to its project
 
 
-def server_review(p: Project, progress: Callable[[float, str], None] = lambda f, m: None, *, timeout: float = 1800.0, run=None) -> dict:
+def server_review(p: Project, progress: Callable[[float, str], None] = lambda f, m: None, *, timeout: Optional[float] = None, run=None) -> dict:
     """Agent mode for Claude Code on the server's own computer (PLAN-AGENTIC phase E): the same review task as on the person's computer, its
     own loop over the same tools. The server starts it with one MCP connection, a stdio Video Tool limited to this project; no other tool,
     no files. A usage limit pauses; nobody else finishes the review."""
@@ -620,6 +622,8 @@ def server_review(p: Project, progress: Callable[[float, str], None] = lambda f,
     (p.dir / "director_tools.json").unlink(missing_ok=True)
     sf = p.scenes()
     progress(0.05, "Claude is checking the cut")
+    if timeout is None:                                                         # about a minute a scene in the first real run (44 scenes): two, with room to look again
+        timeout = max(1800.0, 120.0 * len(sf.scenes))
     exe, st = find_claude(), login_status()
     if not exe or not st["logged_in"]:
         return _agent_report(p, "claude-server", {"ok": False, "reason": st.get("reason") or "Claude Code is not available."})
@@ -644,7 +648,7 @@ def server_review(p: Project, progress: Callable[[float, str], None] = lambda f,
             if d.get("is_error") and _is_limit(Exception(text)):
                 result["error_kind"] = "limit"
         except subprocess.TimeoutExpired:
-            result = {"ok": False, "reason": f"Claude did not finish the review within {int(timeout)} s."}
+            result = {"ok": False, "timeout": True, "reason": f"Claude did not finish the review within {int(timeout)} s."}
         except (OSError, ValueError) as e:
             result = {"ok": False, "reason": f"Claude Code could not run the review ({type(e).__name__}: {str(e)[:120]})."}
     finally:

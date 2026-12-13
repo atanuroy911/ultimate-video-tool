@@ -982,6 +982,11 @@ def main() -> None:
 
         run_http(server, port=int(sys.argv[sys.argv.index("--port") + 1]) if "--port" in sys.argv else 8766)
         return
+    import os
+
+    if os.environ.get("VT_MCP_PROJECT"):                       # Claude Code started by this server for one project's review (PLAN-AGENTIC phase E): the same one-project
+        from . import scope                                    # limits as a director's task on the person's computer, held for the whole session
+        scope.enter(os.environ["VT_MCP_PROJECT"])
     server.run("stdio")
 
 

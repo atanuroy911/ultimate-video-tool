@@ -539,10 +539,10 @@ def client_review_prompt(project_id: str, scenes: list[str]) -> str:
         f"Review and fix your own cut of Video Tool project {project_id}, scene by scene, exactly as the viewer will see it. Use only the Video Tool MCP tools.\n"
         f"The scenes: {', '.join(scenes)}.\n"
         "For each scene:\n"
-        '1. Look: call module_call_tool with module_id "scene.look" and inputs {"scene": "<id>"}. It gives the moment (`at`), exact measurements of '
+        '1. Look: call module_call with module_id "scene.look" and inputs {"scene": "<id>"}. It gives the moment (`at`), exact measurements of '
         "the frame (what covers what, what runs off, letters too small, where everything is on a 3 by 3 grid and which cells are free) and the "
         "scene's numbered elements. To see the frame itself, call preview_frames with that moment.\n"
-        '2. Fix: call module_call_tool with module_id "scene.act" and inputs {"scene": "<id>", "action": {...}}, one action per call. Each answers '
+        '2. Fix: call module_call with module_id "scene.act" and inputs {"scene": "<id>", "action": {...}}, one action per call. Each answers '
         '"done", "refused" (why, and what to do instead), "no change" or "repeat". Read the answer; never repeat a refused action.\n'
         "3. Look again to see what your change did. Go on until the scene is right.\n"
         "The goal for every scene: the frame is clear and shows what the narrator is saying; every word can be read; nothing covers a face; "
@@ -550,7 +550,7 @@ def client_review_prompt(project_id: str, scenes: list[str]) -> str:
         'right as it is: the keep action with the fact and why. Leave correct parts alone.\n\n'
         + GUIDE.replace('names the fault it fixes with "fixes": the number of the fault in `faults`, counting from 1 (look and keep: the fault they are about).',
                         'is the "action" of one scene.act call; "fixes" is not needed here.')
-        + f"\n\nUse at most {AGENT_ACTIONS} actions in all. When you think the cut is finished, call module_call_tool with module_id \"video.verify\": "
+        + f"\n\nUse at most {AGENT_ACTIONS} actions in all. When you think the cut is finished, call module_call with module_id \"video.verify\": "
         "it checks the cut's length, every scene and the measured faults left; fix what it names, or keep it with the reason. Do not render or publish."
     )
 
@@ -559,7 +559,6 @@ def client_review(p: Project, who: str, progress: Callable[[float, str], None] =
     """Agent mode: the director on the person's computer reviews the cut with its own loop over scene.look and scene.act (MCP). What it kept and
     what is still measured wrong afterwards go in the same report as the guided loop's. A usage limit pauses; nobody else finishes the review."""
     from . import directors
-    from .render.hyperframes import frame_facts
 
     report = read_json(p.dir / REPORT, None)
     if report and report.get("scenes_hash") == file_hash(p.scenes_path):
@@ -569,6 +568,13 @@ def client_review(p: Project, who: str, progress: Callable[[float, str], None] =
     sf = p.scenes()
     progress(0.05, f"{'Codex' if assistant == 'codex' else 'Claude'} is checking the cut")
     result = directors.broker.request(device, p.id, client_review_prompt(p.id, [s.id for s in sf.scenes]), directors.direct_timeout(), assistant=assistant)
+    return _agent_report(p, who, result)
+
+
+def _agent_report(p: Project, who: str, result: dict) -> dict:
+    """The report of a review an agent ran with its own loop: what it did (its tool memory), what it kept, what is still measured wrong."""
+    from .render.hyperframes import frame_facts
+
     report = {"at": now_iso(), "mode": "agent", "director": who, "ok": bool(result.get("ok")), "rounds": [], "changed": 0}
     if not result.get("ok"):
         reason = str(result.get("reason") or result.get("error") or "the review did not finish")[:240]
@@ -577,6 +583,9 @@ def client_review(p: Project, who: str, progress: Callable[[float, str], None] =
         else:
             report["error"] = reason
     memory = read_json(p.dir / "director_tools.json", {}) or {}
+    report["looked"] = memory.get("looked", [])
+    if report["ok"] and not report["looked"]:                                   # it answered without looking: that is not a review (round 6: the tools were not allowed)
+        report["ok"], report["error"] = False, "The director never looked at the cut: " + str(result.get("reason") or "")[:200]
     report["kept"] = memory.get("kept", {})
     report["done"] = memory.get("done", [])
     report["actions"] = sum(len(v) for v in (memory.get("before") or {}).values())
@@ -589,6 +598,59 @@ def client_review(p: Project, who: str, progress: Callable[[float, str], None] =
     report["scenes_hash"] = file_hash(p.scenes_path)
     write_json(p.dir / REPORT, report)
     return report
+
+
+SERVER_TOOLS = ("module_call", "preview_frames", "frame_facts")      # what Claude Code on the server may call in a review, all limited to its project
+
+
+def server_review(p: Project, progress: Callable[[float, str], None] = lambda f, m: None, *, timeout: float = 1800.0, run=None) -> dict:
+    """Agent mode for Claude Code on the server's own computer (PLAN-AGENTIC phase E): the same review task as on the person's computer, its
+    own loop over the same tools. The server starts it with one MCP connection, a stdio Video Tool limited to this project; no other tool,
+    no files. A usage limit pauses; nobody else finishes the review."""
+    import os
+    import subprocess
+    import sys
+    import tempfile
+
+    from .ai.providers import CREATE_NO_WINDOW, ClaudeCLIProvider, _cli_env, find_claude, login_status
+
+    report = read_json(p.dir / REPORT, None)
+    if report and report.get("scenes_hash") == file_hash(p.scenes_path):
+        return report
+    (p.dir / "director_tools.json").unlink(missing_ok=True)
+    sf = p.scenes()
+    progress(0.05, "Claude is checking the cut")
+    exe, st = find_claude(), login_status()
+    if not exe or not st["logged_in"]:
+        return _agent_report(p, "claude-server", {"ok": False, "reason": st.get("reason") or "Claude Code is not available."})
+    env = {"VT_MCP_PROJECT": p.id, "PYTHONIOENCODING": "utf-8"}
+    for k in ("VT_DATA", "VT_PROJECTS"):
+        if os.environ.get(k):
+            env[k] = os.environ[k]
+    env.setdefault("VT_PROJECTS", str(p.dir.parent))
+    tmp = Path(tempfile.mkdtemp(prefix="vt_review_"))
+    try:
+        cfg = tmp / "mcp.json"
+        cfg.write_text(json.dumps({"mcpServers": {"vt": {"type": "stdio", "command": sys.executable, "args": ["-m", "vt.mcp.server"], "env": env}}}), encoding="utf-8")
+        args = [exe, "-p", "--output-format", "json", "--no-session-persistence", "--tools", "", "--disable-slash-commands", "--strict-mcp-config",
+                "--mcp-config", str(cfg), "--allowedTools", ",".join(f"mcp__vt__{t}" for t in SERVER_TOOLS), "--model", ClaudeCLIProvider().model()]
+        prompt = client_review_prompt(p.id, [s.id for s in sf.scenes])
+        try:
+            r = (run or subprocess.run)(args, input=prompt, capture_output=True, text=True, encoding="utf-8", timeout=timeout, cwd=str(tmp), env=_cli_env(),
+                                        creationflags=CREATE_NO_WINDOW)
+            d = json.loads(r.stdout or "{}")
+            text = str(d.get("result") or d.get("subtype") or "")
+            result = {"ok": not d.get("is_error") and bool(d), "reason": text[:240] or (r.stderr or "")[:240]}
+            if d.get("is_error") and _is_limit(Exception(text)):
+                result["error_kind"] = "limit"
+        except subprocess.TimeoutExpired:
+            result = {"ok": False, "reason": f"Claude did not finish the review within {int(timeout)} s."}
+        except (OSError, ValueError) as e:
+            result = {"ok": False, "reason": f"Claude Code could not run the review ({type(e).__name__}: {str(e)[:120]})."}
+    finally:
+        import shutil
+        shutil.rmtree(tmp, ignore_errors=True)
+    return _agent_report(p, "claude-server", result)
 
 
 def contact_sheet(p: Project, out: Optional[Path] = None, width: int = 1600) -> Path:

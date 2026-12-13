@@ -95,6 +95,11 @@ Engines: Ollama (the local AI), ComfyUI (pictures, clips, some voices), Edge TTS
     answered, and goes on until it says finished and the measurements agree, or its looks run out (`director_turns`, default 4). A taste fault
     in a test film is fixed by improving that loop, its tools or its brief, never by patching the case in code. A usage limit pauses the loop;
     no other AI finishes the video.
+12. **Two ways to drive, one toolset (2026-12-06, docs/plans/PLAN-AGENTIC.MD).** The local AI is guided: one JSON answer per look, faults
+    first, every change names its fault. Claude or Codex run their own loop over the modules `scene.look`, `scene.act`, `video.contact_sheet`
+    and `video.verify`: on the person's computer through the helper (`client_review`), on the server's computer through Claude Code with one
+    stdio MCP connection held to the project (`server_review`, `VT_MCP_PROJECT`). Trajectories: setting `director_trace`; the bench is
+    scripts/lab/director_bench.py.
 
 ## Environment
 

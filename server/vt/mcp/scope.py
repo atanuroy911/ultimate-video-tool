@@ -15,6 +15,7 @@ HEADER = "x-vt-director-token"
 _lock = threading.RLock()
 _tokens: dict[str, tuple[str, float]] = {}
 _current: ContextVar[tuple[str, str] | None] = ContextVar("vt_mcp_project", default=None)
+_held: tuple[str, str] | None = None             # a stdio session started for one project: every request in it has that project's limits
 _READ_SHARED = {"module_catalog", "module_describe", "house_rules", "search_icons", "list_components",
                 "list_themes", "get_theme", "list_projects", "list_pending_requests", "job_status", "ask_local"}
 _PROJECT_TOOLS = set("""
@@ -94,6 +95,15 @@ def project_for(token: str) -> str | None:
     return None
 
 
+def enter(project: str, *, ttl: float = 4 * 3600) -> str:
+    """Hold one project's limits for the rest of this process (a stdio session the server started for that project's director)."""
+    global _held
+    token = issue(project, ttl=ttl)
+    _held = (token, project)
+    _current.set(_held)
+    return token
+
+
 def current_project() -> str | None:
     current = _current.get()
     if current is None:
@@ -113,7 +123,7 @@ async def middleware(ctx, call_next):
         raise MCPError(-32001, "This director's project credential has expired. Start the task again.")
     if project is not None and getattr(request, "scope", None) is not None and request.scope.get("vt_scoped") is not True:       # only the server's own door (server/serve.py Guard) says a director's request was checked
         raise MCPError(-32001, "This director's project could not be confirmed by the server. Start the task again.")
-    marker = _current.set((token, project) if project is not None else None)
+    marker = _current.set((token, project) if project is not None else _held)
     try:
         return await call_next(ctx)
     finally:

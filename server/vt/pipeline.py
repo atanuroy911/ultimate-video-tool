@@ -948,11 +948,12 @@ class Pipeline:
         from .ai import providers as AIP
 
         who = self.director()
-        if who.startswith(("claude@", "codex@")):                       # agent mode (PLAN-AGENTIC D): it checks the cut with its own loop over our tools
-            from .director_review import client_review
+        if who.startswith(("claude@", "codex@")) or who == "claude-server":   # agent mode (PLAN-AGENTIC D, E): it checks the cut with its own loop over our tools
+            from .director_review import client_review, server_review
 
             try:
-                done = client_review(self.p, who, lambda f, m: self._say("compose", 0.05 + 0.9 * f, m))
+                say = lambda f, m: self._say("compose", 0.05 + 0.9 * f, m)   # noqa: E731
+                done = server_review(self.p, say) if who == "claude-server" else client_review(self.p, who, say)
                 if done.get("ok") or done.get("paused"):
                     return
             except Exception as e:                                       # noqa: BLE001 — the same director still looks, one frame at a time

@@ -123,6 +123,10 @@ def look(ws: Workspace, inputs: LookIn) -> LookOut:
     facts = frame_facts(comp, [at]).get(at, [])
     els = [{"element": i, **e.model_dump(exclude_none=True, exclude_defaults=True, exclude={"edited", "id"})} for i, e in enumerate(sc.elements)]
     trace(project, {"mode": "agent", "tool": "scene.look", "scene": inputs.scene, "at": at, "measured": facts, "elements": els}, frame)
+    from ...util import read_json, write_json
+    memory = read_json(project.dir / MEMORY, {}) or {}
+    memory["looked"] = sorted(set(memory.get("looked", [])) | {inputs.scene})       # the review counts only if the director looked
+    write_json(project.dir / MEMORY, memory)
     return LookOut(frame=str(frame.relative_to(project.dir)).replace("\\", "/"), at=at, facts=facts, elements=els)
 
 

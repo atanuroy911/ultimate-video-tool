@@ -114,7 +114,10 @@ Each phase ends with tests, a commit and a push to `workbench`, and the WORKLOG 
 - Claude Code or Codex runs its own loop until verify passes or its budget runs out.
 - The guided loop stays the path for the local AI and for providers that answer once.
 
-**E. The agent builds, not only reviews (finish PLAN-DIRECTOR-MODULES phase 5).**
+**E. The agent builds, not only reviews (finish PLAN-DIRECTOR-MODULES phase 5).** First part built 2026-12-06: Claude Code on the
+server's computer reviews in agent mode too (`server_review`: the review task, one stdio MCP connection held to the project by
+`VT_MCP_PROJECT`, no built-in tool). Planning on the person's computer already goes through tools (the helper's planning task); what is
+left is the build steps on the server through `run_agent`.
 - `run_agent` becomes the path for agent-mode directors on the server (Claude on this PC): plan, then build with modules, then review, in
   one loop with checkpoints.
 - The fixed pipeline stays as the L0 recipe and as the fallback, step by step.

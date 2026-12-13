@@ -1,4 +1,8 @@
 """The director's tools (PLAN-SELF-FIX F2): every action answers "done: ..." or "refused: ..." and says what to do instead."""
+from pathlib import Path
+
+import pytest
+
 from vt.director_tools import Context, act
 from vt.schema import Backdrop, Scene
 
@@ -141,12 +145,14 @@ def test_a_director_on_the_persons_computer_reviews_with_its_own_loop(ref, monke
     def request(device, project, prompt, timeout, assistant="claude"):
         asked.update(device=device, prompt=prompt, assistant=assistant)
         ex = Executor(ref.dir)
+        assert ex.call("scene.look", {"scene": sid}, caller="claude", why="look first", force=True).ok
         ex.call("scene.act", {"scene": sid, "action": {"tool": "set", "element": 0, "cell": "B1"}}, caller="claude", why="covers the face", force=True)
         ex.call("scene.act", {"scene": sid, "action": {"tool": "keep", "fact": "element 0 (title) has letters too small to read on a phone.", "why": "a quiet subtitle"}}, caller="claude", why="intended", force=True)
         return {"ok": True}
 
     monkeypatch.setattr(directors.broker, "request", request)
     monkeypatch.setattr(H, "frame_facts", lambda comp, times: {t: ["element 0 (title) has letters too small to read on a phone."] for t in times})
+    monkeypatch.setattr(H, "snapshot", lambda comp, out, times, **k: [Path(out).mkdir(parents=True, exist_ok=True) or (Path(out) / "f.png") for _ in times])
     report = R.client_review(ref, "claude@pc1")
     assert asked["device"] == "pc1" and "scene.look" in asked["prompt"] and "scene.act" in asked["prompt"] and sid in asked["prompt"]
     assert '"fixes" is not needed here' in asked["prompt"]
@@ -244,3 +250,65 @@ def test_a_kept_fact_quoted_loosely_still_names_the_measured_fact():
                       "element 0 (icon) has text in the platform button or bottom-caption zone")
     assert not _same_fact(fact, "element 2 (quote) text is the same colour as the box behind it"), "another element is another fact"
     assert not _same_fact(fact, "element 1 (quote) is cut off at the right edge")
+
+
+def test_claude_on_the_server_reviews_with_its_own_loop_limited_to_the_project(ref, monkeypatch):
+    """PLAN-AGENTIC phase E: Claude Code on the server's computer gets the same review task, with one MCP connection (a stdio Video Tool held to
+    this project) and no other tool."""
+    import json
+    from types import SimpleNamespace
+
+    from vt import director_review as R
+    from vt.ai import providers as AIP
+    import vt.render.hyperframes as H
+
+    monkeypatch.setattr(AIP, "find_claude", lambda: "claude.exe")
+    monkeypatch.setattr(AIP, "login_status", lambda force=False: {"found": True, "logged_in": True, "reason": ""})
+    monkeypatch.setattr(H, "frame_facts", lambda comp, times: {})
+    seen = {}
+
+    def run(args, **k):
+        cfg = json.loads(Path(args[args.index("--mcp-config") + 1]).read_text(encoding="utf-8"))
+        seen.update(args=args, cfg=cfg, prompt=k["input"])
+        (ref.dir / "director_tools.json").write_text(json.dumps({"looked": ["s1"]}), encoding="utf-8")    # what scene.look records
+        return SimpleNamespace(stdout=json.dumps({"result": "verified", "is_error": False}), stderr="", returncode=0)
+
+    report = R.server_review(ref, run=run)
+    vt = seen["cfg"]["mcpServers"]["vt"]
+    assert vt["env"]["VT_MCP_PROJECT"] == ref.id and vt["args"][-1] == "vt.mcp.server"
+    assert seen["args"][seen["args"].index("--tools") + 1] == "", "no built-in tool: no files, no shell"
+    assert set(seen["args"][seen["args"].index("--allowedTools") + 1].split(",")) == {"mcp__vt__module_call", "mcp__vt__preview_frames", "mcp__vt__frame_facts"}
+    assert "scene.look" in seen["prompt"] and "video.verify" in seen["prompt"]
+    assert report["mode"] == "agent" and report["ok"] and report["director"] == "claude-server"
+    (ref.dir / R.REPORT).unlink()
+    report = R.server_review(ref, run=lambda a, **k: SimpleNamespace(stdout=json.dumps({"result": "The permission for module_call was not granted.", "is_error": False}), stderr="", returncode=0))
+    assert not report["ok"] and "never looked" in report["error"], "round 6: an answer without one look is not a review"
+    (ref.dir / R.REPORT).unlink()
+    report = R.server_review(ref, run=lambda a, **k: SimpleNamespace(stdout=json.dumps({"result": "Claude AI usage limit reached", "is_error": True}), stderr="", returncode=1))
+    assert report["paused"] and not report["ok"]
+
+
+def test_a_stdio_session_started_for_one_project_keeps_its_limits():
+    import asyncio
+    from types import SimpleNamespace
+
+    from mcp.shared.exceptions import MCPError
+    from vt.mcp import scope
+
+    try:
+        scope.enter("p-one")
+        seen = []
+
+        async def call_next(ctx):
+            seen.append(scope.current_project())
+            with pytest.raises(MCPError):
+                scope.check_tool("module_call_tool", {"project_id": "p-two", "module_id": "scene.look"})
+            scope.check_tool("module_call_tool", {"project_id": "p-one", "module_id": "scene.look"})
+            with pytest.raises(MCPError):
+                scope.check_tool("module_call_tool", {"project_id": "p-one", "module_id": "render.publish_everywhere"})
+
+        asyncio.run(scope.middleware(SimpleNamespace(request=None), call_next))
+        assert seen == ["p-one"]
+    finally:
+        scope._held = None
+        scope._current.set(None)

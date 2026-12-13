@@ -1311,3 +1311,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Phase H: with the setting `director_trace` (or VT_DIRECTOR_TRACE=1) every guided look (brief, prompt, frame copy, answer, tool answers)
   and every agent-mode scene.look / scene.act call is appended to the project's director_trace.jsonl; scripts/lab/export_traces.py turns
   them into chat examples (looks whose actions were all accepted) and agent sequences. Off by default.
+- Phase E, first part (unit-tested, real run not finished): Claude Code on the server's computer reviews in agent mode too
+  (`server_review`): the review task, one stdio MCP connection held to the project (`VT_MCP_PROJECT`, `scope.enter`), no built-in tool,
+  allowed tools `module_call`, `preview_frames`, `frame_facts`. First real try answered in 15 s without one look: the allowed name was
+  `module_call_tool`, but the tool is registered as `module_call`, so every call was blocked. Fixed, and a review now counts only if the
+  director looked at least once (`scene.look` records it); otherwise it is an error and the guided loop takes over with the same director.
+  Phase G bench script: scripts/lab/director_bench.py (same starting cut per director; faults before/after, looks, answers by kind, time,
+  contact sheets). Both real runs (bench and the fixed server review) stopped with the session on 2026-12-07 and E:\UltimateVideoTool is
+  no longer on this PC (E: is another volume since 2026-12-12), so neither could be finished.

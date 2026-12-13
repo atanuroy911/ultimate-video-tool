@@ -1335,3 +1335,8 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   `dev-install -Action Uninstall [-All]` does the same for a development install.
 - The development environment is rebuilt at %LOCALAPPDATA%\UltimateVideoToolDev (owner: use C:, not E:): uv in tools\uv, the venv in
   env\workbench (cu124, with test tools), built mostly from uv's existing cache; the network ran at about 40 KB/s.
+- The owner's Bangla travel script (Kunming immigration, then Xi'an) became the first real video of the new environment, Claude on this
+  PC directing (`claude-server`, review in agent mode). It stopped at sentence 1: both Bangladeshi Bangla online voices (Pradeep,
+  Nabanita) returned no audio, the Indian Bangla ones (Bashkar, Tanishaa) worked. Fixed in vt/tts.py: when an online voice fails on its
+  first sentence, another voice of the same language and gender (`_replace_dead_voice`) takes every sentence of it, so one narrator stays
+  one voice, and the voice report says which (`substituted`).

@@ -180,6 +180,32 @@ def _synth_edge(text: str, voice: str, rate: float, out_wav: Path) -> None:
         raise TTSError(f"The online voice could not be reached ({type(last).__name__}). Check the internet connection, or choose the offline voice.") from last
 
 
+def _gender(voice_id: str) -> str:
+    label = next((v["label"] for e in ENGINES for v in e["voices"] if v["id"] == voice_id), "")
+    return "female" if "female" in label else "male" if "male" in label else ""
+
+
+def _replace_dead_voice(engine: str, lines: list[dict], k: int, d: Path, substituted: dict[str, str], progress: ProgressFn = lambda *a: None) -> bool:
+    """An online voice can stop answering for a language while the others work (2026-12-13: both Bangladeshi Bangla voices returned no
+    audio, the Indian Bangla ones did, and the video stopped at its first sentence). When a voice fails on its first sentence, another voice
+    of the same language, the same gender first, takes every sentence of it, so one narrator stays one voice. Records {old: new}."""
+    voices = next((e["voices"] for e in ENGINES if e["id"] == engine), [])
+    old = lines[k]["vid"]
+    lang = old.split("-")[0]
+    for cand in sorted((v["id"] for v in voices if v["id"] != old and v["id"].split("-")[0] == lang), key=lambda v: _gender(v) != _gender(old)):
+        try:
+            synth_sentence(engine, cand, lines[k]["rendered"].spoken[:120], 1.0, d / "probe.wav")
+        except TTSError:
+            continue
+        for ln in lines:
+            if ln["vid"] == old:
+                ln["vid"] = cand
+        substituted[old] = cand
+        progress("voice", 0.1, f"The voice {old} gave no sound today; {cand} speaks the whole script instead")
+        return True
+    return False
+
+
 _mms = {}
 
 
@@ -592,6 +618,7 @@ def synthesize(text: str, out_wav: Path, *, engine: str = "edge", voice: str = "
     directed = any(ln["rendered"].instruction for ln in lines)
 
     with tempfile.TemporaryDirectory() as d:
+        substituted: dict[str, str] = {}
         locked, unlocked_why = _lock_voices(engine, lines, language, progress)
 
         def speak(k: int, seed: Optional[int] = None) -> np.ndarray:
@@ -624,10 +651,18 @@ def synthesize(text: str, out_wav: Path, *, engine: str = "edge", voice: str = "
         takes = []
         for k in range(len(lines)):
             progress("voice", 0.1 + 0.75 * k / len(lines), f"Speaking sentence {k + 1} of {len(lines)}")
-            takes.append(speak(k))
+            try:
+                takes.append(speak(k))
+            except TTSError:
+                first = all(ln["vid"] != lines[k]["vid"] for ln in lines[:k])       # no sentence has this voice yet: replacing it keeps one narrator
+                if engine != "edge" or not first or not _replace_dead_voice(engine, lines, k, Path(d), substituted, progress):
+                    raise
+                takes.append(speak(k))
         steadiness = _keep_one_voice(engine, lines, takes, locked, speak, progress)
         if unlocked_why:
             steadiness["not_locked"] = unlocked_why
+        if substituted:
+            steadiness["substituted"] = substituted
 
     pieces: list[np.ndarray] = []
     meta_s: list[dict] = []

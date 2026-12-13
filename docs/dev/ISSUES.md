@@ -4,6 +4,9 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-13 (uninstall)
 
+- **Fixed: one dead online voice stopped the whole video.** 2026-12-13, Kunming script: bn-BD-PradeepNeural and bn-BD-NabanitaNeural
+  returned no audio ("NoAudioReceived") while the internet and the Indian Bangla voices worked; the error blamed the connection. Now a
+  voice that fails on its first sentence is replaced for the whole script by one of the same language and gender, and the report says so.
 - **Fixed: uninstalling left Video Tool all over the computer.** Models and engines in folders chosen in setup, Ollama's keys in the home
   folder, the renderer's browser cache, the Video Tool tools in Claude Code / Codex / Claude Desktop (an assistant then fails to start
   them), login tasks, update caches and temporary folders all stayed. Now recorded where they are made and removed by `vt uninstall`,

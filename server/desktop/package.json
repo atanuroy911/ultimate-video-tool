@@ -13,7 +13,7 @@
     "dist": "electron-builder --publish never",
     "dist:server": "electron-builder --publish never",
     "dist:dir": "electron-builder --dir --publish never",
-    "test": "node test-server-control.js && node test-server-port.js && node test-bootstrap-update.js && node test-log-view.js && node test-contained-manager.js"
+    "test": "node test-server-control.js && node test-server-port.js && node test-bootstrap-update.js && node test-log-view.js && node test-contained-manager.js && node test-setup-progress.js"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",
@@ -42,6 +42,8 @@
       "server-manager.html",
       "server-manager-ui.js",
       "log-view.js",
+      "setup-progress.js",
+      "setup-view.js",
       "server-icon.png",
       "updates.js",
       "package.json"

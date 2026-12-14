@@ -41,6 +41,8 @@ function createServerManager(controller){
     if(action==='update-check'){if(!controller.updates)throw new Error('Updates are not available here.');return {update:await controller.updates.check()};}
     if(action==='update-install'){if(!controller.updates||!controller.updates.install())throw new Error('No update is ready yet.');quitting=true;return {ok:true};}
     if(action==='autostart-on'||action==='autostart-off'){await setAuto(action==='autostart-on');return {ok:true};}
+    if(action==='setup-cancel'){controller.cancelSetup?.();return {ok:true};}
+    if(action==='setup-report'){if(!progress.setup)throw new Error('There is no setup to report.');await clipboard.writeText(require('./setup-progress').report(progress.setup,{version:app.getVersion(),os:`${os.type()} ${os.release()} ${os.arch()}`}));return {ok:true};}
     if(!['start','stop','restart','quit'].includes(action))throw new Error('Unknown server action.');
     if(operation)throw new Error('Wait for the current server action to finish.');
     operation=action==='start'?'Starting':action==='restart'?'Restarting':'Stopping';error='';

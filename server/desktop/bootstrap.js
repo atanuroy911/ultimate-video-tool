@@ -7,6 +7,7 @@ const fs = require("fs");
 const path = require("path");
 const https = require("https");
 const { spawn, spawnSync } = require("child_process");
+const S = require("./setup-progress");
 
 const WIN = process.platform === "win32";
 const MAC = process.platform === "darwin";
@@ -19,35 +20,40 @@ const UV_ASSET = WIN ? "uv-x86_64-pc-windows-msvc.zip"
 const NODE_ASSET = WIN ? `node-v${NODE_VERSION}-win-x64.zip`
   : MAC ? `node-v${NODE_VERSION}-darwin-${ARCH}.tar.gz` : `node-v${NODE_VERSION}-linux-${ARCH}.tar.xz`;
 
-function download(url, dest, onProgress, redirects = 6) {
+function download(url, dest, onProgress, redirects = 6, signal) {
   return new Promise((resolve, reject) => {
-    https.get(url, { headers: { "User-Agent": "video-tool-desktop" } }, (res) => {
+    const req = https.get(url, { headers: { "User-Agent": "video-tool-desktop" }, signal }, (res) => {
       if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects > 0) {
         res.resume();
-        return resolve(download(new URL(res.headers.location, url).toString(), dest, onProgress, redirects - 1));
+        return resolve(download(new URL(res.headers.location, url).toString(), dest, onProgress, redirects - 1, signal));
       }
       if (res.statusCode !== 200) { res.resume(); return reject(new Error(`download failed (${res.statusCode}): ${url}`)); }
       const total = Number(res.headers["content-length"] || 0);
       let got = 0;
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       const out = fs.createWriteStream(dest);
-      res.on("data", (c) => { got += c.length; if (total && onProgress) onProgress(got / total); });
+      res.on("data", (c) => { got += c.length; if (total && onProgress) onProgress(got / total, got, total); });
+      res.on("error", reject);
       res.pipe(out);
       out.on("finish", () => out.close(() => resolve(dest)));
       out.on("error", reject);
-    }).on("error", reject);
+    });
+    req.on("error", reject);
+    req.setTimeout(60000, () => req.destroy(new Error("The download stopped answering (timed out): " + url)));
   });
 }
 
-function sh(cmd, args, opts, onLine) {
+function sh(cmd, args, opts, onLine, signal) {
   return new Promise((resolve, reject) => {
-    const p = spawn(cmd, args, { ...opts, windowsHide: true, shell: false });
+    const p = spawn(cmd, args, { ...opts, windowsHide: true, shell: false, detached: !WIN });
+    const stop = () => { if (WIN) spawnSync("taskkill", ["/pid", String(p.pid), "/T", "/F"], { windowsHide: true }); else { try { process.kill(-p.pid, "SIGTERM"); } catch { p.kill("SIGTERM"); } } };
+    if (signal) { if (signal.aborted) stop(); else signal.addEventListener("abort", stop, { once: true }); }
     let tail = "";
     const feed = (b) => String(b).split(/\r?\n/).forEach((l) => { if (l.trim()) { tail = (tail + "\n" + l).slice(-1500); onLine && onLine(l); } });
     p.stdout.on("data", feed);
     p.stderr.on("data", feed);
     p.on("error", reject);
-    p.on("close", (code) => (code === 0 ? resolve() : reject(new Error(`${path.basename(cmd)} ${args.slice(0, 3).join(" ")} failed (exit ${code})\n${tail}`))));
+    p.on("close", (code) => (signal && signal.removeEventListener("abort", stop), code === 0 ? resolve() : reject(new Error(`${path.basename(cmd)} ${args.slice(0, 3).join(" ")} failed (exit ${code})\n${tail}`))));
   });
 }
 
@@ -112,6 +118,8 @@ function readStamp(L) {
   try { return JSON.parse(fs.readFileSync(L.stamp, "utf8")); } catch { return null; }
 }
 
+const isStamped = (L) => !!readStamp(L)?.done;
+
 function isReady(L) {
   const s = readStamp(L);
   return !!s && s.version === L.version && s.source_hash===sourceHash(L) && s.done === true && fs.existsSync(L.python);
@@ -140,11 +148,46 @@ function copyProgram(L, say) {
   fs.cpSync(L.srcDir, L.runtime, { recursive: true, force: true, filter: skip });
 }
 
+/** The install, told step by step: say() gets {setup} (what the window draws), {line} (the log) and {step, progress}. */
 async function bootstrap(L, say, opts = {}) {
-  const line = (l) => say({ line: l });
-  const log = (step, progress) => say({ step, progress });
+  const tracker = S.createTracker((setup) => say({ setup }));
+  const signal = opts.signal;
+  try {
+    await install(L, say, opts, tracker);
+    tracker.phase("start");
+  } catch (error) {
+    if (signal && signal.aborted) { tracker.cancel(); throw new Error("Setup was stopped."); }
+    tracker.fail(error);
+    throw error;
+  }
+}
 
+function detectCard() {
+  const r = spawnSync("nvidia-smi", ["--query-gpu=name", "--format=csv,noheader"], { encoding: "utf8", windowsHide: true, timeout: 15000 });
+  return r.status === 0 ? String(r.stdout).split(/\r?\n/)[0].trim() : "";
+}
+
+function reachable(url) {
+  return new Promise((resolve) => {
+    const req = https.request(url, { method: "HEAD", headers: { "User-Agent": "video-tool-desktop" } }, (res) => { res.resume(); resolve(true); });
+    req.on("error", () => resolve(false));
+    req.setTimeout(10000, () => { req.destroy(); resolve(false); });
+    req.end();
+  });
+}
+
+async function install(L, say, opts, tracker) {
+  const signal = opts.signal;
+  const line = (l) => { say({ line: l }); tracker.line(l); };
+  const log = (step, progress) => say({ step, progress });
+  const stopped = () => { if (signal && signal.aborted) throw new Error("Setup was stopped."); };
+  const fetch = (url, dest, at, span, label) => download(url, dest, (f, got, total) => { say({ progress: at + f * span }); tracker.bytes(got, total, label); }, 6, signal);
+
+  tracker.phase("check");
+  await S.preflight(tracker, L.home, { gpu: opts.cpuOnly ? "" : detectCard(), installed: fs.existsSync(L.python),
+    reach: async () => (await Promise.all(["https://github.com", "https://pypi.org/simple/", "https://nodejs.org"].map(reachable))).every(Boolean) });
   copyProgram(L, say);
+  tracker.phase("tools");
 
   // ---- ffmpeg / ffprobe (bundled with the installer)
   fs.mkdirSync(L.binDir, { recursive: true });
@@ -161,7 +204,7 @@ async function bootstrap(L, say, opts = {}) {
   if (!fs.existsSync(L.uv)) {
     log("Downloading tools (step 1 of 5)", 0.06);
     const tmp = path.join(L.tools, "dl", UV_ASSET);
-    await download(`https://github.com/astral-sh/uv/releases/latest/download/${UV_ASSET}`, tmp, (f) => say({ progress: 0.06 + f * 0.04 }));
+    await fetch(`https://github.com/astral-sh/uv/releases/latest/download/${UV_ASSET}`, tmp, 0.06, 0.04, "Downloading the Python installer");
     const x = path.join(L.tools, "uv-x");
     fs.rmSync(x, { recursive: true, force: true });
     extract(tmp, x);
@@ -173,15 +216,16 @@ async function bootstrap(L, say, opts = {}) {
     fs.rmSync(x, { recursive: true, force: true });
   }
 
-  const env = { ...process.env, UV_CACHE_DIR: path.join(L.tools, "uv-cache"), UV_PYTHON_INSTALL_DIR: path.join(L.tools, "python"), HF_HUB_DISABLE_XET: "1", PYTHONIOENCODING: "utf-8" };
+  const env = { ...process.env, UV_CACHE_DIR: path.join(L.tools, "uv-cache"), UV_PYTHON_INSTALL_DIR: path.join(L.tools, "python"), HF_HUB_DISABLE_XET: "1", PYTHONIOENCODING: "utf-8", UV_HTTP_TIMEOUT: process.env.UV_HTTP_TIMEOUT || "600" };   // a slow line must not end the install (numpy timed out at 40 KB/s)
 
   // ---- Python 3.11 + packages
+  stopped(); tracker.phase("python");
   if (!fs.existsSync(L.python)) {
     log("Installing tools (step 2 of 5)", 0.12);
     let interpreter = installedPython(env.UV_PYTHON_INSTALL_DIR);
     if (!interpreter) {
       try {
-        await sh(L.uv, ["python", "install", "3.11", "--no-bin", "--no-registry"], { env, cwd: L.runtime }, line);
+        await sh(L.uv, ["python", "install", "3.11", "--no-bin", "--no-registry"], { env, cwd: L.runtime }, line, signal);
       } catch (error) {
         if (!WIN || !String(error).includes("Missing expected target directory for Python minor version link") || !installedPython(env.UV_PYTHON_INSTALL_DIR)) throw error;
         line("Python is ready; using its verified executable directly.");
@@ -189,7 +233,7 @@ async function bootstrap(L, say, opts = {}) {
       interpreter = installedPython(env.UV_PYTHON_INSTALL_DIR);
     }
     if (!interpreter) throw new Error("Python downloaded but could not start. Try setup again.");
-    await sh(L.uv, ["venv", "--python", interpreter, "--no-managed-python", L.venv], { env, cwd: L.runtime }, line);
+    await sh(L.uv, ["venv", "--python", interpreter, "--no-managed-python", L.venv], { env, cwd: L.runtime }, line, signal);
   }
   // One locked environment, including dependency overrides (not an independent pip resolver).
   let flavour = "cpu";
@@ -197,15 +241,17 @@ async function bootstrap(L, say, opts = {}) {
     const r = spawnSync(L.python, [path.join(L.runtime, "vt", "gpu_detect.py")], {encoding:"utf8",windowsHide:true,timeout:60000});
     if (r.status === 0 && /^(cu128|cu124|cu118|cpu)\s*$/.test(r.stdout)) flavour = r.stdout.trim();
   }
+  stopped(); tracker.phase("packages");
   log("Installing video and voice tools (step 3 of 5)", 0.3);
   await sh(L.uv, ["sync", "--frozen", "--no-dev", "--extra", flavour, "--python", L.python],
-    {env:{...env,UV_PROJECT_ENVIRONMENT:L.venv},cwd:L.runtime},line);
+    {env:{...env,UV_PROJECT_ENVIRONMENT:L.venv},cwd:L.runtime},line,signal);
 
   // ---- Node + video renderer
+  stopped(); tracker.phase("renderer");
   if (!nodeBinDir(L)) {
     log("Downloading the video renderer (step 4 of 5)", 0.62);
     const tmp = path.join(L.tools, "dl", NODE_ASSET);
-    await download(`https://nodejs.org/dist/v${NODE_VERSION}/${NODE_ASSET}`, tmp, (f) => say({ progress: 0.62 + f * 0.06 }));
+    await fetch(`https://nodejs.org/dist/v${NODE_VERSION}/${NODE_ASSET}`, tmp, 0.62, 0.06, "Downloading Node.js");
     fs.rmSync(L.nodeDir, { recursive: true, force: true });
     extract(tmp, L.nodeDir);
   }
@@ -214,15 +260,18 @@ async function bootstrap(L, say, opts = {}) {
   const nenv = { ...process.env, PATH: nb + path.delimiter + process.env.PATH, HYPERFRAMES_NO_TELEMETRY: "1", DO_NOT_TRACK: "1" };
   const rdir = path.join(L.runtime, "renderer");
   const node = WIN ? path.join(nb, "node.exe") : path.join(nb, "node");
-  if (!fs.existsSync(path.join(rdir, "node_modules", "hyperframes"))) {
+  const whole = path.join(rdir, "node_modules", ".vt-installed");              // written when npm finished: a stopped install runs again
+  const older = isStamped(L) && fs.existsSync(path.join(rdir, "node_modules", "hyperframes"));
+  if (!fs.existsSync(whole) && !older) {
     log("Installing the video renderer (step 5 of 5)", 0.7);
     // run npm through node itself: no .cmd shim, no shell, same on every platform
     const cli = [path.join(nb, "node_modules", "npm", "bin", "npm-cli.js"), path.join(nb, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js")].find((f) => fs.existsSync(f));
     if (!cli) throw new Error("npm was not found in the downloaded Node.js");
-    await sh(node, [cli, "ci", "--no-audit", "--no-fund"], { env: nenv, cwd: rdir }, line);
+    await sh(node, [cli, "ci", "--no-audit", "--no-fund"], { env: nenv, cwd: rdir }, line, signal);
+    fs.writeFileSync(whole, "ok");
   }
-  if (!fs.existsSync(path.join(L.runtime, "design", "fonts", "fonts.css"))) await sh(node, ["scripts/build-fonts.mjs"], { env: nenv, cwd: rdir }, line);
-  if (!fs.existsSync(path.join(L.runtime, "design", "icons", "lucide.json"))) await sh(node, ["scripts/build-icons.mjs"], { env: nenv, cwd: rdir }, line);
+  if (!fs.existsSync(path.join(L.runtime, "design", "fonts", "fonts.css"))) await sh(node, ["scripts/build-fonts.mjs"], { env: nenv, cwd: rdir }, line, signal);
+  if (!fs.existsSync(path.join(L.runtime, "design", "icons", "lucide.json"))) await sh(node, ["scripts/build-icons.mjs"], { env: nenv, cwd: rdir }, line, signal);
 
   fs.writeFileSync(L.stamp, JSON.stringify({ version: L.version, source_hash:sourceHash(L), done: true, at: new Date().toISOString() }));
   say({ step: "Ready", progress: 1 });

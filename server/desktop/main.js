@@ -3,7 +3,7 @@ const {app,shell}=require('electron'),path=require('path'),fs=require('fs'),http
 const {spawn,spawnSync}=require('child_process'),B=require('./bootstrap'),{choosePort}=require('./server-port'),{createServerManager}=require('./server-manager'),{afterExit}=require('./server-control');
 app.setName('Ultimate Video Tool Server');app.setPath('userData',(!app.isPackaged&&process.env.UVT_DEV_HOME)?path.join(process.env.UVT_DEV_HOME,'server'):path.join(app.getPath('appData'),'Ultimate Video Tool Server'));
 const home=app.getPath('userData');fs.mkdirSync(home,{recursive:true});const logFile=path.join(home,'desktop.log');
-let manager,child=null,origin=null,stopping=false;const crashes=[];   // a crashed server is started again, at most 3 times in 10 minutes (server-control.afterExit)
+let manager,child=null,origin=null,stopping=false,installing=null;const crashes=[];   // a crashed server is started again, at most 3 times in 10 minutes (server-control.afterExit)
 const log=line=>fs.appendFileSync(logFile,`[${new Date().toISOString()}] ${line}\n`);
 // updates from the GitHub releases (updates.js): the server edition reads server.yml
 const updates=require('./updates').createUpdates({app,log,channel:'server',notify:s=>manager?.progress({update:s.status})});
@@ -14,7 +14,7 @@ async function start(){
   if(child&&child.exitCode===null&&origin&&await ready(new URL(origin).port))return;
   const source=app.isPackaged?path.join(process.resourcesPath,'app-src'):path.resolve(__dirname,'..');let python,cwd,env;
   if(process.env.VT_USE_REPO==='1'){cwd=source;python=process.env.VT_PYTHON||path.join(source,'.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');env={...process.env,VT_DATA:process.env.VT_DATA||path.join(home,'data'),PYTHONIOENCODING:'utf-8',PYTHONUNBUFFERED:'1'};}
-  else{const layout=B.layout(home,source,app.getVersion());if(!B.isReady(layout))await B.bootstrap(layout,value=>{if(value.line)log(value.line);manager.progress(value);});python=layout.python;cwd=layout.runtime;env=B.serverEnv(layout);}
+  else{const layout=B.layout(home,source,app.getVersion());if(!B.isReady(layout)){installing=new AbortController();try{await B.bootstrap(layout,value=>{if(value.line)log(value.line);manager.progress(value);},{signal:installing.signal});}finally{installing=null;}}python=layout.python;cwd=layout.runtime;env=B.serverEnv(layout);}
   env={...env,VT_SUPERVISOR:'desktop'};                 // the server may ask this app to restart it (exit code 75): Restart on the Server page works here too
   let port=await choosePort(Number(process.env.VT_SERVER_PORT||8790),!!process.env.VT_SERVER_PORT);
   for(let attempt=0;attempt<4;attempt++){
@@ -27,5 +27,5 @@ async function start(){
     throw new Error('The processing server could not start. View the log for details.');
   }
 }
-app.whenReady().then(async()=>{updates.start();manager=createServerManager({updates,url:()=>origin,start,stop,readLog:async()=>(await fs.promises.readFile(logFile,'utf8').catch(()=>'' )).slice(-2000000)});const marker=path.join(home,'server-manager-initialized.json');if(!process.env.UVT_DEV_HOME&&!fs.existsSync(marker)){manager.enableAutoStart();fs.writeFileSync(marker,'{}');}try{await manager.start();}catch(e){log(e.stack||e);manager.progress({error:true,step:e.message});}});
+app.whenReady().then(async()=>{updates.start();manager=createServerManager({updates,url:()=>origin,start,stop,cancelSetup:()=>installing?.abort(),readLog:async()=>(await fs.promises.readFile(logFile,'utf8').catch(()=>'' )).slice(-2000000)});const marker=path.join(home,'server-manager-initialized.json');if(!process.env.UVT_DEV_HOME&&!fs.existsSync(marker)){manager.enableAutoStart();fs.writeFileSync(marker,'{}');}try{await manager.start();}catch(e){log(e.stack||e);manager.progress({error:true,step:e.message});}});
 app.on('before-quit',()=>{if(child&&child.exitCode===null){if(process.platform==='win32')spawnSync('taskkill',['/pid',String(child.pid),'/T','/F'],{windowsHide:true});else child.kill('SIGTERM');}});app.on('window-all-closed',()=>{});app.on('activate',()=>manager?.show());

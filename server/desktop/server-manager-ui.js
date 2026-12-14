@@ -23,13 +23,14 @@ async function refresh(){
     $('update-act').textContent=u.status==='ready'?'Restart to update':'Check now';$('update-act').disabled=pending||u.status==='off'||u.status==='checking'||u.status==='downloading';
     $('tray-note').textContent=current.tray?'Closing this window keeps the server running in the tray.':'Keep this window open while you use the server.';
     $('progress').textContent=current.progress?.error?current.progress.step||'':current.operation?current.progress?.step||'':'';
-    if(current.error)showError(current.error);
+    const inSetup=window.SetupView?window.SetupView.render(current.progress&&current.progress.setup,document):false;
+    if(current.error&&!inSetup)showError(current.error);
     if(!$('engine-screen').hidden){if(!running)overview();else {const url=current.url+'/manage?embedded=1';if(!$('engine-frame').src.startsWith(url))$('engine-frame').src=url;}}
   }catch(e){showError(e.message);}finally{refreshing=false;}
 }
 async function act(action){
   if(pending)return;pending=true;showError('');
-  for(const b of document.querySelectorAll('button'))b.disabled=true;
+  for(const b of document.querySelectorAll('button'))if(!String(b.id).startsWith('setup-'))b.disabled=true;
   try{const result=await api.act(action);
     if(action==='engine-settings'||action==='gpu-settings'){$('engine-frame').src=result.url;$('overview').hidden=true;$('log-screen').hidden=true;$('engine-screen').hidden=false;}
     if(action==='open-log'){const first=$('log-screen').hidden;showLog(result.log||'',first);$('overview').hidden=true;$('engine-screen').hidden=true;$('log-screen').hidden=false;}}
@@ -42,7 +43,13 @@ $('trust-no').onclick=()=>{$('trust-confirm').hidden=true;};
 $('refresh').onclick=refresh;
 $('update-act').onclick=()=>act($('update-act').textContent==='Restart to update'?'update-install':'update-check');
 $('autostart').onchange=()=>act($('autostart').checked?'autostart-on':'autostart-off');
-$('engine-back').onclick=overview;$('log-back').onclick=overview;
+$('engine-back').onclick=overview;
+if($('setup-more')){
+  $('setup-stop').onclick=()=>api.act('setup-cancel').catch(e=>showError(e.message));
+  $('setup-again').onclick=()=>act('start');
+  $('setup-more').onclick=()=>{const open=$('setup-details').hidden;$('setup-details').hidden=!open;$('setup-more').setAttribute('aria-expanded',String(open));$('setup-more').textContent=open?'Hide details':'Show details';};
+  $('setup-report').onclick=async()=>{try{await api.act('setup-report');$('setup-report').textContent='Copied';setTimeout(()=>{$('setup-report').textContent='Copy report';},1500);}catch(e){showError(e.message);}};
+}$('log-back').onclick=overview;
 
 // The log screen: Important (no routine requests, installs folded), Problems, Everything; search; the newest at the bottom, older on request; live while open.
 const LOG_STEP=300;let logEntries=[],logView='important',logLimit=LOG_STEP,logRaw='';
@@ -58,5 +65,5 @@ if($('log-important')){$('log-important').onclick=()=>setView('important');$('lo
   $('log-search').oninput=()=>{logLimit=LOG_STEP;drawLog(true);};
   $('log-copy').onclick=async()=>{try{await navigator.clipboard.writeText(logRaw);$('log-copy').textContent='Copied';setTimeout(()=>{$('log-copy').textContent='Copy';},1500);}catch{}};}
 setInterval(async()=>{if($('log-screen').hidden||pending)return;try{const r=await api.act('open-log');if((r.log||'')!==logRaw)showLog(r.log||'',false);}catch{}},3000);
-api.onProgress(value=>{if(value.engines){act('engine-settings');return;}if(value.gpu){act('gpu-settings');return;}if(value.step)$('progress').textContent=value.step;refresh();});
+api.onProgress(value=>{if(value.engines){act('engine-settings');return;}if(value.gpu){act('gpu-settings');return;}if(value.setup&&window.SetupView){window.SetupView.render(value.setup,document);return;}if(value.step)$('progress').textContent=value.step;refresh();});
 refresh();setInterval(refresh,4000);

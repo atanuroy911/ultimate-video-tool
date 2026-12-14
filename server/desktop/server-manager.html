@@ -43,10 +43,34 @@ button:hover{filter:brightness(.97)}button:focus-visible{outline:3px solid color
 .log-text pre{margin:6px 0 2px;padding:8px 10px;border-radius:8px;background:var(--fill);color:var(--text);white-space:pre-wrap;font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:320px;overflow:auto}
 .log-more{display:block;margin:4px auto 8px}.log-empty{text-align:center;color:var(--muted);padding:40px 0}
 .log-live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+#setup .group{margin-bottom:14px}
+.steps{list-style:none;margin:0;padding:6px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:8px 10px;border-radius:8px;color:var(--muted)}.step.doing{background:var(--fill);color:var(--text);font-weight:600}.step.done{color:var(--text)}
+.mark{width:20px;height:20px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px}
+.step.todo .mark::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.35}
+.step.done .mark{background:var(--ok-bg);color:var(--ok)}.step.done .mark::before{content:"✓"}
+.step.doing .mark::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--accent);border-right-color:transparent;animation:turn .8s linear infinite}
+.step.failed .mark{background:var(--warn-bg);color:var(--warn)}.step.failed .mark::before{content:"!"}
+@keyframes turn{to{transform:rotate(360deg)}}
+.step .grow{flex:1;min-width:0}.step small{display:block;font-weight:400;overflow-wrap:anywhere}
+.download{padding:14px 16px}.download progress{width:100%;height:8px;accent-color:var(--accent)}
+.numbers{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+#setup-log{margin:0;padding:10px 16px;max-height:220px;overflow:auto;white-space:pre-wrap;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted)}
+.setup-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.setup-foot .grow{flex:1;font-variant-numeric:tabular-nums}
+main.setting-up>:not(header):not(#setup){display:none}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){.switch input,.switch input::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.switch input,.switch input::after{transition:none}.step.doing .mark::before{animation:none}}
 </style></head><body><main id="overview">
 <header><img src="server-icon.png" alt=""><div><h1>Ultimate Video Tool Server</h1><p id="computer" class="muted">This computer</p></div></header>
+
+<section id="setup" hidden aria-label="Setup">
+  <h2 id="setup-title">Setting up this computer</h2>
+  <div id="setup-failed" class="group" role="alert" hidden><div class="item"><div class="grow"><strong id="setup-failed-title"></strong><span id="setup-failed-fix" class="small"></span></div></div></div>
+  <div id="setup-download" class="group download" hidden><progress id="setup-bar" max="100" value="0" aria-label="Download progress"></progress><div class="numbers small"><span id="setup-amount"></span><span id="setup-speed"></span></div></div>
+  <div class="group"><ol id="setup-steps" class="steps"></ol></div>
+  <div id="setup-details" class="group" hidden><pre id="setup-log" aria-label="Setup log"></pre></div>
+  <div class="setup-foot"><button id="setup-more" class="plain" aria-expanded="false">Show details</button><span class="grow small muted" id="setup-time"></span><button id="setup-report" hidden>Copy report</button><button id="setup-stop">Stop</button><button id="setup-again" class="primary" hidden>Try again</button></div>
+</section>
 
 <div class="group">
   <div class="status"><span id="dot" class="dot" aria-hidden="true"></span><div class="grow" style="flex:1;display:flex;flex-direction:column;gap:2px"><strong id="status" role="status">Checking…</strong><span id="description" class="small">Checking the server.</span><span id="progress" class="small" role="status"></span></div>
@@ -80,4 +104,4 @@ button:hover{filter:brightness(.97)}button:focus-visible{outline:3px solid color
 <input id="log-search" type="search" placeholder="Search the log" aria-label="Search the log"><button id="log-copy" class="plain">Copy</button></div>
 <p id="log-note" class="small muted log-note"></p>
 <div id="log-content" class="log-list" role="log" aria-live="polite" tabindex="0"></div></section>
-<script src="log-view.js"></script><script src="server-manager-ui.js"></script></body></html>
+<script src="log-view.js"></script><script src="setup-view.js"></script><script src="server-manager-ui.js"></script></body></html>

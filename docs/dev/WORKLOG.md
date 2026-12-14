@@ -1346,3 +1346,14 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   scenes it did not reach are looked at; the review is done by whoever planned the video (meta.director), never by the first AI a slow
   sign-in check leaves; the local AI is listed as ready only if it answers, is installed, or downloads itself; a look's moment no longer
   overwrites the time of its trace line.
+
+## 2026-12-14 — one app and a first run that explains itself (docs/plans/PLAN-SETUP.MD)
+
+- Owner: like VoiceStudio's setup; then: merge server and client into one installer, "the setup UI is so pretty".
+- The editor app is now the one app: first launch asks what this computer does (everything, editor only, engine for others), with a designed
+  setup window; the engine code (server/desktop) is shared and carried inside the package.
+- The install now shows named steps, download amount, disk/network checks, Stop, and a failure with its fix. UV_HTTP_TIMEOUT=600 (a slow
+  line ended the install on a numpy timeout). Output lines split across chunks are joined again (found in a real install run).
+- Verified: fresh profile → choose → editor opens (dev, engine from the repo); a real install into a scratch folder through checks, Python
+  and the start of the package downloads, then Stop (no process left); the unpacked package holds editor, engine and program. Not verified:
+  the built installer installing and uninstalling on this PC.

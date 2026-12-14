@@ -103,6 +103,8 @@ Engines: Ollama (the local AI), ComfyUI (pictures, clips, some voices), Edge TTS
 13. **Nothing may be left behind (2026-12-13, docs/plans/PLAN-UNINSTALL.MD).** Anything new that writes outside the data folder calls
     `vt.footprint.record` / `record_dir` before it creates it (a folder, a file, a login task, an assistant entry), so `vt uninstall` and
     the uninstallers remove it. A test in `tests/test_uninstall.py` should cover each new kind.
+14. **One app (2026-12-14, docs/plans/PLAN-SETUP.MD).** `client/desktop` is the app people install; `server/desktop` is the engine's code, carried
+    inside it (`copy-engine.js`) and also built alone as the server-only edition. A new file in `server/desktop` that the app needs goes into both lists.
 
 ## Environment
 

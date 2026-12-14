@@ -49,9 +49,13 @@ function sh(cmd, args, opts, onLine, signal) {
     const stop = () => { if (WIN) spawnSync("taskkill", ["/pid", String(p.pid), "/T", "/F"], { windowsHide: true }); else { try { process.kill(-p.pid, "SIGTERM"); } catch { p.kill("SIGTERM"); } } };
     if (signal) { if (signal.aborted) stop(); else signal.addEventListener("abort", stop, { once: true }); }
     let tail = "";
-    const feed = (b) => String(b).split(/\r?\n/).forEach((l) => { if (l.trim()) { tail = (tail + "\n" + l).slice(-1500); onLine && onLine(l); } });
-    p.stdout.on("data", feed);
-    p.stderr.on("data", feed);
+    const take = (l) => { if (l.trim()) { tail = (tail + "\n" + l).slice(-1500); onLine && onLine(l); } };
+    const lines = () => { let rest = ""; const feed = (b) => { const parts = (rest + b).split(/\r?\n|\r/); rest = parts.pop(); parts.forEach(take); }; feed.flush = () => { take(rest); rest = ""; }; return feed; };
+    const out = lines(), err = lines();          // a line can arrive in pieces ("Downloaded" then the name): each stream keeps its own rest
+    p.stdout.setEncoding("utf8"); p.stderr.setEncoding("utf8");
+    p.stdout.on("data", out);
+    p.stderr.on("data", err);
+    p.on("close", () => { out.flush(); err.flush(); });
     p.on("error", reject);
     p.on("close", (code) => (signal && signal.removeEventListener("abort", stop), code === 0 ? resolve() : reject(new Error(`${path.basename(cmd)} ${args.slice(0, 3).join(" ")} failed (exit ${code})\n${tail}`))));
   });
@@ -293,4 +297,4 @@ function serverEnv(L) {
   };
 }
 
-module.exports = { layout, bootstrap, isReady, serverEnv, nodeBinDir };
+module.exports = { layout, bootstrap, isReady, serverEnv, nodeBinDir, sh };

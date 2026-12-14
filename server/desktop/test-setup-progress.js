@@ -40,3 +40,8 @@ const S = require("./setup-progress");
   fs.rmSync(home, { recursive: true, force: true });
   console.log("setup progress: ok");
 })().catch((e) => { console.error(e); process.exit(1); });
+
+// a line that arrives in two pieces is one line
+require("./bootstrap").sh(process.execPath, ["-e", "process.stderr.write(' Downloaded ');setTimeout(()=>process.stderr.write('torch\\nlast'),200)"], {}, (l) => seen.push(l))
+  .then(() => { require("assert").deepEqual(seen, [" Downloaded torch", "last"]); console.log("setup lines: ok"); });
+var seen = [];

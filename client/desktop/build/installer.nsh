@@ -11,6 +11,8 @@
 !else
   !define VT_DATA_NAME "Video Tool"
 !endif
+; where the engine lives: the server-only edition, and the one app when this computer makes videos itself (it leaves installed-by-app there)
+!define VT_ENGINE_NAME "Ultimate Video Tool Server"
 
 !macro customHeader
 !ifdef BUILD_UNINSTALLER
@@ -22,8 +24,12 @@ Var VTDataRoot
 Var VTFind
 Var VTName
 
-!ifdef VT_SERVER
 Function un.VTChoices
+  !ifndef VT_SERVER
+    ${IfNot} ${FileExists} "$APPDATA\${VT_ENGINE_NAME}\installed-by-app"
+      Abort
+    ${EndIf}
+  !endif
   ${If} ${Silent}
     Abort
   ${EndIf}
@@ -39,7 +45,7 @@ Function un.VTChoices
   ${NSD_CreateRadioButton} 0 4u 100% 22u "Keep my videos (recommended)"
   Pop $VTKeep
   ${NSD_SetState} $VTKeep ${BST_CHECKED}
-  ${NSD_CreateLabel} 12u 29u 94% 36u "Your videos stay in $APPDATA\${VT_DATA_NAME}\data\projects. Settings, models, engines and downloads are removed."
+  ${NSD_CreateLabel} 12u 29u 94% 36u "Your videos stay in $APPDATA\${VT_ENGINE_NAME}\data\projects. Settings, models, engines and downloads are removed."
   Pop $0
   ${NSD_CreateRadioButton} 0 78u 100% 22u "Remove my videos too"
   Pop $VTAll
@@ -52,13 +58,12 @@ Function un.VTChoicesLeave
   StrCpy $VTRemoveAll "0"
   ${NSD_GetState} $VTAll $0
   ${If} $0 == ${BST_CHECKED}
-    MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "Delete your videos in $APPDATA\${VT_DATA_NAME}\data\projects?$\r$\n$\r$\nThis can't be undone." IDYES vt_confirmed
+    MessageBox MB_YESNO|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "Delete your videos in $APPDATA\${VT_ENGINE_NAME}\data\projects?$\r$\n$\r$\nThis can't be undone." IDYES vt_confirmed
     Abort
     vt_confirmed:
     StrCpy $VTRemoveAll "1"
   ${EndIf}
 FunctionEnd
-!endif
 !endif
 !macroend
 
@@ -68,32 +73,11 @@ FunctionEnd
 
 !macro customUnWelcomePage
   !insertmacro MUI_UNPAGE_WELCOME
-  !ifdef VT_SERVER
-    UninstPage custom un.VTChoices un.VTChoicesLeave
-  !endif
+  UninstPage custom un.VTChoices un.VTChoicesLeave
 !macroend
 
-!macro customUnInstall
-  ; Remove only this edition's login entry, even on an update.
-  !ifdef VT_SERVER
-    ${IfNot} ${isUpdated}
-      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Ultimate Video Tool Server"
-      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "ultimate-video-tool-server"
-      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Electron"
-    ${EndIf}
-  !else
-    ${IfNot} ${isUpdated}
-      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Ultimate Video Tool Helper"
-    ${EndIf}
-  !endif
-  ${IfNot} ${Silent}
-  ${AndIfNot} ${isUpdated}
-    SetShellVarContext current
-    GetFullPathName $VTDataRoot "$APPDATA\${VT_DATA_NAME}"
-    ${If} $VTDataRoot != "$APPDATA\${VT_DATA_NAME}"
-      MessageBox MB_OK|MB_ICONEXCLAMATION "The app was removed. Its folder was left in place because it could not be checked safely."
-    ${Else}
-      !ifdef VT_SERVER
+; $VTDataRoot is the engine's folder; $VTRemoveAll says whether the videos go too.
+!macro VTRemoveEngine
         ; Video Tool's own list of what it put on this computer, run with its own Python: models, engines, caches, tasks, assistant entries.
         ${If} ${FileExists} "$VTDataRoot\runtime\.venv\Scripts\python.exe"
           System::Call 'Kernel32::SetEnvironmentVariable(t "VT_DATA", t "$VTDataRoot\data")i'
@@ -133,8 +117,37 @@ FunctionEnd
           ${Loop}
           FindClose $VTFind
         ${EndIf}
+!macroend
+
+!macro customUnInstall
+  ; Remove only this edition's login entry, even on an update.
+  !ifdef VT_SERVER
+    ${IfNot} ${isUpdated}
+      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Ultimate Video Tool Server"
+      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "ultimate-video-tool-server"
+      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Electron"
+    ${EndIf}
+  !else
+    ${IfNot} ${isUpdated}
+      DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Ultimate Video Tool Helper"
+    ${EndIf}
+  !endif
+  ${IfNot} ${Silent}
+  ${AndIfNot} ${isUpdated}
+    SetShellVarContext current
+    GetFullPathName $VTDataRoot "$APPDATA\${VT_DATA_NAME}"
+    ${If} $VTDataRoot != "$APPDATA\${VT_DATA_NAME}"
+      MessageBox MB_OK|MB_ICONEXCLAMATION "The app was removed. Its folder was left in place because it could not be checked safely."
+    ${Else}
+      !ifdef VT_SERVER
+        !insertmacro VTRemoveEngine
       !else
         RMDir /r "$VTDataRoot"                                  ; the client's steps ran in customRemoveFiles, while its program was still there
+        ${If} ${FileExists} "$APPDATA\${VT_ENGINE_NAME}\installed-by-app"
+          DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Ultimate Video Tool Server"
+          StrCpy $VTDataRoot "$APPDATA\${VT_ENGINE_NAME}"
+          !insertmacro VTRemoveEngine
+        ${EndIf}
       !endif
     ${EndIf}
     ${If} $installMode == "all"

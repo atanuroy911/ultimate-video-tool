@@ -82,3 +82,6 @@ third_party/ai-youtube-shorts-generator/
 
 # browser-test screenshots written next to the Studio when no path is given (anchored)
 /client/studio/*.png
+
+# the engine code copied in before packaging (client/desktop/copy-engine.js)
+/client/desktop/engine/

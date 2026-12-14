@@ -65,6 +65,7 @@ jobs:
       - run: node server/desktop/test-server-trust.js
       - run: node server/desktop/test-contained-manager.js
       - run: node server/desktop/test-bootstrap-update.js
+      - run: node server/desktop/test-setup-progress.js
       - run: node scripts/test-dev-install.mjs
       - uses: actions/upload-artifact@v4
         with:

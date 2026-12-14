@@ -15,7 +15,7 @@ const ensureHelper=()=>helper.ensure({home,helperPath,version});
 if(process.argv.includes('--helper')){app.whenReady().then(ensureHelper).catch(()=>{}).finally(()=>app.quit());return;}
 const discover=require('./discover'),assistants=require('./assistants'),keys=require('./server-keys'),acpAgents=require('./acp-agents');
 const {createTransport,serverURL}=require('./transport');
-let win=null,chooser=null,transport=null,selected='',selectedSession=null,changing=false;
+let win=null,chooser=null,transport=null,selected='',selectedSession=null,changing=false,setup=null;
 const connectionFile=path.join(home,'connection.json'),keysFile=path.join(home,'keys.json');
 const log=message=>fs.appendFileSync(path.join(home,'desktop.log'),`[${new Date().toISOString()}] ${message}\n`);
 if(!app.requestSingleInstanceLock()){app.quit();process.exit(0);}
@@ -23,7 +23,7 @@ if(!app.requestSingleInstanceLock()){app.quit();process.exit(0);}
 // (the address is all a server on the person's network needs). Works when the app is already running too: the second launch hands its arguments to the first.
 function cliOptions(argv){const o={};for(let i=0;i<argv.length;i++){const m=/^--(server)(?:=(.*))?$/.exec(argv[i]);if(m)o[m[1]]=m[2]!==undefined?m[2]:argv[i+1];}return o;}
 async function applyCli(argv){const o=cliOptions(argv);if(!o.server)return false;log('Command line: server '+o.server);const r=await connect(o.server);if(r&&r.needsKey)chooseServer();return true;}
-app.on('second-instance',(_event,argv)=>{if(cliOptions(argv||[]).server){applyCli(argv).catch(e=>{log(e.message);dialog.showErrorBox('Could not connect',e.message);});return;}const window=win||chooser;if(window){window.show();window.focus();}});
+app.on('second-instance',(_event,argv)=>{if(cliOptions(argv||[]).server){applyCli(argv).catch(e=>{log(e.message);dialog.showErrorBox('Could not connect',e.message);});return;}if(setup?.serving()){setup.showManager();return;}const window=win||chooser;if(window){window.show();window.focus();}});
 function chooseServer(){
   if(chooser&&!chooser.isDestroyed()){chooser.show();chooser.focus();return;}
   chooser=new BrowserWindow({width:580,height:700,resizable:true,minWidth:500,minHeight:580,title:'Choose a server',icon:appIcon(),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,sandbox:true}});
@@ -99,7 +99,7 @@ async function connect(address,typedKey){
     const tidyFrames=(contents)=>contents.on('did-frame-finish-load',(_e,isMain,pid,rid)=>{if(isMain)return;try{const f=require('electron').webFrameMain.fromId(pid,rid);if(f&&isStudio(f.url)&&f.parent&&String(f.parent.url||'').startsWith(transport.origin+'/'))f.executeJavaScript(studioTidy).catch(()=>{});}catch{}});
     await selectedSession.cookies.set({url:transport.origin,name:'uvt_local_session',value:transport.secret,httpOnly:true,sameSite:'strict',path:'/'});
     win=new BrowserWindow({width:1360,height:880,minWidth:640,minHeight:540,title:'Ultimate Video Tool',icon:appIcon(),backgroundColor:'#f5f5f7',webPreferences:{partition,preload:path.join(__dirname,'main-preload.js'),contextIsolation:true,sandbox:true}});
-    const current=win;current.on('closed',()=>{if(win===current)win=null;});tidyFrames(current.webContents);
+    const current=win;current.on('closed',()=>{if(win===current)win=null;});setup?.guard(current);tidyFrames(current.webContents);
     current.webContents.setWindowOpenHandler(({url})=>{if(isStudio(url)&&/\/(\?vt_ticket=[\w-]+)?#project\/(studio(-(9x16|1x1|16x9))?|[\w-]+)$/.test(url))return {action:'allow',overrideBrowserWindowOptions:{width:1560,height:980,title:'HyperFrames Studio',autoHideMenuBar:true,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}}};/* O2: the HyperFrames Studio the server started on this computer opens as an app window */if(/^https?:/.test(url)&&!url.startsWith(transport.origin+'/'))shell.openExternal(url);return {action:'deny'};});
     current.webContents.on('will-navigate',(event,url)=>{if(new URL(url).origin!==transport.origin){event.preventDefault();if(/^https?:/.test(url))shell.openExternal(url);}});
     selectedSession.setPermissionRequestHandler((contents,permission,callback)=>callback(contents===current.webContents&&contents.getURL().startsWith(transport.origin+'/')&&['media','audioCapture','fullscreen','clipboard-sanitized-write'].includes(permission)));
@@ -108,13 +108,13 @@ async function connect(address,typedKey){
     await attach();buildMenu();log('Client UI is local; processing server: '+target);
   }finally{changing=false;}
 }
-function buildMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'File',submenu:[{label:'New video',accelerator:'CmdOrCtrl+N',click:()=>win?.loadURL(transport.origin+'/new')},{label:'Switch Server…',click:chooseServer},{type:'separator'},{role:'quit'}]},{role:'editMenu'},{label:'View',submenu:app.isPackaged?[{role:'reload'},{type:'separator'},{role:'togglefullscreen'}]:[{role:'reload'},{role:'forceReload'},{role:'togglefullscreen'},{role:'toggleDevTools'}]},{label:'Help',submenu:[{label:'Check for Updates…',click:checkUpdatesFromMenu},{type:'separator'},{label:'Show App Log',click:()=>shell.openPath(path.join(home,'desktop.log'))},{label:'Show Helper Log',click:()=>shell.openPath(path.join(home,'helper.log'))}]}]));}
+function buildMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'File',submenu:[{label:'New video',accelerator:'CmdOrCtrl+N',click:()=>win?.loadURL(transport.origin+'/new')},{label:'Switch Server…',click:chooseServer},{label:'What This Computer Does…',click:()=>setup?.change()},{type:'separator'},{role:'quit'}]},{role:'editMenu'},{label:'View',submenu:app.isPackaged?[{role:'reload'},{type:'separator'},{role:'togglefullscreen'}]:[{role:'reload'},{role:'forceReload'},{role:'togglefullscreen'},{role:'toggleDevTools'}]},{label:'Help',submenu:[{label:'Check for Updates…',click:checkUpdatesFromMenu},{type:'separator'},{label:'Show App Log',click:()=>shell.openPath(path.join(home,'desktop.log'))},{label:'Show Helper Log',click:()=>shell.openPath(path.join(home,'helper.log'))}]}]));}
 // only the app's own window may use these
 const fromApp=event=>!!win&&!win.isDestroyed()&&event.sender===win.webContents;
 const onlyApp=handler=>async(event,...args)=>{if(!fromApp(event))throw new Error('Only the app window can use the helper.');return handler(...args);};
 const stopped=async()=>{for(let i=0;i<25&&await helper.status(home);i++)await new Promise(r=>setTimeout(r,120));};
 // ---- updates from the GitHub releases (updates.js): checked after start and every few hours, downloaded in the background, installed on "Restart to update" or quit
-const updates=require('./updates').createUpdates({app,log,channel:'latest',notify:s=>{if(win&&!win.isDestroyed())win.webContents.send('vt-updates',s);}});
+const updates=require('./updates').createUpdates({app,log,channel:'latest',notify:s=>{if(win&&!win.isDestroyed())win.webContents.send('vt-updates',s);setup?.notify(s);}});
 async function checkUpdatesFromMenu(){const s=await updates.check();const opts={type:'info',buttons:['OK'],title:'Updates'};
   if(s.status==='ready'){const r=await dialog.showMessageBox({...opts,buttons:['Restart to update','Later'],message:`Version ${s.next} is ready.`,detail:'It installs when the app restarts.'});if(r.response===0)updates.install();return;}
   dialog.showMessageBox({...opts,message:s.status==='downloading'?`Version ${s.next} is downloading (${s.percent} %).`:s.status==='current'?`Ultimate Video Tool ${s.version} is the newest version.`:s.status==='off'?s.message:(s.message||'Checking…')});}
@@ -155,11 +155,16 @@ app.whenReady().then(async()=>{
   // installed again in another folder (C: to E:, 2026-11-08): the entry still started the old, removed program. Point it at this one.
   if(app.isPackaged&&fs.existsSync(decided)&&!fs.existsSync(path.join(home,'login-item-off'))&&!autostartOn()){try{setAutostart(true);log('The helper start-with-computer entry now points at this copy of the app.');}catch(e){log('Could not update the start-with-computer entry: '+e.message);}}
   if(app.isPackaged&&!fs.existsSync(decided)){try{setAutostart(true);fs.writeFileSync(decided,'The helper starts with the computer by default; the person can turn it off in Settings.');log('The helper will start with this computer.');}catch(e){log('Could not set the helper to start with the computer: '+e.message);}}
+  setup=require('./app-setup').createAppSetup({home,log,connect,chooseServer,updates,hasEditor:()=>!!(win||chooser)});
   try{if(await applyCli(process.argv))return;}catch(e){log(e.message);dialog.showErrorBox('Could not connect',e.message);}
+  const role=setup.role();                             // one app, three jobs (app-setup.js): asked once, on the first start
+  if(role==='server'){await setup.serve();return;}
+  if(role==='all'){try{await setup.local();}catch(e){log(e.stack||e.message);}return;}     // a failed install stays on screen with Try again
+  if(!role){setup.ask();return;}
   let saved='';try{saved=JSON.parse(fs.readFileSync(connectionFile,'utf8')).server;}catch{}
   if(saved&&saved!=='here'){try{const r=await connect(saved);if(!(r&&r.needsKey))return;log('The saved server now asks for its key.');}catch(e){log(e.message);}}
   chooseServer();
 }).catch(e=>{log(e.stack||e);dialog.showErrorBox('Client could not start',e.message);app.quit();});
-app.on('before-quit',()=>{transport?.close();agents?.closeAll();});     // the helper is not stopped: it keeps Claude and Codex ready when the window is closed
+app.on('before-quit',()=>{transport?.close();agents?.closeAll();setup?.stop();});     // the helper is not stopped: it keeps Claude and Codex ready when the window is closed
 process.once('exit',()=>{try{agents?.closeAll();}catch{}});
-app.on('window-all-closed',()=>{if(!changing)app.quit();});
+app.on('window-all-closed',()=>{if(!changing&&!setup?.serving())app.quit();});

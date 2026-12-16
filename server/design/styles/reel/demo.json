@@ -1,0 +1,35 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Far from the city, the mountains wait.",
+  "And the night is full of light."
+ ],
+ "theme": "paper",
+ "pictures": {
+  "a": "mountains",
+  "b": "neon_city"
+ },
+ "scenes": [
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "overlays": [],
+   "highlight_words": [
+    "1.6"
+   ]
+  },
+  {
+   "backdrop": {
+    "media": "b",
+    "motion": "pan"
+   },
+   "transition_in": "fade",
+   "overlays": [],
+   "highlight_words": [
+    "2.7"
+   ]
+  }
+ ]
+}

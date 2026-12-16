@@ -1,0 +1,55 @@
+# The gallery's moving previews (PLAN-STYLES S5): when a style's demo changes, its poster and loop are rendered here, on GitHub's computer.
+# The result is an artifact to look at; putting it into the program is a normal commit.
+name: Style previews
+on:
+  push:
+    branches: [workbench, main]
+    paths:
+      - "server/design/styles/*/demo.json"
+      - "scripts/style_previews.py"
+      - "scripts/style_pictures.py"
+      - ".github/workflows/style-previews.yml"
+  workflow_dispatch:
+    inputs:
+      styles:
+        description: "Styles to render, separated by spaces; empty renders all"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: style-previews
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { enable-cache: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Packages (the locked set)
+        run: uv sync --project server --frozen --extra dev --extra cpu --python 3.11
+      - name: Generated assets (fonts, icons, texture)
+        run: |
+          cd server/renderer && npm ci --no-audit --no-fund && node scripts/build-fonts.mjs && node scripts/build-icons.mjs && cd ../..
+          uv run --project server python scripts/make_texture.py
+      - name: Render
+        env:
+          STYLES: ${{ inputs.styles }}
+          VT_DATA: ${{ runner.temp }}/vt-data
+        run: |
+          mkdir -p "$VT_DATA"
+          uv run --project server python scripts/style_previews.py $STYLES --out previews
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: style-previews
+          path: previews/
+          retention-days: 14

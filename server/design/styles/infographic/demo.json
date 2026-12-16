@@ -1,0 +1,57 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Walking takes an hour, the bike twenty minutes.",
+  "The train takes only eight."
+ ],
+ "theme": "minimal",
+ "scenes": [
+  {
+   "overlays": [
+    {
+     "type": "title",
+     "text": "The way to work",
+     "at_word": "1.1"
+    },
+    {
+     "type": "compare",
+     "left": {
+      "title": "Walk",
+      "value": "60 min"
+     },
+     "right": {
+      "title": "Bike",
+      "value": "20 min"
+     },
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "transition_in": "slide_left",
+   "overlays": [
+    {
+     "type": "bar_chart",
+     "bars": [
+      {
+       "label": "Walk",
+       "value": 60,
+       "display": "60 min"
+      },
+      {
+       "label": "Bike",
+       "value": 20,
+       "display": "20 min"
+      },
+      {
+       "label": "Train",
+       "value": 8,
+       "display": "8 min"
+      }
+     ],
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

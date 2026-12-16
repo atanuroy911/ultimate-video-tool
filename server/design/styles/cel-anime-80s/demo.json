@@ -1,0 +1,40 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The city never sleeps, and neither does she.",
+  "Tonight the signal comes back."
+ ],
+ "pictures": {
+  "a": "neon_city"
+ },
+ "poster": 2.2,
+ "scenes": [
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "transition_in": "cut",
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "NIGHT SIGNAL",
+     "at_word": "1.2"
+    }
+   ]
+  },
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "transition_in": "cut",
+   "layout": "upper",
+   "overlays": [],
+   "highlight_words": [
+    "2.3"
+   ]
+  }
+ ]
+}

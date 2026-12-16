@@ -49,6 +49,7 @@ engine-hub.json
 
 # large media and binaries (too big for GitHub; kept locally)
 *.mp4
+!server/design/styles/*/preview/loop.mp4
 *.mp3
 tools/concat/
 fb-shorts-example/

@@ -1,0 +1,34 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Open the note and the chart is already there.",
+  "It fills itself in."
+ ],
+ "pictures": {
+  "a": "app_screen"
+ },
+ "scenes": [
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "none"
+   },
+   "transition_in": "cut",
+   "overlays": [],
+   "highlight_words": [
+    "1.6"
+   ]
+  },
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "none"
+   },
+   "transition_in": "cut",
+   "overlays": [],
+   "highlight_words": [
+    "2.2"
+   ]
+  }
+ ]
+}

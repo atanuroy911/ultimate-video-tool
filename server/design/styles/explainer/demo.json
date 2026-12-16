@@ -1,0 +1,39 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Your phone battery ages with every charge.",
+  "Keep it under eighty and it lasts."
+ ],
+ "theme": "dark-neon",
+ "scenes": [
+  {
+   "layout": "stack",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Why batteries age",
+     "at_word": "1.3"
+    },
+    {
+     "type": "icon",
+     "name": "battery-charging",
+     "label": "every charge",
+     "at_word": "1.7"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "transition_in": "slide_up",
+   "overlays": [
+    {
+     "type": "ring",
+     "value": 80,
+     "display": "80%",
+     "label": "is enough",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

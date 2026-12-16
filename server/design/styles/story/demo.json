@@ -1,0 +1,80 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "That evening the phone lit up.",
+  "They had done it."
+ ],
+ "theme": "paper",
+ "scenes": [
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "story",
+     "bg": {
+      "type": "room",
+      "time": "evening"
+     },
+     "at_word": "1.1",
+     "items": [
+      {
+       "type": "sofa",
+       "x": 270,
+       "y": 615,
+       "w": 380
+      },
+      {
+       "type": "person",
+       "char": "hero",
+       "x": 160,
+       "y": 560,
+       "s": 0.8,
+       "pose": "sit",
+       "expr": "smile",
+       "arm": "phone"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "transition_in": "cut",
+   "overlays": [
+    {
+     "type": "story",
+     "bg": {
+      "type": "room",
+      "time": "evening"
+     },
+     "at_word": "2.1",
+     "items": [
+      {
+       "type": "sofa",
+       "x": 270,
+       "y": 615,
+       "w": 380
+      },
+      {
+       "type": "person",
+       "char": "hero",
+       "x": 160,
+       "y": 560,
+       "s": 0.8,
+       "pose": "sit",
+       "expr": "smile",
+       "arm": "phone"
+      },
+      {
+       "type": "bubble",
+       "text": "We did it!",
+       "x": 230,
+       "y": 220,
+       "at": 0.5
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "We do not use ten percent of the brain.",
+  "We use all of it."
+ ],
+ "scenes": [
+  {
+   "layout": "hero",
+   "transition_in": "cut",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "10% of the brain?",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "keyword",
+     "text": "All of it",
+     "at_word": "2.3"
+    },
+    {
+     "type": "icon",
+     "name": "brain",
+     "at_word": "2.5"
+    }
+   ]
+  }
+ ]
+}

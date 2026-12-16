@@ -1,0 +1,40 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "They built the whole city by hand.",
+  "Ten thousand workers, one winter."
+ ],
+ "pictures": {
+  "a": "factory"
+ },
+ "kind": "mixed",
+ "scenes": [
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "transition_in": "cut",
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "BUILT BY HAND",
+     "at_word": "1.2"
+    }
+   ]
+  },
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "10,000",
+     "label": "workers",
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

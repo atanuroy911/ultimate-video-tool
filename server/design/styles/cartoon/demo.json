@@ -1,0 +1,84 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The dog wanted to play outside.",
+  "So they ran to the park."
+ ],
+ "theme": "paper",
+ "kind": "cartoon",
+ "cast": [
+  {
+   "id": "max",
+   "kind": "toon",
+   "art": "max",
+   "role": "animal"
+  },
+  {
+   "id": "bill",
+   "kind": "toon",
+   "art": "bill",
+   "role": "child"
+  }
+ ],
+ "sets": [
+  {
+   "id": "home",
+   "kind": "plain",
+   "art": "living_room"
+  },
+  {
+   "id": "park",
+   "kind": "plain",
+   "art": "park"
+  }
+ ],
+ "scenes": [
+  {
+   "set": "home",
+   "actions": [
+    {
+     "at_word": "1.1",
+     "who": "max",
+     "do": "walk_in",
+     "from": "left",
+     "to": 0.35
+    },
+    {
+     "at_word": "1.4",
+     "who": "max",
+     "do": "say",
+     "bubble": "Let's go!"
+    },
+    {
+     "at_word": "1.1",
+     "who": "bill",
+     "do": "appear",
+     "to": 0.7
+    }
+   ]
+  },
+  {
+   "set": "park",
+   "transition_in": "wipe",
+   "actions": [
+    {
+     "at_word": "2.1",
+     "who": "bill",
+     "do": "run",
+     "to": 0.6
+    },
+    {
+     "at_word": "2.2",
+     "who": "max",
+     "do": "run",
+     "to": 0.3
+    },
+    {
+     "at_word": "2.6",
+     "who": "max",
+     "do": "jump"
+    }
+   ]
+  }
+ ]
+}

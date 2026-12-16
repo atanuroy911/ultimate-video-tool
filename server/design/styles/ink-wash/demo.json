@@ -1,0 +1,35 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "One small boat, and the whole river.",
+  "Nothing else is needed."
+ ],
+ "pictures": {
+  "a": "mountains"
+ },
+ "scenes": [
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "transition_in": "cut",
+   "layout": "upper",
+   "overlays": []
+  },
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Empty water",
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

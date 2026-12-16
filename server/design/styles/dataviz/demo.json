@@ -1,0 +1,59 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Walking takes an hour, the bike twenty minutes.",
+  "The train takes only eight."
+ ],
+ "poster": 2.4,
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Minutes to work",
+     "at_word": "1.1"
+    },
+    {
+     "type": "bar_chart",
+     "bars": [
+      {
+       "label": "Walk",
+       "value": 60,
+       "display": "60 min"
+      },
+      {
+       "label": "Bike",
+       "value": 20,
+       "display": "20 min"
+      },
+      {
+       "label": "Train",
+       "value": 8,
+       "display": "8 min"
+      }
+     ],
+     "at_word": "1.3"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "8",
+     "unit": "min",
+     "label": "by train",
+     "at_word": "2.5"
+    },
+    {
+     "type": "tag",
+     "text": "seven times faster",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

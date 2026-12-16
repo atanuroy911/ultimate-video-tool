@@ -1,0 +1,67 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "He found a map to the treasure.",
+  "It was under his own house!"
+ ],
+ "theme": "paper",
+ "kind": "stick",
+ "cast": [
+  {
+   "id": "sam",
+   "role": "friend",
+   "style": {
+    "color": "#1f2937",
+    "shirt": "#2E7D6B",
+    "accessory": "cap"
+   }
+  }
+ ],
+ "sets": [
+  {
+   "id": "park",
+   "kind": "plain"
+  }
+ ],
+ "scenes": [
+  {
+   "set": "park",
+   "camera": {
+    "shot": "medium",
+    "move": "none"
+   },
+   "actions": [
+    {
+     "at_word": "1.1",
+     "who": "sam",
+     "do": "walk_in",
+     "from": "left",
+     "to": 0.4
+    },
+    {
+     "at_word": "1.5",
+     "who": "sam",
+     "do": "hold_sign",
+     "bubble": "MAP"
+    }
+   ]
+  },
+  {
+   "set": "park",
+   "transition_in": "cut",
+   "actions": [
+    {
+     "at_word": "2.1",
+     "who": "sam",
+     "do": "appear",
+     "to": 0.5
+    },
+    {
+     "at_word": "2.4",
+     "who": "sam",
+     "do": "celebrate"
+    }
+   ]
+  }
+ ]
+}

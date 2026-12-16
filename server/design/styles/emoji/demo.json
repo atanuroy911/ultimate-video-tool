@@ -1,0 +1,34 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "I said just one more episode.",
+  "Now it is four in the morning."
+ ],
+ "theme": "paper",
+ "kind": "emoji",
+ "scenes": [
+  {
+   "archetype": "emoji",
+   "overlays": [
+    {
+     "type": "sticker",
+     "emoji": "1f37f",
+     "label": "one more",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "archetype": "emoji",
+   "transition_in": "zoom",
+   "overlays": [
+    {
+     "type": "sticker",
+     "emoji": "1f631",
+     "label": "4:00 AM",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

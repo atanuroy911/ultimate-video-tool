@@ -1,0 +1,51 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Night traffic just hit a record.",
+  "Forty thousand cars before sunrise."
+ ],
+ "pictures": {
+  "a": "road_lights"
+ },
+ "kind": "mixed",
+ "scenes": [
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "lower",
+   "transition_in": "cut",
+   "overlays": [
+    {
+     "type": "keyword",
+     "text": "RECORD",
+     "style": "highlight",
+     "at_word": "1.6"
+    }
+   ],
+   "highlight_words": [
+    "1.6"
+   ]
+  },
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "40,000",
+     "label": "cars a night",
+     "at_word": "2.1"
+    }
+   ],
+   "highlight_words": [
+    "2.2"
+   ]
+  }
+ ]
+}

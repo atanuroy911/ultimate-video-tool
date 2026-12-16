@@ -1395,3 +1395,14 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   sound. Checked with made sound only.
 - Checked: the new tests, the voice, scene-direction and style tests, the Direct again browser check (four sizes/themes), types. **Not run:** a
   real AI choosing a style, a real directed voice, the gallery inside the installed app.
+
+## 2026-12-16 — eight more styles, and the gallery's films in the program
+
+- New finished styles: Blueprint, Swiss Motion, Whiteboard, Dark Keynote, Art Deco, Terminal, Risograph, Watercolour. 24 of 74 are ready (8 kinds,
+  16 film styles); the other 50 are descriptions only and are not offered.
+- The previews of all 24 were rendered on GitHub and looked at as frames. Faults found and fixed: Caption News' key word was black on yellow inside
+  yellow; Watercolour's filter destroyed the picture; words over a picture were white on pale paper in Ink Wash, Risograph and Watercolour, because the
+  ink was chosen for the original photograph. Those three looks now keep their own ink (`own` in vt-media.js). Checked with a new still of each.
+- Release run 49787540117 (584cc24) failed on one check: the saved address list lacked `GET /voice/own`. Added. Nothing was published by that run.
+- `docs/plans/README.md` is the current table of every plan and what is left of it.
+- **Not run:** a whole video in any of the eight new styles, and the choice of style by a real AI.

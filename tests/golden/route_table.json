@@ -932,6 +932,13 @@
 "layers_history"
 ],
 [
+"/api/projects/{pid}/voice/own",
+[
+"GET"
+],
+"get_own_voice"
+],
+[
 "/api/projects/{pid}/voice/overdub",
 [
 "POST"

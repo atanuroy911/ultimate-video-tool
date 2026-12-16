@@ -676,11 +676,11 @@
         f.appendChild(ct);
         f.appendChild(svgEl("feComposite", { in: "inks", in2: "SourceGraphic", operator: "in" }));
       } else {                                   // a picture painted in washes: edges wander, colours pool unevenly and stay pale
-        f.appendChild(svgEl("feTurbulence", { type: "fractalNoise", baseFrequency: "0.012", numOctaves: "4", seed: "9", result: "wet" }));
-        f.appendChild(svgEl("feDisplacementMap", { in: "SourceGraphic", in2: "wet", scale: "34", xChannelSelector: "R", yChannelSelector: "G", result: "run" }));
+        f.appendChild(svgEl("feTurbulence", { type: "fractalNoise", baseFrequency: "0.012", numOctaves: "3", seed: "9", result: "wet" }));
+        f.appendChild(svgEl("feDisplacementMap", { in: "SourceGraphic", in2: "wet", scale: "16", xChannelSelector: "R", yChannelSelector: "G", result: "run" }));
         f.appendChild(svgEl("feGaussianBlur", { in: "run", stdDeviation: "1.6", result: "soft" }));
-        f.appendChild(svgEl("feColorMatrix", { in: "wet", type: "matrix", values: "1.5 0 0 0 .1  1.5 0 0 0 .1  1.5 0 0 0 .1  0 0 0 0 1", result: "pool" }));
-        f.appendChild(svgEl("feBlend", { in: "soft", in2: "pool", mode: "soft-light", result: "washed" }));
+        f.appendChild(svgEl("feColorMatrix", { in: "wet", type: "matrix", values: "1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1", result: "pool" }));
+        f.appendChild(svgEl("feComposite", { in: "soft", in2: "pool", operator: "arithmetic", k1: "0", k2: "1", k3: ".3", k4: "-.15", result: "washed" }));
         f.appendChild(svgEl("feColorMatrix", { in: "washed", type: "matrix", values: ".78 0 0 0 .22  0 .78 0 0 .215  0 0 .78 0 .205  0 0 0 1 0" }));
       }
       svg.appendChild(f);

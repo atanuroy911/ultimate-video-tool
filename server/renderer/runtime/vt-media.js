@@ -96,7 +96,8 @@
       bd.style.transformOrigin = "50% 0%";        // the crop already centres the head: zoom about the middle, from the top
       bd.style.transform = "scale(" + Math.min(1.4, 1 / Math.max(0.5, mn.m.textBand)).toFixed(3) + ")";
     }
-    const s = b.scrim || {};
+    // these looks repaint the picture as pale paper: the light or dark words chosen for the original photograph would be wrong, the look keeps its own ink
+    const s = /^(ink|riso|watercolour)$/.test((D.theme && D.theme.look) || "") ? { own: true } : b.scrim || {};
     const scrim = h("div", "bd-scrim bd-" + (s.kind || "none") + " bd-edge-" + (s.edge || "bottom"));
     scrim.style.setProperty("--a", String(s.strength || 0));
     scrim.style.setProperty("--sc", s.ink === "dark" ? "255,255,255" : "0,0,0");   // a dark scrim sits under light text and vice versa
@@ -104,7 +105,7 @@
     sceneEl.insertBefore(bd, sceneEl.firstChild);
     const later = typeof b.from === "number" && b.from > sc.start;
     sceneEl.classList.add("has-backdrop");
-    if (!later) sceneEl.classList.add("ink-" + (s.ink || "light"));   // a card that leaves before its picture arrives keeps its own ink (white on paper is unreadable)
+    if (!later && !s.own) sceneEl.classList.add("ink-" + (s.ink || "light"));   // a card that leaves before its picture arrives keeps its own ink (white on paper is unreadable)
     if (later) {                                                    // a card said its line: the picture comes back under it (composer _hand_cards_back)
       tl.set(bd, { opacity: 0 }, sc.start);
       tl.to(bd, { opacity: 1, duration: 0.45, ease: "power1.out" }, b.from);

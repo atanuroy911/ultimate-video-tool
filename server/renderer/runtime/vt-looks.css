@@ -265,7 +265,7 @@
 .look-riso .scene, .look-riso .cap-layer { --sh-color: transparent; --radius: 0px; }
 .look-riso :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(35,62,139,.10) !important; border: 0 !important; border-radius: 0 !important; box-shadow: calc(9px * var(--s)) calc(7px * var(--s)) 0 rgba(255,79,129,.75) !important; }
 .look-riso :is(.title, .kw-text, .defn-term, .chk-title, .bignum-val) { color: var(--ink) !important; letter-spacing: -.03em; text-shadow: calc(7px * var(--s)) calc(5px * var(--s)) 0 rgba(255,79,129,.8) !important; }
-.look-riso .scene.has-backdrop .title { background: var(--bg); padding: .02em .2em .08em; }
+.look-riso .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--bg); padding: .02em .2em .08em; }
 .look-riso .cmp-side.b { background: var(--accent) !important; box-shadow: calc(9px * var(--s)) calc(7px * var(--s)) 0 var(--ink) !important; } .look-riso .cmp-side.b :is(.cmp-val, .cmp-title) { color: var(--bg) !important; opacity: 1; }
 .look-riso .cmp-vs { background: var(--ink); color: var(--bg); border: 0; }
 .look-riso .bar-col .bar { background: radial-gradient(var(--ink) 34%, transparent 36%) 0 0 / 11px 11px, rgba(35,62,139,.35); border: 0; border-radius: 0; box-shadow: none; } .look-riso .bar-col:last-child .bar { background: var(--accent); mix-blend-mode: multiply; }

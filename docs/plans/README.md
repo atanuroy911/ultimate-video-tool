@@ -1,22 +1,41 @@
-# Plan implementation audit
+# The plans, and what is left of each
 
-**Current cross-check (2026-11-03):** [Vision-to-product audit](../history/AUDIT-2026-11-03.md) records the live capability inventory, repaired UI/Director gaps and outstanding acceptance work. Older measurements below remain dated evidence, not current pass claims.
+Checked plan by plan against the code on 2026-12-16. "Done" means built and covered by the automatic checks; whether a result *looks* or *sounds*
+right is the owner's judgement and is listed separately below.
 
-Checked against the source and focused tests on 2026-10-26, with the director-module row refreshed on 2026-10-27. The detailed plans describe the intended product; this page records what has actually been verified.
+| Plan | State | What is left |
+|---|---|---|
+| [One app, one installer](PLAN-SETUP.MD) | Done, with everything in one folder on Windows | The owner's first real install |
+| [Uninstall leaves nothing](PLAN-UNINSTALL.MD) | Done | The owner's first real uninstall |
+| [Every video style](PLAN-STYLES.MD) | 24 of 74 styles finished (8 kinds and 16 film styles), one gallery, the director chooses and says why | 50 film styles; moving previews of single moves in the inspector; new kinds (S9) |
+| [Agentic video tool](PLAN-AGENTIC.MD) | Review loop, guided mode, scene tools, agent mode on the person's computer, delivery check, traces: done | The guided loop through the call log (C); building a whole video on the server as an agent (E); the bench (G) and the style films judged with it (I) need real AI runs |
+| [Director fixes its own cut](PLAN-SELF-FIX.MD) | Done; now phase A of the agentic plan | — |
+| [Voice direction](PLAN-VOICE-DIRECTION.MD) | Notes, sounds, one narrator, voice cast from the script, one sentence said again with a delivery: done | Listening to whether direction helps (VD-5); a Chinese script end to end (VD-6) |
+| [Scene tools](PLAN-SCENE-TOOLS.MD) | Parts S1–S4 and G1–G4 done | Reference pictures for a new picture; real pictures and clips need a picture engine |
+| [Workbench](PLAN-WORKBENCH.MD) | Done | A model chooser in the Assistant pane; Codex inside the pane |
+| [One editor](PLAN-ONE-EDITOR.MD) | Done | — |
+| [Code-native editor](PLAN-CODE-NATIVE-EDITOR.MD) | Done as part of the one editor | — |
+| [OpenChatCut's parts in our timeline](PLAN-OPENCHATCUT.MD) | Done | — |
+| [OpenMotion-style editing](PLAN-OPENMOTION.MD) | Replaced by the one editor | — |
+| [Everyday editor](PLAN-EDITOR-UI.MD), [responsive editor](PLAN-RESPONSIVE-EDITOR.MD), [client UX](PLAN-CLIENT-UX.MD) | Done or replaced by the one editor | — |
+| [Client and server](PLAN-CLIENT-SERVER.MD), [packaging](PLAN-PACKAGING.MD), [engines and setup](PLAN-ENGINES-AND-SETUP.MD) | Done; the one-app installer replaced the two separate ones on a single computer | Signed installers (needs a paid certificate) |
+| [Everything is a module](PLAN-DIRECTOR-MODULES.MD) | Registry, executor, recipes, tools over MCP: done | Its last part is phase E of the agentic plan |
+| [Who directs](PLAN-DIRECTOR-CHOICE.MD) | Done | — |
+| [Audio-first direction](PLAN-AUDIO-FIRST-DIRECTOR.MD), [reel director](PLAN-REEL-DIRECTOR.MD) | Working versions in the product | Tuning against human cuts |
+| [Local AI on 6 GB](PLAN-LOCAL-AI-6GB.MD) | Done | — |
+| [Motion clips with ComfyUI](PLAN-COMFYUI-VIDEO.MD) | Built | A computer with a picture engine to run it on |
+| [Shorts](PLAN-SHORTS.MD) | Done | — |
+| [Social posting](PLAN-SOCIAL.MD) | Built | The owner's accounts and app keys |
+| [Nothing left to fix](PLAN-PERFECT.MD) | Done except its judging steps | The owner's judgement of finished videos |
+| [Rust](PLAN-RUST.MD) | Measured; the server manager is built and tested | R3–R5 are on hold (owner) |
+| [Cloud AI](PLAN-CLOUD-AI.MD) | A plan only (owner: "don't implement yet") | Everything |
 
-| Plan | Implemented in source | Automated verification | Remaining acceptance work |
-|---|---|---|---|
-| [Core product](../history/plan-2026-10.md) | Pipeline, editor, AI direction, Shorts and Social surfaces exist. | The core plan's older measurements are historical and were not rerun in this audit. | Its listed M2, cold-open, talking-head polish, taste, and product gates remain open. |
-| [Shorts](PLAN-SHORTS.MD) | Detector and prompts (`server/vt/shorts`), sentence snapping, child project slicing, API routes, and Studio page with direct video upload, source video review, swipe/arrow navigation, caption and speaker options, and batch export. | Live QA (historical report missing from this checkout): 7 backend tests, browser control smoke test, accepted video upload form, and one real candidate-to-Short render with A-roll in 4/4 scenes. | Run candidate detection and batch rendering on three long videos; get human agreement on at least 3 of the top 5 picks; inspect sentence boundaries and face framing. The Shorts page links to each child's Result page for Social publishing rather than posting directly. |
-| [Social](PLAN-SOCIAL.MD) | SQLite queue and worker (`server/vt/social/core.py`), Meta/Instagram/YouTube/TikTok upload branches, account and group API, Result dispatch, Social hub, logs and retry. | `tests/test_social_flow.py` covers mock dispatch, isolation of failed tasks, retry, path rejection and an Instagram upload with mocked HTTP. | Connect real accounts and confirm one live post and stored permalink per platform. Other live platform flows and rate limits lack live verification. The plan names separate adapter modules; current implementation keeps them in `core.py`. The plan's account connection flow is token entry/Meta token exchange, not a complete OAuth login UI for every platform. |
-| [Director modules](PLAN-DIRECTOR-MODULES.MD) | The registry, typed workspace, executor, call log, three spike modules, twelve pipeline-stage adapters, and a stored classic recipe are implemented. `Pipeline.run` now calls the recipe through the executor. | The focused module tests pass; byte-equivalence checks compare the legacy driver and recipe on scratch inputs. See [STATUS.md](../STATUS.md) for the latest gate result and evidence. | The full Phase 1 gate and later module coverage are tracked in [ROADMAP.md](../ROADMAP.md). The live director UI and plan review are later phases. |
-| [Audio-first direction](PLAN-AUDIO-FIRST-DIRECTOR.MD) | Decided 2026-10-26 (owner). The audio is cut first; a director marks impact points and picks each slot's medium; generated clips are small silent inserts. | Research gathered (sources and caveats in the plan); the parts it builds on exist: sentence-level speech, cleaning and cutting, prosody, saliency, sound events, the media menu. | Nothing of the new flow is built: impact map, direction schema and eval set, cut plan, medium budget, measured word times for script speech, generated-clip wiring. First step is the 20-clip direction set with human edits. |
-| [ComfyUI video](PLAN-COMFYUI-VIDEO.MD) | `server/vt/comfy/` (client, workflows, job), `server/vt/server/comfy_routes.py`, Settings card, media-bin "Generate motion clip" with a framing window, Ollama GPU release; two verified engines (Wan 2.2, LTX-2.3). | `tests/test_comfy.py` (10, fake server), `e2e/comfy.mjs` (8, real server); real clips through the Studio API on the V100: LTX 126 s warm, Wan 55-67 s warm, looked at. Server rebuilt for the V100 ([runbook](../ops/comfyui-server.md)). | a person can place a generated clip in the timeline and it renders with captions, but nothing decides where footage belongs or what it shows; Shorts child projects do not offer it yet; frame interpolation. The first test used an unrelated stock picture: choosing the moments and writing the prompt from the speaker's words is not built. |
-| [Packaging](PLAN-PACKAGING.MD) | `vt engine ...` (plan, setup, run, pair, status, service), the gateway, the Share card, `scripts/make_engine_package.py`, `server/packaging/engine/`, `ci.yml`, `release.yml`. | `tests/test_hub.py`, `tests/test_packaging.py`; the package installed and started on this PC. | The workflows have not run on GitHub; no Docker build, no clean-computer or two-computer run. |
-| [Uninstall leaves nothing](PLAN-UNINSTALL.MD) | Decided 2026-12-13 (owner). `vt/footprint.py` records what Video Tool makes outside its folder; `vt uninstall`; both NSIS uninstallers and the dev installer call it. | `tests/test_uninstall.py`, `client/desktop/test-uninstall.js`. | U5: install both editions, use them, uninstall, find nothing left but the kept videos. |
-| [One app, one installer](PLAN-SETUP.MD) | Decided 2026-12-14 (owner). One app asks on first launch: everything here, editor only, or engine for others; a setup window with steps, progress and failures. | `server/desktop/test-setup-progress.js`, `client/desktop/test-packaging.js`. | S5: install from the built installer and uninstall; S7: the AI programs step in the same window. |
-| [Agentic video tool](PLAN-AGENTIC.MD) | Decided 2026-12-06 (owner). Phase A (review loop, six tools) and B (guided mode for small models, grid cells, typed answers) built. | `tests/test_director_tools.py`, loop tests in `tests/test_director_authority.py`. | Phases C–I: tools as modules, agent mode for Claude on the person's computer, the agent builds, delivery gate, bench, trajectories, styles. |
-| [Director fixes its own cut](PLAN-SELF-FIX.MD) | Decided 2026-12-06 (owner). `vt/director_tools.py` (set, remove, focus, redraw, look, keep) and the loop in `vt/director_review.py`. | `tests/test_director_tools.py`; loop tests in `tests/test_director_authority.py` (fake director). | F5: one real film directed by Claude and one by gemma 4, judged; then improve the brief or tools from what they did. |
-| [Client and server](PLAN-CLIENT-SERVER.MD) | Decided 2026-10-31 (owner): the client is only the window; the server holds the pipeline, projects and engines; LAN discovery or a typed address; same-computer installs pair automatically. | None yet. | Phases CS1-CS7 in the plan: one server, auth, discovery, thin client, resumable files, MCP over the network, then the folder move. |
+## Only the owner can do
 
-The first core plan is kept as `docs/history/plan-2026-10.md`. The detailed plans live here. Source, user projects, settings, models, generated renders, QA outputs, and sample media retain their existing paths because scripts and tests refer to some of them directly.
+- Install the released app on a real computer, let it fetch its models, and make a video.
+- Look at the finished styles and say which are good enough.
+- Connect the social accounts; add an ElevenLabs key if that voice is wanted.
+- Decide about the licence of the style descriptions still adapted from lemo-opuscar (CC BY-NC: not for a paid product). The finished styles are in
+  our own words; the 50 others are not.
+
+The first core plan and older audits are in [../history](../history/).

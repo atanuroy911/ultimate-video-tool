@@ -42,7 +42,8 @@ def test_get_reads_both_formats_and_refuses_paths():
     for bad in ("../stick", "a/b", "..", ""):
         assert styles.get(bad) is None
     assert styles.brief("stick").startswith("STYLE: Stick figures (Stories).") and "ink" in styles.brief("ink-wash").lower()
-    assert styles.preview_file("stick", "poster.webp") is None                 # no preview yet
+    for d in (f.parent for f in styles._dir().glob("*/style.json")):            # every style the gallery offers ships a picture of itself
+        assert styles.preview_file(d.name, "poster.webp"), d.name
     assert styles.preview_file("stick", "../style.json") is None
 
 

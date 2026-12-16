@@ -23,6 +23,10 @@ a progress card, a failure that names itself.
 - S3 `server/desktop/setup.html` with `client/desktop/app-setup.js`: the chooser and the install screen.
 - S4 Packaging: `client/desktop/copy-engine.js` puts the engine into `engine/`, the program into `resources/app-src`. The uninstaller cleans an
   engine the app installed (marker `installed-by-app`) and asks about the videos.
+- S7 `server/desktop/setup-ai.js`: *Everything here* goes on to the AI programs in the same window: what fits, one Install button, progress
+  with Stop, a check that each one works, then the editor. Same rules as the editor's wizard, which keeps the finer choices. Shown once;
+  *Not now* leaves the editor's reminder on. With two or more graphics cards the editor's wizard does this step, because it asks which
+  cards may be used. Written 2026-12-16, **not run yet**.
 
 ## Left
 
@@ -30,4 +34,3 @@ a progress card, a failure that names itself.
   downloads on a slow line.
 - S6 Release: the server-only installers are still built and published, because existing server installs update from them. Retire them once
   the one app has shipped a release; keep the Linux headless server.
-- S7 The AI programs step (the in-app wizard) inside the same window, so the first run is one walk from choice to first video.

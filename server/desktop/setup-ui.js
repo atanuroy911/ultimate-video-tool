@@ -1,11 +1,11 @@
-/* The first-launch setup window: choose what this computer does, then watch the install (setup-view.js draws it). */
+/* The first-launch setup window: choose what this computer does, watch the install (setup-view.js draws it), then add the AI programs (setup-ai.js). */
 const api = window.vtSetup;
 const $ = (id) => document.getElementById(id);
 const cards = [...document.querySelectorAll(".choice")];
 let role = "all", page = "choose", busy = false, facts = null;
 
 function nav() {
-  const order = ["choose", "install", "start"], at = order.indexOf(page);
+  const order = ["choose", "install", "ai"], at = order.indexOf(page);
   order.forEach((name, i) => {
     const el = $("nav-" + name);
     el.classList.toggle("past", i < at);
@@ -16,7 +16,8 @@ function show(next) {
   page = next;
   $("choose").hidden = page !== "choose";
   $("foot").hidden = page !== "choose";
-  if (page === "choose") $("setup").hidden = true;
+  if (page !== "install") $("setup").hidden = true;
+  $("ai").hidden = page !== "ai";
   nav();
 }
 function drawFacts() {
@@ -33,6 +34,7 @@ function drawFacts() {
 function pick(next) {
   role = next;
   for (const c of cards) { const on = c.dataset.role === role; c.setAttribute("aria-checked", String(on)); c.tabIndex = on ? 0 : -1; }
+  $("nav-install").hidden = role === "editor"; $("nav-ai").hidden = role !== "all";
   $("next").textContent = role === "editor" ? "Choose the computer" : facts && facts.installed ? "Start" : "Install";
   drawFacts();
 }
@@ -40,18 +42,21 @@ function draw(setup) {
   if (page !== "install") return;
   if (!window.SetupView.render(setup, document)) { $("setup").hidden = false; $("setup-title").textContent = "Starting"; return; }
 }
+function waiting(title) { show("install"); $("setup").hidden = false; $("setup-title").textContent = title; }
+function openAi() { if (page === "ai") return; show("ai"); window.SetupAi.open(); }
+async function failed(message) {
+  const state = await api.state().catch(() => null);
+  if (state && state.setup && (state.setup.failed || state.setup.cancelled)) { show("install"); draw(state.setup); }
+  else { show("choose"); $("note").textContent = message; }
+}
 async function go() {
   if (busy) return;
   busy = true; $("next").disabled = true; $("note").textContent = "";
-  if (role !== "editor") { show("install"); $("setup").hidden = false; $("setup-title").textContent = "Getting ready"; }
+  if (role !== "editor") waiting("Getting ready");
   try {
-    await api.choose(role);
-    if (role !== "editor") { show("start"); $("setup").hidden = true; }
+    await api.choose(role);                               // "all" opens the editor, or asks for the AI step (onProgress)
   } catch (e) {
-    const message = e.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, "");
-    const state = await api.state().catch(() => null);
-    if (state && state.setup && (state.setup.failed || state.setup.cancelled)) draw(state.setup);
-    else { show("choose"); $("note").textContent = message; }
+    await failed(e.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, ""));
   } finally { busy = false; $("next").disabled = false; }
 }
 cards.forEach((c, i) => {
@@ -74,7 +79,11 @@ $("setup-more").onclick = () => {
   $("setup-more").setAttribute("aria-expanded", String(open));
   $("setup-more").textContent = open ? "Hide details" : "Show details";
 };
-api.onProgress((value) => { if (value.setup) draw(value.setup); });
+api.onProgress((value) => {
+  if (value.setup) draw(value.setup);
+  if (value.ai) openAi();
+  if (value.problem && !busy) failed(value.problem);        // a later launch, where nobody pressed a button here
+});
 show("choose");
 pick("all");
-api.state().then((s) => { facts = s.facts; pick(role); if (s.setup && s.setup.active) { show("install"); draw(s.setup); } });
+api.state().then((s) => { facts = s.facts; pick(role); if (s.ai) openAi(); else if (s.starting && page === "choose") { waiting("Starting"); if (s.setup) draw(s.setup); } });

@@ -48,6 +48,9 @@ button.plain{font:inherit;background:none;border:0;color:var(--accent);cursor:po
 .numbers{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 #setup-log{margin:0;padding:12px 16px;max-height:180px;overflow:auto;white-space:pre-wrap;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);user-select:text}
 .setup-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.setup-foot .grow{flex:1;font-variant-numeric:tabular-nums}
+.ai-row{display:flex;gap:14px;align-items:flex-start}.ai-row+.ai-row{border-top:1px solid var(--line)}.ai-row.off{opacity:.65}
+.ai-row svg{width:24px;height:24px;flex:none;margin-top:2px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ai-row .grow{flex:1;min-width:0;overflow-wrap:anywhere}.good{color:var(--ok)}.bad{color:var(--warn)}
 [hidden]{display:none!important}
 @media (max-width:640px){aside{display:none}main{padding:24px 18px}footer{padding:12px 18px}}
 @media (prefers-reduced-motion:reduce){.choice{transition:none}.choice:hover{transform:none}.step.doing .mark::before{animation:none}}
@@ -57,7 +60,7 @@ button.plain{font:inherit;background:none;border:0;color:var(--accent);cursor:po
   <nav aria-label="Setup steps">
     <div class="nav" id="nav-choose"><i>1</i>This computer</div>
     <div class="nav" id="nav-install"><i>2</i>Install</div>
-    <div class="nav" id="nav-start"><i>3</i>Start creating</div>
+    <div class="nav" id="nav-ai"><i>3</i>AI programs</div>
   </nav>
 </aside>
 <div class="pane">
@@ -88,8 +91,16 @@ button.plain{font:inherit;background:none;border:0;color:var(--accent);cursor:po
   <div id="setup-details" class="group" hidden><pre id="setup-log" aria-label="Setup log"></pre></div>
   <div class="setup-foot"><button id="setup-more" class="plain" aria-expanded="false">Show details</button><span class="grow small muted" id="setup-time"></span><button class="btn" id="setup-report" hidden>Copy report</button><button class="btn" id="setup-stop">Stop</button><button id="setup-again" class="btn primary" hidden>Try again</button></div>
 </section>
+
+<section id="ai" hidden aria-label="AI programs">
+  <h1 id="ai-title">AI programs</h1>
+  <p class="lead" id="ai-lead" role="status"></p>
+  <div id="ai-progress" class="group download" hidden><progress id="ai-bar" max="100" value="0" aria-label="Install progress"></progress><div class="numbers small muted"><span id="ai-amount"></span><span id="ai-percent"></span></div></div>
+  <div id="ai-engines" class="group" hidden></div>
+  <div class="setup-foot"><span class="grow small bad" id="ai-note" role="alert"></span><button class="btn" id="ai-stop" hidden></button><button class="btn primary" id="ai-go" hidden></button></div>
+</section>
 </div>
 </main>
 <footer id="foot"><span class="small muted" id="note" role="status"></span><button class="btn primary" id="next">Continue</button></footer>
 </div>
-<script src="setup-view.js"></script><script src="setup-ui.js"></script></body></html>
+<script src="setup-view.js"></script><script src="setup-ai.js"></script><script src="setup-ui.js"></script></body></html>

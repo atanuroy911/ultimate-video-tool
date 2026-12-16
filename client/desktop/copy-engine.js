@@ -2,7 +2,7 @@
  * folder. The copy is not kept in git; from source the app uses server/desktop itself (app-setup.js). */
 const fs = require("fs"), path = require("path");
 const from = path.resolve(__dirname, "../../server/desktop"), to = path.join(__dirname, "engine");
-const files = ["engine.js", "bootstrap.js", "setup-progress.js", "setup-view.js", "setup-ui.js", "setup.html", "setup-preload.js", "server-control.js",
+const files = ["engine.js", "bootstrap.js", "setup-progress.js", "setup-view.js", "setup-ui.js", "setup-ai.js", "setup.html", "setup-preload.js", "server-control.js",
   "server-port.js", "server-manager.js", "server-manager-preload.js", "server-manager.html", "server-manager-ui.js", "log-view.js", "server-icon.png"];
 fs.rmSync(to, { recursive: true, force: true });
 fs.mkdirSync(to, { recursive: true });

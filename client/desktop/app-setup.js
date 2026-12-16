@@ -16,7 +16,7 @@ function createAppSetup({ home, log, connect, chooseServer, updates, hasEditor }
   const source = app.isPackaged ? path.join(process.resourcesPath, "app-src") : path.resolve(__dirname, "../../server");
   const engineLog = path.join(engineHome, "desktop.log");
   const page = pathToFileURL(path.join(ENGINE, "setup.html")).href;
-  let win = null, engine = null, manager = null, progress = null, working = false;
+  let win = null, engine = null, manager = null, progress = null, working = false, engineUrl = "", askAi = false;
 
   const read = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
   function role() {
@@ -36,7 +36,7 @@ function createAppSetup({ home, log, connect, chooseServer, updates, hasEditor }
       progress: (value) => {
         if (value.setup) progress = value.setup;
         manager?.progress(value);
-        if (win && !win.isDestroyed()) win.webContents.send("vt-setup:progress", value);
+        tell(value);
       },
       onReady: () => manager?.ready(),
     });
@@ -71,15 +71,29 @@ function createAppSetup({ home, log, connect, chooseServer, updates, hasEditor }
     const url = read(path.join(engineHome, "server-status.json"))?.url;
     return url && await part("engine").ready(new URL(url).port) ? url : "";   // the server-only edition may already run it
   }
-  /* everything here: start the engine (installing it the first time, with the window showing how far it is), then open the editor on it */
+  const tell = (value) => { if (win && !win.isDestroyed()) win.webContents.send("vt-setup:progress", value); };
+  const engineAt = () => engine?.url() || engineUrl;               // a restarted engine may answer on another port
+  const api = (route, method, body, timeout) => part("server-control").request(engineAt(), route, method, body, timeout);
+  /* The AI step is shown once, and only when nothing is chosen yet. With two or more graphics cards the editor's wizard asks first which ones
+     may be used, so it keeps the whole step there. An engine that cannot say opens the editor. */
+  async function wantsAi() {
+    if (read(roleFile)?.ai) return false;
+    try {
+      if ((await api("/api/setup", "GET", undefined, 60000)).done) return false;
+      return !(await api("/api/system/gpus", "GET", undefined, 30000)).needs_choice;
+    } catch (e) { log("Could not read the AI setup: " + e.message); return false; }
+  }
+  async function openEditor() { await connect(engineAt()); close(); }
+  /* everything here: start the engine (installing it the first time, with the window showing how far it is), then the AI step or the editor */
   async function local() {
     working = true;
     try {
       show();
-      const url = await running() || await makeEngine("127.0.0.1").start();
-      await connect(url);
-      close();
-    } finally { working = false; }
+      engineUrl = await running() || await makeEngine("127.0.0.1").start();
+      askAi = await wantsAi();
+      if (askAi) tell({ ai: true }); else await openEditor();
+    } catch (e) { tell({ problem: e.message }); throw e; }
+    finally { working = false; }
   }
   async function serve() {
     const e = makeEngine("0.0.0.0");
@@ -106,12 +120,24 @@ function createAppSetup({ home, log, connect, chooseServer, updates, hasEditor }
   }
 
   const trusted = (event) => { if (!win || event.sender !== win.webContents || event.senderFrame?.url !== page) throw new Error("Only the setup window can set up."); };
-  ipcMain.handle("vt-setup:state", (event) => { trusted(event); return { facts: facts(), setup: progress, starting: working }; });
+  ipcMain.handle("vt-setup:state", (event) => { trusted(event); return { facts: facts(), setup: progress, starting: working, ai: askAi }; });
   ipcMain.handle("vt-setup:choose", async (event, value) => { trusted(event); await choose(String(value)); });
   ipcMain.handle("vt-setup:act", (event, action) => {
     trusted(event);
     if (action === "cancel") engine?.cancel();
     if (action === "report" && progress) clipboard.writeText(part("setup-progress").report(progress, { version: app.getVersion(), os: `${os.type()} ${os.release()} ${os.arch()}` }));
+  });
+  ipcMain.handle("vt-setup:fetch", async (event, method, urlPath, body) => {
+    trusted(event);
+    if (!askAi || !["GET", "POST", "PUT"].includes(method) || !/^\/api\/(setup|jobs|engines)(?=[/?]|$)/.test(String(urlPath))) throw new Error("The setup window cannot ask for that.");
+    return api(urlPath, method, body, 300000);              // the first test picture loads a model
+  });
+  ipcMain.handle("vt-setup:continue", async (event) => {
+    trusted(event);
+    if (!askAi) throw new Error("The engine is not ready yet.");
+    fs.writeFileSync(roleFile, JSON.stringify({ role: "all", ai: true }));
+    await openEditor();
+    askAi = false;
   });
 
   /* closing the editor stops the engine: ask first while a video is still being made */

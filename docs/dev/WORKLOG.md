@@ -1357,3 +1357,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Verified: fresh profile → choose → editor opens (dev, engine from the repo); a real install into a scratch folder through checks, Python
   and the start of the package downloads, then Stop (no process left); the unpacked package holds editor, engine and program. Not verified:
   the built installer installing and uninstalling on this PC.
+
+## 2026-12-16 — the AI programs in the setup window (PLAN-SETUP S7)
+
+- After the engine is installed, the setup window goes on to the AI programs (`server/desktop/setup-ai.js`) instead of opening the editor with a
+  second wizard. One button installs what fits, then each program is checked.
+- `app-setup.js`: `local()` opens the editor directly when the AI setup is done or was already offered. The window reaches the engine through the
+  app, only for `/api/setup`, `/api/jobs` and `/api/engines`.
+- `server-control.request` sends a body with PUT and takes a timeout.
+- Not run: the owner asked for no testing. Only the script syntax was checked. To check first: a fresh profile, *Not now*, a later launch.

@@ -98,3 +98,33 @@ def test_the_director_only_offers_sounds_the_voice_can_make():
     assert "Sounds this voice can make: laugh, sigh" in p.calls[0]["prompt"]
     none = VD.suggest(sents, "en", provider=FakeProvider([{"items": [{"i": 0, "after": "sigh"}]}]), events=())
     assert none == {}
+
+
+# ---------------------------------------------------------------- a sound takes real time (VD-1)
+def _clip(*parts):
+    """A fake take: ("on", s) is sound at one level, ("off", s) is silence."""
+    import numpy as np
+
+    sr = 24000
+    rng = np.random.default_rng(1)
+    return np.concatenate([(rng.normal(0, 0.1, int(s * sr)) if k == "on" else np.zeros(int(s * sr))).astype("float32") for k, s in parts]), sr
+
+
+def test_words_after_a_laugh_start_after_the_laugh():
+    from vt import tts
+
+    x, sr = _clip(("on", 1.2), ("off", 0.15), ("on", 0.5), ("off", 0.1), ("on", 0.5))          # a long laugh, then two words
+    times = tts.word_times(["hello", "there"], x, sr, [(0, "laugh")])
+    assert abs(times[0][0] - 1.35) < 0.1 and abs(times[1][0] - 1.95) < 0.1 and times[1][1] <= 2.46
+    assert tts.word_times(["hello", "there"], x, sr)[0][0] < 0.1                                # without knowing of it, the first word sat on the laugh
+
+
+def test_a_sound_between_and_after_the_words():
+    from vt import tts
+
+    x, sr = _clip(("on", 0.6), ("off", 0.12), ("on", 0.8), ("off", 0.12), ("on", 0.6))
+    a, b = tts.word_times(["listening", "carefully"], x, sr, [(1, "sigh")])
+    assert a[1] <= 0.75 and abs(b[0] - 1.64) < 0.1
+    x, sr = _clip(("on", 0.5), ("off", 0.12), ("on", 0.9))
+    (w,) = tts.word_times(["goodbye"], x, sr, [(1, "laugh")])
+    assert w[0] < 0.05 and w[1] < 0.7

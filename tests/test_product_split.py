@@ -19,10 +19,11 @@ def test_server_never_serves_the_client_workspace():
 def test_product_manifests_do_not_cross_bundle():
     client=json.loads((ROOT/'client/desktop/package.json').read_text())
     server=json.loads((ROOT/'server/desktop/package.json').read_text())
-    assert set(client['dependencies'])=={'ws','@agentclientprotocol/sdk','@agentclientprotocol/claude-agent-acp','electron-updater'}   # Claude Code in the Assistant pane (W12); updates from the releases
-    assert not any('bootstrap' in file or 'server-manager' in file for file in client['build']['files'])
+    # one app, one installer (PLAN-SETUP): the app carries the engine's window code and program, and the packages those need
+    assert set(client['dependencies'])=={'ws','@agentclientprotocol/sdk','@agentclientprotocol/claude-agent-acp'}|set(server['dependencies'])
     assert {'from':'../studio/dist','to':'studio','filter':['**/*']} in client['build']['extraResources']
-    assert all((ROOT/'client/desktop'/item['from']).resolve().is_relative_to(ROOT/'client') for item in client['build']['extraResources'])
+    assert 'app-src' in {item['to'] for item in client['build']['extraResources']}
+    # the server-only edition never carries the editor
     assert not any('studio' in name or 'client' in name for item in server['build']['extraResources'] for name in item['filter'])
     assert (ROOT/'server/desktop'/server['build']['extraResources'][0]['from']).resolve()==ROOT/'server'
     assert not (ROOT/'server/studio').exists() and not (ROOT/'client/vt').exists()

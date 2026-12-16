@@ -14,6 +14,8 @@ interface VoiceEngine {
   offline: boolean;
   licence: string;
   available: boolean;
+  /** It can follow "whispering" and "(laugh)" in the script. */
+  directs?: boolean;
   note: string;
   voices: { id: string; label: string; lang: string }[];
 }
@@ -701,7 +703,7 @@ export default function NewPage() {
             <select value={voice} onChange={(e) => setVoice(e.target.value)} aria-label="Voice">{(chosenEngine?.voices || []).map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}</select>
           </Row>
           <Row label={`Speed ${rate.toFixed(2)}×`}><input type="range" min={0.7} max={1.4} step={0.05} value={rate} onChange={(e) => setRate(+e.target.value)} aria-label="Speaking speed" /></Row>
-          <Row label="Delivery" stack><Seg value={voiceDirection} onChange={setVoiceDirection} label="Delivery" options={[{ value: "auto", label: "Directed (sighs, emphasis)" }, { value: "off", label: "Plain" }]} /></Row>
+          {chosenEngine?.directs && <Row label="Delivery" stack><Seg value={voiceDirection} onChange={setVoiceDirection} label="Delivery" options={[{ value: "auto", label: "Directed (sighs, emphasis)" }, { value: "off", label: "Plain" }]} /><span className="small muted">In the script, start a sentence with {"{whispering}"} or write (laugh) where you want one.</span></Row>}
           <Row label="Hear it"><button type="button" className="btn sm" disabled={samplingVoice || !chosenEngine?.available} onClick={hearVoice}>{samplingVoice ? <Spinner /> : <Volume2 size={13} />} Play</button></Row>
         </Group>
       ),

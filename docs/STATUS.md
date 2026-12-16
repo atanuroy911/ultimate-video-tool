@@ -37,13 +37,13 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | cartoon characters / scenes (assets/cartoon) | 4, 4 |
 | ComfyUI workflow assets | breeze_clone.json, breeze_design.json, breeze_direction.json, klein_t2i.json, ltx23_i2v.json, omnivoice_clone.json, omnivoice_design.json, qwen21_t2i.json, wan22_5b_i2v.json, wan22_i2v.json, zimage_t2i.json |
 | MCP tools / prompts | 52, 4 |
-| REST API | api routes: 288, methods: 292 |
+| REST API | api routes: 289, methods: 293 |
 | downloadable models (vt/models.py) | 4 |
-| python source | files: 299, lines: 54080 |
+| python source | files: 299, lines: 54376 |
 | renderer runtime (js+css) lines | 5063 |
-| studio source | files: 374, lines: 46464, pages: AIAssistants, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| studio source | files: 374, lines: 46518, pages: AIAssistants, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 98 |
-| pytest files | 216 |
+| pytest files | 219 |
 <!-- facts:end -->
 
 ## Known gaps (honest list)

@@ -145,13 +145,13 @@ director and the editor's inspector both read the same files, so a move the dire
   Move library with the moves these styles need, in the runtime. Each has
   tuned numbers with ranges and a stand-in test (renders, stays in range, is the same in preview and export). Each of the 8 styles gets
   its `bible.md`, `moves.json` and `rules.json` written in our own words.
-- [ ] **S3 Director.** Full bible plus kit in the director's tasks. The director picks Automatic with a reason, and Restyle goes through the
+- [x] **S3 Director.** (mechanics built 2026-12-16: the whole guide, moves and rules in every director's task; Automatic is the director's own choice with a reason, `style.choose`; not yet judged on a real film) Full bible plus kit in the director's tasks. The director picks Automatic with a reason, and Restyle goes through the
   director. Tests with Claude Sonnet, then gemma (stand-in tests prove mechanics only).
-- [ ] **S4 Rules.** `rules.json` checked by `craft.check`, and breaks sent to the revision.
-- [ ] **S5 Previews.** A release-time script renders each style's demo to poster and loop with our renderer. They ship with the client and
+- [x] **S4 Rules.** (2026-12-16: `craft.style_problems`: moves, units and words that leave the style) `rules.json` checked by `craft.check`, and breaks sent to the revision.
+- [ ] **S5 Previews.** (2026-12-16: `demo.json` per ready style, `scripts/style_previews.py`, pictures drawn by `scripts/style_pictures.py`; rendered on GitHub by the workflow "Style previews") A release-time script renders each style's demo to poster and loop with our renderer. They ship with the client and
   are not made on the user's computer. The owner looks at them, which is the quality judgement.
-- [ ] **S6 Gallery UI.** New video gallery, sheet, chips, search, one loop at a time. Style and Look merged. e2e plus a11y plus contrast.
-- [ ] **S7 Restyle and Moves in the editor.** e2e.
+- [x] **S6 Gallery UI.** (2026-12-16: `StyleChoices.tsx`, one choice for style and look, groups, search, one moving tile at a time; a line under the gallery describes the chosen style instead of a sheet) New video gallery, sheet, chips, search, one loop at a time. Style and Look merged. e2e plus a11y plus contrast.
+- [ ] **S7 Restyle and Moves in the editor.** (Restyle 2026-12-16: "Change style…" in the video settings opens the same gallery; the director's own choice and its reason are shown there. Moves: the element inspector's entrance list, without looping previews) e2e.
 - [ ] **S8 The rest of the 66, eight at a time,** each batch finishing S2, S4 and S5 for its styles. Styles whose moves cannot be done well yet
   stay hidden, not half-shown.
 - [ ] **S9 Kinds we lack** (from the awesome list): product UI demo (screen recording zoom and cursor), kinetic-type promo, math and diagram

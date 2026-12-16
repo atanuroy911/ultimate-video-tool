@@ -1381,3 +1381,17 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   update with a file in use puts the program back; silent uninstall removes the program and keeps `Library`. Setup and uninstall tests pass.
   **Not run:** the installer's pages, the uninstaller's question about the videos, a first start of the installed app, the model downloads.
 - The owner asked not to load this PC: heavy local steps run at idle priority on two cores; builds and the full tests run on GitHub.
+
+## 2026-12-16 — the style gallery, the director's choice of style, and saying one line again
+
+- Release run 49783526614 (d0a5a43) failed on one stale check: `test_product_split` still listed the app's packages from before the one-app
+  installer. Nothing was published. The check now says what is true: the app carries the engine's packages, the server edition never the editor.
+- Styles: every director gets the whole style guide; with the look on automatic the director chooses the style and says why; a plan that leaves its
+  style is reported to the director (PLAN-STYLES S3, S4).
+- One gallery (`StyleChoices.tsx`) for New video, Direct again and the editor's "Change style…". `POST /run` takes `theme`. The looks that are
+  not finished as styles are no longer offered on New video; they stay on the Look page.
+- Gallery previews: `demo.json` per style, rendered by the workflow "Style previews" on GitHub; to ship, its artifact is committed to `preview/`.
+- Voice: a laugh or a sigh gets its own time between the words; one sentence can be said again in the video's own voice with a delivery and a
+  sound. Checked with made sound only.
+- Checked: the new tests, the voice, scene-direction and style tests, the Direct again browser check (four sizes/themes), types. **Not run:** a
+  real AI choosing a style, a real directed voice, the gallery inside the installed app.

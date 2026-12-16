@@ -27,6 +27,33 @@ class OverdubBody(BaseModel):
     mute: bool = True                     # silence the original words in that range
     engine: str = "clone"
     scene: Optional[str] = None
+    delivery: str = ""                    # how to say it, in words ("whispering"); (laugh), (sigh)... may stand in the text
+
+
+def own_voice(p, text: str = "") -> Optional[dict]:
+    """The voice this video is spoken with, for saying one line of it again: {"engine", "voice", "script", "directs", "sounds"}; None for a recording."""
+    from .. import tts, voice_direction as VD
+
+    spec = read_json(p.script_path) if p.script_path.exists() else None
+    if not spec or not spec.get("text"):
+        return None
+    engine, voice = spec.get("engine", "edge"), spec.get("voice", "")
+    if engine == "auto":
+        engine, voice = tts.recommended_voice(p.meta().language)
+    speakers = list(dict.fromkeys(s["speaker"] for s in spec.get("sentences", []) if s.get("speaker")))
+    if speakers:                                                          # a dialogue: the person who says this line
+        words = VD.strip(text).split()
+        line = max(spec["sentences"], key=lambda s: len(set(s["text"].split()) & set(words)))
+        voice = tts.assign_voices(engine, voice, speakers).get(line.get("speaker"), voice)
+    dialect = VD.DIALECTS[tts.dialect_for(engine, voice, p.meta().language if p.meta().language in ("en", "bn", "zh", "hi") else "en", True)]
+    return {"engine": engine, "voice": voice, "script": spec["text"], "directs": dialect["instruction"] == "free", "sounds": list(dialect["events"])}
+
+
+@router.get("/api/projects/{pid}/voice/own")
+def get_own_voice(pid: str) -> dict:
+    """Whether one line can be said again in the video's own voice, and what that voice can follow."""
+    v = own_voice(proj(pid))
+    return {"available": v is not None, "directs": bool(v and v["directs"]), "sounds": v["sounds"] if v else []}
 
 
 @router.post("/api/projects/{pid}/voice/overdub")
@@ -36,12 +63,20 @@ def overdub(pid: str, body: OverdubBody) -> dict:
     from .. import layers as L
     from .. import voices as V
     from ..director import media as M
-    from .. import tts
+    from .. import tts, voice_direction as VD
 
     p = proj(pid)
     text = body.text.strip()
     if body.engine == 'auto':
         body.engine, body.voice = tts.recommended_voice(p.meta().language)
+    script = ""
+    if body.engine == "own":
+        mine = own_voice(p, text)
+        if mine is None:
+            raise HTTPException(422, {"errors": ["this video was not made from a script; say the line in a voice of your own (Settings, Voices)"]})
+        body.engine, body.voice, script = mine["engine"], mine["voice"], mine["script"]
+    delivery = " ".join(body.delivery.replace("{", " ").replace("}", " ").split())[:200]
+    said, text = text, VD.strip(text)                                      # what is spoken may hold a note and sounds; the captions hold the words only
     if not text or len(text) > 600:
         raise HTTPException(422, {"errors": ["write the words to say (up to 600 characters)"]})
     if not p.cuts_path.exists():
@@ -77,7 +112,7 @@ def overdub(pid: str, body: OverdubBody) -> dict:
                 if body.engine == "clone":
                     V.say(text, body.voice, wav)
                 else:
-                    tts.synthesize(text, wav, engine=body.engine, voice=body.voice, direction=False, language=p.meta().language)
+                    tts.synthesize(f"{{{delivery}}} {said}" if delivery else said, wav, engine=body.engine, voice=body.voice, language=p.meta().language, script=script)
             except V.VoiceError as e:
                 raise RuntimeError(str(e))
             # Keep every spoken word inside the requested scene instead of truncating
@@ -126,7 +161,7 @@ def overdub(pid: str, body: OverdubBody) -> dict:
                 voice_edit.apply(p, clean, body.start, body.end, text, body.scene, body.mute)
             changed(pid)
             log = read_json(p.dir / "voice_regenerations.json", {"items": []})
-            log["items"].append({"scene":body.scene,"media":item.id,"engine":body.engine,"voice":body.voice,"prompt":text,"made_at":now_iso()})
+            log["items"].append({"scene":body.scene,"media":item.id,"engine":body.engine,"voice":body.voice,"prompt":said,"delivery":delivery,"made_at":now_iso()})
             write_json(p.dir / "voice_regenerations.json", log)
             return {"sound": item.id, "seconds": item.duration, "start": at}
         finally:

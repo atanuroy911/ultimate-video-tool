@@ -523,14 +523,24 @@ def _frame_db(x: np.ndarray, hop: int = 240) -> np.ndarray:
     return 20 * np.log10(np.sqrt((f ** 2).mean(axis=1)) + 1e-7)
 
 
-def word_times(words: list[str], audio: np.ndarray, sr: int = SR) -> list[tuple[float, float]]:
+# How long a sound that is not a word usually lasts, in seconds; the real edges are then found in the quiet around it.
+EVENT_SECONDS = {"laugh": 0.9, "sigh": 0.8, "cough": 0.5, "clears throat": 0.7, "breath": 0.4}
+LETTERS_A_SECOND = 14.0
+
+
+def word_times(words: list[str], audio: np.ndarray, sr: int = SR, events: Optional[list[tuple[int, str]]] = None) -> list[tuple[float, float]]:
     """Start/end (seconds, relative to this clip) for each word, from the clip's own speech.
 
     The speech span is found by loudness; words share it in proportion to their speakable letters, with a little extra
     weight after punctuation; each inner boundary then snaps to the quietest 10 ms frame within 70 ms.
+
+    `events`: the sounds spoken inside this clip, as (how many words come before it, its name). A laugh takes real time, so it gets a place of its
+    own between the words; its edges may move further (0.35 s), because how long a voice laughs is not known beforehand.
     """
     if not words:
         return []
+    if events:
+        return _word_times_around(words, audio, sr, events)
     hop = sr // 100
     db = _frame_db(audio, hop)
     thr = max(np.percentile(db, 95) - 38, -70.0)
@@ -572,9 +582,47 @@ def assign_voices(engine: str, base_voice: str, speakers: list[str]) -> dict[str
     return {s: order[i % len(order)]["id"] for i, s in enumerate(speakers)}
 
 
+def _word_times_around(words: list[str], audio: np.ndarray, sr: int, events: list[tuple[int, str]]) -> list[tuple[float, float]]:
+    """word_times when the clip also holds sounds: the clip is cut at the quiet edges of each sound and the words of each piece are timed on their own."""
+    hop = sr // 100
+    db = _frame_db(audio, hop)
+    voiced = np.where(db > max(np.percentile(db, 95) - 38, -70.0))[0]
+    a, b = (int(voiced[0]), int(voiced[-1]) + 1) if len(voiced) else (0, len(db))
+    letters = [max(1, len(re.sub(r"[^\w]", "", speakable(w)))) for w in words]
+    spoken = sum(letters) / LETTERS_A_SECOND
+    sounds = sum(EVENT_SECONDS.get(n, 0.6) for _, n in events)
+    scale = (b - a) / max(1e-6, (spoken + sounds) * 100)                      # frames of real audio for one expected frame
+
+    def quiet(i: float) -> int:
+        i = int(round(i))
+        lo, hi = max(a, i - 35), min(b - 1, i + 35)
+        if hi <= lo:
+            return min(max(i, a), b)
+        smooth = np.convolve(db[lo:hi + 1], np.ones(5) / 5, mode="same")     # a pause, not one quiet frame inside a word
+        smooth[:2], smooth[-2:] = smooth[:2].max() + 20, smooth[-2:].max() + 20
+        return lo + int(np.argmin(smooth))
+
+    out: list[tuple[float, float]] = []
+    done, at, expected = 0, a, float(a)
+    for before, name in sorted(events) + [(len(words), "")]:
+        chunk = words[done:before]
+        expected += sum(letters[done:before]) / LETTERS_A_SECOND * 100 * scale
+        end = (quiet(expected) if chunk else at) if name else b              # no words since the last sound: it starts where that one ended
+        if chunk:
+            end = max(end, at + 4 * len(chunk))
+            part = audio[at * hop:end * hop]
+            out += [(round(at * 0.01 + s, 3), round(at * 0.01 + e, 3)) for s, e in word_times(chunk, part, sr)]
+        if not name:
+            break
+        expected += EVENT_SECONDS.get(name, 0.6) * 100 * scale
+        done, at = before, (quiet(expected) if before < len(words) else b)
+        at = max(at, end)
+    return out
+
+
 def synthesize(text: str, out_wav: Path, *, engine: str = "edge", voice: str = "bn-BD-NabanitaNeural", rate: float = 1.0,
-               progress: ProgressFn = noop_progress, direction: bool = True, notes: Optional[dict[int, dict]] = None, language: str = "") -> dict:
-    """Speak `text` into out_wav. Returns {"engine","voice","rate","duration","sentences":[{text,start,end,words:[{text,start,end}]}]}."""
+               progress: ProgressFn = noop_progress, direction: bool = True, notes: Optional[dict[int, dict]] = None, language: str = "", script: str = "") -> dict:
+    """Speak `text` into out_wav. `script`: the whole script when `text` is one line of it, so a designed voice is cast as the same person. Returns {"engine","voice","rate","duration","sentences":[{text,start,end,words:[{text,start,end}]}]}."""
     text = clean(text)
     if not text:
         raise TTSError("The script is empty.")
@@ -584,7 +632,7 @@ def synthesize(text: str, out_wav: Path, *, engine: str = "edge", voice: str = "
     if engine == "comfyvoice" and voice == "design:auto":                              # the director casts the voice from the content
         from .comfy import voicing as _voicing
 
-        voice = _voicing.cast(text)
+        voice = _voicing.cast(clean(script) or text)
     if len(text) > MAX_CHARS:
         raise TTSError(f"The script is too long ({len(text)} characters). Keep it under {MAX_CHARS}, or split it into two videos.")
     sents = split_script(text)
@@ -619,7 +667,7 @@ def synthesize(text: str, out_wav: Path, *, engine: str = "edge", voice: str = "
 
     with tempfile.TemporaryDirectory() as d:
         substituted: dict[str, str] = {}
-        locked, unlocked_why = _lock_voices(engine, lines, language, progress)
+        locked, unlocked_why = _lock_voices(engine, lines, language, progress, script=script)
 
         def speak(k: int, seed: Optional[int] = None) -> np.ndarray:
             ln = lines[k]
@@ -671,7 +719,14 @@ def synthesize(text: str, out_wav: Path, *, engine: str = "edge", voice: str = "
         s, dr, r = ln["s"], ln["dr"], ln["rendered"]
         x = VL.level(x, SR)
         words = dr.text.split()
-        wt = word_times(words, x, SR)
+        made = VD.DIALECTS.get(ln["dialect"], {}).get("events", {}) if direction else {}
+        heard, sounds = 0, []
+        for kind, value in dr.parts:
+            if kind == "text":
+                heard += len(value.split())
+            elif value in made:
+                sounds.append((min(heard, len(words)), value))
+        wt = word_times(words, x, SR, sounds)
         meta_s.append({"text": dr.text, "direction": {"instruction": dr.instruction, "events": dr.events, "dialect": ln["dialect"], "dropped": r.dropped} if (dr.instruction or dr.events) else None, "start": round(t, 3), "end": round(t + len(x) / SR, 3), "speaker": s.get("speaker"),
                        "words": [{"text": w, "start": round(t + a, 3), "end": round(t + b, 3), "speaker": s.get("speaker")} for w, (a, b) in zip(words, wt)]})
         pieces.append(x)
@@ -686,7 +741,7 @@ def synthesize(text: str, out_wav: Path, *, engine: str = "edge", voice: str = "
     return {"engine": engine, "voice": voice, "rate": rate, "duration": round(len(audio) / SR, 3), "sentences": meta_s, "voices": voices, "steadiness": steadiness}
 
 
-def _lock_voices(engine: str, lines: list[dict], language: str, progress: ProgressFn) -> tuple[dict[str, tuple[str, dict]], list[str]]:
+def _lock_voices(engine: str, lines: list[dict], language: str, progress: ProgressFn, script: str = "") -> tuple[dict[str, tuple[str, dict]], list[str]]:
     """({voice id: (the voice id to speak with, extra engine arguments)}, why some voice was not locked) for the voices the model would otherwise invent
     per sentence (vt/voice_lock.py).
 
@@ -699,7 +754,8 @@ def _lock_voices(engine: str, lines: list[dict], language: str, progress: Progre
     for vid in dict.fromkeys(ln["vid"] for ln in lines):
         if not VL.locks(engine, vid):
             continue
-        text = VL.anchor_text([speakable(ln["dr"].text) for ln in lines if ln["vid"] == vid])
+        said = [x["text"] for x in split_script(clean(script))] if script else [ln["s"]["text"] for ln in lines if ln["vid"] == vid]
+        text = VL.anchor_text([speakable(VD.parse(x).text) for x in said])
         progress("voice", 0.05, "Casting the voice once for the whole script")
         try:
             if engine == "comfyvoice":
@@ -833,7 +889,7 @@ def list_engines() -> list[dict]:
                 import transformers, torch  # noqa: F401, E401
             except ImportError:
                 ok, why = False, "transformers/torch are not installed"
-        out.append({**e, "available": ok, "note": why})
+        out.append({**e, "available": ok, "note": why, "directs": e["id"] in ("comfyvoice", "breeze")})          # it can follow "whispering" and "(laugh)"
     return out
 
 

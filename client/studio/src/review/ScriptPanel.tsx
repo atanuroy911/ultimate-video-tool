@@ -17,12 +17,16 @@ export default function ScriptPanel({ r, time, playing, seek }: { r: Review; tim
   const mine = useFetch<{ voices: { id: string; name: string }[]; available: boolean }>("/api/my-voices");
   const [saying, setSaying] = useState<string | null>(null);
   const voice = mine.data?.available ? mine.data.voices[0] : undefined;
-  /** Speak this sentence again in the saved voice: the new audio goes on a sound track and the original words are muted. */
+  const own = useFetch<{ available: boolean; directs: boolean; sounds: string[] }>(`/api/projects/${r.id}/voice/own`);
+  const canSay = !!own.data?.available || !!voice;
+  const [open, setOpen] = useState<string | null>(null);               // the sentence whose delivery is being set
+  const [delivery, setDelivery] = useState(""), [sound, setSound] = useState("");
+  /** Speak this sentence again, in the video's own voice or in the saved one: the new audio goes on a sound track and the original words are muted. */
   const sayAgain = async (id: string, start: number, end: number, text: string) => {
-    if (!voice) return;
+    if (!canSay) return;
     setSaying(id);
     try {
-      const j = await post<{ id: string }>(`/api/projects/${r.id}/voice/overdub`, { text, voice: voice.id, start, end });
+      const j = await post<{ id: string }>(`/api/projects/${r.id}/voice/overdub`, own.data?.available ? { text: sound ? `(${sound}) ${text}` : text, delivery, engine: "own", voice: "", start, end } : { text, voice: voice!.id, start, end });
         let finished = false;
       for (let i = 0; i < 600; i++) {
         await new Promise((res) => setTimeout(res, 1500));
@@ -32,7 +36,8 @@ export default function ScriptPanel({ r, time, playing, seek }: { r: Review; tim
       }
         if (!finished) throw new Error("Voice replacement is still running. Check its progress before trying again.");
         await r.reloadAll();
-      toast(`Said again in ${voice.name}'s voice. It is on the "My voice" sound track.`, "ok", 5000);
+      toast(`Said again${own.data?.available ? "" : ` in ${voice!.name}'s voice`}. It is on the "My voice" sound track.`, "ok", 5000);
+      setOpen(null);
     } catch (e: any) {
       toast(e.errors?.[0] || e.message, "err", 8000);
     } finally {
@@ -88,16 +93,27 @@ export default function ScriptPanel({ r, time, playing, seek }: { r: Review; tim
       <div ref={wrap} style={{ overflow: "auto", flex: 1, padding: "6px 10px 40px", position: "relative" }} {...(rows.length ? { role: "list", "aria-label": "Sentences" } : {})}>
         {rows.map((x, i) => (
           <div key={x.id} ref={(el) => { refs.current[x.id] = el; }} role="listitem" className={`script-row ${cur === x.id ? "cur" : ""}`}
-            style={{ display: "flex", gap: 8, padding: "6px 4px", borderRadius: 8, background: cur === x.id ? "var(--accent-soft)" : "transparent" }}>
+            style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "6px 4px", borderRadius: 8, background: cur === x.id ? "var(--accent-soft)" : "transparent" }}>
             <button className="btn ghost sm" style={{ flex: "0 0 auto", fontVariantNumeric: "tabular-nums", minWidth: 44 }} onClick={() => seek(x.start)} title="Go to this sentence" aria-label={`Go to sentence ${i + 1}`}>{fmtTime(x.start)}</button>
             <textarea aria-label={`Sentence ${i + 1}`} className="bn" rows={Math.max(1, Math.min(6, Math.ceil((drafts[x.id] ?? x.text).length / 34)))} value={drafts[x.id] ?? x.text}
               onChange={(e) => setDrafts((d) => ({ ...d, [x.id]: e.target.value }))} onBlur={(e) => drafts[x.id] != null && save(x.id, e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } e.stopPropagation(); }}
               style={{ flex: 1, resize: "none", font: "inherit", border: "0.5px solid var(--border)", borderRadius: 8, padding: "6px 8px", background: "var(--bg-elev, var(--bg))", color: "inherit", outline: drafts[x.id] != null ? "2px solid var(--accent)" : "none" }} />
             {saving === x.id && <Spinner />}
-            {voice && (
-              <button className="btn ghost sm" style={{ flex: "0 0 auto" }} disabled={saying !== null} onClick={() => sayAgain(x.id, x.start, x.end, drafts[x.id] ?? x.text)}
-                aria-label={`Say sentence ${i + 1} again in my voice`} title={`Say this sentence again in ${voice.name}'s voice (the original is muted)`}>{saying === x.id ? <Spinner /> : <Mic size={13} />}</button>
+            {canSay && (
+              <button className="btn ghost sm" style={{ flex: "0 0 auto" }} disabled={saying !== null} aria-expanded={own.data?.available ? open === x.id : undefined}
+                onClick={() => { if (!own.data?.available) return sayAgain(x.id, x.start, x.end, drafts[x.id] ?? x.text); setDelivery(""); setSound(""); setOpen(open === x.id ? null : x.id); }}
+                aria-label={`Say sentence ${i + 1} again`} title={own.data?.available ? "Say it again" : `Say this sentence again in ${voice!.name}'s voice (the original is muted)`}>{saying === x.id ? <Spinner /> : <Mic size={13} />}</button>
+            )}
+            {open === x.id && (
+              <div className="col" style={{ flex: "1 1 100%", gap: 8, padding: "2px 0 8px 52px" }}>
+                {own.data?.directs && <input aria-label="How to say it" placeholder="How to say it, e.g. whispering" maxLength={120} value={delivery} onChange={(e) => setDelivery(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />}
+                <div className="row wrap" style={{ gap: 6 }}>
+                  {(own.data?.sounds ?? []).map((s) => <button key={s} type="button" className={`btn sm ${sound === s ? "primary" : "ghost"}`} aria-pressed={sound === s} onClick={() => setSound(sound === s ? "" : s)}>{s}</button>)}
+                  <span className="grow" />
+                  <button type="button" className="btn sm primary" disabled={saying !== null} onClick={() => sayAgain(x.id, x.start, x.end, drafts[x.id] ?? x.text)}>Say it again</button>
+                </div>
+              </div>
             )}
           </div>
         ))}

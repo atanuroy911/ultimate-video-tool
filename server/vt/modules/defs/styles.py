@@ -9,6 +9,12 @@ from ..registry import Cost, Example, module
 from ..workspace import Workspace
 
 
+def _project(ws: Workspace):
+    from ...project import Project
+
+    return Project(ws.root.name, ws.root.parent)
+
+
 class ListIn(BaseModel):
     category: str = Field("", description="a style category (e.g. 'Graphic & Type'); empty = all")
     use: str = Field("", description="what the video is for (e.g. 'finance', 'product launch', 'history'); empty = all")
@@ -58,7 +64,33 @@ def style_get(ws: Workspace, inputs: GetIn) -> GetOut:
     s = styles.get(inputs.slug)
     if s is None:
         raise ValueError(f"no style called {inputs.slug}; see style.list")
-    return GetOut(style=s, brief=styles.brief(inputs.slug))
+    return GetOut(style=s, brief=styles.guide(inputs.slug))
+
+
+class ChooseIn(BaseModel):
+    slug: str = Field(description="the style's slug, from the task's style_choices or style.list; empty = none fits, keep the look designed for this video", max_length=60)
+    why: str = Field(description="one plain sentence for the person: why this style serves what the video says", min_length=8, max_length=240)
+
+
+class ChooseOut(BaseModel):
+    chosen: dict[str, Any] = Field(description="slug, name and why, as the person sees them")
+    guide: str = Field(description="The style's full guide: how it looks and moves, the moves it uses and what is checked. Follow it in every scene.")
+
+
+@module(
+    id="style.choose", version=1, summary="Choose this video's film style when the person left the look to the director, and say why.",
+    when_to_use="First, when the task offers style_choices.", when_not_to_use="When the person chose a look: it is refused.",
+    inputs=ChooseIn, outputs=ChooseOut, requires=(), produces=(),
+    cost=Cost("instant", ("cpu",), 0.01), effects="writes_artifact", determinism="pure", grounding=(),
+    fallback=None, fallback_reason="Nothing to fall back from: the designed look stays.",
+    examples=(Example(inputs={"slug": "chalkboard", "why": "A lesson that corrects a common mistake is easiest to follow on a board."}, outputs={"chosen": {"slug": "chalkboard"}, "guide": ""}),),
+    toolboxes=("autonomous", "studio", "full"), plain_name="Choosing the film style", log_line=lambda i, o: f"Chose {o.chosen.get('name') or 'a look of its own'}: {o.chosen.get('why', '')}",
+)
+def style_choose(ws: Workspace, inputs: ChooseIn) -> ChooseOut:
+    from ... import styles
+
+    done = styles.choose(_project(ws), inputs.slug, inputs.why, by="director")
+    return ChooseOut(chosen=done, guide=styles.guide(done["slug"]) if done["slug"] else "")
 
 
 class StoryKitIn(BaseModel):

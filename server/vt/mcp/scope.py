@@ -49,7 +49,7 @@ project.add_sound project.inspect_source project.load_theme project.options proj
 publish.credits publish.kit publish.shorts_slice
 render.export render.preview render.silent render.snapshot
 sound.mix sound.music_pick sound.sfx_place sound.sounds_to_pictures
-style.get style.list style.motion_kit style.story_kit
+style.choose style.get style.list style.motion_kit style.story_kit
 text.build_transcript text.fix text.polish text.rank_sentences text.tidy_for_screen
 timeline.captions timeline.compile timeline.compose timeline.contrast timeline.edit_scene timeline.heartbeat
 timeline.layers timeline.motion timeline.place timeline.theme timeline.thumbs timeline.validate

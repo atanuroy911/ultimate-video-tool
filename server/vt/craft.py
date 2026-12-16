@@ -376,6 +376,44 @@ def place_problems(draws: list[tuple[str, str]]) -> list[dict]:
     return out
 
 
+def _style_of(sf) -> Optional[dict[str, Any]]:
+    from . import styles
+
+    return styles.rules(sf.theme) if (sf.theme or "").startswith("style-") else None
+
+
+def style_problems(sf, words: dict, beat_end: dict, beat_start: dict) -> list[dict]:
+    """Where a plan leaves its film style: a move the style never uses, more words on screen than it allows, a number without its unit.
+    Only what the plan itself says is measured; colour and surface belong to the look and cannot be broken here."""
+    from . import styles
+
+    r = _style_of(sf)
+    if not r:
+        return []
+    names, name = styles._move_names(), (styles.get(sf.theme) or {}).get("name", "this style")
+    no_in, no_tx, most = set(r.get("no_entrances", [])), set(r.get("no_transitions", [])), r.get("max_words_on_screen")
+    out: list[dict] = []
+    for i, sc in enumerate(sf.scenes):
+        s0 = min([beat_start[b] for b in sc.beats if b in beat_start], default=0.0)
+        s1 = max([beat_end[b] for b in sc.beats if b in beat_end], default=s0)
+        if i and sc.transition_effect in no_tx:
+            out.append({"rule": "style.moves", "t0": s0, "t1": s0 + 1, "severity": "major", "says": f"Scene {sc.id}: {name} never changes scene with {names.get(sc.transition_effect, sc.transition_effect)}.",
+                        "fix": "Leave transition_effect on auto, or name one of the style's own."})
+        for e in sc.elements:
+            w = words.get(getattr(e, "at_word", None))
+            t0 = e.start if getattr(e, "start", None) is not None else (w.start if w else s0)
+            if getattr(e, "entrance", "auto") in no_in:
+                out.append({"rule": "style.moves", "t0": t0, "t1": t0 + 1, "severity": "major", "says": f"Scene {sc.id}: {name} never brings anything in with {names.get(e.entrance, e.entrance)}.",
+                            "fix": "Leave the entrance on auto, or name one of the style's own."})
+            if r.get("every_number_has_a_unit") and getattr(e, "type", "") == "big_number" and not e.unit and not e.label and re.fullmatch(r"[\d.,\u09e6-\u09ef]+", e.value.strip()):
+                out.append({"rule": "style.unit", "t0": t0, "t1": t0 + 1, "says": f"Scene {sc.id}: {e.value} has no unit or label.", "fix": "Say what it counts: a unit beside it or a label under it."})
+        if most:
+            count = sum(len(str(getattr(e, k)).split()) for e in sc.elements for k in ("text", "title", "label", "quote") if isinstance(getattr(e, k, None), str))
+            if count > int(most) * 2:                              # a scene may build two ideas one after the other; more is a crowded board
+                out.append({"rule": "style.words", "t0": s0, "t1": s1, "says": f"Scene {sc.id} puts {count} words on screen; {name} keeps about {most} at a time.", "fix": "Keep the words to remember; the voice says the rest."})
+    return out
+
+
 def check(project) -> dict[str, Any]:
     """The measurable rules this planned video breaks: {"score", "violations": [...], "passed": [...], "skipped": [...]}."""
     from . import context as CX
@@ -546,6 +584,11 @@ def check(project) -> dict[str, Any]:
     for rid in ("script.title_first", "script.easy", "script.questions"):
         if not any(x["rule"] == rid for x in sp):
             passed.append(rid)
+    # style.*: what the chosen film style must keep (design/styles/<slug>/rules.json) ----------------------------------------------------------
+    for x in style_problems(sf, words, beat_end, {b.id: b.start for b in beats.beats}):
+        bad(x["rule"], x["t0"], x["t1"], x["says"], x["fix"], x.get("severity", "minor"))
+    if _style_of(sf) and not any(x["rule"].startswith("style.") for x in v):
+        passed.append("style.rules")
     # ending.no_fluff -------------------------------------------------------------------------------------------------------------------
     tail = " ".join(w.text for w in kept[int(len(kept) * 0.8):])
     m = FLUFF.search(tail)

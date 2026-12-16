@@ -59,7 +59,11 @@ def _craft_and_style(p: Project, theme: str, *, include_draft_report: bool = Tru
                            "craft_check": "After submitting, call module craft.check (module_call) and fix every critical and major violation."}
     st = styles.for_theme(theme)
     if st:
-        out["style"] = styles.brief(st["slug"])
+        out["style"] = styles.guide(st["slug"])
+    elif (theme == "auto" or theme.startswith("auto-")) and not styles.chosen(p) and (options := styles.choices(script_kind(p))):
+        out["style_choices"] = options
+        out["choose_style"] = ("The person left the look to you. Before you write the script, call module style.choose with the slug that serves this video and one plain sentence why; "
+                               "it answers with the style's full guide. Use an empty slug when none truly fits: the look designed for this video then stays.")
     if include_draft_report and p.scenes():
         try:
             rep = craft.check(p)
@@ -67,6 +71,13 @@ def _craft_and_style(p: Project, theme: str, *, include_draft_report: bool = Tru
         except Exception as _e:                                                         # noqa: BLE001 — the plan stands; only its craft notes are missing
             logging.getLogger(__name__).warning("the craft check of the plan was skipped: %s", _e, exc_info=True)
     return out
+
+
+def _style_guide(theme: str) -> str:
+    from .. import styles
+
+    st = styles.for_theme(theme)
+    return styles.guide(st["slug"]) if st else ""
 
 
 SCRIPT_PLAN = "video_script.plan.json"   # what the current script compiled to, to see what was edited after it
@@ -204,7 +215,7 @@ def direct(p: Project, sf: ScenesFile, say=None, want_ai: bool = False) -> tuple
     notes: list[dict] = []                                                                  # what repairing the AI's script changed in it (script/repairs.py)
     script, how = plan_script(tr, beats, draft=sf, use_ai=use_ai, kind=kind if kind != "explainer" else "explainer", language=meta.language, aspect=meta.aspect, hint=taste.director_hint(),
                               media_ids={m.id for m in meta.planner_media()}, progress=say, ctx=CX.load(p), notes=notes,
-                              look_ahead=_look_ahead(p, beats, say))
+                              look_ahead=_look_ahead(p, beats, say), style=_style_guide(sf.theme))
     if how.startswith("rules") and kind not in ("stick", "emoji", "cartoon"):           # the AI could not write it: an explainer keeps its rule draft as it is
         return sf, how
     out = compile_script(script, tr, beats, sf.theme)

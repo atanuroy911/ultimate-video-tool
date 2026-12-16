@@ -161,6 +161,7 @@ def project_summary(p: Project) -> dict:
         "ai_notice": (lambda n: n if n and n.get("message") else None)(read_json(p.dir / "ai_notice.json")),
         "ai_brief": (read_json(p.dir / "ai_notice.json") or {}).get("brief"),
         "notices": (read_json(p.dir / "notices.json", []) or [])[-8:],          # optional extras that were skipped, and why (vt/notices.py, W4.3)
+        "style_choice": read_json(p.dir / "style_choice.json"),                # the director's own choice of film style, with its reason (vt/styles.py)
         "video_kind": (read_json(p.dir / "script_kind.json", {}) or {}).get("kind") or "explainer",
         "source_mode": (read_json(p.dir / "source.json", {}) or {}).get("mode") or "audio",
         "active_job": (jobs.active_for(p.id).public() if jobs.active_for(p.id) else None),

@@ -926,7 +926,23 @@ class Pipeline:
         """theme "auto": design a look from what the video is about, save it as a theme of its own, and use it."""
         if meta.theme != "auto":
             return meta
-        from . import designer, paths
+        from . import designer, paths, styles
+
+        (self.p.dir / styles.CHOICE_FILE).unlink(missing_ok=True)
+        who = self.director()
+        if who != "rules" and not who.startswith(("claude@", "codex@")):      # Claude or Codex on the person's computer chooses for itself (module style.choose)
+            from .ai import providers as AIP
+            from .script.service import script_kind
+
+            try:
+                if AIP.ai_enabled():
+                    self._say("plan", 0.03, "Choosing the style")
+                    kind = "reel" if meta.options.look == "reel" else script_kind(self.p)
+                    got = styles.ask_director(self.p, " ".join(w.text for w in tr.words), kind, self._director_provider(who))
+                    if got and got["slug"]:
+                        return self.p.meta()
+            except Exception as e:                                        # noqa: BLE001  a look is designed below when the director could not choose
+                log.info("the director chose no film style: %s", e)
         from .util import write_json as wj
 
         mood = mood if mood in designer.MOOD_LOOKS else designer.mood_from_text(" ".join(w.text for w in tr.words))

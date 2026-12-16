@@ -7,7 +7,7 @@ right is the owner's judgement and is listed separately below.
 |---|---|---|
 | [One app, one installer](PLAN-SETUP.MD) | Done, with everything in one folder on Windows | The owner's first real install |
 | [Uninstall leaves nothing](PLAN-UNINSTALL.MD) | Done | The owner's first real uninstall |
-| [Every video style](PLAN-STYLES.MD) | 24 of 74 styles finished (8 kinds and 16 film styles), one gallery, the director chooses and says why | 50 film styles; moving previews of single moves in the inspector; new kinds (S9) |
+| [Every video style](PLAN-STYLES.MD) | 32 of 74 styles finished (8 kinds and 24 film styles), one gallery, the director chooses and says why | 42 film styles; moving previews of single moves in the inspector; new kinds (S9) |
 | [Agentic video tool](PLAN-AGENTIC.MD) | Review loop, guided mode, scene tools, agent mode on the person's computer, delivery check, traces: done | Building a whole video on the server as an agent (E); the bench (G) and the style films judged with it (I) need real AI runs |
 | [Director fixes its own cut](PLAN-SELF-FIX.MD) | Done; now phase A of the agentic plan | — |
 | [Voice direction](PLAN-VOICE-DIRECTION.MD) | Notes, sounds, one narrator, voice cast from the script, one sentence said again with a delivery: done | Listening to whether direction helps (VD-5); a Chinese script end to end (VD-6) |
@@ -36,6 +36,6 @@ right is the owner's judgement and is listed separately below.
 - Look at the finished styles and say which are good enough.
 - Connect the social accounts; add an ElevenLabs key if that voice is wanted.
 - Decide about the licence of the style descriptions still adapted from lemo-opuscar (CC BY-NC: not for a paid product). The finished styles are in
-  our own words; the 50 others are not.
+  our own words; the 42 others are not.
 
 The first core plan and older audits are in [../history](../history/).

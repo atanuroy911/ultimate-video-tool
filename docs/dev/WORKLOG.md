@@ -1417,3 +1417,10 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   API and the panel (`e2e/scene_refs.mjs`). **Not run:** a real picture from a reference; no picture engine runs here.
 - The guided loop's fixes are in the call log with the fault and the answer (PLAN-AGENTIC C).
 - Moving previews of Ink Wash, Risograph and Watercolour after their fix are in the program.
+
+## 2026-12-17 — the second group of eight styles
+
+- Circuit Board, Halftone Dossier, Hologram HUD, Transit Map, News Package, Game Show, Spy Titles, Silkscreen Poster: guide, moves, rules, theme,
+  look and demo each. Silkscreen prints a picture in five flat inks, Dossier in black dots; both keep their own ink over pictures.
+- The renderer passes a theme's second colour to the looks (`--bg2`); without it two backgrounds were dropped without a word.
+- Two stills of each were looked at in 16:9. **Not looked at:** 9:16, and a whole video in any of them.

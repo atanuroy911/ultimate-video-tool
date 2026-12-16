@@ -1,0 +1,48 @@
+{
+ "id": "ascii-crt",
+ "slug": "ascii-crt",
+ "name": "Terminal",
+ "group": "Retro & games",
+ "category": "Graphic & Type",
+ "summary": "An old green terminal: everything is typed on a monospaced screen with scanlines and a soft glow.",
+ "uses": [
+  "Developer stories",
+  "Security and hacking",
+  "Science fiction"
+ ],
+ "how": "Green type on a black screen, typed out character by character, with boxes drawn in lines.",
+ "kind": "explainer",
+ "theme": "style-ascii-crt",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "A black tube screen with scanlines, a soft green glow and darker corners.",
+  "One green in three strengths. Amber only for a warning or the answer.",
+  "Everything sits on the character grid: boxes are thin lines, bars are blocks.",
+  "Pictures are simple line drawings in the same green."
+ ],
+ "motion": [
+  "Text is typed, with a block cursor (Typewriter).",
+  "Numbers run up and stop.",
+  "Scenes change by a hard cut, as if the screen were cleared (Beat cut)."
+ ],
+ "native_moves": [
+  "The prompt: a question typed after a prompt sign, then the answer on the next line",
+  "The log: short lines appearing one under another, the last one amber",
+  "The scan: brackets closing on the one word that matters"
+ ],
+ "type": [
+  "One monospaced face. Headlines are the same face, larger; never italic."
+ ],
+ "pitfalls": [
+  "Any colour that the tube could not show.",
+  "Rounded cards, shadows, colour emoji.",
+  "Smooth floating or bouncing."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the terminal style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

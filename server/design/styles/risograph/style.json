@@ -1,0 +1,48 @@
+{
+ "id": "risograph",
+ "slug": "risograph",
+ "name": "Risograph",
+ "group": "Hand-made",
+ "category": "Print & Printmaking",
+ "summary": "A small-press print: two bright inks on warm paper, printed a little out of line, with dots and grain you can almost feel.",
+ "uses": [
+  "Culture and music",
+  "Small brands",
+  "Opinion pieces"
+ ],
+ "how": "Two inks on paper, pink and blue, overlapping where they meet; pictures printed as two-colour screens.",
+ "kind": "mixed",
+ "theme": "style-risograph",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Warm paper and two inks, a blue and a fluorescent pink. Where they overlap there is a third, darker colour.",
+  "The plates never line up perfectly: a thin pink edge sits beside the blue.",
+  "Pictures are printed in the same two inks with visible dots.",
+  "Shapes are flat and bold; large blocks of one ink."
+ ],
+ "motion": [
+  "Words are printed in, one ink after the other (Print hits).",
+  "Scenes change through a printed texture (Print texture) or a hard cut.",
+  "Quick and a little rough, never smooth and glossy."
+ ],
+ "native_moves": [
+  "Two plates: the blue appears first, then the pink lands on it",
+  "The big block: one flat block of pink with a few words on it",
+  "The printed picture: a photograph in two inks with one line of type"
+ ],
+ "type": [
+  "A friendly heavy grotesque for headlines; the same face, lighter, for the rest."
+ ],
+ "pitfalls": [
+  "More than two inks.",
+  "Gradients, glass, soft shadows or full-colour photographs.",
+  "Tiny type: the printer could not hold it."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the risograph style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

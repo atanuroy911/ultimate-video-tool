@@ -1,0 +1,34 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "One line of code stopped the whole attack.",
+  "He found it by accident."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "> who stopped it?",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "list",
+     "items": [
+      "1 line changed",
+      "0 systems lost",
+      "found by accident"
+     ],
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

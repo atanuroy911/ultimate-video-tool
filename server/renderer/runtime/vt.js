@@ -663,6 +663,30 @@
       root.appendChild(svg);
       return;
     }
+    if (look === "riso" || look === "watercolour") {
+      const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
+      const f = svgEl("filter", { id: "vt-" + look, "color-interpolation-filters": "sRGB" });
+      if (look === "riso") {                     // a picture printed in two inks: blue for the darks, pink for the middle, paper for the lights, with the grain of the drum
+        f.appendChild(svgEl("feTurbulence", { type: "fractalNoise", baseFrequency: "0.8", numOctaves: "2", seed: "5", result: "n" }));
+        f.appendChild(svgEl("feColorMatrix", { in: "SourceGraphic", type: "matrix", values: ".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0", result: "grey" }));
+        f.appendChild(svgEl("feComposite", { in: "grey", in2: "n", operator: "arithmetic", k1: "0", k2: "1", k3: ".34", k4: "-.17", result: "dots" }));
+        const ct = svgEl("feComponentTransfer", { in: "dots", result: "inks" });
+        [["feFuncR", "0.137 0.137 0.62 1 0.98 0.965"], ["feFuncG", "0.243 0.243 0.28 0.31 0.72 0.937"], ["feFuncB", "0.545 0.545 0.53 0.506 0.72 0.878"]]
+          .forEach(([fn, v]) => ct.appendChild(svgEl(fn, { type: "table", tableValues: v })));
+        f.appendChild(ct);
+        f.appendChild(svgEl("feComposite", { in: "inks", in2: "SourceGraphic", operator: "in" }));
+      } else {                                   // a picture painted in washes: edges wander, colours pool unevenly and stay pale
+        f.appendChild(svgEl("feTurbulence", { type: "fractalNoise", baseFrequency: "0.012", numOctaves: "4", seed: "9", result: "wet" }));
+        f.appendChild(svgEl("feDisplacementMap", { in: "SourceGraphic", in2: "wet", scale: "34", xChannelSelector: "R", yChannelSelector: "G", result: "run" }));
+        f.appendChild(svgEl("feGaussianBlur", { in: "run", stdDeviation: "1.6", result: "soft" }));
+        f.appendChild(svgEl("feColorMatrix", { in: "wet", type: "matrix", values: "1.5 0 0 0 .1  1.5 0 0 0 .1  1.5 0 0 0 .1  0 0 0 0 1", result: "pool" }));
+        f.appendChild(svgEl("feBlend", { in: "soft", in2: "pool", mode: "soft-light", result: "washed" }));
+        f.appendChild(svgEl("feColorMatrix", { in: "washed", type: "matrix", values: ".78 0 0 0 .22  0 .78 0 0 .215  0 0 .78 0 .205  0 0 0 1 0" }));
+      }
+      svg.appendChild(f);
+      root.appendChild(svg);
+      return;
+    }
     if (look !== "chalk") return;
     const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
     const f = svgEl("filter", { id: "vt-chalk", x: "-4%", y: "-4%", width: "108%", height: "108%", "color-interpolation-filters": "sRGB" });

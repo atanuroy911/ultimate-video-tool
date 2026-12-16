@@ -1,0 +1,48 @@
+{
+ "id": "blueprint",
+ "slug": "blueprint",
+ "name": "Blueprint",
+ "group": "Graphic & type",
+ "category": "Graphic & Type",
+ "summary": "An engineering drawing that draws itself: thin white lines on deep blue paper, measured and labelled as the voice explains how the thing works.",
+ "uses": [
+  "How things work",
+  "Engineering",
+  "Product design"
+ ],
+ "how": "White line drawings on blueprint paper: outlines are traced, sizes are dimensioned, parts are named with thin leader lines.",
+ "kind": "explainer",
+ "theme": "style-blueprint",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Deep blue paper with a fine square grid. Everything on it is a thin white line; nothing is filled.",
+  "One warm yellow, used like a highlighter, for the single part or number the sentence is about.",
+  "Boxes are outlines with small corner ticks, like a drawing's frame. No shadows, no gradients, no photographs.",
+  "Plenty of empty sheet: one drawing at a time."
+ ],
+ "motion": [
+  "Things are drawn, not shown: outlines are traced first (Draw the outline), then the label is written (Pencil writing).",
+  "Numbers count up beside the line they measure.",
+  "Between drawings a ruled line travels across the sheet (Line carry). The camera moves slowly or not at all."
+ ],
+ "native_moves": [
+  "Drawn, then named: the outline first, then its name at the moment the voice says it",
+  "The dimension: a size written between two ticks, with its unit",
+  "Two versions: the old part and the new part side by side at the same scale"
+ ],
+ "type": [
+  "Titles and labels in a draughtsman's hand; captions in a plain sans so they stay readable."
+ ],
+ "pitfalls": [
+  "Colour emoji, photographs or filled shapes: they tear the paper.",
+  "Yellow on more than one thing in a scene.",
+  "Bouncing, flashing or slamming."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the blueprint style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

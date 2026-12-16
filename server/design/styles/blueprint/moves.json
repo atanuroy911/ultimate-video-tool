@@ -1,0 +1,37 @@
+{
+ "about": "The moves the Blueprint style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "pencil-write"
+  ],
+  "keyword": [
+   "marker-underline-title",
+   "pencil-circle"
+  ],
+  "tag": [
+   "pencil-write"
+  ],
+  "quote": [
+   "pencil-write"
+  ],
+  "question": [
+   "pencil-write"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

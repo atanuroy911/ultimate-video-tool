@@ -1,0 +1,36 @@
+{
+ "about": "The moves the Art Deco style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "letterspace-materialize"
+  ],
+  "keyword": [
+   "outline-word-fill"
+  ],
+  "tag": [
+   "letterspace-materialize"
+  ],
+  "quote": [
+   "letterspace-materialize"
+  ],
+  "question": [
+   "letterspace-materialize"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "circle-match-iris"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -2,21 +2,21 @@
   "name": "style-blueprint",
   "label": "Blueprint",
   "color": {
-    "bg": "#18336B",
-    "bg2": "#314A7C",
-    "ink": "#E7F0F9",
-    "muted": "#8F9FBC",
-    "accent": "#859FCC",
-    "accent2": "#84A4C9",
-    "card": "#264075",
-    "card_border": "#E7F0F9",
-    "caption_bg": "#0E1F40",
-    "caption_ink": "#E7F0F9",
-    "highlight_bg": "#859FCC",
-    "highlight_ink": "#000000",
-    "tag_bg": "#84A4C9",
-    "tag_ink": "#000000",
-    "arc": "rgba(231,240,249,0.08)"
+    "bg": "#153A78",
+    "bg2": "#1B4790",
+    "ink": "#EDF4FF",
+    "muted": "#A9C1E6",
+    "accent": "#FFD75E",
+    "accent2": "#EDF4FF",
+    "card": "transparent",
+    "card_border": "#EDF4FF",
+    "caption_bg": "#0E2A5A",
+    "caption_ink": "#EDF4FF",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#FFD75E",
+    "tag_bg": "transparent",
+    "tag_ink": "#EDF4FF",
+    "arc": "rgba(237,244,255,0.13)"
   },
   "font": {
     "headline": [
@@ -38,31 +38,31 @@
     "headline_weight": 700
   },
   "shape": {
-    "radius": 4,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 2,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
     "kind": "grid",
-    "grain": 0.12,
+    "grain": 0.05,
     "arcs": false,
-    "pattern": 0.35,
+    "pattern": 0.5,
     "animated": false
   },
   "motion": {
     "preset": "smooth"
   },
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 500,
+    "size": 50,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:blueprint",
-  "picture": "line"
+  "picture": "line",
+  "look": "blueprint"
 }

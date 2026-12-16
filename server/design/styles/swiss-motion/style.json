@@ -1,0 +1,48 @@
+{
+ "id": "swiss-motion",
+ "slug": "swiss-motion",
+ "name": "Swiss Motion",
+ "group": "Graphic & type",
+ "category": "Graphic & Type",
+ "summary": "A poster from the Swiss school, moving: one typeface, a strict grid, one red, and type so large it becomes the picture.",
+ "uses": [
+  "Brand stories",
+  "Events",
+  "Clear arguments"
+ ],
+ "how": "Big plain type on a strict grid with one red shape; blocks slide along the grid and stop exactly.",
+ "kind": "explainer",
+ "theme": "style-swiss-motion",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Off-white paper, black type and one red. Nothing else.",
+  "Everything hangs from a left edge and a grid; large empty areas are deliberate.",
+  "Type is the picture: a word or a number may fill half the frame.",
+  "Shapes are flat circles, bars and blocks. No outlines, no shadows, no rounded cards."
+ ],
+ "motion": [
+  "Things slide along the grid and stop exactly (Blur slide, Word by word). No bounce.",
+  "The key word is marked by a red bar drawn under it.",
+  "Between scenes a solid block pushes the old page away (Bottom push) or the grid re-arranges itself (Mosaic)."
+ ],
+ "native_moves": [
+  "The giant word: one word as large as the frame allows, cropped by its edge if it must be",
+  "The red bar: one flat red bar that measures, underlines or divides",
+  "Left and right: two facts in two columns of the same grid"
+ ],
+ "type": [
+  "One sans typeface in two sizes: very large and small. Sentence case, tight spacing, flush left."
+ ],
+ "pitfalls": [
+  "A second accent colour.",
+  "Centred, decorated or tilted titles.",
+  "Icons where a word would do."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the swiss motion style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

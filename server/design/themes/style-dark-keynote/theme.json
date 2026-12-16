@@ -1,56 +1,56 @@
 {
   "name": "style-dark-keynote",
-  "label": "Dark Tech Keynote",
+  "label": "Dark Keynote",
   "color": {
-    "bg": "#B7F34A",
-    "bg2": "#A9DD50",
-    "ink": "#463E80",
-    "muted": "#5C6375",
-    "accent": "#9F4C10",
-    "accent2": "#6157B2",
-    "card": "#AFE64E",
-    "card_border": "#463E80",
-    "caption_bg": "#AFE64E",
-    "caption_ink": "#463E80",
-    "highlight_bg": "#9F4C10",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#6157B2",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(70,62,128,0.08)"
+    "bg": "#08080C",
+    "bg2": "#15122A",
+    "ink": "#FFFFFF",
+    "muted": "#8E8CA3",
+    "accent": "#A78BFA",
+    "accent2": "#5EC8F2",
+    "card": "#12121A",
+    "card_border": "rgba(255,255,255,0.14)",
+    "caption_bg": "transparent",
+    "caption_ink": "#E8E7F0",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#C4B5FD",
+    "tag_bg": "rgba(167,139,250,0.14)",
+    "tag_ink": "#C4B5FD",
+    "arc": "rgba(255,255,255,0.03)"
   },
   "font": {
     "headline": [
-      "Inter",
+      "Inter Tight",
       "Anek Bangla"
     ],
     "body": [
-      "Inter",
+      "Inter Tight",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Inter",
+      "Inter Tight",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Inter Tight",
       "Hind Siliguri"
     ],
-    "headline_weight": 800
+    "headline_weight": 700
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 20,
+    "stroke": 1,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "stripes",
-    "grain": 0.12,
+    "kind": "flat",
+    "grain": 0.0,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "bouncy"
   },
   "caption": {
-    "style": "box",
+    "style": "none",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 46,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:dark-keynote",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "keynote"
 }

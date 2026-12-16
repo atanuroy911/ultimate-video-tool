@@ -1,0 +1,36 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "We walked until the light was gone.",
+  "Then we stayed a little longer."
+ ],
+ "pictures": {
+  "a": "meadow"
+ },
+ "scenes": [
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "transition_in": "cut",
+   "layout": "upper",
+   "overlays": []
+  },
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "transition_in": "cut",
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A little longer",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

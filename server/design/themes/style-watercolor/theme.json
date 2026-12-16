@@ -1,22 +1,22 @@
 {
   "name": "style-watercolor",
-  "label": "Watercolor Brush",
+  "label": "Watercolour",
   "color": {
-    "bg": "#F8F4EC",
-    "bg2": "#EFE7D8",
-    "ink": "#39502C",
-    "muted": "#5A6A48",
-    "accent": "#C8442A",
-    "accent2": "#B43D26",
-    "card": "#E6D8BD",
-    "card_border": "#39502C",
-    "caption_bg": "#F8F4EC",
-    "caption_ink": "#2B2A26",
-    "highlight_bg": "#C8442A",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#B43D26",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(57,80,44,0.08)"
+    "bg": "#FAF7F0",
+    "bg2": "#F0EADC",
+    "ink": "#33424F",
+    "muted": "#74808A",
+    "accent": "#C4583A",
+    "accent2": "#3F7C8C",
+    "card": "transparent",
+    "card_border": "transparent",
+    "caption_bg": "transparent",
+    "caption_ink": "#33424F",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#C4583A",
+    "tag_bg": "transparent",
+    "tag_ink": "#33424F",
+    "arc": "rgba(51,66,79,0.04)"
   },
   "font": {
     "headline": [
@@ -38,13 +38,13 @@
     "headline_weight": 700
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 2,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
@@ -59,10 +59,10 @@
     "preset": "smooth"
   },
   "caption": {
-    "style": "paper",
+    "style": "none",
     "reveal": "line",
-    "weight": 700,
-    "size": 88,
+    "weight": 600,
+    "size": 54,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 340,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:watercolor",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "watercolour"
 }

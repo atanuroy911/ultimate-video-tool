@@ -1,0 +1,16 @@
+{
+ "about": "What a Risograph video must keep. Read by the director; checked by craft.check.",
+ "pictures": "two-colour prints",
+ "no_entrances": [
+  "letterspace-materialize",
+  "brush-write",
+  "chalk-write",
+  "glitch-cycle"
+ ],
+ "no_transitions": [
+  "gradient-transition",
+  "ink-bloom",
+  "eraser-wipe",
+  "shot-transitions"
+ ]
+}

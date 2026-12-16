@@ -1,0 +1,38 @@
+{
+ "about": "The moves the Dark Keynote style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "letterspace-materialize"
+  ],
+  "keyword": [
+   "gradient-word-sweep"
+  ],
+  "tag": [
+   "blur-slide"
+  ],
+  "quote": [
+   "letterspace-materialize"
+  ],
+  "question": [
+   "letterspace-materialize"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "blur-slide"
+  ],
+  "icon": [
+   "blur-slide"
+  ]
+ },
+ "transitions": [
+  "shot-transitions"
+ ],
+ "openings": [
+  "spotlight-hero-card"
+ ],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

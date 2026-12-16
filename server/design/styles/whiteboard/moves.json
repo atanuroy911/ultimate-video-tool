@@ -1,0 +1,37 @@
+{
+ "about": "The moves the Whiteboard style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "pencil-write"
+  ],
+  "keyword": [
+   "pencil-circle",
+   "marker-underline-title"
+  ],
+  "tag": [
+   "pencil-write"
+  ],
+  "quote": [
+   "pencil-write"
+  ],
+  "question": [
+   "pencil-write"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "eraser-wipe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

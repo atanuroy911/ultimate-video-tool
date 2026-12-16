@@ -1,0 +1,37 @@
+{
+ "about": "The moves the Swiss Motion style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "blur-slide"
+  ],
+  "keyword": [
+   "marker-underline-title"
+  ],
+  "tag": [
+   "blur-slide"
+  ],
+  "quote": [
+   "blur-slide"
+  ],
+  "question": [
+   "blur-slide"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "blur-slide"
+  ],
+  "icon": [
+   "blur-slide"
+  ]
+ },
+ "transitions": [
+  "bottom-push-stack-wipe",
+  "mosaic-reframe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

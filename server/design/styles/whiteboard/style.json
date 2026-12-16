@@ -1,0 +1,48 @@
+{
+ "id": "whiteboard",
+ "slug": "whiteboard",
+ "name": "Whiteboard",
+ "group": "Hand-made",
+ "category": "Hand-drawn & Painting",
+ "summary": "An explanation drawn on a clean white board with markers: black for the idea, blue for the working, red for the point.",
+ "uses": [
+  "Explainers",
+  "Online courses",
+  "How-to"
+ ],
+ "how": "Marker handwriting and simple drawings on a white board, written as they are said, wiped between ideas.",
+ "kind": "explainer",
+ "theme": "style-whiteboard",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "A clean white board with a faint shine. Everything on it is drawn with a marker.",
+  "Three markers: black for the words, blue for drawings and ordinary values, red for the one thing that matters.",
+  "Boxes are drawn by hand, with corners that do not quite meet.",
+  "A few large things; the board is never full."
+ ],
+ "motion": [
+  "Words are written letter by letter as they are said (Pencil writing); drawings are traced (Draw the outline).",
+  "The point gets a red loop round it, once (Pencil circle).",
+  "The board is wiped between ideas (Eraser wipe)."
+ ],
+ "native_moves": [
+  "Build it up: one line of the explanation at a time, each where it belongs in the final picture",
+  "The red loop: the answer circled when the voice reaches it",
+  "Question, then working: the question stays at the top while the working appears below"
+ ],
+ "type": [
+  "Everything is marker handwriting, large. Numbers are written bigger than the words."
+ ],
+ "pitfalls": [
+  "Colour emoji, photographs or glossy cards.",
+  "Red on more than one thing.",
+  "Words that appear before they are said."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the whiteboard style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

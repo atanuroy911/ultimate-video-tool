@@ -1,0 +1,31 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The grand hotel opened its doors tonight.",
+  "Nineteen floors of gold and glass."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "The Grand",
+     "at_word": "1.2"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "19",
+     "label": "floors",
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

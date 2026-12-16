@@ -1,0 +1,46 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Save a little every single month.",
+  "After ten years it has doubled."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A little, every month",
+     "at_word": "1.2"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "bar_chart",
+     "bars": [
+      {
+       "label": "Year 1",
+       "value": 10,
+       "display": "1,000"
+      },
+      {
+       "label": "Year 5",
+       "value": 14,
+       "display": "1,400"
+      },
+      {
+       "label": "Year 10",
+       "value": 20,
+       "display": "2,000"
+      }
+     ],
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

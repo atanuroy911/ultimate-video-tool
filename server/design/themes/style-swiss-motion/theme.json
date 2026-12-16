@@ -1,68 +1,68 @@
 {
   "name": "style-swiss-motion",
-  "label": "Swiss Motion Graphics",
+  "label": "Swiss Motion",
   "color": {
-    "bg": "#EAE9E5",
-    "bg2": "#CFCECB",
-    "ink": "#0B0B0B",
-    "muted": "#686766",
-    "accent": "#B94100",
-    "accent2": "#1F3FFF",
-    "card": "#DAD9D6",
-    "card_border": "#0B0B0B",
-    "caption_bg": "#DAD9D6",
-    "caption_ink": "#0B0B0B",
-    "highlight_bg": "#B94100",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#1F3FFF",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(11,11,11,0.08)"
+    "bg": "#F2F0EA",
+    "bg2": "#E4E1D8",
+    "ink": "#111111",
+    "muted": "#5F5C55",
+    "accent": "#E1251B",
+    "accent2": "#111111",
+    "card": "transparent",
+    "card_border": "#111111",
+    "caption_bg": "transparent",
+    "caption_ink": "#111111",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#E1251B",
+    "tag_bg": "transparent",
+    "tag_ink": "#E1251B",
+    "arc": "rgba(17,17,17,0.05)"
   },
   "font": {
     "headline": [
-      "Inter",
+      "Inter Tight",
       "Anek Bangla"
     ],
     "body": [
-      "Inter",
+      "Inter Tight",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Inter",
+      "Inter Tight",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Inter Tight",
       "Hind Siliguri"
     ],
     "headline_weight": 800
   },
   "shape": {
-    "radius": 4,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "aurora",
-    "grain": 0.12,
+    "kind": "flat",
+    "grain": 0.0,
     "arcs": false,
     "pattern": 0.35,
-    "animated": true
+    "animated": false
   },
   "motion": {
     "preset": "snappy"
   },
   "caption": {
-    "style": "box",
+    "style": "none",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 50,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:swiss-motion",
-  "picture": "line"
+  "picture": "line",
+  "look": "swiss"
 }

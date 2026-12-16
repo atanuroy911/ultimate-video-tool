@@ -1,0 +1,20 @@
+{
+ "about": "What a Swiss Motion video must keep. Read by the director; checked by craft.check.",
+ "pictures": "line",
+ "accent_per_scene": 1,
+ "max_elements_on_screen": 2,
+ "no_entrances": [
+  "slam-entrance-moves",
+  "chunk-slam",
+  "glitch-cycle",
+  "riso-print-hits",
+  "impact-feedback",
+  "chalk-write",
+  "brush-write"
+ ],
+ "no_transitions": [
+  "page-turn-transitions",
+  "card-flock-tumble",
+  "ink-bloom"
+ ]
+}

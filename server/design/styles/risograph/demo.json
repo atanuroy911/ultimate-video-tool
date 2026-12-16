@@ -1,0 +1,39 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Nobody planned this festival at all.",
+  "It simply started in a field."
+ ],
+ "pictures": {
+  "a": "mountains"
+ },
+ "kind": "mixed",
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Nobody planned it",
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "transition_in": "cut",
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Just a field",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

@@ -47,6 +47,7 @@
 .look-news .iconbig-badge svg { stroke: #000; }
 .look-news .tag { border: 0; border-radius: 0; }
 .look-news .kw-bar { background: var(--accent); border-radius: 0; }
+.look-news .kw-highlight .kw-text { color: var(--hl-ink) !important; }     /* black on the yellow block, like the captions */
 /* captions: big white capitals with a black edge; the spoken key word sits on the yellow block */
 .look-news .cap .w { text-transform: uppercase; }
 .look-news .cap .w.hl { color: var(--hl-ink) !important; background: var(--hl-bg); -webkit-text-stroke: 0; text-shadow: none; padding: 0 .14em; }
@@ -120,6 +121,7 @@
 .look-ink .scene :is(img, video, .bd-media, svg:not(.ring-svg)) { filter: url(#vt-ink); }   /* drawn figures and emoji are inline SVG: they are painted in ink too */
 .look-ink .scene, .look-ink .cap-layer { --sh-color: transparent; --radius: 2px; }
 .look-ink :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(30, 27, 23, 0.06) !important; border: 0 !important; box-shadow: none !important; }
+.look-ink .scene.has-backdrop :is(.title, .kw-text, .quote-text) { color: var(--ink) !important; text-shadow: none; }      /* the picture is pale paper: words on it are ink */
 .look-ink .title { color: var(--ink) !important; font-style: italic; font-weight: 600; position: relative; }
 .look-ink .title::after { content: ""; display: inline-block; width: .32em; height: .32em; margin-left: .25em; vertical-align: .1em; background: var(--accent); border-radius: 1px; }
 .look-ink :is(.kw-text, .defn-term, .chk-title, .cmp-val) { color: var(--ink) !important; }
@@ -179,3 +181,106 @@
   backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, .16); }
 .look-screen :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(28, 30, 38, .72) !important; backdrop-filter: blur(18px);
   border: 1px solid rgba(255, 255, 255, .14) !important; border-radius: 14px !important; box-shadow: 0 18px 50px rgba(0, 0, 0, .35) !important; }
+
+/* ---------- blueprint: thin white lines on deep blue paper (Blueprint). Boxes are outlines with corner ticks; yellow marks one thing */
+.look-blueprint .scene, .look-blueprint .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-blueprint :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background:
+    linear-gradient(var(--ink), var(--ink)) 0 0 / 18px 5px, linear-gradient(var(--ink), var(--ink)) 0 0 / 5px 18px, linear-gradient(var(--ink), var(--ink)) 100% 0 / 18px 5px, linear-gradient(var(--ink), var(--ink)) 100% 0 / 5px 18px,
+    linear-gradient(var(--ink), var(--ink)) 0 100% / 18px 5px, linear-gradient(var(--ink), var(--ink)) 0 100% / 5px 18px, linear-gradient(var(--ink), var(--ink)) 100% 100% / 18px 5px, linear-gradient(var(--ink), var(--ink)) 100% 100% / 5px 18px !important;
+  background-repeat: no-repeat !important; border: 2px solid rgba(237, 244, 255, .55) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-blueprint :is(.title, .kw-text, .defn-term, .chk-title, .cmp-title) { color: var(--ink) !important; opacity: 1; }
+.look-blueprint .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-blueprint .cmp-side.b { color: var(--ink); }
+.look-blueprint .cmp-vs { background: var(--bg); color: var(--ink); border: 2px solid var(--ink); }
+.look-blueprint .bar-col .bar { background: repeating-linear-gradient(135deg, rgba(237,244,255,.5) 0 2px, transparent 2px 12px); border: 2px solid var(--ink); border-radius: 0; box-shadow: none; }
+.look-blueprint .bar-col:last-child .bar { border-color: var(--accent); background: repeating-linear-gradient(135deg, var(--accent) 0 2px, transparent 2px 12px); }
+.look-blueprint .bignum-bar { height: 3px !important; border: 0; background: var(--accent); } .look-blueprint .kw-bar { height: 4px; background: var(--accent); }
+.look-blueprint .tag { border: 2px solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- swiss: a modernist poster (Swiss Motion). Type is the picture; flat blocks, one red, no boxes */
+.look-swiss .scene, .look-swiss .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-swiss :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: transparent !important; border: 0 !important; border-top: calc(10px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; text-align: left; }
+.look-swiss :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.045em; line-height: .95; }
+.look-swiss.a169 .title { font-size: calc(250px * var(--s)); }
+.look-swiss :is(.bignum-val, .cmp-val, .stat-val, .bar-val) { letter-spacing: -.06em; } .look-swiss .bignum-val { color: var(--accent); font-size: calc(420px * var(--s)); line-height: .9; }
+.look-swiss :is(.bignum-bar, .kw-bar) { background: var(--accent); border: 0; border-radius: 0; }
+.look-swiss .cmp-side.b { border-top-color: var(--accent) !important; } .look-swiss .cmp-side.b :is(.cmp-val, .cmp-title) { color: var(--accent) !important; opacity: 1; }
+.look-swiss .cmp-vs { background: transparent; color: var(--muted); border: 0; }
+.look-swiss .bar-col .bar { background: var(--ink); border: 0; border-radius: 0; box-shadow: none; } .look-swiss .bar-col:last-child .bar { background: var(--accent); }
+.look-swiss .tag { border: 0 !important; box-shadow: none !important; padding-left: 0; }
+
+/* ---------- whiteboard: markers on a glossy white board (Whiteboard). Black, blue for the working, red for the point */
+.look-whiteboard .scene, .look-whiteboard .cap-layer { --sh-color: transparent; --chalk-hand: 255px 15px 225px 15px / 15px 225px 15px 255px; }
+.look-whiteboard::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(112deg, transparent 30%, rgba(160,180,200,.13) 42%, transparent 54%), radial-gradient(120% 100% at 50% 40%, transparent 70%, rgba(70,90,110,.12)); }
+.look-whiteboard :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: transparent !important; border: 4px solid var(--ink) !important; border-radius: var(--chalk-hand) !important; box-shadow: none !important; }
+.look-whiteboard :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; }
+.look-whiteboard .cmp-side.b { border-color: var(--accent) !important; color: var(--ink); } .look-whiteboard .cmp-side.b .cmp-val { color: var(--accent); } .look-whiteboard .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-whiteboard .cmp-vs { background: transparent; color: var(--accent2); border: 0; }
+.look-whiteboard .bar-col .bar { background: repeating-linear-gradient(128deg, var(--accent2) 0 7px, rgba(31,98,196,.45) 7px 11px); border: 4px solid var(--accent2); border-radius: 6px 10px 2px 2px; box-shadow: none; }
+.look-whiteboard .bar-col:last-child .bar { border-color: var(--accent); background: repeating-linear-gradient(128deg, var(--accent) 0 7px, rgba(215,38,61,.45) 7px 11px); }
+.look-whiteboard :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; height: calc(9px * var(--s)) !important; border-radius: 9px 3px 12px 2px; }
+.look-whiteboard .tag { border: 0 !important; box-shadow: none !important; }
+
+/* ---------- keynote: a dark launch stage (Dark Keynote). One violet glow, hairline cards, white type */
+.look-keynote .scene, .look-keynote .cap-layer { --sh-color: transparent; }
+.look-keynote .bg { background: radial-gradient(60% 55% at 50% 42%, rgba(124, 92, 246, .34), transparent 70%), var(--bg) !important; }
+.look-keynote :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(20, 20, 30, .82) !important; border: 1px solid rgba(255,255,255,.14) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 24px 70px rgba(0,0,0,.5) !important; }
+.look-keynote :is(.title, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.035em; }
+.look-keynote .bignum-val { letter-spacing: -.06em; font-size: calc(330px * var(--s)); line-height: 1; text-shadow: 0 0 calc(90px * var(--s)) rgba(167,139,250,.55); }
+.look-keynote .bignum-label { color: var(--muted); font-weight: 500; font-size: calc(48px * var(--s)); } .look-keynote .bignum-bar { display: none; }
+.look-keynote .kw-bar { height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.look-keynote .cmp-side.b { color: var(--ink); border-color: var(--accent) !important; box-shadow: 0 0 80px rgba(124,92,246,.4) !important; } .look-keynote .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-keynote .cmp-vs { background: transparent; border: 0; color: var(--muted); }
+.look-keynote .bar-col .bar { background: rgba(255,255,255,.16); border: 0; border-radius: 10px 10px 0 0; box-shadow: none; } .look-keynote .bar-col:last-child .bar { background: linear-gradient(180deg, var(--accent), rgba(167,139,250,.35)); }
+.look-keynote .tag { border: 1px solid rgba(167,139,250,.4) !important; box-shadow: none !important; }
+
+/* ---------- deco: black lacquer and gold (Art Deco). A fan of rays from the foot of the centre axis, a double frame, tall spaced capitals */
+.look-deco .scene, .look-deco .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-deco .bg { background: repeating-conic-gradient(from 270deg at 50% 100%, rgba(212,175,97,.17) 0deg .35deg, transparent .35deg 9deg), radial-gradient(90% 90% at 50% 100%, #221B0E, var(--bg) 70%) !important; }
+.look-deco::before { content: ""; position: absolute; inset: calc(26px * var(--s)); z-index: 1; pointer-events: none; border: 2px solid var(--accent); outline: 1px solid rgba(212,175,97,.6); outline-offset: calc(-12px * var(--s)); }
+.look-deco :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(11,10,9,.8) !important; border: 2px solid var(--accent) !important; outline: 1px solid rgba(212,175,97,.5); outline-offset: 6px; border-radius: 0 !important; box-shadow: none !important; }
+.look-deco :is(.title, .kw-text, .defn-term, .chk-title) { text-transform: uppercase; letter-spacing: .12em; font-weight: 600; color: transparent !important; background: linear-gradient(180deg, #F8E7B4, #D4AF61 55%, #9C7A36); -webkit-background-clip: text; background-clip: text; }
+.look-deco .title::after { content: ""; display: block; height: 2px; margin: .16em auto 0; width: 62%; background: linear-gradient(90deg, transparent, var(--accent) 20% 80%, transparent); }
+.look-deco :is(.bignum-val, .cmp-val, .stat-val) { color: var(--accent); font-weight: 600; letter-spacing: .02em; } .look-deco .bignum-label { text-transform: uppercase; letter-spacing: .2em; font-weight: 500; }
+.look-deco .bignum-bar { height: 2px !important; border: 0; background: var(--accent); } .look-deco .kw-bar { height: 2px; background: var(--accent); }
+.look-deco .cmp-side.b { background: var(--accent) !important; } .look-deco .cmp-side.b :is(.cmp-val, .cmp-title) { color: var(--bg) !important; opacity: 1; }
+.look-deco .cmp-vs { background: var(--bg); border: 2px solid var(--accent); color: var(--accent); border-radius: 0; rotate: 45deg; } .look-deco .cmp-vs > * { rotate: -45deg; }
+.look-deco .bar-col .bar { background: linear-gradient(180deg, #E9C97F, #8B6D31); border: 0; border-radius: 0; box-shadow: none; }
+.look-deco .tag { border: 1px solid var(--accent) !important; border-radius: 0 !important; text-transform: uppercase; letter-spacing: .14em; box-shadow: none !important; }
+
+/* ---------- terminal: green phosphor on a tube screen (Terminal) */
+.look-terminal .scene, .look-terminal .cap-layer { --sh-color: transparent; --radius: 0px; text-shadow: 0 0 calc(12px * var(--s)) rgba(124,255,160,.5); }
+.look-terminal::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 900; background: repeating-linear-gradient(0deg, rgba(0,0,0,.34) 0 2px, transparent 2px 5px), radial-gradient(ellipse at 50% 50%, rgba(124,255,160,.05), transparent 55%, rgba(0,0,0,.7) 100%); }
+.look-terminal .scene :is(img, video, .bd-media) { filter: grayscale(1) contrast(1.25) sepia(1) hue-rotate(70deg) saturate(3.2) brightness(.62); }
+.look-terminal :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(124,255,160,.04) !important; border: 2px solid var(--muted) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-terminal :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.02em; }
+.look-terminal :is(.bignum-val, .cmp-side.b .cmp-val) { color: var(--accent) !important; text-shadow: 0 0 calc(16px * var(--s)) rgba(255,184,77,.6); }
+.look-terminal .cmp-side.b { color: var(--ink); border-color: var(--accent) !important; } .look-terminal .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-terminal .cmp-vs { background: transparent; color: var(--muted); border: 0; }
+.look-terminal .bar-col .bar { background: repeating-linear-gradient(0deg, var(--ink) 0 14px, transparent 14px 19px); border: 0; border-radius: 0; box-shadow: none; } .look-terminal .bar-col:last-child .bar { background: repeating-linear-gradient(0deg, var(--accent) 0 14px, transparent 14px 19px); }
+.look-terminal :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; height: calc(8px * var(--s)) !important; }
+.look-terminal .tag { border: 2px solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- riso: two inks on paper, a little out of line (Risograph) */
+.look-riso .scene :is(img, video, .bd-media) { filter: url(#vt-riso); }
+.look-riso .scene, .look-riso .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-riso :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(35,62,139,.10) !important; border: 0 !important; border-radius: 0 !important; box-shadow: calc(9px * var(--s)) calc(7px * var(--s)) 0 rgba(255,79,129,.75) !important; }
+.look-riso :is(.title, .kw-text, .defn-term, .chk-title, .bignum-val) { color: var(--ink) !important; letter-spacing: -.03em; text-shadow: calc(7px * var(--s)) calc(5px * var(--s)) 0 rgba(255,79,129,.8) !important; }
+.look-riso .scene.has-backdrop .title { background: var(--bg); padding: .02em .2em .08em; }
+.look-riso .cmp-side.b { background: var(--accent) !important; box-shadow: calc(9px * var(--s)) calc(7px * var(--s)) 0 var(--ink) !important; } .look-riso .cmp-side.b :is(.cmp-val, .cmp-title) { color: var(--bg) !important; opacity: 1; }
+.look-riso .cmp-vs { background: var(--ink); color: var(--bg); border: 0; }
+.look-riso .bar-col .bar { background: radial-gradient(var(--ink) 34%, transparent 36%) 0 0 / 11px 11px, rgba(35,62,139,.35); border: 0; border-radius: 0; box-shadow: none; } .look-riso .bar-col:last-child .bar { background: var(--accent); mix-blend-mode: multiply; }
+.look-riso :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; mix-blend-mode: multiply; }
+.look-riso .tag { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- watercolour: washes on cotton paper (Watercolour). The painting fades into the bare sheet; words are notes on it */
+.look-watercolour .scene :is(img, video, .bd-media) { filter: url(#vt-watercolour); }
+.look-watercolour .scene.has-backdrop .bd { -webkit-mask-image: radial-gradient(62% 60% at 50% 47%, #000 62%, rgba(0,0,0,.55) 80%, transparent 100%); mask-image: radial-gradient(62% 60% at 50% 47%, #000 62%, rgba(0,0,0,.55) 80%, transparent 100%); }
+.look-watercolour .scene.has-backdrop :is(.scrim, .bd-scrim) { display: none; }
+.look-watercolour .scene, .look-watercolour .cap-layer { --sh-color: transparent; }
+.look-watercolour :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: radial-gradient(120% 130% at 40% 30%, rgba(63,124,140,.20), rgba(63,124,140,.08) 70%) !important; border: 0 !important; border-radius: 42% 58% 47% 53% / 12% 14% 11% 13% !important; box-shadow: none !important; }
+.look-watercolour :is(.title, .kw-text, .quote-text, .defn-term, .chk-title) { color: var(--ink) !important; font-style: italic; font-weight: 600; text-shadow: none !important; }
+.look-watercolour .cmp-side.b { background: radial-gradient(120% 130% at 40% 30%, rgba(196,88,58,.34), rgba(196,88,58,.14) 70%) !important; } .look-watercolour .cmp-side.b :is(.cmp-val, .cmp-title) { color: var(--ink) !important; opacity: 1; }
+.look-watercolour .cmp-vs { background: transparent; border: 0; color: var(--muted); font-style: italic; }
+.look-watercolour .bar-col .bar { background: linear-gradient(180deg, rgba(63,124,140,.75), rgba(63,124,140,.35)); border: 0; border-radius: 8px 14px 4px 6px; box-shadow: none; } .look-watercolour .bar-col:last-child .bar { background: linear-gradient(180deg, rgba(196,88,58,.8), rgba(196,88,58,.4)); }
+.look-watercolour :is(.kw-bar, .bignum-bar) { background: rgba(196,88,58,.35); border: 0; height: calc(20px * var(--s)) !important; border-radius: 40% 60% 50% 45% / 60% 40% 55% 45%; }
+.look-watercolour .tag { border: 0 !important; box-shadow: none !important; font-style: italic; }

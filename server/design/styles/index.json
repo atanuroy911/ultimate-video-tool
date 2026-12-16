@@ -12,30 +12,6 @@
   "theme": "style-archive-lighttable"
  },
  {
-  "slug": "art-deco",
-  "name": "Art Deco",
-  "category": "Graphic & Type",
-  "uses": [
-   "Luxury & hospitality",
-   "Galas",
-   "Invitations"
-  ],
-  "summary": "Black lacquer, engraved gold line and airbrushed geometry: a 1930s poster that moves. Every composition has a centre axis, transitions open or close along it, and light arrives as bulbs switching on one by one.",
-  "theme": "style-art-deco"
- },
- {
-  "slug": "ascii-crt",
-  "name": "ASCII / CRT Terminal",
-  "category": "Graphic & Type",
-  "uses": [
-   "Developer tools",
-   "Sci-fi",
-   "Tech brands"
-  ],
-  "summary": "Everything on screen is a real character on a monospace grid, lit by the phosphor of an old monochrome CRT.",
-  "theme": "style-ascii-crt"
- },
- {
   "slug": "backrooms",
   "name": "Liminal Found Footage",
   "category": "Cinema & Eras",
@@ -46,18 +22,6 @@
   ],
   "summary": "Camcorder tapes recovered from empty, endless, fluorescent-lit spaces. Rules instead of monsters.",
   "theme": "style-backrooms"
- },
- {
-  "slug": "blueprint",
-  "name": "Blueprint",
-  "category": "Graphic & Type",
-  "uses": [
-   "Engineering",
-   "Hardware launches",
-   "Tech explainers"
-  ],
-  "summary": "Engineering drawings that come alive on a sheet of cyanotype paper: white technical line work on Prussian blue, drawn in drafting order, with annotations that move.",
-  "theme": "style-blueprint"
  },
  {
   "slug": "brick-toy",
@@ -130,18 +94,6 @@
   ],
   "summary": "A picture-book page drawn live in wax crayon on toothy paper, with a watercolour wash that reveals what the crayon was hiding.",
   "theme": "style-crayon-book"
- },
- {
-  "slug": "dark-keynote",
-  "name": "Dark Tech Keynote",
-  "category": "Information & Keynote",
-  "uses": [
-   "Product launches",
-   "SaaS",
-   "Keynotes"
-  ],
-  "summary": "A software launch film where the interface itself is the star: near-black gradient, hairline grid, soft light, one brand accent, and UI that moves with snap-grid precision. Light reveals, one giant number, and a sound design that is as ordered as the pixels.",
-  "theme": "style-dark-keynote"
  },
  {
   "slug": "data-physical",
@@ -444,18 +396,6 @@
   "theme": "style-printed-long-take"
  },
  {
-  "slug": "risograph",
-  "name": "Risograph Print",
-  "category": "Print & Printmaking",
-  "uses": [
-   "Indie brands",
-   "Zines",
-   "Lifestyle"
-  ],
-  "summary": "Animation that looks printed, frame by frame, on a stencil duplicator: two or three translucent spot inks overprinted on warm paper, halftone dots, ink grain, and plates that never quite line up.",
-  "theme": "style-risograph"
- },
- {
   "slug": "rubber-hose",
   "name": "1930s Rubber Hose Cartoon",
   "category": "Cartoon & Anime",
@@ -552,18 +492,6 @@
   "theme": "style-stained-glass"
  },
  {
-  "slug": "swiss-motion",
-  "name": "Swiss Motion Graphics",
-  "category": "Graphic & Type",
-  "uses": [
-   "Brand identity",
-   "Events",
-   "Design education"
-  ],
-  "summary": "International Typographic Style in motion: a modular grid, one typeface, one signal colour, and movement as exact as a printing press.",
-  "theme": "style-swiss-motion"
- },
- {
   "slug": "teardown",
   "name": "Exploded Teardown",
   "category": "Evidence Films",
@@ -648,18 +576,6 @@
   "theme": "style-visual-investigation"
  },
  {
-  "slug": "watercolor",
-  "name": "Watercolor Brush",
-  "category": "Hand-drawn & Painting",
-  "uses": [
-   "Nature documentary",
-   "Travel",
-   "Science explainers"
-  ],
-  "summary": "A hand-painted journal page that paints itself: translucent brush strokes with dry-brush flying white on warm cotton paper, hand-written notes beside what is painted, nothing drawn with a vector line.",
-  "theme": "style-watercolor"
- },
- {
   "slug": "white-model",
   "name": "Projection on White Model",
   "category": "Evidence Films",
@@ -670,18 +586,6 @@
   ],
   "summary": "A pure white massing model of a real place stands on a plinth in a dark room, and a projector paints data onto it as light: one layer at a time, falling on the surfaces that face it, spilling a little past the plate. The model never changes; only the light on it does.",
   "theme": "style-white-model"
- },
- {
-  "slug": "whiteboard",
-  "name": "Whiteboard Explainer",
-  "category": "Hand-drawn & Painting",
-  "uses": [
-   "Explainers",
-   "Online courses",
-   "Science"
-  ],
-  "summary": "An explainer drawn live on one glossy dry-erase board: single-line handwriting that is actually *written* stroke by stroke, floating markers with no hand, magnets that can move, an eraser that can rewind, and a camera that travels across the board instead of cutting.",
-  "theme": "style-whiteboard"
  },
  {
   "slug": "woodcut",

@@ -1,0 +1,37 @@
+{
+ "about": "The moves the Risograph style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "riso-print-hits"
+  ],
+  "keyword": [
+   "riso-print-hits"
+  ],
+  "tag": [
+   "chunk-slam"
+  ],
+  "quote": [
+   "blur-slide"
+  ],
+  "question": [
+   "riso-print-hits"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "impact-feedback"
+  ],
+  "icon": [
+   "impact-feedback"
+  ]
+ },
+ "transitions": [
+  "print-texture-transitions",
+  "beat-cut-moves"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

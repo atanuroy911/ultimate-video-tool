@@ -1,22 +1,22 @@
 {
   "name": "style-ascii-crt",
-  "label": "ASCII / CRT Terminal",
+  "label": "Terminal",
   "color": {
-    "bg": "#000000",
-    "bg2": "#1F1F08",
-    "ink": "#FFFF44",
-    "muted": "#8C8C25",
-    "accent": "#936E32",
-    "accent2": "#8D7B1C",
-    "card": "#121205",
-    "card_border": "#FFFF44",
-    "caption_bg": "#000000",
-    "caption_ink": "#FFFF44",
-    "highlight_bg": "#936E32",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#8D7B1C",
-    "tag_ink": "#000000",
-    "arc": "rgba(255,255,68,0.08)"
+    "bg": "#040A06",
+    "bg2": "#07140C",
+    "ink": "#7CFFA0",
+    "muted": "#3F9A5B",
+    "accent": "#FFB84D",
+    "accent2": "#7CFFA0",
+    "card": "transparent",
+    "card_border": "#3F9A5B",
+    "caption_bg": "transparent",
+    "caption_ink": "#7CFFA0",
+    "highlight_bg": "#7CFFA0",
+    "highlight_ink": "#04140A",
+    "tag_bg": "transparent",
+    "tag_ink": "#7CFFA0",
+    "arc": "rgba(124,255,160,0.04)"
   },
   "font": {
     "headline": [
@@ -38,19 +38,19 @@
     "headline_weight": 800
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 2,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "dots",
-    "grain": 0.12,
+    "kind": "flat",
+    "grain": 0.0,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "smooth"
   },
   "caption": {
-    "style": "pop",
+    "style": "none",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 46,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:ascii-crt",
-  "picture": "line"
+  "picture": "line",
+  "look": "terminal"
 }

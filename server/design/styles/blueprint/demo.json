@@ -1,0 +1,37 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "A bridge is held up by two forces.",
+  "One pulls, the other pushes."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Two forces",
+     "at_word": "1.6"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "compare",
+     "left": {
+      "title": "Pull",
+      "value": "420 t"
+     },
+     "right": {
+      "title": "Push",
+      "value": "420 t"
+     },
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

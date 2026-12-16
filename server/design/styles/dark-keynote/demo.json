@@ -1,0 +1,32 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Today, everything gets ten times faster.",
+  "Same app, same price."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "10",
+     "unit": "×",
+     "label": "faster than last year",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Same price",
+     "at_word": "2.3"
+    }
+   ]
+  }
+ ]
+}

@@ -150,7 +150,21 @@ def app_screen(rng) -> Image.Image:
     return im
 
 
-DRAW = {f.__name__: f for f in (mountains, neon_city, road_lights, factory, app_screen)}
+def meadow(rng) -> Image.Image:
+    """A hill at dusk with a lone tree, in soft colours with a lot of light left in them."""
+    im = _ramp((0, (176, 206, 214)), (0.45, (244, 214, 178)), (0.62, (247, 232, 206)), (1, (250, 244, 228)))
+    for base, height, colour, to in ((0.60, 0.16, (148, 172, 190), (214, 220, 214)), (0.72, 0.15, (134, 164, 120), (206, 210, 164)), (0.90, 0.16, (92, 128, 78), (190, 188, 120))):
+        im = _under(im, _ridge(rng, base, height, 0.38), colour, 0.3, to)
+    d = ImageDraw.Draw(im)
+    d.ellipse((430, 250, 540, 360), fill=(252, 226, 170))
+    d.polygon([(1096, 700), (1106, 480), (1122, 480), (1134, 700)], fill=(92, 70, 56))
+    for _ in range(70):
+        x, y, r = 1114 + rng.normal(0, 78), 430 + rng.normal(0, 56), int(rng.integers(18, 46))
+        d.ellipse((x - r, y - r, x + r, y + r), fill=[(96, 124, 70), (124, 146, 80), (164, 150, 84), (78, 104, 66)][int(rng.integers(0, 4))])
+    return im.filter(ImageFilter.GaussianBlur(2))
+
+
+DRAW = {f.__name__: f for f in (mountains, neon_city, road_lights, factory, app_screen, meadow)}
 
 
 def draw(what: str, dest: Path, seed: int = 7) -> Path:

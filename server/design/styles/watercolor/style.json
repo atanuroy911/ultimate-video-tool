@@ -1,0 +1,50 @@
+{
+ "id": "watercolor",
+ "slug": "watercolor",
+ "name": "Watercolour",
+ "group": "Hand-made",
+ "category": "Hand-drawn & Painting",
+ "summary": "A painted journal: soft washes of colour on cotton paper, edges that bleed, and a handwritten line beside the picture.",
+ "uses": [
+  "Nature and travel",
+  "Memories",
+  "Gentle stories"
+ ],
+ "how": "One watercolour painting for each stretch of speech, with captions written on the paper like notes in a journal.",
+ "kind": "reel",
+ "theme": "style-watercolor",
+ "needs": [
+  "pictures engine"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "White cotton paper shows through everywhere. The painting stops before the edge of the sheet.",
+  "Transparent washes of two or three quiet colours; darker where they pooled, pale where the water ran.",
+  "One subject in each picture, painted loosely. Detail only where the eye should rest.",
+  "No outlines, no boxes, no solid black."
+ ],
+ "motion": [
+  "A new picture blooms out of a wet spot (Ink bloom).",
+  "Words are brushed on (Brush writing).",
+  "Slow. A held painting with a gentle push is enough."
+ ],
+ "native_moves": [
+  "The wash first: the sky or the ground as one colour, then the subject in it",
+  "Left unpainted: snow, light or water shown as bare paper",
+  "The note: a few handwritten words beside the subject"
+ ],
+ "type": [
+  "An italic serif, written small on the bare paper."
+ ],
+ "pitfalls": [
+  "Photographs, hard-edged shapes, boxes round the words.",
+  "Strong contrast or neon colours.",
+  "Fast cuts."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the watercolour style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

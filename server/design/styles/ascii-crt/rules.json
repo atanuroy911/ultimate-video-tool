@@ -1,0 +1,19 @@
+{
+ "about": "What a Terminal video must keep. Read by the director; checked by craft.check.",
+ "pictures": "line",
+ "accent_per_scene": 1,
+ "no_entrances": [
+  "slam-entrance-moves",
+  "brush-write",
+  "chalk-write",
+  "pencil-write",
+  "paper-title-card",
+  "riso-print-hits"
+ ],
+ "no_transitions": [
+  "page-turn-transitions",
+  "ink-bloom",
+  "eraser-wipe",
+  "card-flock-tumble"
+ ]
+}

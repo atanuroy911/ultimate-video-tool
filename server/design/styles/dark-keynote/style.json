@@ -1,0 +1,48 @@
+{
+ "id": "dark-keynote",
+ "slug": "dark-keynote",
+ "name": "Dark Keynote",
+ "group": "Explainers",
+ "category": "Information & Keynote",
+ "summary": "A software launch on a dark stage: one huge number or sentence at a time, a soft violet glow behind it, and clean interface cards.",
+ "uses": [
+  "Software launches",
+  "Product updates",
+  "Pitches"
+ ],
+ "how": "One idea per slide on a near-black stage: giant type with a soft glow, hairline cards, numbers that count up.",
+ "kind": "explainer",
+ "theme": "style-dark-keynote",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "A near-black stage with one soft violet glow behind the subject.",
+  "Type is white and very large; a second line may be grey and small.",
+  "Cards are dark with a hairline border, like the interface itself. The one that matters is lit.",
+  "One idea at a time, in the middle, with a lot of dark round it."
+ ],
+ "motion": [
+  "Titles come together from wide spacing; a colour sweep may cross the key word once.",
+  "Numbers count up and stop.",
+  "Slides change with a soft push (Shot change). Calm and even: no bounce, no flash."
+ ],
+ "native_moves": [
+  "The one number: a single figure that fills the stage, its meaning in small grey type under it",
+  "Before and after: two dark cards, the new one lit",
+  "Three things: three short lines, one at a time, each with a thin icon"
+ ],
+ "type": [
+  "A tight modern sans: headlines heavy, numbers heavier, labels small and grey."
+ ],
+ "pitfalls": [
+  "Two ideas on one slide.",
+  "Colour emoji, textures or drawn pictures.",
+  "Glow on more than one thing."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the dark keynote style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

@@ -1,0 +1,48 @@
+{
+ "id": "art-deco",
+ "slug": "art-deco",
+ "name": "Art Deco",
+ "group": "Graphic & type",
+ "category": "Graphic & Type",
+ "summary": "A 1930s theatre poster: black lacquer, fine gold lines fanning from the centre, and tall elegant capitals.",
+ "uses": [
+  "Luxury and hotels",
+  "Galas and invitations",
+  "History of an era"
+ ],
+ "how": "Gold capitals and fine fans of line on black, everything on one centre axis.",
+ "kind": "explainer",
+ "theme": "style-art-deco",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Black lacquer and gold. An ivory for longer words. No other colour.",
+  "One centre axis: everything is symmetrical about it.",
+  "Fine double gold lines, fans of rays and stepped corners frame what is said.",
+  "Pictures are thin gold line drawings."
+ ],
+ "motion": [
+  "Titles open from the centre out (Letterspace materialize); the key word is filled with gold (Outline fill).",
+  "Lines are drawn outward from the axis.",
+  "Scenes open and close like a theatre's doors, from the middle (Iris). Slow and even."
+ ],
+ "native_moves": [
+  "The marquee: one name in tall capitals between two gold lines",
+  "The fan: rays opening behind the single most important number",
+  "The invitation: three short centred lines, like a printed card"
+ ],
+ "type": [
+  "Tall geometric capitals, widely spaced. Numbers in the same face, large."
+ ],
+ "pitfalls": [
+  "Anything off the centre axis.",
+  "Colour emoji, photographs in full colour, bright accents.",
+  "Fast or bouncing moves."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the art deco style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

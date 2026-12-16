@@ -2,13 +2,15 @@
 const {app,BrowserWindow,Menu,ipcMain,shell,session,dialog}=require('electron');
 const path=require('path'),fs=require('fs'),os=require('os'),crypto=require('crypto');
 // The app's own folder (UVT_DEV_HOME/client when run from source). The helper uses the same one: its servers, its device name and its log live beside the app's.
-const home=(!app.isPackaged&&process.env.UVT_DEV_HOME)?path.join(process.env.UVT_DEV_HOME,'client'):path.join(app.getPath('appData'),'Video Tool');
+// Installed on Windows it is inside the folder chosen in the installer (place.js): everything of Video Tool is in that one folder.
+const place=require('./place');let at=place.places({packaged:app.isPackaged,exe:app.getPath('exe')});
+const home=at.home;
 // "--vt-uninstall": the uninstaller runs this before it removes the program. Everything this app put on the computer goes (docs/plans/PLAN-UNINSTALL.MD);
 // Electron's own files go to a temporary folder meanwhile, so the app's folder can be removed while this runs.
 if(process.argv.includes('--vt-uninstall')){app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'vt-uninstall-')));
-  (async()=>{try{await require('./helper-control').stop(home);}catch{}const un=require('./uninstall');const done=un.run(un.plan());
+  (async()=>{try{await require('./helper-control').stop(home);}catch{}const un=require('./uninstall');const done=un.run(un.plan(process.env,at.library?[home]:[]));
     try{fs.writeFileSync(path.join(os.tmpdir(),'video-tool-uninstall.json'),JSON.stringify(done,null,1));}catch{}app.exit(0);})();return;}
-app.setPath('userData',home);fs.mkdirSync(home,{recursive:true});
+at=place.adopt(at);app.setPath('userData',home);fs.mkdirSync(home,{recursive:true});
 const helper=require('./helper-control'),helperPath=path.join(__dirname,'helper.js'),version=app.getVersion();
 const ensureHelper=()=>helper.ensure({home,helperPath,version});
 // "--helper" is what the start-with-the-computer entry runs: make sure the helper runs, then leave, before anything else loads (no window, no server connection).
@@ -108,7 +110,7 @@ async function connect(address,typedKey){
     await attach();buildMenu();log('Client UI is local; processing server: '+target);
   }finally{changing=false;}
 }
-function buildMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'File',submenu:[{label:'New video',accelerator:'CmdOrCtrl+N',click:()=>win?.loadURL(transport.origin+'/new')},{label:'Switch Server…',click:chooseServer},{label:'What This Computer Does…',click:()=>setup?.change()},{type:'separator'},{role:'quit'}]},{role:'editMenu'},{label:'View',submenu:app.isPackaged?[{role:'reload'},{type:'separator'},{role:'togglefullscreen'}]:[{role:'reload'},{role:'forceReload'},{role:'togglefullscreen'},{role:'toggleDevTools'}]},{label:'Help',submenu:[{label:'Check for Updates…',click:checkUpdatesFromMenu},{type:'separator'},{label:'Show App Log',click:()=>shell.openPath(path.join(home,'desktop.log'))},{label:'Show Helper Log',click:()=>shell.openPath(path.join(home,'helper.log'))}]}]));}
+function buildMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'File',submenu:[{label:'New video',accelerator:'CmdOrCtrl+N',click:()=>win?.loadURL(transport.origin+'/new')},{label:'Switch Server…',click:chooseServer},{label:'What This Computer Does…',click:()=>setup?.change()},{type:'separator'},{role:'quit'}]},{role:'editMenu'},{label:'View',submenu:app.isPackaged?[{role:'reload'},{type:'separator'},{role:'togglefullscreen'}]:[{role:'reload'},{role:'forceReload'},{role:'togglefullscreen'},{role:'toggleDevTools'}]},{label:'Help',submenu:[{label:'Check for Updates…',click:checkUpdatesFromMenu},{type:'separator'},...(at.library?[{label:'Show the Video Tool Folder',click:()=>shell.openPath(at.library)}]:[]),{label:'Show App Log',click:()=>shell.openPath(path.join(home,'desktop.log'))},{label:'Show Helper Log',click:()=>shell.openPath(path.join(home,'helper.log'))}]}]));}
 // only the app's own window may use these
 const fromApp=event=>!!win&&!win.isDestroyed()&&event.sender===win.webContents;
 const onlyApp=handler=>async(event,...args)=>{if(!fromApp(event))throw new Error('Only the app window can use the helper.');return handler(...args);};
@@ -155,7 +157,7 @@ app.whenReady().then(async()=>{
   // installed again in another folder (C: to E:, 2026-11-08): the entry still started the old, removed program. Point it at this one.
   if(app.isPackaged&&fs.existsSync(decided)&&!fs.existsSync(path.join(home,'login-item-off'))&&!autostartOn()){try{setAutostart(true);log('The helper start-with-computer entry now points at this copy of the app.');}catch(e){log('Could not update the start-with-computer entry: '+e.message);}}
   if(app.isPackaged&&!fs.existsSync(decided)){try{setAutostart(true);fs.writeFileSync(decided,'The helper starts with the computer by default; the person can turn it off in Settings.');log('The helper will start with this computer.');}catch(e){log('Could not set the helper to start with the computer: '+e.message);}}
-  setup=require('./app-setup').createAppSetup({home,log,connect,chooseServer,updates,hasEditor:()=>!!(win||chooser)});
+  setup=require('./app-setup').createAppSetup({home,engineHome:at.engineHome,folder:at.library?path.dirname(at.library):'',log,connect,chooseServer,updates,hasEditor:()=>!!(win||chooser)});
   try{if(await applyCli(process.argv))return;}catch(e){log(e.message);dialog.showErrorBox('Could not connect',e.message);}
   const role=setup.role();                             // one app, three jobs (app-setup.js): asked once, on the first start
   if(role==='server'){await setup.serve();return;}

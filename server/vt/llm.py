@@ -209,6 +209,13 @@ def _retune_if_ours(url: str) -> None:
     pids.stop("ollama")
 
 
+def _inside(p: Path, folder: Path) -> bool:
+    try:
+        return p.resolve().is_relative_to(folder.resolve())
+    except OSError:
+        return False
+
+
 def start_server(url: Optional[str] = None, wait: float = 40.0, *, program_dir=None, model_dir=None, gpu=None) -> bool:
     url = url or settings()["ollama_url"]
     if reachable(url):
@@ -224,13 +231,14 @@ def start_server(url: Optional[str] = None, wait: float = 40.0, *, program_dir=N
            "OLLAMA_KEEP_ALIVE": "10m"}
     from . import gpuassign
     env.update(gpuassign.child_env(gpu) if gpu is not None else gpuassign.job_env("ai"))     # only a card Video Tool may use: the one chosen for this job, or a number given
-    if (program_dir or model_dir) and not WIN:                                          # our own copy keeps its identity key and history in its own folder, not in the person's home folder
+    ours = bool(program_dir or model_dir) or _inside(Path(str(exe)), paths.DATA)          # the copy Video Tool installed, not one the person has
+    if ours:                                                                            # it keeps its identity key and history in its own folder, not in the person's home folder
         home = paths.DATA / "engines" / "ollama-home"
         home.mkdir(parents=True, exist_ok=True)
-        env["HOME"] = str(home)
+        env["USERPROFILE" if WIN else "HOME"] = str(home)                               # Go asks Windows for USERPROFILE, whatever HOME says
     from . import footprint
     footprint.record_dir(env["OLLAMA_MODELS"], "the local AI models")
-    if WIN:                                                                             # Ollama keeps its keys in the person's home folder on Windows, whatever HOME says
+    if WIN and not ours:
         footprint.record_dir(Path(os.environ.get("USERPROFILE") or Path.home()) / ".ollama", "the local AI engine's keys and history")
     kw: dict[str, Any] = {"creationflags": 0x08000000 | 0x00000008} if WIN else {"start_new_session": True}   # detached: survives this process
     proc = subprocess.Popen([str(exe), "serve"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, **kw)

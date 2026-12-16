@@ -1,8 +1,9 @@
 # Builds every download from one tag:
-#   Video Tool          the app (client + the ability to set the engines up on the same computer): .exe, .dmg, .AppImage, .deb
+#   Video Tool          the one app: the editor and the engine that makes the videos, installed into one folder: .exe, .AppImage, .deb
 #   Video Tool Engine   the server for a GPU computer: one .zip / .tar.gz for Windows, Linux and macOS, and a Docker image on ghcr.io
 # When it runs:
-#   every push to main       builds everything and publishes the next patch release (v0.5.0 -> v0.5.1 ...), tagged on that commit.
+#   every push to workbench (where the work happens) or main
+#                            builds everything and publishes the next patch release (v0.5.0 -> v0.5.1 ...), tagged on that commit.
 #                            The number counts on from the files' major version only (scripts/next_version.py).
 #                            Pushes that only touch docs are skipped; put [skip release] in the commit message to skip one by hand.
 #   a pushed tag like v0.6.0 publishes exactly that version (use it for minor and major steps; later pushes count on from it).
@@ -12,7 +13,7 @@
 name: Release
 on:
   push:
-    branches: [main]
+    branches: [main, workbench]
     tags: ["v*"]
     paths-ignore:
       - "docs/**"
@@ -95,14 +96,13 @@ jobs:
       - name: Version
         shell: bash
         run: python scripts/set_version.py "${{ needs.version.outputs.version }}"
-      - name: FFmpeg for the bundled music and sounds (server only)
-        if: matrix.edition == 'server'
+      # both editions carry the engine's program (extraResources app-src), so both need its fonts, icons, texture and sounds
+      - name: FFmpeg for the bundled music and sounds
         shell: bash
         run: |
           if [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg -y --no-progress >/dev/null; else sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
           ffmpeg -version | head -1
-      - name: Processing assets (server only)
-        if: matrix.edition == 'server'
+      - name: Processing assets
         shell: bash
         run: |
           pip install pillow numpy soundfile
@@ -301,10 +301,8 @@ jobs:
           files: out/*
           generate_release_notes: true
           body: |
-            **Ultimate Video Tool**: Windows `.exe` and Linux `.AppImage` / `.deb`.
-            **Ultimate Video Tool Server**: separately installable Windows and Linux edition with server management and processing APIs; no editor bundle.
-            **Headless GPU helper** (the server for a GPU computer): `video-tool-engine-*.zip` or `.tar.gz`, or `docker pull ghcr.io/${{ github.repository_owner }}/video-tool-engine:${{ needs.version.outputs.version }}`.
-            Install the client to edit locally or connect to a server. Install the Server edition on the computer doing the processing; its manager connects engines and approves client devices. Headless GPU helpers remain available as archives.
-            **Ultimate Video Tool Server, Rust preview** (`Ultimate-Video-Tool-Server-Rust-preview_*`): the same server with a much lighter manager (about 6 MB in the tray instead of about 180 MB). A preview: the Electron server edition above is still the recommended one.
+            **Most people need one file: `Ultimate-Video-Tool-${{ needs.version.outputs.version }}-win-x64.exe`** (Linux: `.AppImage` or `.deb`). It installs the editor and, on the first start, everything that makes the videos. On Windows all of it, models and videos included, lives in the folder you choose in the installer.
+            Already installed? The app finds this version by itself and offers **Restart to update**. Your videos and models are kept.
+            Other files, only for special setups: `Ultimate-Video-Tool-Server-*` (a computer that only makes videos for others), `Ultimate-Video-Tool-Server-Rust-preview_*` (the same with a lighter manager, a preview), `video-tool-engine-*` or `docker pull ghcr.io/${{ github.repository_owner }}/video-tool-engine:${{ needs.version.outputs.version }}` (a GPU computer without a screen).
             Nothing is code-signed: Windows may warn on first open.
             **This is a beta (0.x).** Coming from the earlier 1.0.0 download? Install over it; on Linux use `sudo apt install --allow-downgrades ./<file>.deb`.

@@ -1,5 +1,5 @@
-/* The client's uninstall: everything this app put on the computer goes (docs/plans/PLAN-UNINSTALL.MD). The client keeps no videos (they
- * live on the server), so there is nothing to keep. The uninstaller runs the app with --vt-uninstall before it removes the program.
+/* The app's uninstall: everything the editor put on the computer goes (docs/plans/PLAN-UNINSTALL.MD). Videos are the engine's: the uninstaller
+ * asks about them and removes the rest of the engine itself (build/installer.nsh). The uninstaller runs the app with --vt-uninstall before it removes the program.
  * plan() lists, run() removes; nothing outside the listed places is touched.
  */
 const fs = require("fs");
@@ -17,7 +17,8 @@ function dataDir(env = process.env) {
   return path.join(env.XDG_CONFIG_HOME || path.join(os.homedir(), ".config"), "Video Tool");
 }
 
-function plan(env = process.env) {
+/* extra: the app's folder when it is inside the one install folder (place.js); the older place is cleaned too. */
+function plan(env = process.env, extra = []) {
   const items = [];
   for (const id of Object.keys(assistants.LABELS)) {
     if (assistants.connectedTo(id)) items.push({ kind: "mcp", where: id, what: `the Video Tool tools in ${assistants.LABELS[id]}` });
@@ -26,9 +27,9 @@ function plan(env = process.env) {
   const auto = path.join(os.homedir(), ".config", "autostart", "video-tool-helper.desktop");
   if (fs.existsSync(auto)) items.push({ kind: "file", where: auto, what: "starts the helper at login" });
   const local = env.LOCALAPPDATA;
-  if (local) for (const d of ["video-tool-updater"]) if (fs.existsSync(path.join(local, d))) items.push({ kind: "dir", where: path.join(local, d), what: "update downloads" });
-  const data = dataDir(env);
-  if (fs.existsSync(data)) items.push({ kind: "dir", where: data, what: "settings, keys and logs" });
+  if (local) for (const d of ["video-tool-updater", "video-tool-desktop-updater"])       // the second is the real one: electron-updater names it after package.json
+    if (fs.existsSync(path.join(local, d))) items.push({ kind: "dir", where: path.join(local, d), what: "update downloads" });
+  for (const data of [...new Set([dataDir(env), ...extra])]) if (fs.existsSync(data)) items.push({ kind: "dir", where: data, what: "settings, keys and logs" });
   return items;
 }
 

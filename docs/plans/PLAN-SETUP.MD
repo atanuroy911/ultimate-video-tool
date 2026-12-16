@@ -13,7 +13,13 @@ a progress card, a failure that names itself.
 - Editor and engine stay separate processes (the client/server design is unchanged). *Everything here* binds the engine to 127.0.0.1;
   *for other computers* to the network, with the server's own control window.
 - An app already connected to a server stays an editor; nobody is asked again.
-- The engine keeps its folder (`Ultimate Video Tool Server`), so an existing server install is reused, not downloaded again.
+- **One folder (owner, 2026-12-16: "everything installs, models and all, in one localized place").** On Windows the installer asks for one
+  folder (default `C:\Users\<you>\Ultimate Video Tool`). The program is in it; everything else is in its `Library`: `app` (settings, keys),
+  `runtime` and `tools` (the engine), `data` (videos, models, AI programs), `cache`. `client/desktop/place.js` is the only place that decides this.
+  Linux and macOS keep their usual places. An engine that an older version put in `%APPDATA%\Ultimate Video Tool Server` stays in use there.
+- Every model a first video needs is fetched during setup, not during the first video (`BasicsInstaller` in `vt/engines/installers.py`).
+- **A push is a release.** A push to `workbench` (or `main`) that touches more than docs builds and publishes the next version; installed apps
+  update themselves. `[skip release]` in the commit message skips it.
 
 ## Built
 
@@ -27,6 +33,10 @@ a progress card, a failure that names itself.
   with Stop, a check that each one works, then the editor. Same rules as the editor's wizard, which keeps the finer choices. Shown once;
   *Not now* leaves the editor's reminder on. With two or more graphics cards the editor's wizard does this step, because it asks which
   cards may be used. Written 2026-12-16, **not run yet**.
+
+- S8 One folder. Downloads that used to go to the home folder (renderer's browser and fonts, Hugging Face, npm, the writing AI's keys, temporary
+  files) go into `Library` on a new install (`ownFolders` in `server/desktop/bootstrap.js`). `build/installer.nsh` moves the program aside on an
+  update and never touches `Library`; a silent uninstall keeps it; the normal uninstall asks about the videos and removes the rest.
 
 ## Left
 

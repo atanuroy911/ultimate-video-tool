@@ -1,6 +1,7 @@
 # Handoff for Codex (and any other agent)
 
 > **Current state (2026-12-03, Claude), read this first; the older notes below are history.**
+> - **2026-12-16: a push to `workbench` publishes a release** (docs-only pushes do not; `[skip release]` skips). The owner installs and tests each one. Never load this PC: idle priority, two cores, big builds on GitHub.
 > - Branch `workbench`. The owner merged 0.6.0 into `main` themselves (release v0.6.0); every push to `main` publishes the next version, and the
 >   installed apps update themselves from the releases (desktop/updates.js). Work on `workbench` only; never merge into `main` yourself.
 > - Browser suites that edit a sample work on their own copy (`ownCopy` in client/studio/e2e/common.mjs, deleted at the end; VT_SHARED=1 for the

@@ -216,7 +216,7 @@ def run_install(engines: list[str], bundles: list[str], progress, config=None) -
         try:
             inst.install(lambda stage, f, m="", b=base, s=span: progress(e, b + s * f, m))
         except Exception as err:                                      # noqa: BLE001 -- said in plain words; the job shows it with Try again
-            raise RuntimeError(install_trouble(err, registry.spec(e).label if e in ("comfy", "ollama") else e)) from err
+            raise RuntimeError(install_trouble(err, registry.spec(e).label if e in ("comfy", "ollama") else "the speech and picture tools")) from err
         url = inst.start()
         if url:
             store.save(e, Endpoint(mode="local", url=url))
@@ -229,7 +229,7 @@ def run_install(engines: list[str], bundles: list[str], progress, config=None) -
             settings = read_json(paths.SETTINGS, {}) or {}
             settings["picture_recipe"] = kw["recipe"]
             write_json(paths.SETTINGS, settings)
-        result[e] = {"installed": True, "url": url or registry.endpoint(e).url}
+        result[e] = {"installed": True, "url": url or (registry.endpoint(e).url if e in ASKED else "")}
     return result
 
 

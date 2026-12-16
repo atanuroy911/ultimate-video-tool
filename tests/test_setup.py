@@ -287,3 +287,26 @@ def test_downloads_say_speed_and_time_left():
     clock[0] += 10
     assert t.words(100_000_000) == " · 10 MB/s · about 2 min left"
     assert t.words(990_000_000).endswith("less than a minute left")
+
+
+def test_setup_fetches_the_models_a_first_video_needs(monkeypatch, tmp_path):
+    """They came one by one in the middle of the first video; setup lists them and fetches what is missing, and nothing else."""
+    from vt import models
+    from vt.engines import installers, setup
+    from vt.stages import asr
+
+    got = []
+    monkeypatch.setattr(models, "ready", lambda mid: mid == "kokoro")
+    monkeypatch.setattr(models, "ensure", lambda mid, say=None: got.append(mid))
+    monkeypatch.setattr(asr, "ensure_model", lambda key, say=None: got.append(key))
+    monkeypatch.setattr(asr, "model_for_language", lambda key, lang: "large-v3")
+    monkeypatch.setattr("vt.visuals.embed.model_dir", lambda: tmp_path / "e5")
+    monkeypatch.setattr(asr, "model_dir", lambda key: tmp_path / key)
+    monkeypatch.setattr("vt.visuals.embed.ensure_model", lambda: got.append("e5"))
+    items = setup.plans(["basics"], [])[0]["items"]
+    assert [i["done"] for i in items if "Kokoro" in i["name"]] == [True]
+    seen = []
+    r = setup.run_install(["basics"], [], lambda stage, f, m="": seen.append((stage, f)))
+    assert r["basics"]["installed"] and "kokoro" not in got and {"text-finder", "e5", "large-v3"} <= set(got)
+    assert all(s == "basics" and 0 <= f <= 1 for s, f in seen)
+    assert "basics" in installers.INSTALLERS

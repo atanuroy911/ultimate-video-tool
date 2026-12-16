@@ -3,10 +3,10 @@
 window.SetupAi = (() => {
   const api = window.vtSetup;
   const $ = (id) => document.getElementById(id);
-  const NAME = { ollama: "Writing AI", comfy: "Picture AI" };
-  const ABOUT = { ollama: "Plans each video and writes its script.", comfy: "Draws a picture for every sentence." };
+  const NAME = { ollama: "Writing AI", comfy: "Picture AI", basics: "Voices and listening" };
+  const ABOUT = { ollama: "Plans each video and writes its script.", comfy: "Draws a picture for every sentence.", basics: "Hears recordings, speaks offline, cuts out pictures." };
   const OFF = { ollama: "Not now. Videos are planned by simple rules, or by Claude or Codex if you connect them.", comfy: "Not now. Each picture becomes a card with the key words." };
-  const ICON = { ollama: "M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z", comfy: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM21 15l-5-5L5 21M8.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z" };
+  const ICON = { ollama: "M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z", comfy: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM21 15l-5-5L5 21M8.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z", basics: "M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3" };
   let o = null, modes = {}, config = {}, plans = null, job = null, checks = {}, leaving = false;
 
   const gb = (n) => (n >= 100 ? Math.round(n) : Number(n.toFixed(1))) + " GB";
@@ -18,6 +18,7 @@ window.SetupAi = (() => {
   function decide() {
     const m = o.models || { pictures: [], language: [] };
     for (const e of o.engines) {
+      if (e.id === "basics") { modes.basics = "local"; continue; }
       const found = (o.existing[e.id] || []).length > 0;
       let mode = found ? "remote" : o.recommended[e.id] || "off";
       if (mode === "remote" && !found) mode = e.id !== "comfy" || m.pictures.some((p) => p.fits) ? "local" : "off";
@@ -106,7 +107,7 @@ window.SetupAi = (() => {
     }
   }
   async function verify() {
-    const use = o.engines.filter((e) => modes[e.id] !== "off");
+    const use = o.engines.filter((e) => e.id !== "basics" && modes[e.id] !== "off");
     $("ai-title").textContent = "Checking that it works"; $("ai-lead").textContent = "Each AI program does a tiny piece of work. The first picture can take a minute.";
     button("ai-stop", "Skip the check", () => leave(false)); button("ai-go");
     for (const e of use) checks[e.id] = { text: "Waiting…" };
@@ -139,7 +140,7 @@ window.SetupAi = (() => {
     $("ai-note").textContent = ""; checks = {};
     $("ai-go").disabled = true; $("ai-stop").disabled = true;
     try {
-      await api.fetch("PUT", "/api/setup", { choices: modes, ...config });
+      await api.fetch("PUT", "/api/setup", { choices: Object.fromEntries(Object.entries(modes).filter(([id]) => id !== "basics")), ...config });
       await connectFound();
       const engines = ids("local");
       if (!engines.length || !total()) return await verify();
@@ -153,11 +154,11 @@ window.SetupAi = (() => {
     button("ai-go"); button("ai-stop", "Not now", () => leave(false));
     try {
       o = await api.fetch("GET", "/api/setup");
+      o.engines.push({ id: "basics", label: NAME.basics, installable: true });      // the engine's own models: always here, nothing to choose
       decide(); await size();
       job = (await api.fetch("GET", "/api/jobs")).find((j) => j.kind === "setup" && ["queued", "running"].includes(j.status)) || null;
       if (job) return await follow();
       draw();
-      if (o.engines.every((e) => modes[e.id] === "off")) return finish("AI programs", "None of them fits this computer. Videos are still made, without drawn pictures.");
       if (total()) offer("Add the AI programs", "We picked what fits this computer. You can choose others later on the Server page.", "Install · " + gb(total()));
       else offer("Add the AI programs", "They are already on this computer. Video Tool connects them and checks that they work.", "Connect and check");
     } catch (e) {

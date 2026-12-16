@@ -1366,3 +1366,18 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   app, only for `/api/setup`, `/api/jobs` and `/api/engines`.
 - `server-control.request` sends a body with PUT and takes a timeout.
 - Not run: the owner asked for no testing. Only the script syntax was checked. To check first: a fresh profile, *Not now*, a later launch.
+
+## 2026-12-16 — a push is a release, and one folder for everything
+
+- The owner now installs and tests every version themselves. `release.yml` publishes on a push to `workbench` as well as `main`; `[skip release]`
+  in the commit message skips it. The app built on GitHub would have missed its fonts, icons, texture and sounds (they were made only for the
+  server edition): now made for both.
+- One folder on Windows (PLAN-SETUP S8): the program in the folder chosen in the installer, everything else in its `Library`
+  (`client/desktop/place.js`). A new install keeps every download there (`ownFolders` in bootstrap.js; our own Ollama's keys too).
+- `build/installer.nsh`: an update moves the program aside and back if a file is in use, and never touches `Library`.
+- Setup fetches the engine's own models too (`BasicsInstaller`): speech recognition, offline voices, voice cloning, cut-out, lettering check, E5.
+- The updater's real cache folder (`video-tool-desktop-updater`) is now cleaned by the uninstall.
+- Verified with the built installer in a temporary folder, silently: install; update keeps a video and a model and removes an old program file;
+  update with a file in use puts the program back; silent uninstall removes the program and keeps `Library`. Setup and uninstall tests pass.
+  **Not run:** the installer's pages, the uninstaller's question about the videos, a first start of the installed app, the model downloads.
+- The owner asked not to load this PC: heavy local steps run at idle priority on two cores; builds and the full tests run on GitHub.

@@ -85,7 +85,7 @@ export default function SetupWizard({ onClose }: { onClose: () => void }) {
     setPlans(null);
     const base = o.server?.data_dir || o.hardware.data_dir, sl = o.server?.os === "Windows" ? "\\" : "/";
     const md = dir === `${base}${sl}models` ? "" : dir, pd = programDir === `${base}${sl}engines` ? "" : programDir;     // the default folders go as "" (they stay the default)
-    const q = `/api/setup/plan?engines=${localIds}&bundles=${bundles.join(",")}&models_dir=${encodeURIComponent(md)}&install_dir=${encodeURIComponent(pd)}&picture_model=${encodeURIComponent(pictureModel)}&language_model=${encodeURIComponent(languageModel)}`;
+    const q = `/api/setup/plan?engines=${localIds},basics&bundles=${bundles.join(",")}&models_dir=${encodeURIComponent(md)}&install_dir=${encodeURIComponent(pd)}&picture_model=${encodeURIComponent(pictureModel)}&language_model=${encodeURIComponent(languageModel)}`;
     const timer = setTimeout(() => get<Plan[]>(q).then(setPlans).catch((e) => toast(e.message, "err")), 250);
     return () => clearTimeout(timer);
   }, [o, localIds, bundles.join(","), dir, programDir, pictureModel, languageModel, planTick]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -112,7 +112,7 @@ export default function SetupWizard({ onClose }: { onClose: () => void }) {
   const problems = (plans || []).flatMap((p) => p.problems);
   const start = async () => {
     await saveChoices();
-    const j = await post<Job>("/api/setup/install", { engines: local.map((e) => e.id), bundles, models_dir: dirOut, install_dir: programDirOut, picture_model: pictureModel, language_model: languageModel });
+    const j = await post<Job>("/api/setup/install", { engines: [...local.map((e) => e.id), "basics"], bundles, models_dir: dirOut, install_dir: programDirOut, picture_model: pictureModel, language_model: languageModel });
     setJob(j);
   };
   const setMode = (id: string, v: Mode) => setChoices({ ...choices, [id]: v });

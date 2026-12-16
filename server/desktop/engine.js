@@ -53,7 +53,7 @@ function createEngine({ home, source, version, host = "127.0.0.1", log, progress
         try { await B.bootstrap(layout, (value) => { if (value.line) log(value.line); progress(value); }, { signal: installing.signal }); }
         finally { installing = null; }
       }
-      python = layout.python; cwd = layout.runtime; env = B.serverEnv(layout);
+      python = layout.python; cwd = layout.runtime; B.clearTemp(layout); env = B.serverEnv(layout);
     }
     env = { ...env, VT_SUPERVISOR: "desktop" };          // the server may ask the app to restart it (exit code 75): Restart on the Server page works here too
     let port = await choosePort(Number(process.env.VT_SERVER_PORT || 8790), !!process.env.VT_SERVER_PORT);

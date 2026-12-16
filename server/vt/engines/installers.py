@@ -392,7 +392,50 @@ class ComfyInstaller(Installer):
         return f"http://127.0.0.1:{self.port}"
 
 
-INSTALLERS: dict[str, Callable[..., Installer]] = {"ollama": OllamaInstaller, "comfy": ComfyInstaller}
+class BasicsInstaller(Installer):
+    """The models the engine itself uses (listening, offline voices, cutting out, reading pictures). They used to arrive one by one in the middle
+    of the first video; setup fetches them up front, so the first video starts at once and works without the internet."""
+    engine = "basics"
+
+    def _parts(self) -> list[tuple[Item, Callable[[Callable[[float, str], None]], Any]]]:
+        from .. import models
+        from ..stages import asr
+        from ..visuals import embed
+
+        def pinned(mid: str, what: str):
+            m = models.get(mid)
+            return Item(m.title, round(m.total / 1e9, 2), what, models.ready(mid)), lambda say: models.ensure(mid, say)
+
+        def speech(key: str, name: str, what: str):
+            return (Item(name, asr.MODEL_SPECS[key]["download_gb"], what, (asr.model_dir(key) / "model.bin").exists()),
+                    lambda say: asr.ensure_model(key, lambda _stage, f, m="": say(f, m)))
+
+        e5 = (Item("Word meanings (E5)", 0.47, "finds a fitting icon for a word in any language", (embed.model_dir() / "model.safetensors").exists()),
+              lambda say: embed.ensure_model())
+        return [pinned("text-finder", "finds stray lettering in drawn pictures"), pinned("kokoro", "voices that work without the internet"),
+                pinned("isnet-general-use", "cuts people and things out of a picture"), e5, pinned("chatterbox-turbo", "speaks in your own voice"),
+                speech(asr.model_for_language("bn-medium", "en"), "Speech recognition", "hears the words of a recording, in most languages"),
+                speech("bn-medium", "Speech recognition, Bangla", "hears Bangla")]
+
+    def plan(self) -> Plan:
+        return Plan("basics", [item for item, _ in self._parts()])
+
+    def install(self, progress: Progress = noop_progress) -> None:
+        todo = [(item, fetch_it) for item, fetch_it in self._parts() if not item.done]
+        total, before = sum(i.size_gb for i, _ in todo) or 1, 0.0
+        for item, fetch_it in todo:
+            def say(f: float, m: str = "", base=before, item=item) -> None:
+                progress("basics", (base + item.size_gb * f) / total, m or item.name)
+
+            say(0.0)
+            fetch_it(say)
+            before += item.size_gb
+
+    def verify(self) -> bool:
+        return all(i.done for i in self.plan().items)
+
+
+INSTALLERS: dict[str, Callable[..., Installer]] = {"ollama": OllamaInstaller, "comfy": ComfyInstaller, "basics": BasicsInstaller}
 
 
 def installer(engine_id: str, **kw: Any) -> Installer:

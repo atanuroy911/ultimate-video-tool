@@ -10,9 +10,8 @@ const ENGINE = app.isPackaged ? path.join(__dirname, "engine") : path.resolve(__
 const part = (name) => require(path.join(ENGINE, name));
 const ROLES = ["all", "editor", "server"];
 
-function createAppSetup({ home, log, connect, chooseServer, updates, hasEditor }) {
+function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, updates, hasEditor }) {
   const roleFile = path.join(home, "role.json"), connectionFile = path.join(home, "connection.json");
-  const engineHome = (!app.isPackaged && process.env.UVT_DEV_HOME) ? path.join(process.env.UVT_DEV_HOME, "server") : path.join(app.getPath("appData"), "Ultimate Video Tool Server");
   const source = app.isPackaged ? path.join(process.resourcesPath, "app-src") : path.resolve(__dirname, "../../server");
   const engineLog = path.join(engineHome, "desktop.log");
   const page = pathToFileURL(path.join(ENGINE, "setup.html")).href;
@@ -48,10 +47,10 @@ function createAppSetup({ home, log, connect, chooseServer, updates, hasEditor }
     const smi = spawnSync("nvidia-smi", ["--query-gpu=name", "--format=csv,noheader"], { encoding: "utf8", windowsHide: true, timeout: 10000 });
     const card = smi.status === 0 ? String(smi.stdout).split(/\r?\n/)[0].trim() : "";
     let free = null;
-    try { const s = fs.statfsSync(app.getPath("appData")); free = Math.floor((s.bavail * s.bsize) / 1024 ** 3); } catch { /* not known */ }
+    try { const s = fs.statfsSync(home); free = Math.floor((s.bavail * s.bsize) / 1024 ** 3); } catch { /* not known */ }
     let installed = process.env.VT_USE_REPO === "1";
     try { if (!installed) { const B = part("bootstrap"); installed = B.isReady(B.layout(engineHome, source, app.getVersion())); } } catch (e) { log("Could not check the install: " + e.message); }
-    return { card, free, installed, need: card ? 12 : 5, download: card ? 4 : 1.5 };
+    return { card, free, installed, folder: folder || engineHome, need: card ? 12 : 5, download: card ? 4 : 1.5 };
   }
 
   function show() {

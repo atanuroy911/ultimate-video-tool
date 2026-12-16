@@ -18,7 +18,7 @@ from typing import Any, Optional
 
 FILE = "footprint.json"
 TEMP_PREFIXES = ("vt_claude_", "vt_review_", "vt-engine-", "vt-cutout-")
-UPDATERS = ("video-tool-updater", "ultimate-video-tool-server-updater")
+UPDATERS = ("video-tool-updater", "video-tool-desktop-updater", "ultimate-video-tool-server-updater")     # electron-updater names them after each package.json
 _lock = threading.Lock()
 
 
@@ -117,8 +117,10 @@ def _fixed() -> list[dict]:
     if local:
         out.append({"kind": "dir", "where": str(Path(local) / "VideoTool"), "created": True, "what": "the old data folder"})
         out += [{"kind": "dir", "where": str(Path(local) / u), "created": True, "what": "update downloads"} for u in UPDATERS]
-    out.append({"kind": "dir", "where": str(_home() / ".cache" / "hyperframes"), "created": True, "what": "the renderer's browser, fonts and OpenCV",
-                "shared": True})
+    from . import paths
+    if not (paths.DATA.parent / "cache" / "renderer").is_dir():                  # an install that keeps its downloads in its own folder never wrote there
+        out.append({"kind": "dir", "where": str(_home() / ".cache" / "hyperframes"), "created": True, "what": "the renderer's browser, fonts and OpenCV",
+                    "shared": True})
     tmp = Path(tempfile.gettempdir())
     try:
         out += [{"kind": "dir", "where": str(d), "created": True, "what": "a temporary folder"}

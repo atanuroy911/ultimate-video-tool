@@ -27,6 +27,7 @@ function drawFacts() {
   const pill = (text, warn) => { const s = document.createElement("span"); s.className = "pill" + (warn ? " warn" : ""); s.textContent = text; box.appendChild(s); };
   if (role === "editor") { pill("No large downloads"); return; }
   pill(facts.card ? facts.card : "No NVIDIA graphics card: videos are made with the processor");
+  if (facts.folder) pill("In " + facts.folder);
   if (facts.installed) { pill("Already installed"); return; }
   pill(`About ${facts.download} GB to download`);
   if (facts.free != null) pill(facts.free >= facts.need ? `${facts.free} GB free` : `Only ${facts.free} GB free, about ${facts.need} GB needed`, facts.free < facts.need);

@@ -52,6 +52,7 @@ const en: Record<string, string> = {
   "setup.at.off": "Skipped",
   "setup.p.ollama": "Writing AI",
   "setup.p.comfy": "Picture AI",
+  "setup.p.basics": "Voices and listening",
   "setup.banner.skip": "Not now",
   "ds.step": "Step {i} of {n}",
   "ds.back": "Back",

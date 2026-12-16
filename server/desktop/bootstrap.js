@@ -107,6 +107,7 @@ function layout(home, srcDir, version) {
     uv: path.join(tools, "uv", WIN ? "uv.exe" : "uv"),
     nodeDir: path.join(tools, "node"),
     binDir: path.join(tools, "bin"),
+    cache: path.join(home, "cache"),
     stamp: path.join(runtime, ".installed.json"),
   };
 }
@@ -120,6 +121,27 @@ function nodeBinDir(L) {
 
 function readStamp(L) {
   try { return JSON.parse(fs.readFileSync(L.stamp, "utf8")); } catch { return null; }
+}
+
+/* Programs the engine uses keep their downloads in the person's home folder unless told otherwise. A new install tells them: everything goes
+ * into this folder, so it can be found, moved and removed in one piece. An install from before this (no cache folder) keeps what it downloaded. */
+function ownFolders(L) {
+  if (!fs.existsSync(L.cache)) return {};
+  const at = (...p) => { const d = path.join(L.cache, ...p); fs.mkdirSync(d, { recursive: true }); return d; };
+  const renderer = at("renderer"), tmp = at("tmp");
+  return {
+    HYPERFRAMES_CACHE_DIR: renderer, HYPERFRAMES_CONFIG_DIR: at("renderer", "config"),
+    HF_HOME: path.join(L.data, "models", "huggingface"), TORCH_HOME: path.join(L.data, "models", "torch"),
+    XDG_CACHE_HOME: at("other"), npm_config_cache: at("npm"), PIP_CACHE_DIR: at("pip"), UV_CACHE_DIR: path.join(L.tools, "uv-cache"),
+    MPLCONFIGDIR: at("other", "matplotlib"), NUMBA_CACHE_DIR: at("other", "numba"),
+    TEMP: tmp, TMP: tmp, TMPDIR: tmp, VT_OWN_FOLDERS: "1",
+  };
+}
+
+/** What a stopped or crashed engine left in its temporary folder. Called before an engine starts, never while one runs. */
+function clearTemp(L) {
+  const tmp = path.join(L.cache, "tmp");
+  for (const name of fs.existsSync(tmp) ? fs.readdirSync(tmp) : []) { try { fs.rmSync(path.join(tmp, name), { recursive: true, force: true }); } catch { /* still in use: next time */ } }
 }
 
 const isStamped = (L) => !!readStamp(L)?.done;
@@ -183,6 +205,8 @@ function reachable(url) {
 async function install(L, say, opts, tracker) {
   const signal = opts.signal;
   const line = (l) => { say({ line: l }); tracker.line(l); };
+  if (!isStamped(L)) fs.mkdirSync(L.cache, { recursive: true });        // a new install keeps every download in its own folder (ownFolders)
+  const own = ownFolders(L);
   const log = (step, progress) => say({ step, progress });
   const stopped = () => { if (signal && signal.aborted) throw new Error("Setup was stopped."); };
   const fetch = (url, dest, at, span, label) => download(url, dest, (f, got, total) => { say({ progress: at + f * span }); tracker.bytes(got, total, label); }, 6, signal);
@@ -220,7 +244,7 @@ async function install(L, say, opts, tracker) {
     fs.rmSync(x, { recursive: true, force: true });
   }
 
-  const env = { ...process.env, UV_CACHE_DIR: path.join(L.tools, "uv-cache"), UV_PYTHON_INSTALL_DIR: path.join(L.tools, "python"), HF_HUB_DISABLE_XET: "1", PYTHONIOENCODING: "utf-8", UV_HTTP_TIMEOUT: process.env.UV_HTTP_TIMEOUT || "600" };   // a slow line must not end the install (numpy timed out at 40 KB/s)
+  const env = { ...process.env, ...own, UV_CACHE_DIR: path.join(L.tools, "uv-cache"), UV_PYTHON_INSTALL_DIR: path.join(L.tools, "python"), HF_HUB_DISABLE_XET: "1", PYTHONIOENCODING: "utf-8", UV_HTTP_TIMEOUT: process.env.UV_HTTP_TIMEOUT || "600" };   // a slow line must not end the install (numpy timed out at 40 KB/s)
 
   // ---- Python 3.11 + packages
   stopped(); tracker.phase("python");
@@ -261,7 +285,7 @@ async function install(L, say, opts, tracker) {
   }
   const nb = nodeBinDir(L);
   if (!nb) throw new Error("Node.js could not be unpacked");
-  const nenv = { ...process.env, PATH: nb + path.delimiter + process.env.PATH, HYPERFRAMES_NO_TELEMETRY: "1", DO_NOT_TRACK: "1" };
+  const nenv = { ...process.env, ...own, PATH: nb + path.delimiter + process.env.PATH, HYPERFRAMES_NO_TELEMETRY: "1", DO_NOT_TRACK: "1" };
   const rdir = path.join(L.runtime, "renderer");
   const node = WIN ? path.join(nb, "node.exe") : path.join(nb, "node");
   const whole = path.join(rdir, "node_modules", ".vt-installed");              // written when npm finished: a stopped install runs again
@@ -277,6 +301,13 @@ async function install(L, say, opts, tracker) {
   if (!fs.existsSync(path.join(L.runtime, "design", "fonts", "fonts.css"))) await sh(node, ["scripts/build-fonts.mjs"], { env: nenv, cwd: rdir }, line, signal);
   if (!fs.existsSync(path.join(L.runtime, "design", "icons", "lucide.json"))) await sh(node, ["scripts/build-icons.mjs"], { env: nenv, cwd: rdir }, line, signal);
 
+  // the browser that draws the frames: a pinned build of its own, not the person's Chrome, which updates itself between two videos
+  if (own.HYPERFRAMES_CACHE_DIR && !fs.existsSync(path.join(own.HYPERFRAMES_CACHE_DIR, "chrome"))) {
+    line("Downloading the browser that draws the video");
+    try { await sh(node, [path.join(rdir, "node_modules", "hyperframes", "bin", "hyperframes.mjs"), "browser", "ensure", "--force"], { env: { ...nenv, HYPERFRAMES_NO_UPDATE_CHECK: "1" }, cwd: rdir }, line, signal); }
+    catch (e) { stopped(); line("note: the browser will be downloaded with the first video (" + String(e.message).slice(0, 200) + ")"); }
+  }
+
   fs.writeFileSync(L.stamp, JSON.stringify({ version: L.version, source_hash:sourceHash(L), done: true, at: new Date().toISOString() }));
   say({ step: "Ready", progress: 1 });
 }
@@ -287,6 +318,7 @@ function serverEnv(L) {
   const extra = [L.binDir, nb].filter(Boolean).join(path.delimiter);
   return {
     ...process.env,
+    ...ownFolders(L),
     PATH: extra + path.delimiter + process.env.PATH,
     VT_DATA: L.data,
     PYTHONIOENCODING: "utf-8",
@@ -297,4 +329,4 @@ function serverEnv(L) {
   };
 }
 
-module.exports = { layout, bootstrap, isReady, serverEnv, nodeBinDir, sh };
+module.exports = { layout, bootstrap, isReady, serverEnv, clearTemp, nodeBinDir, sh };

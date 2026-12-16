@@ -1,0 +1,16 @@
+{
+ "about": "What the Halftone Dossier style must keep. Read by the director; checked by craft.check.",
+ "pictures": "black and white archive photographs; nothing in colour",
+ "accent_per_scene": 1,
+ "no_entrances": [
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "chalk-write",
+  "gradient-word-sweep"
+ ],
+ "no_transitions": [
+  "gradient-transition",
+  "ink-bloom",
+  "eraser-wipe"
+ ]
+}

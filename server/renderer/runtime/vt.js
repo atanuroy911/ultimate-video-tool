@@ -593,7 +593,7 @@
       st = root.style;
     const a169 = format.aspect === "16:9";
     const vars = {
-      "--bg": c.bg, "--ink": c.ink, "--muted": c.muted, "--accent": c.accent, "--accent2": c.accent2, "--accent-text": textAccent(theme, c.accent), "--accent2-text": textAccent(theme, c.accent2), "--accent-on": onAccent(c.accent),
+      "--bg": c.bg, "--bg2": c.bg2 || c.bg, "--ink": c.ink, "--muted": c.muted, "--accent": c.accent, "--accent2": c.accent2, "--accent-text": textAccent(theme, c.accent), "--accent2-text": textAccent(theme, c.accent2), "--accent-on": onAccent(c.accent),
       "--card": c.card, "--card-border": c.card_border, "--cap-bg": c.caption_bg, "--cap-ink": c.caption_ink,
       "--hl-bg": c.highlight_bg, "--hl-ink": c.highlight_ink, "--tag-bg": c.tag_bg || c.accent2, "--tag-ink": c.tag_ink || c.ink,
       "--arc": c.arc || "rgba(0,0,0,0.07)",
@@ -682,6 +682,22 @@
         f.appendChild(svgEl("feColorMatrix", { in: "wet", type: "matrix", values: "1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1", result: "pool" }));
         f.appendChild(svgEl("feComposite", { in: "soft", in2: "pool", operator: "arithmetic", k1: "0", k2: "1", k3: ".3", k4: "-.15", result: "washed" }));
         f.appendChild(svgEl("feColorMatrix", { in: "washed", type: "matrix", values: ".78 0 0 0 .22  0 .78 0 0 .215  0 0 .78 0 .205  0 0 0 1 0" }));
+      }
+      svg.appendChild(f);
+      root.appendChild(svg);
+      return;
+    }
+    if (look === "silkscreen" || look === "dossier") {
+      const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
+      const f = svgEl("filter", { id: "vt-" + look, "color-interpolation-filters": "sRGB" });
+      const steps = (pairs, type) => { const ct = svgEl("feComponentTransfer", {}); pairs.forEach(([fn, v]) => ct.appendChild(svgEl(fn, { type, tableValues: v }))); f.appendChild(ct); };
+      if (look === "silkscreen") {               // a picture pulled through a screen in five flat inks (navy, teal, orange, sand, paper): hard steps, no detail finer than the stencil
+        f.appendChild(svgEl("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2.2" }));
+        f.appendChild(svgEl("feColorMatrix", { type: "matrix", values: ".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0" }));
+        steps([["feFuncR", "0.122 0.122 0.184 0.184 0.859 0.914 0.953"], ["feFuncG", "0.227 0.227 0.498 0.498 0.353 0.776 0.906"], ["feFuncB", "0.302 0.302 0.475 0.475 0.169 0.553 0.796"]], "discrete");
+      } else {                                   // an old photograph: grey, with strong contrast; the dots are laid over it in vt-looks.css
+        f.appendChild(svgEl("feColorMatrix", { type: "saturate", values: "0" }));
+        steps([["feFuncR", "0.09 0.2 0.55 0.86 0.94"], ["feFuncG", "0.075 0.18 0.52 0.82 0.9"], ["feFuncB", "0.06 0.16 0.45 0.73 0.82"]], "table");
       }
       svg.appendChild(f);
       root.appendChild(svg);

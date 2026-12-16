@@ -1,0 +1,48 @@
+{
+ "id": "game-show",
+ "slug": "game-show",
+ "name": "Game Show",
+ "group": "Retro & games",
+ "category": "Games",
+ "summary": "A cheerful quiz show in flat colour: candy stripes, fat outlined letters and answers that pop up like prizes.",
+ "uses": [
+  "Quizzes and lists",
+  "Children and families",
+  "Fun facts"
+ ],
+ "how": "Bright sunbursts, chunky letters with a dark outline, and each answer popping up on the beat.",
+ "kind": "explainer",
+ "theme": "style-game-show",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Sunny yellow rays behind everything; panels in pink, blue and white with a thick dark outline.",
+  "Letters are fat and friendly, with the same outline and a small solid shadow straight below.",
+  "One question or one answer at a time, large and in the middle.",
+  "Flat colour only: no gradients, no photographs."
+ ],
+ "motion": [
+  "Things pop up, overshoot once and settle (Slam, Card flip).",
+  "Reveals land on the beat; a short wait comes first.",
+  "Scenes change with a playful wipe or a flip."
+ ],
+ "native_moves": [
+  "The question: it fills the screen, then waits a beat",
+  "The reveal: the card flips to the answer exactly when it is said",
+  "The score: a number jumps up with a little shake"
+ ],
+ "type": [
+  "A fat rounded display face for everything that is shouted; captions stay plain."
+ ],
+ "pitfalls": [
+  "Two reveals at the same moment.",
+  "Flashing more than three times a second.",
+  "Grey, thin or serious."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the game show style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

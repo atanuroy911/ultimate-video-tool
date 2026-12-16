@@ -1,0 +1,50 @@
+{
+ "id": "halftone-dossier",
+ "slug": "halftone-dossier",
+ "name": "Halftone Dossier",
+ "group": "News & documentary",
+ "category": "Print & Printmaking",
+ "summary": "A printed case file: photographs turned into coarse black dots on cream paper, heavy headlines, and one red that marks the evidence.",
+ "uses": [
+  "Investigations",
+  "History",
+  "Business stories"
+ ],
+ "how": "Archive pictures printed in coarse dots, heavy condensed headlines and a red mark on the detail that matters.",
+ "kind": "mixed",
+ "theme": "style-halftone-dossier",
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Cream archive paper. Photographs are printed in black dots, never shown in colour.",
+  "One red ink for what the evidence says: an underline, a stamp, a number.",
+  "Headlines are huge, heavy and condensed; they may run over the picture on a strip of paper.",
+  "Files, labels and dates look filed, not decorated."
+ ],
+ "motion": [
+  "Pictures are printed in; headlines land once and stay (Chunk slam).",
+  "The red underline is drawn at the moment the voice names the fact.",
+  "Hard cuts on a fact, a print texture between chapters (Print texture)."
+ ],
+ "native_moves": [
+  "Exhibit: a picture, then its label with a date",
+  "The red line: one underline under the word that gives it away",
+  "Two records: two documents side by side that do not agree"
+ ],
+ "type": [
+  "A heavy condensed sans for headlines, a typewriter face for dates and labels."
+ ],
+ "pitfalls": [
+  "Colour photographs or emoji.",
+  "Red on more than one thing in a scene.",
+  "Soft glows or rounded cards."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the halftone dossier style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

@@ -1,0 +1,38 @@
+{
+ "about": "The moves the Transit Map style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "lead-word-zoom-assemble"
+  ],
+  "keyword": [
+   "marker-underline-title",
+   "highlight-sweep"
+  ],
+  "tag": [
+   "pill-slot-cycle"
+  ],
+  "quote": [
+   "lead-word-zoom-assemble"
+  ],
+  "question": [
+   "lead-word-zoom-assemble"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition",
+  "bottom-push-stack-wipe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

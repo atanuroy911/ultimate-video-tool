@@ -1,26 +1,26 @@
 {
   "name": "style-game-show",
-  "label": "Game Show Flat",
+  "label": "Game Show",
   "color": {
-    "bg": "#41298C",
-    "bg2": "#58439A",
-    "ink": "#FFFFFF",
-    "muted": "#ACA1CD",
-    "accent": "#FD8931",
-    "accent2": "#FFA85A",
-    "card": "#4E3894",
-    "card_border": "#FFFFFF",
-    "caption_bg": "#271954",
+    "bg": "#FFD23F",
+    "bg2": "#FFB81C",
+    "ink": "#2A1B4E",
+    "muted": "#5B4A86",
+    "accent": "#FF4F8B",
+    "accent2": "#2AA9F5",
+    "card": "#FFFFFF",
+    "card_border": "#2A1B4E",
+    "caption_bg": "#2A1B4E",
     "caption_ink": "#FFFFFF",
-    "highlight_bg": "#FD8931",
-    "highlight_ink": "#000000",
-    "tag_bg": "#FFA85A",
-    "tag_ink": "#000000",
-    "arc": "rgba(255,255,255,0.08)"
+    "highlight_bg": "#FF4F8B",
+    "highlight_ink": "#FFFFFF",
+    "tag_bg": "#2AA9F5",
+    "tag_ink": "#2A1B4E",
+    "arc": "rgba(42,27,78,0.05)"
   },
   "font": {
     "headline": [
-      "Fredoka",
+      "Titan One",
       "Anek Bangla"
     ],
     "body": [
@@ -28,29 +28,29 @@
       "Hind Siliguri"
     ],
     "numeral": [
-      "Fredoka",
+      "Titan One",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Fredoka",
       "Hind Siliguri"
     ],
-    "headline_weight": 800
+    "headline_weight": 400
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 36,
+    "stroke": 6,
     "shadow": {
-      "x": 6,
-      "y": 6,
-      "color": "#FFFFFF",
+      "x": 0,
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
       "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "flat",
+    "grain": 0.0,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "bouncy"
   },
   "caption": {
-    "style": "pop",
+    "style": "pill",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 50,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:game-show",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "gameshow"
 }

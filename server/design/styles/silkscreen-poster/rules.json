@@ -1,0 +1,16 @@
+{
+ "about": "What the Silkscreen Poster style must keep. Read by the director; checked by craft.check.",
+ "pictures": "simple landscapes and buildings in flat colours",
+ "no_entrances": [
+  "glitch-cycle",
+  "chalk-write",
+  "typewriter-moves",
+  "neon-frame-orbit-drop"
+ ],
+ "no_transitions": [
+  "gradient-transition",
+  "white-flash-logo-simplify-cut",
+  "eraser-wipe",
+  "ink-bloom"
+ ]
+}

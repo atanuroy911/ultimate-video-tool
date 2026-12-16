@@ -48,18 +48,6 @@
   "theme": "style-briefing-board"
  },
  {
-  "slug": "circuit-board",
-  "name": "Circuit Board",
-  "category": "Information & Keynote",
-  "uses": [
-   "Energy",
-   "Supply chains",
-   "Devices"
-  ],
-  "summary": "The subject is drawn as a printed circuit board seen from straight above: the world is copper under green solder mask, routes are traces, places are pads, words are white silkscreen, and what flows (power, water, signals, goods) is light running along the copper. The camera rides that light and jumps between the scale of a map and the scale of a single component.",
-  "theme": "style-circuit-board"
- },
- {
   "slug": "city-symphony",
   "name": "Time-lapse Symphony",
   "category": "Edit & Documentary",
@@ -132,30 +120,6 @@
   "theme": "style-engraving"
  },
  {
-  "slug": "game-show",
-  "name": "Game Show Flat",
-  "category": "Games",
-  "uses": [
-   "Tech timelines",
-   "Year in review",
-   "Variety shows"
-  ],
-  "summary": "A rhythm-game variety show in flat vector: toy-like mascots with thick ink outlines on candy-coloured stripes and sunbursts, every hit landing on a fixed tempo grid, call-and-response patterns, and a judgement word when each round is won.",
-  "theme": "style-game-show"
- },
- {
-  "slug": "halftone-dossier",
-  "name": "Halftone Dossier",
-  "category": "Print & Printmaking",
-  "uses": [
-   "Humour",
-   "Pet content",
-   "Social shorts"
-  ],
-  "summary": "A retro print case file: cream archive paper, overprinted halftone dots in a few flat inks, huge heavy headlines with misregistered shadows, rubber stamps that slam, and thick-outlined characters. The film is a file that is read out one exhibit at a time.",
-  "theme": "style-halftone-dossier"
- },
- {
   "slug": "hd-2d",
   "name": "HD-2D",
   "category": "Games",
@@ -166,18 +130,6 @@
   ],
   "summary": "Hand-made pixel sprites standing like paper cut-outs inside a lit, fogged, fully 3D diorama, shot from a high three-quarter angle through a tilt-shift lens: a toy world where every lamp throws a real shadow.",
   "theme": "style-hd-2d"
- },
- {
-  "slug": "hologram-hud",
-  "name": "Sci-fi Hologram HUD",
-  "category": "Information & Keynote",
-  "uses": [
-   "Spec walkthroughs",
-   "Launch videos",
-   "Trade shows"
-  ],
-  "summary": "An object is scanned into a glowing wireframe. Target boxes lock onto its parts; each opens in a local exploded view, a leader pulls out, and its number rolls from garbage glyphs into the real value. It may light up, once, into a solid hologram.",
-  "theme": "style-hologram-hud"
  },
  {
   "slug": "impasto",
@@ -286,18 +238,6 @@
   ],
   "summary": "1950s flat colour and limited animation for \"follow along\" films: colour printed a few pixels off its broken ink line, bodies that hold still while hands do the work, abstract colour-block rooms, a calm classroom narrator, and a cool-jazz combo.",
   "theme": "style-midcentury-toon"
- },
- {
-  "slug": "news-package",
-  "name": "Broadcast News Package",
-  "category": "Edit & Documentary",
-  "uses": [
-   "News round-ups",
-   "Bulletins",
-   "Market updates"
-  ],
-  "summary": "A television newsroom's on-air package, built entirely in code: a sting that becomes the channel bug, a rundown of today's stories that opens and closes the bulletin, a lower-third strap that never leaves the bottom of the frame, and full-frame graphics (split-flap price boards, a line breaking a threshold, explainer maps, documents flying out of a city, quote cards, spec cards with proportion bars, stamps) that carry the facts. The style is the **package system plus its cutting rules**, not a drawing style. 16:9, a clean frame: no burned-in subtitles, no news crawl.",
-  "theme": "style-news-package"
  },
  {
   "slug": "newsreel",
@@ -456,30 +396,6 @@
   "theme": "style-silent-film"
  },
  {
-  "slug": "silkscreen-poster",
-  "name": "Silkscreen Travel Poster",
-  "category": "Print & Printmaking",
-  "uses": [
-   "Destination guides",
-   "Tourism",
-   "Event posters"
-  ],
-  "summary": "Opaque, hard-edged flat inks pulled one colour at a time through a screen: 4–6 inks per poster, stepped colour bands instead of gradients, thin paper-white gaps where the registration slips. Information is revealed the way the print is made: one layer, one beat.",
-  "theme": "style-silkscreen-poster"
- },
- {
-  "slug": "spy-titles",
-  "name": "60s Spy Title Sequence",
-  "category": "Graphic & Type",
-  "uses": [
-   "Title sequences",
-   "Event openers",
-   "Trailers"
-  ],
-  "summary": "A cut-paper, four-ink opening title sequence for a film that never existed: silhouettes move through sets built out of the credits themselves, every brass stab is a cut, and a title is assembled from the pieces.",
-  "theme": "style-spy-titles"
- },
- {
   "slug": "stained-glass",
   "name": "Stained Glass",
   "category": "Graphic & Type",
@@ -526,18 +442,6 @@
   ],
   "summary": "A real-looking place photographed from high above with a tilted lens and a time-lapse camera, so the whole world reads as a tabletop model.",
   "theme": "style-tilt-shift"
- },
- {
-  "slug": "transit-map",
-  "name": "Transit Map",
-  "category": "Information & Keynote",
-  "uses": [
-   "Transport",
-   "Growth over time",
-   "Networks"
-  ],
-  "summary": "A metro schematic printed on a physical sheet: lines held to eight directions, white stops, black-outlined interchange capsules, water as a flat blue band. The network is drawn on by glowing pen tips while a real perspective camera moves over the paper: it rides a tip, drops low where a line dives under water, pulls back through levels of detail and sweeps across the densest knot at a low angle with a shallow focus.",
-  "theme": "style-transit-map"
  },
  {
   "slug": "ukiyoe",

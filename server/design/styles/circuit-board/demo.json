@@ -1,0 +1,31 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Every message takes one route.",
+  "It arrives in nine milliseconds."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "One route",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "9 ms",
+     "label": "door to door",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

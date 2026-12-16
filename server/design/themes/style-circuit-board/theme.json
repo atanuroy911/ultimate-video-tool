@@ -2,55 +2,55 @@
   "name": "style-circuit-board",
   "label": "Circuit Board",
   "color": {
-    "bg": "#05190F",
-    "bg2": "#213328",
-    "ink": "#F2EEE1",
-    "muted": "#878E82",
-    "accent": "#D9B25B",
-    "accent2": "#4AA977",
-    "card": "#16281E",
-    "card_border": "#F2EEE1",
-    "caption_bg": "#030F09",
-    "caption_ink": "#F2EEE1",
-    "highlight_bg": "#D9B25B",
-    "highlight_ink": "#000000",
-    "tag_bg": "#4AA977",
-    "tag_ink": "#000000",
-    "arc": "rgba(242,238,225,0.08)"
+    "bg": "#0C3B2A",
+    "bg2": "#114A35",
+    "ink": "#F3EBD3",
+    "muted": "#A9C7AF",
+    "accent": "#8CFFB5",
+    "accent2": "#D9A441",
+    "card": "#0A1F18",
+    "card_border": "#D9A441",
+    "caption_bg": "#07241A",
+    "caption_ink": "#F3EBD3",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#8CFFB5",
+    "tag_bg": "transparent",
+    "tag_ink": "#F3EBD3",
+    "arc": "rgba(217,164,65,0.12)"
   },
   "font": {
     "headline": [
-      "IBM Plex Mono",
+      "B612",
       "Anek Bangla"
     ],
     "body": [
-      "IBM Plex Mono",
+      "B612",
       "Hind Siliguri"
     ],
     "numeral": [
-      "IBM Plex Mono",
+      "B612",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "B612",
       "Hind Siliguri"
     ],
-    "headline_weight": 800
+    "headline_weight": 700
   },
   "shape": {
-    "radius": 4,
-    "stroke": 3,
+    "radius": 6,
+    "stroke": 2,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "grid",
-    "grain": 0.12,
+    "kind": "flat",
+    "grain": 0.04,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "smooth"
   },
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 400,
+    "size": 46,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:circuit-board",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "circuit"
 }

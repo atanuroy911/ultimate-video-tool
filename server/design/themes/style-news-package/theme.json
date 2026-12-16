@@ -1,22 +1,22 @@
 {
   "name": "style-news-package",
-  "label": "Broadcast News Package",
+  "label": "News Package",
   "color": {
-    "bg": "#121417",
-    "bg2": "#2D2F30",
-    "ink": "#F4F1E8",
-    "muted": "#8E8E8A",
-    "accent": "#F2CF1D",
-    "accent2": "#D8B30C",
-    "card": "#222326",
-    "card_border": "#F4F1E8",
-    "caption_bg": "#0B0C0E",
-    "caption_ink": "#F4F1E8",
-    "highlight_bg": "#F2CF1D",
-    "highlight_ink": "#000000",
-    "tag_bg": "#D8B30C",
-    "tag_ink": "#000000",
-    "arc": "rgba(244,241,232,0.08)"
+    "bg": "#0A1B3D",
+    "bg2": "#12306B",
+    "ink": "#FFFFFF",
+    "muted": "#B4C3E0",
+    "accent": "#E3192B",
+    "accent2": "#3E7BE0",
+    "card": "#12306B",
+    "card_border": "#12306B",
+    "caption_bg": "#FFFFFF",
+    "caption_ink": "#0A1B3D",
+    "highlight_bg": "#E3192B",
+    "highlight_ink": "#FFFFFF",
+    "tag_bg": "#E3192B",
+    "tag_ink": "#FFFFFF",
+    "arc": "rgba(255,255,255,0.05)"
   },
   "font": {
     "headline": [
@@ -24,7 +24,7 @@
       "Anek Bangla"
     ],
     "body": [
-      "Barlow Condensed",
+      "Inter",
       "Hind Siliguri"
     ],
     "numeral": [
@@ -38,19 +38,19 @@
     "headline_weight": 800
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "flat",
+    "grain": 0.0,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "snappy"
   },
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 44,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:news-package",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "newsdesk"
 }

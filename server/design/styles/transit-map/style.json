@@ -1,0 +1,48 @@
+{
+ "id": "transit-map",
+ "slug": "transit-map",
+ "name": "Transit Map",
+ "group": "Graphic & type",
+ "category": "Information & Keynote",
+ "summary": "A story told as a metro map: thick coloured lines, white stops, and a name printed beside each one as the voice arrives there.",
+ "uses": [
+  "Histories and timelines",
+  "Processes",
+  "Choices and routes"
+ ],
+ "how": "Each topic is a line, each step is a stop; the line grows to the next stop as the voice gets there.",
+ "kind": "explainer",
+ "theme": "style-transit-map",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Pale printed paper with thick, flat lines that run straight or at forty-five degrees.",
+  "Every step is a white stop with a black outline; where two ideas meet there is an interchange.",
+  "Each line has one colour and keeps it through the whole video.",
+  "Names are set in a plain sans beside the stop, never across a line."
+ ],
+ "motion": [
+  "The line runs to the next stop, then its name appears (Draw the outline).",
+  "Arrivals are exact and calm. No bounce.",
+  "Scenes change along the line (Line carry)."
+ ],
+ "native_moves": [
+  "Next stop: the line runs on and the new stop is named",
+  "Change here: two lines meet where two ideas do",
+  "Closed station: a grey stop for the path that was not taken"
+ ],
+ "type": [
+  "A clean geometric sans in a heavy weight for names, with the numbers the same."
+ ],
+ "pitfalls": [
+  "A colour that changes meaning halfway.",
+  "Curvy lines, shadows, photographs.",
+  "More than five stops on screen."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the transit map style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

@@ -2,55 +2,55 @@
   "name": "style-halftone-dossier",
   "label": "Halftone Dossier",
   "color": {
-    "bg": "#D9D4BF",
-    "bg2": "#C0BCAD",
-    "ink": "#0B0E28",
-    "muted": "#5A5A62",
-    "accent": "#8B481F",
-    "accent2": "#8B481F",
-    "card": "#CBC6B4",
-    "card_border": "#0B0E28",
-    "caption_bg": "#CBC6B4",
-    "caption_ink": "#0B0E28",
-    "highlight_bg": "#8B481F",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#8B481F",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(11,14,40,0.08)"
+    "bg": "#EFE6D2",
+    "bg2": "#E2D6BC",
+    "ink": "#17130F",
+    "muted": "#6A5F4F",
+    "accent": "#C5281C",
+    "accent2": "#17130F",
+    "card": "#F7F0E0",
+    "card_border": "#17130F",
+    "caption_bg": "#17130F",
+    "caption_ink": "#F7F0E0",
+    "highlight_bg": "#C5281C",
+    "highlight_ink": "#F7F0E0",
+    "tag_bg": "#C5281C",
+    "tag_ink": "#F7F0E0",
+    "arc": "rgba(23,19,15,0.05)"
   },
   "font": {
     "headline": [
-      "Bagel Fat One",
+      "League Gothic",
       "Anek Bangla"
     ],
     "body": [
-      "Bagel Fat One",
+      "IBM Plex Mono",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Bagel Fat One",
+      "League Gothic",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "IBM Plex Mono",
       "Hind Siliguri"
     ],
-    "headline_weight": 800
+    "headline_weight": 400
   },
   "shape": {
-    "radius": 4,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 2,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "dots",
-    "grain": 0.12,
+    "kind": "paper",
+    "grain": 0.4,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -61,8 +61,8 @@
   "caption": {
     "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 42,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:halftone-dossier",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "dossier"
 }

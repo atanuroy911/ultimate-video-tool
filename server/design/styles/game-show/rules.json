@@ -1,0 +1,15 @@
+{
+ "about": "What the Game Show style must keep. Read by the director; checked by craft.check.",
+ "pictures": "flat cartoon pictures; no photographs",
+ "no_entrances": [
+  "chalk-write",
+  "typewriter-moves",
+  "glitch-cycle",
+  "letterspace-materialize"
+ ],
+ "no_transitions": [
+  "ink-bloom",
+  "print-texture-transitions",
+  "gradient-transition"
+ ]
+}

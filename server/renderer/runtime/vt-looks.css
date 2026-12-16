@@ -284,3 +284,107 @@
 .look-watercolour .bar-col .bar { background: linear-gradient(180deg, rgba(63,124,140,.75), rgba(63,124,140,.35)); border: 0; border-radius: 8px 14px 4px 6px; box-shadow: none; } .look-watercolour .bar-col:last-child .bar { background: linear-gradient(180deg, rgba(196,88,58,.8), rgba(196,88,58,.4)); }
 .look-watercolour :is(.kw-bar, .bignum-bar) { background: rgba(196,88,58,.35); border: 0; height: calc(20px * var(--s)) !important; border-radius: 40% 60% 50% 45% / 60% 40% 55% 45%; }
 .look-watercolour .tag { border: 0 !important; box-shadow: none !important; font-style: italic; }
+
+/* ---------- circuit: a board from straight above (Circuit Board). Copper tracks and pads on green, parts are dark chips */
+.look-circuit .scene, .look-circuit .cap-layer { --sh-color: transparent; }
+.look-circuit .bg { background:          /* the middle stays clear for the words */
+    radial-gradient(62% 46% at 50% 44%, rgba(12,59,42,.97) 45%, rgba(12,59,42,.6) 75%, transparent),
+    radial-gradient(circle, var(--bg) 0 5px, var(--accent2) 5px 11px, transparent 12px) 0 0 / 240px 240px, radial-gradient(circle, var(--bg) 0 5px, var(--accent2) 5px 11px, transparent 12px) 120px 60px / 240px 240px,
+    linear-gradient(90deg, transparent calc(50% - 2px), rgba(217,164,65,.34) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)) 0 0 / 240px 480px, linear-gradient(0deg, transparent calc(50% - 2px), rgba(217,164,65,.34) calc(50% - 2px) calc(50% + 2px), transparent calc(50% + 2px)) 0 0 / 480px 240px, var(--bg) !important; }
+.look-circuit :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 3px solid var(--accent2) !important; border-radius: 8px !important; box-shadow: none !important; color: var(--ink); }
+.look-circuit :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: .02em; }
+.look-circuit .bignum-val, .look-circuit .cmp-side.b .cmp-val { color: var(--accent) !important; text-shadow: 0 0 calc(34px * var(--s)) rgba(140,255,181,.45); }
+.look-circuit .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; } .look-circuit .cmp-vs { background: var(--bg); color: var(--accent2); border: 3px solid var(--accent2); }
+.look-circuit .bar-col .bar { background: repeating-linear-gradient(0deg, var(--accent2) 0 20px, #A87A28 20px 24px); border: 0; border-radius: 0; box-shadow: none; } .look-circuit .bar-col:last-child .bar { background: var(--accent); }
+.look-circuit :is(.kw-bar, .bignum-bar) { background: var(--accent2); border: 0; height: calc(7px * var(--s)) !important; }
+.look-circuit .tag { border: 2px solid var(--accent2) !important; border-radius: 4px !important; box-shadow: none !important; }
+
+/* ---------- dossier: a printed case file (Halftone Dossier). Photographs in black dots on cream, heavy headlines, one red */
+.look-dossier .scene :is(img, video, .bd-media) { filter: url(#vt-dossier); }
+.look-dossier .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, rgba(23,19,15,.9) 28%, transparent 34%) 0 0 / 9px 9px, radial-gradient(circle, rgba(239,230,210,.55) 26%, transparent 34%) 4.5px 4.5px / 9px 9px; mix-blend-mode: multiply; opacity: .55; }
+.look-dossier .scene, .look-dossier .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-dossier :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-top: calc(9px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-dossier :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; line-height: .98; letter-spacing: 0; text-shadow: none !important; }
+.look-dossier.a169 .title { font-size: calc(220px * var(--s)); }
+.look-dossier .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--bg); padding: .05em .18em .02em; }
+.look-dossier :is(.bignum-val, .stat-val) { font-size: calc(300px * var(--s)); line-height: .95; } .look-dossier .cmp-val { font-size: calc(190px * var(--s)); line-height: .95; }
+.look-dossier .cmp-side.b { border-top-color: var(--accent) !important; } .look-dossier .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-dossier .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-dossier .cmp-vs { display: none; }
+.look-dossier .bar-col .bar { background: radial-gradient(circle, var(--ink) 40%, transparent 44%) 0 0 / 10px 10px; border: 0; border-radius: 0; box-shadow: none; } .look-dossier .bar-col:last-child .bar { background: var(--accent); }
+.look-dossier :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; height: calc(12px * var(--s)) !important; }
+.look-dossier .tag { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- hud: an instrument made of light (Hologram HUD). Thin cyan lines, corner brackets, one amber reading */
+.look-hud .scene, .look-hud .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-hud .bg { background: radial-gradient(circle at 50% 44%, transparent 0 31%, rgba(79,227,255,.30) 31% 31.15%, transparent 31.15% 36%, rgba(79,227,255,.14) 36% 36.5%, transparent 36.5%), linear-gradient(rgba(79,227,255,.07) 1px, transparent 1px) 0 0 / 60px 60px, linear-gradient(90deg, rgba(79,227,255,.07) 1px, transparent 1px) 0 0 / 60px 60px, radial-gradient(60% 60% at 50% 44%, #0A2E42, var(--bg) 75%) !important; }
+.look-hud::after { content: ""; position: absolute; inset: 0; z-index: 900; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 4px); }
+.look-hud .scene :is(img, video, .bd-media) { filter: grayscale(1) contrast(1.2) brightness(.6) sepia(1) hue-rotate(150deg) saturate(3); }
+.look-hud :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: linear-gradient(var(--accent), var(--accent)) 0 0 / 44px 3px, linear-gradient(var(--accent), var(--accent)) 0 0 / 3px 44px, linear-gradient(var(--accent), var(--accent)) 100% 100% / 44px 3px, linear-gradient(var(--accent), var(--accent)) 100% 100% / 3px 44px, rgba(79,227,255,.07) !important; background-repeat: no-repeat !important; border: 1px solid rgba(79,227,255,.32) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-hud :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: 0 0 calc(26px * var(--s)) rgba(79,227,255,.65); }
+.look-hud :is(.bignum-val, .cmp-val, .stat-val) { color: var(--ink); letter-spacing: -.05em; text-shadow: 0 0 calc(34px * var(--s)) rgba(79,227,255,.6); } .look-hud .cmp-side.b .cmp-val { color: var(--accent2) !important; text-shadow: 0 0 calc(34px * var(--s)) rgba(255,181,71,.5); } .look-hud .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-hud .cmp-vs { background: transparent; border: 0; color: var(--muted); }
+.look-hud .bar-col .bar { background: linear-gradient(180deg, rgba(79,227,255,.55), rgba(79,227,255,.08)); border: 1px solid var(--accent); border-radius: 0; box-shadow: none; } .look-hud .bar-col:last-child .bar { background: linear-gradient(180deg, rgba(255,181,71,.7), rgba(255,181,71,.1)); border-color: var(--accent2); }
+.look-hud :is(.kw-bar, .bignum-bar) { background: var(--accent2); border: 0; height: 3px !important; }
+.look-hud .tag { border: 1px solid var(--accent) !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- transit: a metro map on paper (Transit Map). Thick flat lines at straight angles, white stops with a black ring */
+.look-transit .scene, .look-transit .cap-layer { --sh-color: transparent; }
+.look-transit .bg { background: linear-gradient(var(--accent), var(--accent)) 0 5% / 100% calc(22px * var(--s)) no-repeat, linear-gradient(var(--accent2), var(--accent2)) 3% 0 / calc(22px * var(--s)) 100% no-repeat, var(--bg) !important; }
+.look-transit::before { content: ""; position: absolute; z-index: 1; left: calc(3% + 10px * var(--s)); top: calc(5% + 10px * var(--s)); width: calc(60px * var(--s)); height: calc(60px * var(--s)); translate: -50% -50%; border-radius: 50%; background: #fff; border: calc(11px * var(--s)) solid var(--ink); box-sizing: border-box; pointer-events: none; }
+.look-transit :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(7px * var(--s)) solid var(--ink) !important; border-radius: calc(44px * var(--s)) !important; box-shadow: none !important; }
+.look-transit :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.02em; }
+.look-transit .cmp-side.b { border-color: var(--accent) !important; } .look-transit .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-transit .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-transit .cmp-vs { background: #fff; color: var(--ink); border: calc(6px * var(--s)) solid var(--ink); }
+.look-transit .bar-col .bar { background: var(--accent2); border: 0; border-radius: calc(30px * var(--s)) calc(30px * var(--s)) 0 0; box-shadow: none; } .look-transit .bar-col:last-child .bar { background: var(--accent); }
+.look-transit :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 99px; height: calc(18px * var(--s)) !important; }
+.look-transit .tag { border: 0 !important; border-radius: 99px !important; box-shadow: none !important; }
+
+/* ---------- newsdesk: a television report (News Package). Navy, white and one red; the headline in a solid bar */
+.look-newsdesk .scene, .look-newsdesk .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-newsdesk .bg { background: linear-gradient(115deg, transparent 0 62%, rgba(62,123,224,.22) 62% 74%, transparent 74% 78%, rgba(62,123,224,.14) 78%), linear-gradient(180deg, var(--bg2), var(--bg) 70%) !important; }
+.look-newsdesk :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: #fff !important; color: var(--bg) !important; border: 0 !important; border-left: calc(14px * var(--s)) solid var(--accent) !important; border-radius: 0 !important; box-shadow: none !important; --ink: var(--bg); }
+.look-newsdesk .title { color: var(--bg) !important; background: #fff; border-left: calc(26px * var(--s)) solid var(--accent); padding: .08em .3em .1em .28em; text-shadow: none !important; line-height: 1.02; text-align: left; }
+.look-newsdesk.a169 .title { font-size: calc(140px * var(--s)); }
+.look-newsdesk :is(.bignum-val, .stat-val) { font-size: calc(330px * var(--s)); line-height: .95; } .look-newsdesk .cmp-title { color: #44557C; opacity: 1; } .look-newsdesk .cmp-side.b .cmp-val { color: var(--accent) !important; }
+.look-newsdesk .cmp-vs { display: none; }
+.look-newsdesk .bar-col .bar { background: var(--accent2); border: 0; border-radius: 0; box-shadow: none; } .look-newsdesk .bar-col:last-child .bar { background: var(--accent); }
+.look-newsdesk :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; height: calc(10px * var(--s)) !important; }
+.look-newsdesk .tag { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- gameshow: a quiz in candy colours (Game Show). Sun rays, fat outlined letters, a solid shadow straight below */
+.look-gameshow .scene, .look-gameshow .cap-layer { --sh-color: transparent; }
+.look-gameshow .bg { background: radial-gradient(circle at 50% 46%, rgba(255,255,255,.55), transparent 42%), repeating-conic-gradient(from 0deg at 50% 46%, var(--bg) 0deg 10deg, var(--bg2) 10deg 20deg) !important; }
+.look-gameshow :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: #fff !important; border: calc(8px * var(--s)) solid var(--ink) !important; border-radius: calc(38px * var(--s)) !important; box-shadow: 0 calc(14px * var(--s)) 0 var(--ink) !important; }
+.look-gameshow :is(.title, .kw-text, .bignum-val) { color: #fff !important; -webkit-text-stroke: calc(22px * var(--s)) var(--ink); paint-order: stroke fill; text-shadow: 0 calc(12px * var(--s)) 0 var(--ink) !important; line-height: 1.08; letter-spacing: .01em; }
+.look-gameshow .bignum-val { color: var(--accent) !important; font-size: calc(380px * var(--s)); } .look-gameshow .bignum-label { color: var(--ink); font-weight: 700; }
+.look-gameshow .cmp-side.b { background: var(--accent2) !important; } .look-gameshow .cmp-side.b :is(.cmp-val, .cmp-title) { color: var(--ink) !important; opacity: 1; }
+.look-gameshow .cmp-vs { background: var(--accent); color: #fff; border: calc(7px * var(--s)) solid var(--ink); }
+.look-gameshow .bar-col .bar { background: var(--accent2); border: calc(7px * var(--s)) solid var(--ink); border-radius: calc(22px * var(--s)) calc(22px * var(--s)) 0 0; box-shadow: none; } .look-gameshow .bar-col:last-child .bar { background: var(--accent); }
+.look-gameshow :is(.kw-bar, .bignum-bar) { display: none; }
+.look-gameshow .tag { border: calc(6px * var(--s)) solid var(--ink) !important; border-radius: 99px !important; box-shadow: none !important; }
+
+/* ---------- spy: cut paper in four inks (Spy Titles). Slanted blocks part, the words sit in the gap */
+.look-spy .scene, .look-spy .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-spy .bg { background: linear-gradient(101deg, var(--accent) 0 13%, transparent 13.1%), linear-gradient(97deg, transparent 0 84%, var(--accent2) 84.1%), linear-gradient(174deg, var(--accent2) 0 12%, transparent 12.1%), var(--bg) !important; }
+.look-spy :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; color: var(--ink); clip-path: polygon(1.5% 0, 100% 2%, 98.5% 100%, 0 97%); }
+.look-spy :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: .06em; text-shadow: none !important; }
+.look-spy .title { background: var(--accent); padding: .12em .42em .14em; clip-path: polygon(1% 4%, 100% 0, 98.6% 96%, 0 100%); }
+.look-spy :is(.bignum-val, .stat-val) { color: var(--accent); font-size: calc(400px * var(--s)); line-height: .95; } .look-spy .bignum-label { color: var(--accent); text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.look-spy .cmp-side.b { background: var(--accent2) !important; } .look-spy .cmp-side.b :is(.cmp-val, .cmp-title) { color: var(--ink) !important; opacity: 1; }
+.look-spy .cmp-vs { background: transparent; border: 0; color: var(--accent); }
+.look-spy .bar-col .bar { background: var(--accent); border: 0; border-radius: 0; box-shadow: none; clip-path: polygon(4% 2%, 100% 0, 97% 100%, 0 100%); } .look-spy .bar-col:last-child .bar { background: var(--ink); }
+.look-spy :is(.kw-bar, .bignum-bar) { background: var(--accent2); border: 0; border-radius: 0; }
+.look-spy .tag { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- silkscreen: a travel poster in flat inks (Silkscreen Poster). A paper border, the line on a solid band */
+.look-silkscreen .scene :is(img, video, .bd-media) { filter: url(#vt-silkscreen); }
+.look-silkscreen .scene, .look-silkscreen .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-silkscreen .scene.has-backdrop .bd { inset: calc(34px * var(--s)); overflow: hidden; }
+.look-silkscreen :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-bottom: calc(12px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-silkscreen :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: .05em; text-shadow: none !important; }
+.look-silkscreen .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--bg); padding: .06em .34em .08em; }
+.look-silkscreen .bignum-val { color: var(--accent); } .look-silkscreen .cmp-side.b { border-bottom-color: var(--accent) !important; } .look-silkscreen .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-silkscreen .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-silkscreen .cmp-vs { background: transparent; border: 0; color: var(--accent2); }
+.look-silkscreen .bar-col .bar { background: var(--accent2); border: 0; border-radius: 0; box-shadow: none; } .look-silkscreen .bar-col:last-child .bar { background: var(--accent); }
+.look-silkscreen :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; }
+.look-silkscreen .tag { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }

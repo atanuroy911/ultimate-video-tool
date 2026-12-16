@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Spy Titles style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "blur-slide",
+   "outline-word-fill"
+  ],
+  "keyword": [
+   "blur-slide"
+  ],
+  "tag": [
+   "blur-slide",
+   "outline-word-fill"
+  ],
+  "quote": [
+   "blur-slide",
+   "outline-word-fill"
+  ],
+  "question": [
+   "blur-slide",
+   "outline-word-fill"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "wipe-transitions",
+  "mosaic-reframe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

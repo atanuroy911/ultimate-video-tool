@@ -1,0 +1,44 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The factory closed in one night.",
+  "Nobody signed the order."
+ ],
+ "pictures": {
+  "a": "factory"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Closed in one night",
+     "at_word": "1.3"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "compare",
+     "left": {
+      "title": "Workers",
+      "value": "1,200"
+     },
+     "right": {
+      "title": "Signatures",
+      "value": "0"
+     },
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

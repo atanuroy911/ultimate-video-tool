@@ -1,0 +1,31 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The painting vanished at midnight.",
+  "Only four people had a key."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Vanished",
+     "at_word": "1.3"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "4",
+     "label": "people had a key",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

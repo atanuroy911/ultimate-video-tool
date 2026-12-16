@@ -1,0 +1,48 @@
+{
+ "id": "spy-titles",
+ "slug": "spy-titles",
+ "name": "Spy Titles",
+ "group": "Graphic & type",
+ "category": "Graphic & Type",
+ "summary": "A sixties title sequence in cut paper: bold slanted blocks, four flat inks, and words that become part of the scenery.",
+ "uses": [
+  "Mysteries",
+  "Film and culture",
+  "Dramatic openings"
+ ],
+ "how": "Cut-paper blocks in orange, red, cream and black slide apart to reveal the next line of the story.",
+ "kind": "explainer",
+ "theme": "style-spy-titles",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Four flat inks: burnt orange, deep red, cream and black. Paper edges are cut by hand, slightly off square.",
+  "Large slanted blocks divide the frame; the words sit in the gaps.",
+  "Figures are silhouettes. A hand, a hat or a staircase is enough.",
+  "Plenty of black, so the one lit shape matters."
+ ],
+ "motion": [
+  "Blocks slide apart or cut across on the beat, then hold still.",
+  "Words slide in along the edge of a block (Blur slide).",
+  "Scenes change by one cut shape covering the frame (Wipes)."
+ ],
+ "native_moves": [
+  "The gap: two blocks part and the words are in between",
+  "The silhouette: a black shape crosses and leaves a new colour behind",
+  "The credit: a small line set against a very large shape"
+ ],
+ "type": [
+  "A plain heavy sans in small sizes against big shapes; capitals, loosely set."
+ ],
+ "pitfalls": [
+  "Copying a real film's titles, names or music.",
+  "Gradients, glows, photographs in full colour.",
+  "More than four inks."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the spy titles style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

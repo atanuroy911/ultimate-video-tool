@@ -1,0 +1,48 @@
+{
+ "id": "circuit-board",
+ "slug": "circuit-board",
+ "name": "Circuit Board",
+ "group": "Graphic & type",
+ "category": "Information & Keynote",
+ "summary": "The subject laid out as a circuit board seen from above: copper tracks on green, parts with printed names, and a pulse that travels along the route the voice explains.",
+ "uses": [
+  "Technology",
+  "How systems work",
+  "Networks and supply chains"
+ ],
+ "how": "Ideas as parts on a green board: gold tracks join them, each part has a short printed name, and the signal lights the way.",
+ "kind": "explainer",
+ "theme": "style-circuit-board",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Deep green board with fine copper tracks and small round pads. The board is the world; nothing floats above it.",
+  "Parts are dark chips with a thin gold edge and a printed label.",
+  "Gold is the copper. One bright signal colour shows where the current is now.",
+  "Seen straight from above: no perspective, no shadows that fall sideways."
+ ],
+ "motion": [
+  "Tracks are traced first, then the part at their end lights up (Draw the outline).",
+  "The signal moves once along a route and stops at the answer.",
+  "Between scenes a track leads to the next part of the board (Line carry)."
+ ],
+ "native_moves": [
+  "Follow the signal: one pulse travels from cause to effect while the voice says it",
+  "The part and its name: a chip appears, then its printed label",
+  "The broken track: a gap in the copper where the thing fails"
+ ],
+ "type": [
+  "A narrow technical sans in capitals for labels, like the print on a real board."
+ ],
+ "pitfalls": [
+  "Photographs or colour emoji on the board.",
+  "More than one lit route at a time.",
+  "Decorating with tracks that lead nowhere."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the circuit board style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

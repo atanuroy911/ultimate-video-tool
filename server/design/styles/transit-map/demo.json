@@ -1,0 +1,34 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Tea took the long way to Europe.",
+  "By sea it arrived in weeks."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "The long way",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "checklist",
+     "items": [
+      "Canton",
+      "Cape Town",
+      "London"
+     ],
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

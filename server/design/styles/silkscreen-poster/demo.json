@@ -1,0 +1,43 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The valley is open all summer.",
+  "Come before the snow."
+ ],
+ "pictures": {
+  "a": "meadow",
+  "b": "mountains"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Open all summer",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "b",
+    "motion": "pan"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Before the snow",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

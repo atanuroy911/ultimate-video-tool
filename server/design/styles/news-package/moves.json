@@ -1,0 +1,38 @@
+{
+ "about": "The moves the News Package style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "blur-slide"
+  ],
+  "keyword": [
+   "highlight-sweep",
+   "blur-slide"
+  ],
+  "tag": [
+   "blur-slide"
+  ],
+  "quote": [
+   "blur-slide"
+  ],
+  "question": [
+   "blur-slide"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "bottom-push-stack-wipe",
+  "wipe-transitions"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

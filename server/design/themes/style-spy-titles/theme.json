@@ -1,56 +1,56 @@
 {
   "name": "style-spy-titles",
-  "label": "60s Spy Title Sequence",
+  "label": "Spy Titles",
   "color": {
-    "bg": "#1B1714",
-    "bg2": "#34302B",
-    "ink": "#ECE6D6",
-    "muted": "#8E897F",
-    "accent": "#F07A28",
-    "accent2": "#E2A52A",
-    "card": "#2A2522",
-    "card_border": "#ECE6D6",
-    "caption_bg": "#100E0C",
-    "caption_ink": "#ECE6D6",
-    "highlight_bg": "#F07A28",
-    "highlight_ink": "#000000",
-    "tag_bg": "#E2A52A",
-    "tag_ink": "#000000",
-    "arc": "rgba(236,230,214,0.08)"
+    "bg": "#E4572E",
+    "bg2": "#B8261B",
+    "ink": "#FBF0DC",
+    "muted": "#FBE0C4",
+    "accent": "#1A1210",
+    "accent2": "#B8261B",
+    "card": "#1A1210",
+    "card_border": "#1A1210",
+    "caption_bg": "#1A1210",
+    "caption_ink": "#FBF0DC",
+    "highlight_bg": "#1A1210",
+    "highlight_ink": "#FBF0DC",
+    "tag_bg": "#1A1210",
+    "tag_ink": "#FBF0DC",
+    "arc": "rgba(26,18,16,0.06)"
   },
   "font": {
     "headline": [
-      "League Spartan",
+      "Jost",
       "Anek Bangla"
     ],
     "body": [
-      "League Spartan",
+      "Jost",
       "Hind Siliguri"
     ],
     "numeral": [
-      "League Spartan",
+      "Jost",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Jost",
       "Hind Siliguri"
     ],
-    "headline_weight": 800
+    "headline_weight": 700
   },
   "shape": {
-    "radius": 4,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "dots",
-    "grain": 0.12,
+    "kind": "flat",
+    "grain": 0.16,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "snappy"
   },
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 500,
+    "size": 44,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:spy-titles",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "spy"
 }

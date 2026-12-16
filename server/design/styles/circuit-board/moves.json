@@ -1,0 +1,37 @@
+{
+ "about": "The moves the Circuit Board style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "scan-bracket-sweep"
+  ],
+  "keyword": [
+   "marker-underline-title",
+   "scan-bracket-sweep"
+  ],
+  "tag": [
+   "letterspace-materialize"
+  ],
+  "quote": [
+   "scan-bracket-sweep"
+  ],
+  "question": [
+   "scan-bracket-sweep"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

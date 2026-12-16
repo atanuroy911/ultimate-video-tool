@@ -1,0 +1,48 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The city opens its new road tonight.",
+  "Traffic falls by a third."
+ ],
+ "pictures": {
+  "a": "road_lights"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "New road opens tonight",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "bar_chart",
+     "bars": [
+      {
+       "label": "Before",
+       "value": 30,
+       "display": "30,000"
+      },
+      {
+       "label": "After",
+       "value": 20,
+       "display": "20,000"
+      }
+     ],
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Game Show style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "slam-entrance-moves",
+   "card-flip-reveal"
+  ],
+  "keyword": [
+   "slam-entrance-moves"
+  ],
+  "tag": [
+   "slam-entrance-moves",
+   "card-flip-reveal"
+  ],
+  "quote": [
+   "slam-entrance-moves",
+   "card-flip-reveal"
+  ],
+  "question": [
+   "slam-entrance-moves",
+   "card-flip-reveal"
+  ],
+  "number": [
+   "impact-feedback"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "circle-match-iris",
+  "card-flip-reveal"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -1,0 +1,38 @@
+{
+ "about": "The moves the Hologram HUD style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "scan-bracket-sweep"
+  ],
+  "keyword": [
+   "scan-bracket-sweep",
+   "letterspace-materialize"
+  ],
+  "tag": [
+   "letterspace-materialize"
+  ],
+  "quote": [
+   "scan-bracket-sweep"
+  ],
+  "question": [
+   "scan-bracket-sweep"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "glow-flyline-moves"
+  ],
+  "icon": [
+   "glow-flyline-moves"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition",
+  "gradient-transition"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -1,0 +1,37 @@
+{
+ "about": "The moves the Silkscreen Poster style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "riso-print-hits"
+  ],
+  "keyword": [
+   "riso-print-hits"
+  ],
+  "tag": [
+   "letterspace-materialize"
+  ],
+  "quote": [
+   "riso-print-hits"
+  ],
+  "question": [
+   "riso-print-hits"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "riso-print-hits"
+  ],
+  "icon": [
+   "riso-print-hits"
+  ]
+ },
+ "transitions": [
+  "print-texture-transitions",
+  "bottom-push-stack-wipe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api", tags=["scene pictures"])
 def _models() -> list[dict]:
     from ..engines import fit
 
-    return [{"id": r.id, "label": r.label, "note": getattr(r, "note", ""), "seconds": getattr(r, "seconds", None)} for r in fit.PICTURES]
+    return [{"id": r.id, "label": r.label, "note": getattr(r, "note", ""), "seconds": getattr(r, "seconds", None), "references": G.follows_references(r.id)} for r in fit.PICTURES]
 
 
 @router.get("/projects/{pid}/scenes/{sid}/pictures")
@@ -34,6 +34,7 @@ class GenBody(BaseModel):
     recipe: str = ""
     prompts: list[str] = Field(default_factory=list, max_length=G.MAX_COUNT)
     seed: Optional[int] = Field(default=None, ge=0, le=2**31 - 1)
+    references: list[str] = Field(default_factory=list, max_length=G.MAX_REFERENCES)      # media ids of pictures to follow
 
 
 @router.post("/projects/{pid}/scenes/{sid}/pictures")
@@ -51,7 +52,7 @@ def scene_pictures_generate(pid: str, sid: str, body: GenBody, request: Request)
 
     def work(cb):
         try:
-            run = G.generate(p, sid, body.prompt, count=body.count, recipe=body.recipe, seed=body.seed, prompts=body.prompts, progress=lambda f, m: cb("pictures", f, m),
+            run = G.generate(p, sid, body.prompt, count=body.count, recipe=body.recipe, seed=body.seed, prompts=body.prompts, references=body.references, progress=lambda f, m: cb("pictures", f, m),
                              cancelled=lambda: bool(mine.get("job") and mine["job"].cancel.is_set()))
         except G.GenError as e:
             raise RuntimeError(str(e)) from e

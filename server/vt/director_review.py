@@ -242,6 +242,22 @@ def _faults(answer: dict) -> list[dict]:
     return [x for x in answer.get("faults") or [] if isinstance(x, dict) and str(x.get("what") or "").strip()]
 
 
+def log_actions(p: Project, row: dict, who: str) -> None:
+    """Every action of one look in the video's call log (Details), as agent mode's `scene.act` calls are: what, for which fault, and the answer."""
+    from .modules.calls import append_call
+
+    faults = row.get("faults") or []
+    for n, x in enumerate(row.get("actions") or []):
+        action, answer = x["action"], x["answer"]
+        fixes = action.get("fixes")
+        why = str(faults[fixes - 1].get("what")) if isinstance(fixes, int) and 1 <= fixes <= len(faults) else str(action.get("why") or "")
+        done = answer.startswith(("done", "partly")) and not (row.get("refused") and action.get("tool") not in ("look", "keep"))
+        append_call(p.dir, {"id": f"look{row['turn']}-{row['part']}-{n + 1}", "module": "scene.act", "module_version": 1, "caller": {"kind": "director", "who": who},
+                            "why": why[:300], "inputs": {"scene": row["scene"], "action": action}, "status": "ok" if done else "refused", "cached": False,
+                            "cost": {}, "wrote": ["scenes"] if done and row.get("changed") else [], "summary": answer[:300],
+                            "fix": str(row.get("refused") or "")[:300], "level": "ok" if done else "warn", "plain": f"Scene {row['scene']}: {answer[:200]}"})
+
+
 def _finished(answer: dict) -> bool:
     """No faults is finished (a small model forgot a separate flag: gemma4:e2b never said finished in 48 looks, 2026-12-06); an older answer says it itself."""
     if "faults" in answer:
@@ -461,6 +477,9 @@ def review(p: Project, progress: Callable[[float, str], None] = lambda f, m: Non
                     st["turns"][-1]["actions"].append({"action": {"tool": "(the whole scene)"}, "answer": f"refused: the plan check undid this look's changes: {row['refused'][:300]}"})
             else:
                 kept_plan, round_changed = trial, round_changed + 1
+        for row in rows:
+            if row.get("actions"):
+                log_actions(p, row, getattr(provider, "name", None) or str(provider or "director"))
         if round_changed:
             try:                                                                # a slide recording stays clean after the director's changes too
                 from . import aroll as AR

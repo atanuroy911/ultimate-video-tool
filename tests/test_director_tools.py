@@ -333,3 +333,18 @@ def test_the_time_for_claude_on_the_server_grows_with_the_scenes(ref, monkeypatc
 
     R.server_review(ref, run=run)
     assert seen["timeout"] == max(1800.0, 120.0 * len(ref.scenes().scenes))
+
+
+def test_the_guided_loops_fixes_are_in_the_call_log(ref):
+    """PLAN-AGENTIC C: what the director did on a look, for which fault, and whether it held, as agent mode's scene.act calls are."""
+    from vt.director_review import log_actions
+    from vt.modules.calls import read_calls
+
+    row = {"scene": "s1", "part": "s1", "turn": 1, "changed": True, "faults": [{"what": "the title is cut off"}], "actions": [
+        {"action": {"tool": "set", "element": 0, "fields": {"y": 0.3}, "fixes": 1}, "answer": "done: element 0 now has y=0.3."},
+        {"action": {"tool": "remove", "element": 9, "fixes": 1}, "answer": "refused: there is no element 9."}]}
+    log_actions(ref, row, "stand-in")
+    log_actions(ref, {**row, "turn": 2, "changed": False, "refused": "the plan needs a title", "actions": row["actions"][:1]}, "stand-in")
+    a, b, c = [x for x in read_calls(ref.dir) if x["module"] == "scene.act"][-3:]
+    assert a["status"] == "ok" and a["why"] == "the title is cut off" and a["caller"] == {"kind": "director", "who": "stand-in"} and a["wrote"] == ["scenes"]
+    assert b["status"] == "refused" and c["status"] == "refused" and "needs a title" in c["fix"]

@@ -122,7 +122,10 @@ def test_the_workflows_are_valid_and_wired_together():
     assert set(jobs["publish"]["needs"]) >= {"app", "engine", "engine-smoke"}   # nothing is published unless the installers and the engine package built and started
     assert "engine-image" not in jobs["publish"]["needs"], "the Docker image is pushed on its own; a stuck image build must not hold back the installers"
     assert jobs["engine-image"]["timeout-minutes"] <= 60
-    assert jobs["publish"]["if"] == "needs.version.outputs.publish == 'true'"
+    rule = jobs["publish"]["if"]
+    assert "needs.version.outputs.publish == 'true'" in rule and "!cancelled()" in rule
+    assert all(f"needs.{j}.result == 'success'" in rule for j in ("app", "engine", "engine-smoke")), "what people install must have been built and started"
+    assert "server-rs" in jobs["publish"]["needs"] and "server-rs.result" not in rule, "the Rust preview is added when it builds; it held back 0.6.3 (2026-12-16)"
     assert jobs["app"]["strategy"]["matrix"]["os"] == ["windows-latest", "ubuntu-latest"]
     assert jobs["app"]["strategy"]["matrix"]["edition"] == ["client", "server"]
 

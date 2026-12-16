@@ -18,7 +18,7 @@ import copy
 import json
 import random
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
@@ -40,6 +40,7 @@ class Workflow:
     output: str
     graph: dict
     notes: str = ""
+    references: dict = field(default_factory=dict)   # {"guider": node, "vae": node} when the model can follow reference pictures (FLUX.2)
     kind: str = "video"                      # "video" (a still in, a clip out) or "image" (a prompt in, a picture out)
 
     def frames_for(self, seconds: float) -> tuple[int, float]:
@@ -116,7 +117,8 @@ def patched_audio(workflow: Workflow, values: dict, *, prefix: str = "video_tool
 def _read(path: Path) -> Workflow:
     d = json.loads(path.read_text(encoding="utf-8"))
     return Workflow(id=d["id"], label=d["label"], version=int(d.get("version", 1)), status=d.get("status", "unverified"), frame_rule=d["frame_rule"], sizes=d["sizes"],
-                    manifest=d["manifest"], output=str(d["output"]), graph=d["graph"], notes=d.get("notes", ""), kind=d.get("kind", "video"))
+                    manifest=d["manifest"], output=str(d["output"]), graph=d["graph"], notes=d.get("notes", ""), kind=d.get("kind", "video"),
+                    references=d.get("references", {}))
 
 
 def list_workflows(kind: Optional[str] = "video") -> list[Workflow]:
@@ -155,6 +157,38 @@ def w_with(w: Workflow, recipe) -> Workflow:
         else:
             out.graph[nid]["inputs"].update(inputs)
     out.label = f"{w.label}: {recipe.label}"
+    return out
+
+
+REFERENCE_PIXELS = 1024 * 1024              # what FLUX.2 was made to look at; a bigger picture costs memory and adds nothing
+
+
+def with_references(w: Workflow, client, pictures: list[Path]) -> Workflow:
+    """The picture graph that also looks at these pictures: each is sent to the engine and joined to the prompt (ComfyUI's ReferenceLatent, as in its
+    own FLUX.2 editing template). The files are named by their content, so the same request stays the same picture (still.py's cache)."""
+    if not w.references:
+        raise ValueError(f"{w.label} cannot follow a reference picture.")
+    import hashlib
+    import tempfile
+
+    from PIL import Image, ImageOps
+
+    out = copy.deepcopy(w)
+    guider = out.graph[w.references["guider"]]["inputs"]
+    for n, picture in enumerate(pictures, 1):
+        with Image.open(picture) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            k = min(1.0, (REFERENCE_PIXELS / (im.width * im.height)) ** 0.5)
+            im = im.resize((max(16, int(im.width * k) // 16 * 16), max(16, int(im.height * k) // 16 * 16)), Image.LANCZOS)      # the model works in steps of 16
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / "reference.png"
+            im.save(file)
+            name = client.upload_image(file, f"vt_ref_{hashlib.sha1(file.read_bytes()).hexdigest()[:16]}.png")
+        out.graph[f"ref{n}"] = {"class_type": "LoadImage", "inputs": {"image": name}}
+        out.graph[f"ref{n}_seen"] = {"class_type": "VAEEncode", "inputs": {"pixels": [f"ref{n}", 0], "vae": [w.references["vae"], 0]}}
+        for side in ("positive", "negative"):
+            out.graph[f"ref{n}_{side}"] = {"class_type": "ReferenceLatent", "inputs": {"conditioning": guider[side], "latent": [f"ref{n}_seen", 0]}}
+            guider[side] = [f"ref{n}_{side}", 0]
     return out
 
 

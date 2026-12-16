@@ -184,7 +184,7 @@ jobs:
         run: |
           v="${{ needs.version.outputs.version }}"
           cd server/desktop-rs
-          mkdir -p ../../dist-rs
+          mkdir -p ../../dist-rs ui          # build.rs fills ui; the Tauri CLI now wants the folder before it builds (2.x, 2026-12-16)
           if [ "$RUNNER_OS" = Windows ]; then
             cargo tauri build --config tauri.installer.json --bundles nsis
             f="../../dist-rs/Ultimate-Video-Tool-Server-Rust-preview_${v}_x64-setup.exe"
@@ -274,8 +274,8 @@ jobs:
 
   publish:
     name: Publish the release
-    if: needs.version.outputs.publish == 'true'
-    # the installers and the engine package are the release; the Docker image is extra and never holds them back
+    # the installers and the engine package are the release; the Docker image and the Rust preview are extra and never hold them back
+    if: ${{ !cancelled() && needs.version.outputs.publish == 'true' && needs.app.result == 'success' && needs.engine.result == 'success' && needs.engine-smoke.result == 'success' }}
     needs: [version, app, server-rs, engine, engine-smoke]
     runs-on: ubuntu-latest
     steps:

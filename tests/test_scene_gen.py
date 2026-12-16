@@ -208,3 +208,41 @@ def test_a_change_between_the_clip_model_and_the_picture_model_is_said(ref, engi
     G.generate(ref, sid, "a lighthouse at dusk", count=1, seed=9, progress=lambda f, m: said.append(m))
     assert not any(m.startswith("Loading") for m in said), "pictures after pictures: nothing to wait for"
     G._LAST["kind"] = None
+
+
+def test_a_new_picture_can_follow_pictures_of_the_media_bin(ref, engine, monkeypatch, tmp_path):
+    """The reference is sent to the engine at a size the model works in and joined to the prompt on both sides; a model that cannot follow one says so."""
+    from vt import comfy
+    from vt import scene_gen as G
+    from vt.comfy.workflows import load_workflow
+    from vt.director.media import add_media
+
+    sid = ref.scenes().scenes[0].id
+    ids = []
+    for n in (1, 2):
+        Image.new("RGB", (3000, 2000), (200, 40 * n, 30)).save(tmp_path / f"ref{n}.png")
+        ids.append(add_media(ref, tmp_path / f"ref{n}.png", caption=f"reference {n}", tags=[], source="own", licence="own").id)
+    sent, used = [], []
+
+    def upload(self, path, name, overwrite=True):
+        with Image.open(path) as im:
+            sent.append((name, im.size))
+        return name
+    monkeypatch.setattr(comfy.ComfyClient, "upload_image", upload, raising=False)
+    plain = comfy.generate_still
+    monkeypatch.setattr(comfy, "generate_still", lambda project, client, workflow, prompt, **k: used.append(workflow) or plain(project, client, workflow, prompt, **k))
+    monkeypatch.setattr(comfy, "picture_workflow", lambda recipe="", object_info=None: load_workflow("klein_t2i"))
+    run = G.generate(ref, sid, "the same lamp, at night", count=1, seed=5, references=ids)
+    assert run["references"] == ids and len({n for n, _ in sent}) == 2 and all(w % 16 == 0 and h % 16 == 0 and w * h <= 1024 * 1024 for _, (w, h) in sent)
+    g = used[0].graph
+    for side in ("positive", "negative"):                                   # guider <- second reference <- first reference <- the prompt
+        last = g["6"]["inputs"][side]
+        assert last == [f"ref2_{side}", 0] and g[f"ref2_{side}"]["inputs"]["conditioning"] == [f"ref1_{side}", 0]
+        assert g[f"ref1_{side}"]["inputs"]["conditioning"] == (["4", 0] if side == "positive" else ["5", 0])
+    assert load_workflow("klein_t2i").graph["6"]["inputs"]["positive"] == ["4", 0], "the graph on disk is untouched"
+
+    monkeypatch.setattr(comfy, "picture_workflow", lambda recipe="", object_info=None: load_workflow("zimage_t2i"))
+    with pytest.raises(G.GenError, match="cannot follow a reference"):
+        G.generate(ref, sid, "the same lamp", count=1, recipe="zimage", references=ids)
+    with pytest.raises(G.GenError, match="media bin"):
+        G.generate(ref, sid, "the same lamp", count=1, references=["nope"])

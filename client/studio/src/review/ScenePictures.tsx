@@ -7,12 +7,13 @@ import { del, get, post } from "../api";
 import { toast } from "../store";
 
 interface Item { media?: string; prompt?: string; seed: number; seconds?: number; error?: string; kind?: "clip"; from?: string }
-interface Run { id: string; kind?: "clip"; from?: string; prompt: string; recipe: string; model: string; count: number; made_at: number; items: Item[] }
-interface Info { runs: Run[]; prompt: string; words: string; models: { id: string; label: string; note?: string; seconds?: number }[]; clip_models?: { id: string; label: string }[] }
+interface Run { id: string; references?: string[]; kind?: "clip"; from?: string; prompt: string; recipe: string; model: string; count: number; made_at: number; items: Item[] }
+interface Info { runs: Run[]; prompt: string; words: string; models: { id: string; label: string; note?: string; seconds?: number; references?: boolean }[]; clip_models?: { id: string; label: string }[] }
 interface Media { id: string; url: string; kind: string; caption?: string }
 
 const COUNTS = [1, 2, 4, 6, 8];
 const LENGTHS = [3, 5];
+const MAX_REFS = 3;
 
 // a picture or (G2) a clip made from one
 function Shown({ m, big }: { m: Media; big?: boolean }) {
@@ -32,6 +33,8 @@ export default function ScenePictures({ projectId, sceneId, sceneLabel, onClose,
   const [count, setCount] = useState(4);
   const [clipModel, setClipModel] = useState("");
   const [ideas, setIdeas] = useState<{ idea: string; prompt: string }[]>([]);          // G3: prompts written by the AI, edited before drawing
+  const [refs, setRefs] = useState<string[]>([]);                                      // pictures of the media bin the new one follows
+  const [choosing, setChoosing] = useState(false);
   const [writing, setWriting] = useState(false);
   const [clipLength, setClipLength] = useState(3);
   const [job, setJob] = useState<{ id: string; frac: number; msg: string; clip?: boolean; n?: number } | null>(null);
@@ -70,10 +73,11 @@ export default function ScenePictures({ projectId, sceneId, sceneLabel, onClose,
     return () => { stop = true; };
   }, [job?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const generate = async (p = prompt, n = count, seed?: number, many?: string[]) => {
+  const canFollow = !model || !!info?.models.find((m) => m.id === model)?.references;
+  const generate = async (p = prompt, n = count, seed?: number, many?: string[], follow: string[] = canFollow ? refs : []) => {
     setProblem(null);
     try {
-      const j = await post<{ id: string }>(`${base}?quiet=1`, { prompt: p, count: many ? many.length : n, recipe: model, ...(many ? { prompts: many } : {}), ...(seed != null ? { seed } : {}) });          // the panel shows its own progress
+      const j = await post<{ id: string }>(`${base}?quiet=1`, { prompt: p, count: many ? many.length : n, recipe: model, ...(many ? { prompts: many } : {}), ...(seed != null ? { seed } : {}), ...(follow.length ? { references: follow } : {}) });          // the panel shows its own progress
       setJob({ id: j.id, frac: 0, msg: "Starting the picture engine", n: many ? many.length : n });
     } catch (e: any) {
       setProblem(e.message);
@@ -153,7 +157,7 @@ export default function ScenePictures({ projectId, sceneId, sceneLabel, onClose,
                   {it.media && <button className="btn sm" onClick={() => use(it.media!)}>Use</button>}
                   {it.kind === "clip"
                     ? <button className="btn ghost sm" disabled={!!job || !it.from} title="Make the clip again from the same picture with a new seed" onClick={() => move(it.from!, run.prompt)}><RefreshCw size={13} /> Again</button>
-                    : <button className="btn ghost sm" disabled={!!job} title="Draw this one again with the same prompt and a new seed" onClick={() => { const p = it.prompt || run.prompt; setPrompt(p); generate(p, 1); }}><RefreshCw size={13} /> Redraw</button>}
+                    : <button className="btn ghost sm" disabled={!!job} title="Draw this one again with the same prompt and a new seed" onClick={() => { const p = it.prompt || run.prompt; setPrompt(p); generate(p, 1, undefined, undefined, run.references ?? []); }}><RefreshCw size={13} /> Redraw</button>}
                   {it.media && it.kind !== "clip" && <button className="btn ghost sm" disabled={!!job} title={`Make a ${clipLength} s clip that starts on this picture`} onClick={() => move(it.media!, it.prompt || run.prompt)}><Clapperboard size={13} /> Make it move</button>}
                   {!it.media && it.error && <button className="btn ghost icon sm" aria-label="Clear the attempts that failed" title={`Not made: ${it.error}`} onClick={() => forget("failed")}><Trash2 size={13} /></button>}
                   {it.media && <button className="btn ghost icon sm" aria-label="Forget this picture" title="Take it out of this list (it stays in the media bin)" onClick={() => forget(it.media!)}><Trash2 size={13} /></button>}
@@ -190,6 +194,24 @@ export default function ScenePictures({ projectId, sceneId, sceneLabel, onClose,
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+          {canFollow && (
+            <div className="field">Pictures to follow
+              <div className="scene-pics-refs">
+                {refs.map((id) => media[id] && (
+                  <button key={id} className="scene-pics-ref on" aria-label={`Stop following ${media[id].caption || "this picture"}`} title="Click to take it away" onClick={() => setRefs((r) => r.filter((x) => x !== id))}><img src={media[id].url} alt="" /></button>
+                ))}
+                {refs.length < MAX_REFS && <button className="btn ghost sm" aria-expanded={choosing} onClick={() => setChoosing((c) => !c)} title="The new picture keeps the person, the object or the manner of these pictures"><ImagePlus size={13} /> {choosing ? "Close" : "Add"}</button>}
+              </div>
+              {choosing && refs.length < MAX_REFS && (
+                <div className="scene-pics-refs choose" role="group" aria-label="Pictures in the media bin">
+                  {Object.values(media).filter((m) => m.kind === "image" && !refs.includes(m.id)).map((m) => (
+                    <button key={m.id} className="scene-pics-ref" aria-label={`Follow ${m.caption || "this picture"}`} title={m.caption} onClick={() => { setRefs((r) => [...r, m.id]); setChoosing(false); }}><img src={m.url} alt="" loading="lazy" /></button>
+                  ))}
+                  {!Object.values(media).some((m) => m.kind === "image" && !refs.includes(m.id)) && <p className="small muted">No other pictures in the media bin yet.</p>}
+                </div>
+              )}
             </div>
           )}
           <label className="field">Model

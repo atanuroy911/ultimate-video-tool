@@ -8,6 +8,7 @@
   "frame_rule": {"fps": 1, "step": 1, "offset": 0},
   "sizes": {"9:16": [720, 1280], "16:9": [1280, 720], "1:1": [1024, 1024]},
   "manifest": {"prompt": [["4", "text"]], "width": [["8", "width"], ["10", "width"]], "height": [["8", "height"], ["10", "height"]], "seed": [["9", "noise_seed"]], "prefix": [["13", "filename_prefix"]]},
+  "references": {"guider": "6", "vae": "3"},
   "output": "13",
   "graph": {
     "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "flux-2-klein-4b.safetensors", "weight_dtype": "default"}},

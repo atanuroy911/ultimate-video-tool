@@ -1406,3 +1406,14 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Release run 49787540117 (584cc24) failed on one check: the saved address list lacked `GET /voice/own`. Added. Nothing was published by that run.
 - `docs/plans/README.md` is the current table of every plan and what is left of it.
 - **Not run:** a whole video in any of the eight new styles, and the choice of style by a real AI.
+
+## 2026-12-17 — pictures to follow, the director's fixes in Details, and why 0.6.3 did not come out
+
+- Release run 49791938924 (78ba62f) passed every test and built every installer, then published nothing: the Rust preview failed ("Unable to find your
+  web assets"; its `ui` folder is made by build.rs, and the newer Tauri CLI checks for it first). The folder is now made first, and the preview can no
+  longer hold a release back: only the app, the engine package and its install check can.
+- A new picture can follow up to three pictures of the media bin (pictures panel, "Pictures to follow"; `references` in POST .../pictures). FLUX.2
+  Klein only, through ComfyUI's ReferenceLatent (`with_references` in comfy/workflows.py); other models say they cannot. Checked: the graph, the
+  API and the panel (`e2e/scene_refs.mjs`). **Not run:** a real picture from a reference; no picture engine runs here.
+- The guided loop's fixes are in the call log with the fault and the answer (PLAN-AGENTIC C).
+- Moving previews of Ink Wash, Risograph and Watercolour after their fix are in the program.

@@ -14,6 +14,7 @@ from typing import Callable, Optional
 from .util import read_json, write_json
 
 MAX_COUNT = 8
+MAX_REFERENCES = 3
 
 
 class GenError(Exception):
@@ -120,7 +121,37 @@ def switching_note(kind: str) -> str:
             else "Loading the clip model after pictures. On a small graphics card this can take 2 to 3 minutes before the clip starts.")
 
 
+def follows_references(recipe: str) -> bool:
+    from .comfy.workflows import load_workflow
+    from .engines import fit
+
+    r = fit.BY_ID.get(recipe)
+    return bool(r and load_workflow(r.workflow).references)
+
+
+def _referenced(project, workflow, recipe: str, client, ids: list[str]):
+    """The picture graph that also looks at these pictures of the media bin. With no model named, one that can follow them is taken when the chosen one cannot."""
+    from .comfy.workflows import load_workflow, w_with, with_references
+    from .engines import fit
+
+    items = {m.id: m for m in project.meta().media}
+    files = []
+    for i in ids:
+        m = items.get(i)
+        if m is None or m.kind != "image":
+            raise GenError("A reference must be a picture in this video's media bin.")
+        files.append(project.dir / m.file)
+    if not workflow.references and not recipe:
+        info = client.object_info()
+        able = (w_with(load_workflow(r.workflow), r) for r in fit.PICTURES if follows_references(r.id))
+        workflow = next((w for w in able if not w.problems(info)), workflow)
+    if not workflow.references:
+        raise GenError(f"{workflow.label} cannot follow a reference picture. Choose a FLUX.2 Klein model, or take the reference away.")
+    return with_references(workflow, client, files)
+
+
 def generate(project, scene_id: str, prompt: str, *, count: int = 4, recipe: str = "", seed: Optional[int] = None, client=None, prompts: Optional[list[str]] = None,
+             references: Optional[list[str]] = None,
              progress: Callable[[float, str], None] = lambda f, m: None, cancelled: Callable[[], bool] = lambda: False) -> dict:
     """Draw `count` pictures for the scene, one after another, saving the run after each so the panel shows them as they come."""
     from .comfy import ComfyClient, ComfyError, generate_still, picture_workflow
@@ -139,8 +170,15 @@ def generate(project, scene_id: str, prompt: str, *, count: int = 4, recipe: str
             workflow = picture_workflow(recipe, object_info=client.object_info())
         except ComfyError as e:
             raise GenError(f"No picture engine answered at {getattr(client, 'url', 'its address')}. Start it, or choose one in Settings > Engines.") from e
+        references = list(dict.fromkeys(references or []))[:MAX_REFERENCES]
+        if references:
+            try:
+                workflow = _referenced(project, workflow, recipe, client, references)
+            except ComfyError as e:
+                raise GenError(str(e)[:300]) from e
         first = int(seed if seed is not None else (int(time.time()) % 100000) * 10)
-        run = {"id": uuid.uuid4().hex[:10], "prompt": prompt[:600], "recipe": recipe, "model": workflow.label, "count": count, "made_at": time.time(), "items": []}
+        run = {"id": uuid.uuid4().hex[:10], "prompt": prompt[:600], "recipe": recipe, "model": workflow.label, "count": count, "made_at": time.time(), "items": [],
+               **({"references": references} if references else {})}
         data = read_json(_file(project, scene_id), {"runs": []}) or {"runs": []}
         data["runs"].append(run)
         _save(project, scene_id, data)

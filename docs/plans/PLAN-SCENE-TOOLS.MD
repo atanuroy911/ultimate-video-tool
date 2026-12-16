@@ -63,7 +63,8 @@ Order: S1, S2, G1, G4, S3, G2, G3, S4.
   docs/dev/spikes/html-shot/s4-compositions.png.
 - Also fixed on the way: a bake could fail when the editor saved the composition while it was being copied (a temporary file vanished); the
   bake skips temporary files and tries again.
-- Left of this plan: reference pictures in the pictures setup, and real pictures and clips once a picture engine runs on this computer.
+- Reference pictures (2026-12-17): "Pictures to follow" in the setup, up to three from the media bin, FLUX.2 Klein only; not yet seen on a real engine.
+- Left of this plan: real pictures and clips once a picture engine runs on this computer.
 - **Real pictures and clips (2026-11-24):** ComfyUI runs on this PC (the installed server's copy, E:\UltimateVideoTool\ServerData\data\engines\comfyui).
   Four pictures for c2-mix scene s4 with FLUX.2 Klein 4B (small): 40 s for the first (the model loads), 12 s each after; all usable. Make it move:
   the 14B clip workflow does not fit this card, so a 5B one was added (`wan22_5b_i2v`, GGUF, the picture as the first frame); a 3 s vertical clip

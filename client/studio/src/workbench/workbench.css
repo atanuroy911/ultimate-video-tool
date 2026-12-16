@@ -60,6 +60,12 @@
 .scene-pics-setup { display: flex; flex-direction: column; gap: 12px; padding: 14px; overflow: auto; }
 .scene-pics-setup textarea { width: 100%; resize: vertical; }
 .scene-pics-counts { display: flex; gap: 6px; margin-top: 4px; }
+.scene-pics-refs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.scene-pics-refs.choose { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; max-height: 168px; overflow-y: auto; }
+.scene-pics-ref { width: 52px; height: 52px; padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: none; cursor: pointer; }
+.scene-pics-ref.on { border: 2px solid var(--accent); }
+.scene-pics-ref img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scene-pics-ref:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .scene-pics-progress { height: 6px; border-radius: 3px; background: var(--bg-selected); overflow: hidden; }
 .scene-pics-progress i { display: block; height: 100%; background: var(--accent); transition: width .3s; }
 .scene-pics-problem { color: var(--err); }

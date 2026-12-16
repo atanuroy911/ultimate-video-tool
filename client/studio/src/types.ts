@@ -57,6 +57,8 @@ export interface ProjectSummary {
   source?: "recording" | "script";
   usecase?: string;
   video_kind?: string;
+  /** The style the director chose by itself, and why (empty slug: a look was designed instead). */
+  style_choice?: { slug: string; name: string; why: string } | null;
   source_mode?: "talking_head" | "video" | "audio";
   updated_at?: string;
   export_count: number;

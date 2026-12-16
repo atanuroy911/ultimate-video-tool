@@ -168,6 +168,7 @@ class RunBody(BaseModel):
     ai_provider: Optional[str] = None
     ai_model: Optional[str] = None
     video_kind: Optional[str] = None
+    theme: Optional[str] = Field(default=None, max_length=80)          # the look the chosen style sets, or "auto": the director chooses
 
 
 @router.post("/api/projects/{pid}/run")
@@ -186,6 +187,17 @@ def run_project(pid: str, body: RunBody) -> dict:
         meta = p.meta()
         meta.options.look = body.video_kind if body.video_kind in ("story", "reel") else "classic"
         p.save_meta(meta)
+    if body.theme is not None:
+        if body.theme != "auto":
+            try:
+                load_theme(body.theme)
+            except FileNotFoundError:
+                raise HTTPException(404, "theme not found")
+        if body.theme != p.meta().theme:
+            from .. import styles
+
+            (p.dir / styles.CHOICE_FILE).unlink(missing_ok=True)       # the person chose now: the director's earlier choice and its reason no longer hold
+            p.update_meta(theme=body.theme)
     if body.director is not None:
         meta = p.meta()
         meta.options.director = body.director or "best"

@@ -54,7 +54,7 @@ check("nothing is selected at first: scene inspector shows the first scene", awa
 await page.locator(".ed").click({ position: { x: 5, y: 5 } });
 await page.keyboard.press("Escape");
 check("Escape shows the video settings", await page.getByRole("heading", { name: "Video", exact: true }).isVisible());
-check("video settings have the drawing style", (await page.getByRole("group", { name: "Style" }).count()) === 1);
+check("video settings have the drawing style", (await page.getByRole("button", { name: "Change style…" }).count()) === 1);
 
 // canvas selection: click an element in the preview (the first scene with two or more elements: the old demo project is gone)
 const planNow = await (await fetch(base + `/api/projects/${pid}/scenes`)).json();

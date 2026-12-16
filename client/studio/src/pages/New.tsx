@@ -21,7 +21,7 @@ import { Seg, Spinner } from "../ui";
 import CatalogList from "../review/CatalogList";
 import ElementExample from "../review/ElementExample";
 import PictureChoices from "../components/PictureChoices";
-import StyleChoices from "../components/StyleChoices";
+import StyleChoices, { tileFor, useStyleTiles } from "../components/StyleChoices";
 import { DirectorChoices, OptionPage, OptionsHub, optionDef, type OptionId, type OptionsCtx } from "./NewOptions";
 
 /* ------------------------------------------------------------------ recorder */
@@ -162,7 +162,7 @@ function useRecorder() {
    The backend still has every expert control, but those choices stay behind Customize on the final screen. */
 type SourceKind = "voice" | "file" | "link" | "script";
 type SourceMode = "talking_head" | "video" | "audio";
-type StepId = "source" | "mode" | "style" | "director" | "shape" | "look" | "sound" | "voice" | "ready";
+type StepId = "source" | "mode" | "style" | "director" | "shape" | "sound" | "voice" | "ready";
 type DirectorInfo = { id: string; label: string; available: boolean; note: string };
 type DirectorsResponse = { directors: DirectorInfo[] };
 
@@ -193,25 +193,11 @@ function Choice(props: { letter: string; selected: boolean; title: string; about
   );
 }
 
-/* what each style looks like, in a few words: the closed list of choices has no room for the full description, which shows under it */
 const CARTOON_LOOKS = [
   { value: "ink", title: "Ink outlines", about: "Bold dark outlines, like a comic." },
   { value: "classic", title: "Classic colour", about: "Clean flat colour, no outlines." },
   { value: "paper", title: "Paper cutout", about: "Cut-paper edges and soft shadows." },
   { value: "illustrated", title: "Original illustrated cast", about: "The planner draws each scene its own way." },
-];
-const STYLE_SHORT: Record<string, string> = { auto: "AI picks per scene", reel: "AI draws a picture per sentence", mixed: "real footage + animated graphics", explainer: "animated titles, icons, charts", stick: "stick figures act it out", cartoon: "Cartoon 1: characters in painted places", story: "Cartoon 2: a drawn storybook, props appear on the words", emoji: "big emoji react to each line" };
-
-const STYLE_CHOICES: { value: VideoStyle; title: string; about: string }[] = [
-  { value: "auto", title: "tf.style.auto", about: "tf.style.auto.about" },
-  { value: "reel", title: "tf.style.reel", about: "tf.style.reel.about" },
-  { value: "mixed", title: "tf.style.mixed", about: "tf.style.mixed.about" },
-  { value: "explainer", title: "tf.style.explainer", about: "tf.style.explainer.about" },
-  { value: "infographic", title: "tf.style.infographic", about: "tf.style.infographic.about" },
-  { value: "stick", title: "tf.style.stick", about: "tf.style.stick.about" },
-  { value: "cartoon", title: "tf.style.cartoon", about: "tf.style.cartoon.about" },
-  { value: "story", title: "tf.style.story", about: "tf.style.story.about" },
-  { value: "emoji", title: "tf.style.emoji", about: "tf.style.emoji.about" },
 ];
 const SHAPE_CHOICES = [
   { value: "9:16" as const, title: "tf.shape.vertical", about: "tf.shape.vertical.about" },
@@ -225,6 +211,7 @@ export default function NewPage() {
   const nav = useNavigate();
   const settings = useStore(settingsStore);
   const { data: themes } = useThemes();
+  const { tiles: styleTiles } = useStyleTiles();
   const { data: music } = useMusic();
   const { data: models } = useFetch<ModelInfo[]>("/api/models");
   const { data: engines } = useFetch<VoiceEngine[]>("/api/voices");
@@ -511,9 +498,9 @@ export default function NewPage() {
 
   /* ---- the screens */
   const optionsCtx = (): OptionsCtx => ({
-    source, hasPicture, language, setLanguage, languageGuess, style, setStyle, styleTitle: t(STYLE_CHOICES.find((c) => c.value === style)?.title ?? "tf.style.auto"),
+    source, hasPicture, language, setLanguage, languageGuess, style, setStyle, styleTitle: tileFor(styleTiles, { kind: style, theme }).name,
     recordingEdit, setRecordingEdit, director, setDirector, directors: directors?.directors || [{ id: "best", label: "Best available", available: true, note: "Uses your fallback order." }],
-    theme, setTheme, themes: (themes || []).filter((th) => !th.name.startsWith("auto-")) as any,
+    theme, setTheme, themes: (themes || []).filter((th) => !/^(auto|style)-/.test(th.name)) as any,
     musicTrack, setMusicTrack, music: (music || []) as any, previewingTrack, toggleTrackPreview, captions, setCaptions, pace, setPace,
     removeFillers, setRemoveFillers, removeRetakes, setRemoveRetakes, targetLength, setTargetLength, soundEffects, setSoundEffects, glossary, setGlossary,
     pictures, addPictures: () => pictureInput.current?.click(), removePicture: (i) => setPictures((list) => list.filter((_, j) => j !== i)),
@@ -656,9 +643,9 @@ export default function NewPage() {
     },
     style: {
       question: speakerStays ? t("tf.style.q.speaker") : t("tf.style.q"),
-      hint: speakerStays ? t("tf.style.hint.speaker") : "Pick the visual aesthetic for your video. Each style features custom animations and scene layouts.",
+      hint: speakerStays ? t("tf.style.hint.speaker") : "Point at a style to see it move. You can change it later.",
       body: () => (
-<><StyleChoices value={style} onChange={setStyle} onShortcut={pick=>{const letter=String.fromCharCode(65+letterHandlers.current.length);letterHandlers.current.push(pick);return letter;}}/>
+<><StyleChoices value={style} theme={theme} onChange={(pick) => { setStyle(pick.kind); setTheme(pick.theme); }} />
         {style==="cartoon"&&<div style={{marginTop:18}}><h3 className="field-title">Character look</h3><PictureChoices label="Character look" value={cartoonTemplate} onChange={setCartoonTemplate} options={CARTOON_LOOKS.map((l)=>({...l,visual:<ElementExample kind="cartoon" look={l.value}/>}))}/><p className="small muted">Each picture is drawn by the same engine as your video. Change scenes, props and text later in the editor.</p></div>}</>
       ),
     },
@@ -673,24 +660,6 @@ export default function NewPage() {
       question: t("tf.shape.q"),
       hint: detected?.width && detected.height ? t(detected.width > detected.height ? "tf.shape.yours.wide" : "tf.shape.yours.vertical") : undefined,
       body: () => <div className="col tf-choices" role="radiogroup" aria-label="Shape">{SHAPE_CHOICES.map((c) => choice(aspect === c.value, t(c.title), t(c.about), () => setAspect(c.value), <span className={`tf-shape s${c.value.replace(":", "-")}`} />))}</div>,
-    },
-    look: {
-      question: t("tf.look.q"),
-      hint: t("tf.look.hint"),
-      body: () => (
-        <div className="tf-themes" role="radiogroup" aria-label="Look">
-          <button type="button" role="radio" aria-checked={theme === "auto"} className={`theme-item ${theme === "auto" ? "sel" : ""}`} onClick={() => setTheme("auto")}>
-            <span className="swatches">{["#f26a1f", "#35e0ff", "#12a36b", "#7c4dff"].map((c, i) => <i key={i} style={{ background: c }} />)}</span>
-            <span style={{ fontWeight: 600 }}>{t("tf.look.auto")}</span>
-          </button>
-          {(themes || []).filter((th) => !th.name.startsWith("auto-")).map((th) => (
-            <button key={th.name} type="button" role="radio" aria-checked={theme === th.name} className={`theme-item ${theme === th.name ? "sel" : ""}`} onClick={() => setTheme(th.name)}>
-              <span className="swatches">{[th.color.bg, th.color.accent, th.color.accent2, th.color.ink].map((c, i) => <i key={i} style={{ background: c }} />)}</span>
-              <span style={{ fontWeight: 600 }}>{th.label || th.name}</span>
-            </button>
-          ))}
-        </div>
-      ),
     },
     sound: {
       question: t("tf.sound.q"),

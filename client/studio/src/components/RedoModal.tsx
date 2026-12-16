@@ -5,7 +5,8 @@ import { post } from "../api";
 import { useFetch } from "../hooks";
 import { toast } from "../store";
 import { Spinner } from "../ui";
-import StyleChoices from "./StyleChoices";
+import type { VideoStyle } from "../types";
+import StyleChoices, { type StylePick } from "./StyleChoices";
 import { DirectorChoices, type OptionsCtx } from "../pages/NewOptions";
 
 export interface RedoModalProps {
@@ -19,15 +20,15 @@ export interface RedoModalProps {
 export default function RedoModal({ id, title, open, onClose, defaultScope = "plan" }: RedoModalProps) {
   const nav = useNavigate();
   const directors = useFetch<{directors:OptionsCtx["directors"]}>(open ? "/api/directors" : null);
-  const project = useFetch<{video_kind:string;options:{look?:string;director?:string}}>(open ? `/api/projects/${id}` : null);
-  const [director,setDirector]=useState("best"),[style,setStyle]=useState("auto");
+  const project = useFetch<{video_kind:string;theme:string;options:{look?:string;director?:string}}>(open ? `/api/projects/${id}` : null);
+  const [director,setDirector]=useState("best"),[style,setStyle]=useState<StylePick>({kind:"auto",theme:"auto"});
   const [scope,setScope]=useState<"plan"|"preprocess">(defaultScope);
   const [exportAfter,setExportAfter]=useState(true),[busy,setBusy]=useState(false);
   useEffect(()=>{
     if(!project.data) return;
     setDirector(project.data.options.director || "best");
     const look=project.data.options.look;
-    setStyle(look==="story"||look==="reel"?look:project.data.video_kind || "auto");
+    setStyle({kind:look==="story"||look==="reel"?look:(project.data.video_kind || "auto") as VideoStyle,theme:project.data.theme || "auto"});
   },[project.data]);
   useEffect(()=>{if(open){setScope(defaultScope);setBusy(false);}},[open,defaultScope]);
   useEffect(()=>{
@@ -39,7 +40,7 @@ export default function RedoModal({ id, title, open, onClose, defaultScope = "pl
   const run=async()=>{
     setBusy(true);
     try {
-      await post(`/api/projects/${id}/run`,{from_stage:scope,force:true,rerender:exportAfter,director,video_kind:style});
+      await post(`/api/projects/${id}/run`,{from_stage:scope,force:true,rerender:exportAfter,director,video_kind:style.kind,theme:style.theme});
       toast("The director is making a new cut.","ok");onClose();nav(`/p/${id}/progress`);
     }catch(e:any){toast(e.message || "Could not start. Try again.","err");setBusy(false);}
   };
@@ -56,7 +57,7 @@ export default function RedoModal({ id, title, open, onClose, defaultScope = "pl
           {directors.error ? <div role="alert">{directors.error}<button className="btn" onClick={directors.refetch}>Try again</button></div> :
            directors.loading ? <Spinner/> : <DirectorChoices value={director} onChange={setDirector} directors={directors.data?.directors || []}/>}
           <p className="small muted">Models are chosen in <Link to="/settings?s=directors">Settings, Directors</Link>.</p>
-          <h3>Style</h3><StyleChoices value={style} onChange={setStyle}/>
+          <h3>Style</h3><StyleChoices value={style.kind} theme={style.theme} onChange={setStyle}/>
           <h3>Where to start</h3>
           <label className="row"><input type="radio" name="redo-scope" checked={scope==="plan"} onChange={()=>setScope("plan")}/>Direct the scenes again, keeping the sound and cuts</label>
           <label className="row"><input type="radio" name="redo-scope" checked={scope==="preprocess"} onChange={()=>setScope("preprocess")}/>Start again from the sound</label>

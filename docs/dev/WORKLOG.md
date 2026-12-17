@@ -1458,3 +1458,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Tilt-Shift, Found Footage and Satellite Briefing are meant for real footage; their previews use a drawn stand-in, as News Package does.
 - The 18 styles left all need 3D, filmed or real material (teardowns, LiDAR, microscopy, a match, a launch), or a pixel font the renderer lacks.
 - `docs/plans/PLAN-CREATOR-KIT.MD` (written by another session today) went in with this commit; nothing in it is built yet.
+
+## 2026-12-17 — the new styles in the upright frame
+
+- Two stills of each of the 26 styles made today were looked at in 9:16. Fixed: Stained Glass's side windows cut into the words (they are two short
+  lancets above the words now), Rubber Hose's title over a pale picture had no band, the isometric styles' corner blocks sat on the caption,
+  Sci-Fi's portal ran into the title. The other 22 held up. The square frame uses the same rules and was not looked at separately.

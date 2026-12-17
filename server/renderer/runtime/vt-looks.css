@@ -724,3 +724,10 @@
 .look-satellite .bar-col .bar { background: rgba(242,244,245,.18); border: 1px solid var(--ink); border-radius: 0; box-shadow: none; } .look-satellite .bar-col:last-child .bar { background: rgba(255,181,71,.4); border-color: var(--accent); }
 .look-satellite :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; height: 2px !important; }
 .look-satellite .tag { border: 1px solid var(--ink) !important; border-radius: 0 !important; }
+/* ---------- upright frames (checked 2026-12-17): Stained Glass's windows become two narrow lancets above the words; Rubber Hose's title over a pale picture gets a dark band */
+.look-stainedglass.a916 .bg::before, .look-stainedglass.a916 .bg::after { top: 4%; height: 22%; width: 14%; border-width: calc(8px * var(--s)); }
+.look-stainedglass.a916 .bg::before { left: 30%; } .look-stainedglass.a916 .bg::after { right: 30%; }
+.look-rubberhose .scene.has-backdrop :is(.title, .kw-text) { background: rgba(18,16,16,.78); padding: .06em .35em .12em; border-radius: calc(30px * var(--s)); }
+.look-iso.a916 .bg::before { left: 8%; top: 5%; bottom: auto; height: 10%; } .look-iso.a916 .bg::after { right: 8%; top: 6%; height: 8%; }
+.look-isobook.a916 .bg::before { right: 8%; top: 5%; bottom: auto; height: 11%; } .look-isobook.a916 .bg::after { left: 8%; top: 6%; height: 8%; }
+.look-scifi.a916 .bg { background: radial-gradient(circle at 50% 12%, #0E0820 0 calc(60px * var(--s)), #8DFF3A calc(68px * var(--s)), #3DCB2A calc(96px * var(--s)), rgba(141,255,58,.35) calc(130px * var(--s)), transparent calc(190px * var(--s))), radial-gradient(circle, #fff 0 1.5px, transparent 2.5px) 0 0 / calc(170px * var(--s)) calc(130px * var(--s)), radial-gradient(ellipse 80% 70% at 30% 70%, var(--bg2), var(--bg)) !important; }

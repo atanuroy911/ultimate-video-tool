@@ -59,6 +59,7 @@ STYLE
 OUTPUT
 - Call submit_scenes with `scenes` = a list of scene objects exactly matching the schema in the task.
 - If submit_scenes returns errors, fix them and call it again. Do not stop until it returns ok.
+- If the task names a `channel`, the video is for that channel: follow its notes, and never show or name anything in its `avoid` list.
 
 """ + house_rules("plan")
 

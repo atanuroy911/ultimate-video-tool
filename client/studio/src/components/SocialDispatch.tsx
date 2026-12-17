@@ -4,7 +4,13 @@ import { Check, Clock3, Send } from "lucide-react";
 import { get, post } from "../api";
 import { Modal } from "../ui";
 import { platformNames, platformMark, type Account, type Group } from "../social/types";
+import type { Channel } from "../types";
 import "../social/social.css";
+
+/** The channel a video was made for, if any. */
+async function channelOf(projectId:string):Promise<Channel|null>{
+  try{const p=await get<{options?:{channel?:string}}>(`/api/projects/${projectId}`);return p.options?.channel?await get<Channel>(`/api/channels/${p.options.channel}`):null;}catch{return null;}
+}
 
 export default function SocialDispatch({projectId,videoFilename,defaultTitle,defaultDescription,defaultTags,onSent,onAccounts}: {
   projectId:string;videoFilename:string;defaultTitle:string;defaultDescription:string;defaultTags:string[];onSent?:()=>void;onAccounts?:()=>void;
@@ -14,7 +20,12 @@ export default function SocialDispatch({projectId,videoFilename,defaultTitle,def
   const [schedule,setSchedule]=useState(""),[later,setLater]=useState(false),[section,setSection]=useState<"post"|"timing"|"platforms">("post");
   const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(""),[sent,setSent]=useState(""),[review,setReview]=useState(false);
   const [overrides,setOverrides]=useState<Record<string,{title:string;description:string;hashtags:string}>>({});
-  const load=()=>{setLoading(true);setError("");Promise.all([get<Account[]>("/api/social/accounts"),get<Group[]>("/api/social/groups")]).then(([a,g])=>{setAccounts(a.filter(x=>x.active));setGroups(g);setSelected(ids=>ids.filter(id=>a.some(x=>x.id===id&&x.active)));}).catch(e=>setError(e.message)).finally(()=>setLoading(false));};
+  const [remind,setRemind]=useState<string[]>([]);       // what only the person can do after posting, from the video's channel (vt/channels.py)
+  const load=()=>{setLoading(true);setError("");Promise.all([get<Account[]>("/api/social/accounts"),get<Group[]>("/api/social/groups"),channelOf(projectId)]).then(([a,g,ch])=>{
+    setAccounts(a.filter(x=>x.active));setGroups(g);setRemind(ch?.remind??[]);
+    const home=ch?.post_group?g.find(x=>x.name.toLowerCase()===ch.post_group.toLowerCase()):undefined;     // a channel's videos go to its own posting group
+    setSelected(ids=>ids.length||!home?ids.filter(id=>a.some(x=>x.id===id&&x.active)):home.accounts.filter(x=>x.active).map(x=>x.id));
+  }).catch(e=>setError(e.message)).finally(()=>setLoading(false));};
   useEffect(load,[]);
   useEffect(()=>{setSent("");setReview(false);},[videoFilename,description,tags,later,schedule,overrides,selected]);
   useEffect(()=>{setTitle(defaultTitle);setDescription(defaultDescription);setTags(defaultTags.join(" "));setSent("");setOverrides({});setReview(false);},[projectId,defaultTitle,defaultDescription,defaultTags.join(" ")]);
@@ -45,6 +56,7 @@ export default function SocialDispatch({projectId,videoFilename,defaultTitle,def
     {section==='timing'&&<div className="col"><div className="row"><button className={`btn ${!later?'selected':''}`} aria-pressed={!later} onClick={()=>setLater(false)}>Post now</button><button className={`btn ${later?'selected':''}`} aria-pressed={later} onClick={()=>setLater(true)}><Clock3 size={15}/> Schedule</button></div>{later&&<label className="field">Your local date and time<input type="datetime-local" value={schedule} onChange={e=>setSchedule(e.target.value)}/></label>}<p className="small muted">{later?'Keep the server running until your post is sent.':'The video uploads after you review and confirm.'}</p></div>}
     {section==='platforms'&&<div className="col">{!platforms.length?<p className="small muted">Choose an account above first.</p>:platforms.map(p=><fieldset className="post-platform" key={p}><legend>{platformNames[p]||p}</legend><label className="field">Title<input value={overrides[p]?.title||''} placeholder={title} onChange={e=>edit(p,'title',e.target.value)}/></label><label className="field">Description<textarea value={overrides[p]?.description||''} placeholder={description||'Use the main description'} onChange={e=>edit(p,'description',e.target.value)}/></label><label className="field">Hashtags<input value={overrides[p]?.hashtags||''} placeholder={tags||'Use the main hashtags'} onChange={e=>edit(p,'hashtags',e.target.value)}/></label></fieldset>)}</div>}
     {error&&<div className="banner err" role="alert">{error}</div>}{sent&&<div className="banner ok" role="status">{sent} <Link to="/social?tab=activity">View progress</Link></div>}
+    {sent&&!!remind.length&&<div className="banner" role="note"><strong>Still to do yourself</strong><ul className="remind-list">{remind.map(r=><li key={r}>{r}</li>)}</ul></div>}
     <div className="post-submit"><span className="small muted">{chosen.length?`${chosen.length} ${chosen.length===1?'account':'accounts'} selected`:'Choose accounts above'}</span><button className="btn primary" disabled={!ready||busy||!!sent} onClick={()=>{setError("");setReview(true);}}><Send size={15}/> Review post</button></div>
     {review&&<Modal title={chosen.every(a=>a.platform==='mock')?'Review practice post':'Ready to share?'} onClose={()=>!busy&&setReview(false)} footer={<><button className="btn" disabled={busy} onClick={()=>setReview(false)}>Keep editing</button><button className="btn primary" disabled={busy} onClick={dispatch}>{busy?'Queuing…':later?'Schedule post':'Publish now'}</button></>}><h3>{title}</h3><p>{chosen.map(a=>`${a.name} (${platformNames[a.platform]||a.platform})`).join(', ')}</p><p>{later?new Date(schedule).toLocaleString():'Upload and publish now'}</p>{error&&<p role="alert">{error}</p>}</Modal>}
   </section>;

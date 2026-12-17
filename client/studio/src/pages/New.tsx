@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { fmtTime, get, post, upload } from "../api";
 import { settingsStore, toast, useStore } from "../store";
-import type { ModelInfo, ProjectSummary, VideoStyle } from "../types";
+import type { Channel, ModelInfo, ProjectSummary, VideoStyle } from "../types";
 
 interface VoiceEngine {
   id: string;
@@ -256,6 +256,18 @@ export default function NewPage() {
   const [planReview, setPlanReview] = useState<"auto" | "always" | "never">("auto");      // reels only: look at the plan before anything is drawn
   const [title, setTitle] = useState("");
   const [language, setLanguage] = useState<"auto" | "bn" | "en">("auto");
+  const { data: channels } = useFetch<Channel[]>("/api/channels");
+  const [channel, setChannel] = useState("");               // the channel the video is for: its look, language, notes and posting group follow
+  const [series, setSeries] = useState("");
+  const chosenChannel = (channels || []).find((c) => c.id === channel);
+  const pickChannel = (id: string, s = "") => {
+    setChannel(id);
+    setSeries(s);
+    const ch = (channels || []).find((c) => c.id === id);
+    if (!ch) return;
+    setAspect(ch.long);
+    if (!theme.startsWith("style-")) setTheme(ch.themes[s] || ch.themes[""]);       // a film style chosen for this video stays
+  };
 
   // the finer choices (the options screen)
   const [pace, setPace] = useState<"calm" | "normal" | "fast">(settings.default_pace as any);
@@ -351,7 +363,7 @@ export default function NewPage() {
     review_script: reviewScript, remove_fillers: removeFillers, remove_retakes: removeRetakes, target_length: targetLength, caption_style: captions, music: musicTrack || null,
     sfx: soundEffects !== "off", sfx_level: soundEffects, script_policy: scriptPolicy, speakers, glossary: glossaryMap, asr_model: speechModel,
     aroll: speakerStays ? "auto" : "off", voice_direction: voiceDirection,
-    director,
+    director, channel, series,
     ...(hasPicture&&recordingEdit!=='auto'?{recording_edit:recordingEdit,aroll:'auto',look:'classic',remove_fillers:false,remove_retakes:false,target_length:'keep',sound_events:'off',speakers:'off'}:{}),
     ...(style === "cartoon" ? {cartoon_template:cartoonTemplate} : {}),
     ...(style === "reel" && (!hasPicture||recordingEdit==='auto') ? { look: "reel", plan_review: planReview, end_card: endCard.trim() } : {}),
@@ -724,6 +736,18 @@ export default function NewPage() {
             <Row label={t("tf.row.source")}><span className="tf-val">{sourceLabel}</span></Row>
             {source === "link" && <Row label="" stack><span className="small muted" data-testid="rights">Only use videos that are yours or free to reuse (for example Creative Commons). You are responsible for having the right to use what you download.</span></Row>}
             <Row label="Posting as"><span className="tf-val">{t(SHAPE_CHOICES.find((c) => c.value === aspect)!.title)}</span></Row>
+            {!!channels?.length && <Row label="For channel">
+              <select value={channel} onChange={(e) => pickChannel(e.target.value)} aria-label="For channel">
+                <option value="">No channel</option>
+                {channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </Row>}
+            {chosenChannel && chosenChannel.series.length > 0 && <Row label="Series">
+              <select value={series} onChange={(e) => pickChannel(channel, e.target.value)} aria-label="Series">
+                <option value="">None</option>
+                {chosenChannel.series.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </Row>}
             <Row label="Video name (optional)" stack><input type="text" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The app can name it for you" className="bn" aria-label={t("tf.row.name")} /></Row>
           </Group>
           <OptionsHub c={optionsCtx()} onOpen={setDetail} />

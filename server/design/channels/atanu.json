@@ -1,0 +1,82 @@
+{
+ "id": "atanu",
+ "name": "Atanu Shuvam Roy",
+ "handles": {
+  "youtube": "@atanuroy911",
+  "facebook": "Atanu Roy"
+ },
+ "language": "bn",
+ "long": "16:9",
+ "short": "9:16",
+ "series": [
+  {
+   "id": "core",
+   "name": "Core",
+   "accent": "#FFD54A",
+   "badge": ""
+  },
+  {
+   "id": "cse-er-pothe",
+   "name": "CSE-এর পথে",
+   "accent": "#F59E0B",
+   "badge": "CSE-এর পথে"
+  }
+ ],
+ "post_group": "Atanu Roy",
+ "remind": [
+  "Share the post from the Facebook profile “Atanu S. Roy”: Facebook does not let apps post to a personal profile."
+ ],
+ "avoid": [
+  "party politics",
+  "named politicians"
+ ],
+ "notes": [
+  "Tech, AI and CSE through a CSE teacher's eyes: সোজা বাংলায়, hype ছাড়া.",
+  "CSE-এর পথে: true events only, told now in the past tense; a reconstruction is labelled; costs, scholarships, visa rules and apps that may have changed are marked “আমার সময়ে”."
+ ],
+ "brand": {
+  "base": "dark-neon",
+  "colours": {
+   "bg": "#070B16",
+   "bg2": "#0B1224",
+   "ink": "#F8FAFC",
+   "muted": "#94A3B8",
+   "accent": "#60A5FA",
+   "accent2": "#A78BFA",
+   "card": "#0B1224",
+   "card_border": "#1E2A4A",
+   "caption_bg": "#070B16",
+   "caption_ink": "#F8FAFC",
+   "highlight_bg": "#FFD54A",
+   "highlight_ink": "#070B16",
+   "tag_bg": "#A78BFA",
+   "tag_ink": "#070B16"
+  },
+  "fonts": {
+   "headline": [
+    "Inter",
+    "Anek Bangla"
+   ],
+   "body": [
+    "Inter",
+    "Hind Siliguri"
+   ],
+   "caption": [
+    "Inter",
+    "Hind Siliguri"
+   ],
+   "numeral": [
+    "Inter",
+    "Anek Bangla"
+   ]
+  },
+  "signal": "#F43F5E",
+  "highlight": "#FFD54A",
+  "mark": "AR",
+  "person": "Atanu Shuvam Roy",
+  "role": "CSE শিক্ষক",
+  "sfx": "pop",
+  "caption": ""
+ },
+ "starter": true
+}

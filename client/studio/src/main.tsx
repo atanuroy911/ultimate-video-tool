@@ -30,6 +30,7 @@ function LegacyEditorRedirect() { const { id } = useParams(); return <Navigate t
 const ExportPage = lazyScreen(() => import("./pages/Export"));
 const ResultPage = lazyScreen(() => import("./pages/Result"));
 const ThemesPage = lazyScreen(() => import("./pages/Themes"));
+const ChannelsPage = lazyScreen(() => import("./pages/Channels"));
 const SettingsPage = lazyScreen(() => import("./pages/Settings"));
 const ShortsPage = lazyScreen(() => import("./pages/ShortsExtractor"));
 const SocialPage = lazyScreen(() => import("./pages/SocialHub"));
@@ -58,6 +59,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/p/:id/result" element={<ResultPage />} />
           <Route path="/themes" element={<ThemesPage />} />
           <Route path="/themes/:name" element={<ThemesPage />} />
+          <Route path="/channels" element={<ChannelsPage />} />
           <Route path="/server" element={<ServerPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<ProjectsPage />} />

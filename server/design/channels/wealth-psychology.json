@@ -1,0 +1,66 @@
+{
+ "id": "wealth-psychology",
+ "name": "Wealth Psychology Daily",
+ "handles": {
+  "youtube": "@Wealth-Psychology-Daily"
+ },
+ "language": "en",
+ "long": "16:9",
+ "short": "9:16",
+ "series": [],
+ "post_group": "",
+ "remind": [],
+ "avoid": [
+  "party politics",
+  "named politicians"
+ ],
+ "notes": [
+  "Faceless Shorts: one money-psychology idea in about 40 seconds.",
+  "The language is not decided yet: English reaches more people, Bangla fits the audience."
+ ],
+ "brand": {
+  "base": "paper",
+  "colours": {
+   "bg": "#0E1A14",
+   "bg2": "#13261D",
+   "ink": "#F5F1E6",
+   "muted": "#B9B2A0",
+   "accent": "#D4A64A",
+   "accent2": "#3FA373",
+   "card": "#13261D",
+   "card_border": "#2B4A3A",
+   "caption_bg": "#0E1A14",
+   "caption_ink": "#F5F1E6",
+   "highlight_bg": "#D4A64A",
+   "highlight_ink": "#0E1A14",
+   "tag_bg": "#3FA373",
+   "tag_ink": "#0E1A14"
+  },
+  "fonts": {
+   "headline": [
+    "Playfair Display",
+    "Anek Bangla"
+   ],
+   "body": [
+    "Inter",
+    "Hind Siliguri"
+   ],
+   "caption": [
+    "Inter",
+    "Hind Siliguri"
+   ],
+   "numeral": [
+    "Playfair Display",
+    "Anek Bangla"
+   ]
+  },
+  "signal": "#E4572E",
+  "highlight": "#D4A64A",
+  "mark": "WP",
+  "person": "",
+  "role": "",
+  "sfx": "pop",
+  "caption": ""
+ },
+ "starter": true
+}

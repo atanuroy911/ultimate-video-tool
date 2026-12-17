@@ -987,6 +987,8 @@ class Options(BaseModel):
     review_script: bool = False       # after the director has planned, open the director's script page (Studio /p/{id}/script) before the editor
     plan_review: Literal["auto", "always", "never"] = "auto"   # show the plan before it is made: auto follows the setting `plan_review` (vt/direction/plan_doc.py)
     end_card: str = Field(default="", max_length=40, description="reel look: a line shown over the last picture (Follow for more, Subscribe); empty = nothing is added (the author's spoken line stays theirs)")
+    channel: str = Field(default="", max_length=48, description="the channel this video is for (vt/channels.py); its look, language, notes and posting group follow")
+    series: str = Field(default="", max_length=48, description="a series of that channel; it changes only the accent and the badge")
     remove_fillers: bool = True
     remove_retakes: bool = True       # cut false starts and repeated takes, keep the last one (vt/retakes.py)
     target_length: Literal["auto", "keep", "60", "90"] = "auto"     # vt/tighten.py: auto shortens a vertical video over 90 s to about 60 s

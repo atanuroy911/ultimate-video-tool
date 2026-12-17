@@ -99,6 +99,10 @@ class Project:
         shutil.copyfile(audio, proj.dir / f"input{ext}")
         meta = ProjectMeta(id=pid, title=title, language=language, aspect=aspect, theme=theme, pace=pace,
                            created_at=now_iso(), **({"options": options} if options else {}))
+        if meta.options.channel:                                         # made for a channel: its look and language, no manual choice
+            from . import channels
+
+            channels.apply(meta, chosen_theme=theme, chosen_language=language)
         proj.save_meta(meta)
         return proj
 

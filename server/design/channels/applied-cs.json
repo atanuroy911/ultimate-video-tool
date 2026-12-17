@@ -1,0 +1,67 @@
+{
+ "id": "applied-cs",
+ "name": "Applied CS Academy",
+ "handles": {
+  "youtube": "@appliedcsacademy",
+  "facebook": "Applied CS Academy"
+ },
+ "language": "bn",
+ "long": "16:9",
+ "short": "9:16",
+ "series": [],
+ "post_group": "Applied CS Academy",
+ "remind": [],
+ "avoid": [
+  "party politics",
+  "named politicians"
+ ],
+ "notes": [
+  "Tutorials: screen and voice; one idea per chapter; show the result first, then build it.",
+  "Intro under 3 seconds."
+ ],
+ "brand": {
+  "base": "dark-neon",
+  "colours": {
+   "bg": "#0B1020",
+   "bg2": "#111833",
+   "ink": "#F1F5F9",
+   "muted": "#94A3B8",
+   "accent": "#22D3EE",
+   "accent2": "#A3E635",
+   "card": "#111833",
+   "card_border": "#23305A",
+   "caption_bg": "#0B1020",
+   "caption_ink": "#F1F5F9",
+   "highlight_bg": "#22D3EE",
+   "highlight_ink": "#0B1020",
+   "tag_bg": "#A3E635",
+   "tag_ink": "#0B1020"
+  },
+  "fonts": {
+   "headline": [
+    "Inter",
+    "Anek Bangla"
+   ],
+   "body": [
+    "Inter",
+    "Hind Siliguri"
+   ],
+   "caption": [
+    "Inter",
+    "Hind Siliguri"
+   ],
+   "numeral": [
+    "JetBrains Mono",
+    "Anek Bangla"
+   ]
+  },
+  "signal": "#F43F5E",
+  "highlight": "#22D3EE",
+  "mark": "CS",
+  "person": "",
+  "role": "",
+  "sfx": "pop",
+  "caption": ""
+ },
+ "starter": true
+}

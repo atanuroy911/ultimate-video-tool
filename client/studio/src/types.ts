@@ -324,3 +324,12 @@ export type GsapEase = "none" | `${"power1"|"power2"|"power3"|"power4"|"sine"|"e
 /** A sound that is not speech, found in the voice track (vt/sounds.py). */
 export interface SoundEvent { concept: string; label: string; emoji: string; query: string; start: number; end: number; score: number }
 export interface SoundEvents { events: SoundEvent[]; analyzed: boolean; available: boolean; error?: string | null; duration: number }
+
+/** A channel and its brand kit (vt/channels.py, /api/channels). */
+export interface ChannelSeries { id: string; name: string; accent: string; badge: string }
+export interface Channel {
+  id: string; name: string; handles: Record<string, string>; language: "bn" | "en" | "auto"; long: "16:9" | "1:1" | "9:16"; short: "9:16" | "1:1" | "16:9";
+  series: ChannelSeries[]; post_group: string; remind: string[]; avoid: string[]; notes: string[]; starter: boolean;
+  brand: { base: string; colours: Record<string, string>; fonts: Record<string, string[]>; signal: string; highlight: string; logo: string; mark: string; person: string; role: string; sfx: string; caption: string };
+  themes: Record<string, string>; files: { name: string; url: string }[]; logo_url: string | null; face_url: string | null;
+}

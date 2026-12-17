@@ -124,6 +124,12 @@ def _craft_and_style(project: Project, theme: str) -> dict[str, Any]:
     return cs(project, theme)
 
 
+def _channel_brief(meta) -> dict:
+    from . import channels
+
+    return channels.director_brief(meta)
+
+
 def planning_task(project: Project, request_id: str) -> dict[str, Any]:
     req = next((r for r in project.requests() if r.id == request_id), None)
     if not req:
@@ -134,6 +140,7 @@ def planning_task(project: Project, request_id: str) -> dict[str, Any]:
     task: dict[str, Any] = {
         "request": req.model_dump(),
         "instructions": PLANNER_RULES if req.kind == "full" else SCENE_RULES,
+        "channel": _channel_brief(meta),
         "project": {"id": project.id, "title": meta.title, "language": meta.language,
                     "script_policy": meta.options.script_policy, "theme": theme.name, "currency": theme.currency,
                     "aspects": ["9:16", "1:1", "16:9"], "glossary": project.glossary()},

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Film, Moon, MoreHorizontal, Palette, Play, Scissors, Server as ServerIcon, Settings as Cog, Share2, Sun, X } from "lucide-react";
+import { Film, Moon, Tv, MoreHorizontal, Palette, Play, Scissors, Server as ServerIcon, Settings as Cog, Share2, Sun, X } from "lucide-react";
 import { Sheet } from "./ds";
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -95,6 +95,9 @@ export default function Shell() {
           <NavLink to="/themes" className={({ isActive }) => (isActive ? "active" : "")}>
             <Palette size={18} /> Look
           </NavLink>
+          <NavLink to="/channels" className={({ isActive }) => (isActive ? "active" : "")}>
+            <Tv size={18} /> Channels
+          </NavLink>
           <NavLink to="/shorts" className={({ isActive }) => (isActive ? "active" : "")}>
             <Scissors size={18} /> Make short clips
           </NavLink>
@@ -156,6 +159,7 @@ export default function Shell() {
       </nav>
       {phoneMore&&<Sheet title="More pages" onClose={()=>setPhoneMore(false)}><nav className="col" aria-label="More pages">
         <NavLink className="btn" to="/themes" onClick={()=>setPhoneMore(false)}><Palette size={18}/>Looks</NavLink>
+        <NavLink className="btn" to="/channels" onClick={()=>setPhoneMore(false)}><Tv size={18}/>Channels</NavLink>
         <NavLink className="btn" to="/settings" onClick={()=>setPhoneMore(false)}><Cog size={18}/>Settings</NavLink>
       </nav></Sheet>}
       <BusyLayer />

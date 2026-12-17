@@ -1,0 +1,65 @@
+{
+ "id": "shamprotik",
+ "name": "সাম্প্রতিক সমস্যা",
+ "handles": {
+  "youtube": "@ShamprotikShomossa"
+ },
+ "language": "bn",
+ "long": "16:9",
+ "short": "9:16",
+ "series": [],
+ "post_group": "",
+ "remind": [],
+ "avoid": [
+  "party politics",
+  "named politicians"
+ ],
+ "notes": [
+  "60 to 90 second Bangla explainers of everyday problems in Bangladesh: the problem, why it happens, what you can do."
+ ],
+ "brand": {
+  "base": "paper",
+  "colours": {
+   "bg": "#F7F4EE",
+   "bg2": "#EDE7DB",
+   "ink": "#1A1A1A",
+   "muted": "#5E5A52",
+   "accent": "#E4572E",
+   "accent2": "#2E86AB",
+   "card": "#FFFFFF",
+   "card_border": "#1A1A1A",
+   "caption_bg": "#1A1A1A",
+   "caption_ink": "#F7F4EE",
+   "highlight_bg": "#E4572E",
+   "highlight_ink": "#FFFFFF",
+   "tag_bg": "#2E86AB",
+   "tag_ink": "#FFFFFF"
+  },
+  "fonts": {
+   "headline": [
+    "Inter",
+    "Anek Bangla"
+   ],
+   "body": [
+    "Inter",
+    "Hind Siliguri"
+   ],
+   "caption": [
+    "Inter",
+    "Hind Siliguri"
+   ],
+   "numeral": [
+    "Inter",
+    "Anek Bangla"
+   ]
+  },
+  "signal": "#E4572E",
+  "highlight": "#E4572E",
+  "mark": "সা",
+  "person": "",
+  "role": "",
+  "sfx": "pop",
+  "caption": ""
+ },
+ "starter": true
+}

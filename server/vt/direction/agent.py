@@ -66,6 +66,11 @@ def state_card(project, steps: list[Step], limits: Limits, started: float, budge
     stale = sorted(k for k in have if _safe(ws.stale, k))
     lines = [f"project: {meta.title[:40]} · {meta.aspect} · look {meta.options.look} · language {meta.language}",
              f"artifacts: {', '.join(have) or 'none yet'}"]
+    from ..channels import brief_line
+
+    ch = _safe_text(brief_line, meta)
+    if ch:
+        lines.insert(1, ch[:400])                                       # the channel's own notes and the topics it never touches
     if stale:
         lines.append(f"stale: {', '.join(stale)}")
     left = limits.seconds - (time.monotonic() - started) if budget_left is None else budget_left
@@ -89,6 +94,13 @@ def _safe(fn, *a) -> bool:
         return bool(fn(*a))
     except Exception:                                                                   # noqa: BLE001
         return False
+
+
+def _safe_text(fn, *a) -> str:
+    try:
+        return fn(*a) or ""
+    except Exception:
+        return ""
 
 
 def working_set(steps: list[Step], hints: tuple[str, ...] = ()) -> list[str]:

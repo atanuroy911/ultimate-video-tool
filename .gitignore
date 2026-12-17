@@ -86,3 +86,6 @@ third_party/ai-youtube-shorts-generator/
 
 # the engine code copied in before packaging (client/desktop/copy-engine.js)
 /client/desktop/engine/
+
+# a channel's themes are rebuilt from its brand kit (vt/channels.py); in a checkout they land next to the built-in themes
+/server/design/themes/channel-*/

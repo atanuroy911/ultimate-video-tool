@@ -1492,3 +1492,23 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   the fold; the editor's Video panel shows Woodcut Print's four wells, and setting Background to blue was saved as this video's colour and the
   preview turned blue. Apple-style pass: the Video panel said what to do twice; the second sentence is gone. Not changed: the scene thumbnails on
   the left keep the old colours until they are redrawn; Themes still shows a hex field beside each well (useful for brand colours, kept).
+
+## 2026-12-17 — channels and their brand kits (creator kit CK1)
+
+- A channel is who a video is for: handles, language, shapes, series, posting group, reminders, a never-list, notes for the director and a
+  brand kit (`vt/channels.py`). Stored in `DATA/channels/<id>/channel.json` with its logo, face photo, pieces and thumbnails. The four channels in
+  `server/design/channels/` are written once as starters (deleting one does not bring it back).
+- The brand kit is a Look: saving a channel rebuilds `channel-<id>` (and `channel-<id>-<series>` for a series with its own accent) from a base
+  theme plus the kit's colours, fonts, caption style and sound. These generated themes are ignored by git (`/server/design/themes/channel-*/`).
+- A new video with `options.channel` takes the channel's Look and, when the language was left automatic, its language (`channels.apply` in
+  `Project.create`). A film style picked for this video stays. The director reads the channel line on its state card, the plan task carries
+  `channel`, and the planner rules say never to show or name anything on its never-list.
+- `vt/brand.py` writes HyperFrames pages (GSAP timeline) for five pieces: sting (full frame, place it after the hook at 0:10–0:20), name title,
+  chapter card, episode card and end screen, the overlays as see-through WebM. Thumbnails: three 1280×720 variants (boxed word, coloured word
+  on its own line, gradient with a dark badge) keep every word; notes say when there are more than five words or no highlighted word.
+- Studio: a **Channels** page (list on the left; Look, Videos, Series, Posting, a folded For the director, and Make in this look with previews),
+  a **For channel** / **Series** choice on the New video summary, and Share preselects the channel's posting group and lists its reminders after
+  sending. Routes in `vt/server/channel_routes.py`; files are served only from inside the channel's folder.
+- Checked: `tests/test_channels.py` (10), route table, api, options, director agent, planner tests; tsc and the Studio build; pieces and
+  thumbnails rendered in a scratch data folder (Bangla shapes correctly, all words kept); the Channels page screenshotted light and dark.
+  **Not run:** a face photo cut-out on a thumbnail, the owner's real logo, posting to a real group.

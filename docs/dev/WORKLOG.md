@@ -1433,3 +1433,16 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - The looks are still pictures: the renderer captures by time, so there is no flicker or moving grain in Silent Film and Newsreel.
 - Stills looked at in 16:9; fixed before committing: the Stained Glass windows covered the title, Pictogram's discs were drawn as bars, Engraving's
   picture was too pale and its caption unreadable, Woodcut printed too little black. **Not looked at:** 9:16, and a whole video in any of them.
+
+## 2026-12-17 — the fourth group of eight styles
+
+- One-line Drawing, Crayon Picture Book, Shadow Puppetry, Rubber Hose Cartoon, Mid-century Cartoon, Urban Sketch, Paper-cut Lightbox, Impasto Oil
+  Painting: guide, moves, rules, theme, look and demo each. Each repaints pictures in its own way (vt.js): One-line and Urban Sketch draw a picture's
+  edges as a pen line (Urban Sketch over a pale wash), Mid-century prints flat inks with the line a little off the colour, Crayon adds paper grain and
+  a crayon outline, Shadow Puppetry and Paper-cut Lightbox reduce it to dyed leather or cut card against warm light, Rubber Hose to a black, grey and
+  white cel, Impasto to planes of paint with light raking across them.
+- Telestrator, Countdown and Briefing Board were left hidden: they are built on real match footage, a live event and real photographs, which a
+  drawn preview would only fake.
+- Stills looked at in 16:9; fixed: Rubber Hose turned the picture's grain into static and its outline ate the letters, Mid-century's room lines and
+  Paper-cut Lightbox's hills sat over the words, One-line's lines were too faint, Crayon's grain buried the picture. **Not looked at:** 9:16, and a
+  whole video in any of them.

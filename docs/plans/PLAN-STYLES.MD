@@ -95,6 +95,11 @@ director and the editor's inspector both read the same files, so a move the dire
 "Style" and "Look" become one choice. Palette variants live inside the style. The old 8 kinds become styles in the same gallery
 ("Stick figures", "Emoji", "Cartoon story"…), so nothing the person knows disappears.
 
+**Every colour of every style can be changed** (2026-12-17). Nothing a look draws has a fixed colour: what `vt-looks.css` paints in its own
+colours is `var(--x1, #default)` … (the theme's `color.extra`), and the inks a look prints pictures in are the theme's `color.inks`
+(`vt/look_colours.py` reads both defaults from the renderer files). The Themes page shows the four main colours and folds the rest under
+**More colours**; the editor's Video panel has the same wells for one video only (`ProjectMeta.colours`, cleared when the style changes).
+
 **Editor**:
 - **Restyle…** (in the video inspector and the command palette): pick another style from the same gallery. The director re-plans the
   pictures and keeps the words, the voice and the person's locked edits.

@@ -34,6 +34,7 @@ class MetaPatch(BaseModel):
     theme: Optional[str] = None
     pace: Optional[str] = None
     options: Optional[dict[str, Any]] = None
+    colours: Optional[dict[str, Any]] = None       # this video's own colours over its style ({} puts the style's back)
 
 
 @router.patch("/api/projects/{pid}")
@@ -54,6 +55,8 @@ def patch_project(pid: str, body: MetaPatch) -> dict:
                 load_theme(body.theme)
             except FileNotFoundError:
                 raise HTTPException(404, "theme not found")
+        if body.theme != m.theme:
+            m.colours = {}                          # another style: its own colours, not the last one's
         m.theme = body.theme
         from .. import taste
 
@@ -81,11 +84,18 @@ def patch_project(pid: str, body: MetaPatch) -> dict:
         if new_opts.asr_model != m.options.asr_model:
             rerun_from = "asr"
         m.options = new_opts
+    if body.colours is not None:
+        from ..look_colours import clean_overrides
+
+        try:
+            m.colours = clean_overrides(body.colours, load_theme(m.theme).look if m.theme != "auto" else "")
+        except (ValueError, FileNotFoundError) as e:
+            raise HTTPException(422, {"errors": [str(e)]})
     p.save_meta(m)
     sf = p.scenes()
     if sf and body.theme and sf.theme != body.theme:
         p.save_scenes(sf.model_copy(update={"theme": body.theme}))
-    visual = any(v is not None for v in (body.theme, body.aspect, body.pace, body.options, body.usecase))
+    visual = any(v is not None for v in (body.theme, body.aspect, body.pace, body.options, body.usecase, body.colours))
     if visual and p.scenes():                                # a rename alone changes nothing on screen: no 0.5 s recompose, no loading layer
         compose_all_now(p)
     changed(pid)
@@ -197,7 +207,7 @@ def run_project(pid: str, body: RunBody) -> dict:
             from .. import styles
 
             (p.dir / styles.CHOICE_FILE).unlink(missing_ok=True)       # the person chose now: the director's earlier choice and its reason no longer hold
-            p.update_meta(theme=body.theme)
+            p.update_meta(theme=body.theme, colours={})
     if body.director is not None:
         meta = p.meta()
         meta.options.director = body.director or "best"

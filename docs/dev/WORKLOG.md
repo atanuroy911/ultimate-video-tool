@@ -1473,3 +1473,18 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   `ending.no_fluff`; Bangla vowel signs are not word characters, so those phrases have their own pattern without `\b`. `retention.scorecard` lists
   a re-hook moment when nothing big (a third of the screen at once) happens within 40 s of 3:00 or 6:00 in a long video; the score is unchanged.
 - **Not run:** a real Bangla talking head through the checks. Title and thumbnail before the script is a note only.
+
+## 2026-12-17 — every colour of every style can be changed
+
+- The owner asked that every style's colours be customisable. 191 colours were fixed inside `vt-looks.css`; each is now a theme colour. A colour
+  that equals the theme's background, second background or card uses it; the rest become the look's own colours `var(--x1, #default)` …,
+  given by the theme's `color.extra`. Text, accent and border colours are not used for them: over a picture `--ink` flips to white or black
+  (`.ink-light`/`.ink-dark`) and `--accent` changes per scene, and a first try that used them turned Rubber Hose's dark title band white.
+  One frame of each of the 48 looks was rendered before and after and compared pixel by pixel.
+  Mask gradients and black/white shade and shine stay as they are. One-Line's line and Memphis's confetti were pictures inside the CSS; they are
+  drawn in the page now (`LOOK_ART` in vt.js) with theme colours.
+- The inks 20 looks print pictures in (`PIC` in vt.js) are the theme's `color.inks`. Stained Glass, Crayon, Sci-Fi and Impasto posterise the
+  picture's own colours, so they have no inks. `vt/look_colours.py` reads both defaults from the renderer files and fills them into every theme.
+- Themes page: four colours first (Background, Text, Accent, Accent 2), the rest under **More colours**, with round wells for the style's own
+  details and picture colours (it showed 15 rows before). Editor → Video panel: the same wells for this video only (`ProjectMeta.colours`, laid
+  over the theme in `Project.theme`, cleared when the style changes). Before, a video in a film style had no colour control at all.

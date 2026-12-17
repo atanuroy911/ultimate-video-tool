@@ -247,7 +247,9 @@ class Project:
             else:
                 raise
         write_json(snapshot, theme.model_dump(exclude_none=True))
-        return theme
+        from .look_colours import apply
+
+        return apply(theme, self.meta().colours)               # the video's own colours, when the person changed any
 
 
 def load_theme(name: str) -> Theme:

@@ -180,7 +180,7 @@ def test_cel_anime_80s_is_the_seventh_style_made_for_real():
     theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-cel-anime-80s/theme.json").read_text(encoding="utf-8")))
     assert theme.look == "vhs" and theme.caption.style == "none"
     css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
-    assert ".look-vhs::after" in css and "background-clip: text" in css and "3.5px * var(--s)) #120A1C" in css
+    assert ".look-vhs::after" in css and "background-clip: text" in css and "3.5px * var(--s)) var(--x11, #120A1C)" in css
     assert 'id: "vt-vhs"' in (RUNTIME / "vt.js").read_text(encoding="utf-8")
     d = MO.apply(_data(), "auto", seed="p7", style=styles.moves("cel-anime-80s"))
     assert {sc.get("tx") for sc in d["scenes"]} <= {None, "streak-slide", "white-flash-logo-simplify-cut"}

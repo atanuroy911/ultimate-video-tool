@@ -45,6 +45,7 @@ export interface ProjectSummary {
   canvas?: {width:number;height:number};
   id: string;
   title: string;
+  colours?: Record<string, any>;   // this video's own colours over its style (vt/look_colours.py)
   language: string;
   aspect: Aspect;
   theme: string;
@@ -197,7 +198,7 @@ export interface PlanRequest {
 export interface Theme {
   name: string;
   label: string;
-  color: Record<string, string>;
+  color: { [k: string]: any; extra?: string[]; inks?: string[] };   // extra: the look's own colours; inks: the colours its pictures print in (vt/look_colours.py)
   font: { headline: string[]; body: string[]; numeral?: string[]; caption?: string[]; headline_weight: number };
   shape: { radius: number; stroke: number; shadow: { x: number; y: number; color: string; blur?: number }; card_tilt: number };
   background: { kind: "paper" | "flat" | "gradient" | "grid" | "dots" | "stripes" | "checks" | "waves" | "rings" | "mesh" | "aurora"; grain: number; arcs: boolean; pattern?: number; animated?: boolean };

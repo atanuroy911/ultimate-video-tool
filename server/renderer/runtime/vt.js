@@ -610,6 +610,9 @@
     const cb = theme.caption && theme.caption.safe_bottom;
     // 9:16 captions never sit lower than 420 px from the bottom: TikTok, Reels and Shorts put their own text and buttons there
     if (cb) vars["--cap-bottom"] = (a169 ? cb.landscape : format.aspect === "1:1" ? Math.min(cb.portrait, 130) : Math.max(cb.portrait, SAFE_PORTRAIT)) + "px";
+    // a look's own colours (vt-looks.css var(--x1, ...)): the theme's color.extra, in order; absent ones keep the look's default
+    for (let i = 1; i <= 24; i++) st.removeProperty("--x" + i);
+    (Array.isArray(c.extra) ? c.extra : []).forEach((v, i) => { if (typeof v === "string" && v.trim()) vars["--x" + (i + 1)] = v; });
     for (const k in vars) st.setProperty(k, String(vars[k]));
   }
 
@@ -621,13 +624,48 @@
 
   /* The SVG filters a look uses (vt-looks.css refers to them by id). Fixed seeds: every render of a frame is the same.
      chalk: the edges wobble a little and the strokes break up where the chalk skipped over the board's grain. */
-  function addLookFilters(root, look) {
+  /* The inks a look prints pictures in, darkest first (vt/look_colours.py reads this table).
+     A theme's color.inks, with the same count, replaces them: every style's colours can be changed, pictures included. */
+  const PIC = {
+    kino: ["#141210", "#171412", "#33302B", "#9E998C", "#E0D9C7", "#EDE4D0"],
+    ink: ["#1E1B17", "#4D4943", "#847F77", "#B7B1A6", "#DDD7CA", "#F2ECDE"],
+    riso: ["#233E8B", "#9E4787", "#FF4F81", "#FAB8B8", "#F6EFE0"],
+    watercolour: ["#FFF9EE"],
+    chalk: ["#EDF0E6"],
+    oneline: ["#1C1A17", "#F8F4EA"],
+    sketch: ["#3B291F", "#807A73", "#FFF7EB"],
+    midcentury: ["#1F1A17", "#2A7F8A", "#E0644A", "#E9B44C", "#F4E9D2"],
+    crayon: ["#2E3B6B"],
+    puppet: ["#2B0F08", "#3B120C", "#8E2C17", "#D8893A", "#F2C27A"],
+    lantern: ["#2A140C", "#E88A2E", "#FFD98A"],
+    rubberhose: ["#120F0F", "#8C8780", "#EDE8DB"],
+    memphis: ["#1C1C2E", "#5B3B8C", "#2BB3A6", "#FF5E9C", "#FFD23F", "#FFF6E6"],
+    scifi: ["#0D081F"],
+    scratch: ["#0E0D0C", "#EDE6D6"],
+    woodcut: ["#171310", "#EFE5CC"],
+    engraving: ["#2B211A", "#3D3026", "#6B5C4C", "#9E8F78", "#F3ECDB"],
+    ukiyoe: ["#1E232E", "#1D4E89", "#607871", "#CFB285", "#EFE3C6"],
+    silkscreen: ["#1F3A4D", "#2F7F79", "#DB5A2B", "#E9C68D", "#F3E7CB"],
+    dossier: ["#17130F", "#332E29", "#8C8573", "#DBD1BA", "#F0E6D1"],
+  };
+  function picInks(theme, look) {               // [[r,g,b] 0..1] for the look, the theme's own picture colours where it has them
+    const d = PIC[look] || [], o = (theme && theme.color && theme.color.inks) || [];
+    const use = Array.isArray(o) && o.length === d.length ? o : d;
+    return d.map((hex, i) => (rgbOf(use[i]) || rgbOf(hex)).map((v) => v / 255));
+  }
+  // per-channel tableValues for a list of ink positions: tables(P, [0, 0, 1]) -> ["r0 r0 r1", "g0 g0 g1", "b0 b0 b1"]
+  const rgb = (t) => [["feFuncR", t[0]], ["feFuncG", t[1]], ["feFuncB", t[2]]];
+  const tables = (P, pat) => [0, 1, 2].map((ch) => pat.map((i) => +P[i][ch].toFixed(3)).join(" "));
+
+  function addLookFilters(root, look, theme) {
+    const P = picInks(theme, look);
     if (look === "kino") {                       // a photograph printed in ink on paper: grey, an S-curve, then ink for the darks and paper for the lights
       const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
       const f = svgEl("filter", { id: "vt-print", "color-interpolation-filters": "sRGB" });
       f.appendChild(svgEl("feColorMatrix", { type: "saturate", values: "0" }));
       const ct = svgEl("feComponentTransfer", {});
-      [["feFuncR", "0.078 0.09 0.2 0.62 0.88 0.929"], ["feFuncG", "0.071 0.08 0.19 0.6 0.85 0.894"], ["feFuncB", "0.063 0.07 0.17 0.55 0.78 0.816"]]
+      const [kr, kg, kb] = tables(P, [0, 1, 2, 3, 4, 5]);
+      [["feFuncR", kr], ["feFuncG", kg], ["feFuncB", kb]]
         .forEach(([fn, v]) => ct.appendChild(svgEl(fn, { type: "table", tableValues: v })));
       f.appendChild(ct);
       svg.appendChild(f);
@@ -656,7 +694,8 @@
       f.appendChild(svgEl("feDisplacementMap", { in: "SourceGraphic", in2: "fibre", scale: "5", xChannelSelector: "R", yChannelSelector: "G", result: "bled" }));
       f.appendChild(svgEl("feColorMatrix", { in: "bled", type: "saturate", values: "0" }));
       const ct = svgEl("feComponentTransfer", {});
-      [["feFuncR", "0.118 0.301 0.517 0.716 0.866 0.949"], ["feFuncG", "0.106 0.286 0.499 0.696 0.844 0.925"], ["feFuncB", "0.090 0.262 0.465 0.652 0.793 0.871"]]
+      const [ir, ig, ib] = tables(P, [0, 1, 2, 3, 4, 5]);
+      [["feFuncR", ir], ["feFuncG", ig], ["feFuncB", ib]]
         .forEach(([fn, v]) => ct.appendChild(svgEl(fn, { type: "table", tableValues: v })));
       f.appendChild(ct);
       svg.appendChild(f);
@@ -671,7 +710,8 @@
         f.appendChild(svgEl("feColorMatrix", { in: "SourceGraphic", type: "matrix", values: ".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0", result: "grey" }));
         f.appendChild(svgEl("feComposite", { in: "grey", in2: "n", operator: "arithmetic", k1: "0", k2: "1", k3: ".34", k4: "-.17", result: "dots" }));
         const ct = svgEl("feComponentTransfer", { in: "dots", result: "inks" });
-        [["feFuncR", "0.137 0.137 0.62 1 0.98 0.965"], ["feFuncG", "0.243 0.243 0.28 0.31 0.72 0.937"], ["feFuncB", "0.545 0.545 0.53 0.506 0.72 0.878"]]
+        const [rr, rg, rb] = tables(P, [0, 0, 1, 2, 3, 4]);
+        [["feFuncR", rr], ["feFuncG", rg], ["feFuncB", rb]]
           .forEach(([fn, v]) => ct.appendChild(svgEl(fn, { type: "table", tableValues: v })));
         f.appendChild(ct);
         f.appendChild(svgEl("feComposite", { in: "inks", in2: "SourceGraphic", operator: "in" }));
@@ -681,7 +721,8 @@
         f.appendChild(svgEl("feGaussianBlur", { in: "run", stdDeviation: "1.6", result: "soft" }));
         f.appendChild(svgEl("feColorMatrix", { in: "wet", type: "matrix", values: "1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1", result: "pool" }));
         f.appendChild(svgEl("feComposite", { in: "soft", in2: "pool", operator: "arithmetic", k1: "0", k2: "1", k3: ".3", k4: "-.15", result: "washed" }));
-        f.appendChild(svgEl("feColorMatrix", { in: "washed", type: "matrix", values: ".78 0 0 0 .22  0 .78 0 0 .215  0 0 .78 0 .205  0 0 0 1 0" }));
+        const pw = P[0].map((v) => +(v * 0.22).toFixed(3));   // pale, as if the paper shows through every wash
+        f.appendChild(svgEl("feColorMatrix", { in: "washed", type: "matrix", values: `.78 0 0 0 ${pw[0]}  0 .78 0 0 ${pw[1]}  0 0 .78 0 ${pw[2]}  0 0 0 1 0` }));
       }
       svg.appendChild(f);
       root.appendChild(svg);
@@ -717,45 +758,45 @@
       };
       const mul = (a, b, res) => add("feBlend", { in: a, in2: b, mode: "multiply", result: res });
       if (look === "oneline") {                  // only the outlines, in black on the paper
-        lines("l", 9, [0.11, 0.1, 0.09], 1.4);
-        tone("l", "out", "0.11 0.973", "0.1 0.957", "0.09 0.918", "table");
+        lines("l", 9, P[0], 1.4);
+        tone("l", "out", ...tables(P, [0, 1]), "table");
       } else if (look === "sketch") {            // a sepia pen drawing over a pale wash that spreads past the lines
         add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "6", result: "wb" });
         add("feColorMatrix", { in: "wb", type: "saturate", values: "1.3", result: "ws" });
-        tone("ws", "w", "0.5 1", "0.48 0.97", "0.45 0.92", "table");
-        lines("l", 4, [0.23, 0.16, 0.12]); mul("l", "w", "out");
+        tone("ws", "w", ...tables(P, [1, 2]), "table");
+        lines("l", 4, P[0]); mul("l", "w", "out");
       } else if (look === "midcentury") {        // flat teal, coral, mustard and cream, with the black line printed a little off the colour
-        flat("c", 2.5, [".165 .878 .914 .957", ".498 .392 .706 .914", ".541 .29 .298 .824"]);
-        lines("l", 4, [0.12, 0.1, 0.09]); add("feOffset", { in: "l", dx: "7", dy: "5", result: "lo" }); mul("lo", "c", "out");
+        flat("c", 2.5, tables(P, [1, 2, 3, 4]));
+        lines("l", 4, P[0]); add("feOffset", { in: "l", dx: "7", dy: "5", result: "lo" }); mul("lo", "c", "out");
       } else if (look === "crayon") {            // posterised colour, waxy grain from the paper's tooth, and a dark crayon outline
         add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2", result: "cb" });
         add("feColorMatrix", { in: "cb", type: "saturate", values: "2.2", result: "cs" });
         tone("cs", "c", "0.2 0.55 0.85 1", "0.2 0.55 0.85 1", "0.25 0.55 0.85 1");
         add("feTurbulence", { type: "fractalNoise", baseFrequency: "0.9", numOctaves: "2", seed: "4", result: "n" });
         add("feColorMatrix", { in: "n", type: "matrix", values: ".7 0 0 0 .5  .7 0 0 0 .5  .7 0 0 0 .5  0 0 0 0 1", result: "ng" });
-        mul("c", "ng", "cg"); lines("l", 4, [0.18, 0.23, 0.42]); mul("l", "cg", "out");
+        mul("c", "ng", "cg"); lines("l", 4, P[0]); mul("l", "cg", "out");
       } else if (look === "puppet") {            // dyed leather against the lit screen: black-brown, red, orange and the screen itself
-        flat("c", 1.2, [".231 .557 .847 .949", ".071 .173 .537 .761", ".047 .09 .227 .478"]);
-        lines("l", 4, [0.17, 0.06, 0.03]); mul("l", "c", "out");
+        flat("c", 1.2, tables(P, [1, 2, 3, 4]));
+        lines("l", 4, P[0]); mul("l", "c", "out");
       } else if (look === "lantern") {           // cut card in front of a warm light: dark paper or glow, nothing between
-        flat("out", 2, [".165 .165 .91 1", ".078 .078 .541 .851", ".047 .047 .18 .541"]);
+        flat("out", 2, tables(P, [0, 0, 1, 2]));
       } else if (look === "rubberhose") {        // a cel print: black, one grey and white, with a thick ink line
-        flat("c", 3, ["0.07 0.07 0.55 0.93 0.93", "0.06 0.06 0.53 0.91 0.91", "0.06 0.06 0.5 0.86 0.86"]);
-        lines("l", 4, [0.07, 0.06, 0.06], 3); add("feMorphology", { in: "l", operator: "erode", radius: "1", result: "lt" }); mul("lt", "c", "out");
+        flat("c", 3, tables(P, [0, 0, 1, 2, 2]));
+        lines("l", 4, P[0], 3); add("feMorphology", { in: "l", operator: "erode", radius: "1", result: "lt" }); mul("lt", "c", "out");
       } else if (look === "memphis") {           // flat purple, teal, pink, yellow and cream with a black ink outline
-        flat("c", 2.5, [".357 .169 1 1 1", ".231 .702 .369 .824 .965", ".549 .651 .612 .247 .902"]);
-        lines("l", 4, [0.11, 0.11, 0.18], 1.6); mul("l", "c", "out");
+        flat("c", 2.5, tables(P, [1, 2, 3, 4, 5]));
+        lines("l", 4, P[0], 1.6); mul("l", "c", "out");
       } else if (look === "scifi") {             // cartoon colour in three steps per channel, with a thick outline
         add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2", result: "sb" });
         add("feColorMatrix", { in: "sb", type: "saturate", values: "1.6", result: "ss" });
         tone("ss", "c", "0 0.4 0.75 1", "0 0.4 0.75 1", "0.1 0.45 0.8 1");
-        lines("l", 5, [0.05, 0.03, 0.12], 1.8); add("feMorphology", { in: "l", operator: "erode", radius: "1.2", result: "lt" }); mul("lt", "c", "out");
+        lines("l", 5, P[0], 1.8); add("feMorphology", { in: "l", operator: "erode", radius: "1.2", result: "lt" }); mul("lt", "c", "out");
       } else if (look === "scratch") {          // a scratchboard: the picture's tone pushed through a screen of fine horizontal lines, black or paper
         grey("SourceGraphic", "g");
         add("feTurbulence", { type: "fractalNoise", baseFrequency: "0.004 0.34", numOctaves: "1", seed: "9", result: "st" });
         add("feColorMatrix", { in: "st", type: "matrix", values: "1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1", result: "sg" });
         add("feComposite", { in: "g", in2: "sg", operator: "arithmetic", k1: "0", k2: "1.0", k3: "0.9", k4: "-0.72", result: "m" });
-        tone("m", "out", "0.055 0.929", "0.051 0.902", "0.047 0.839");
+        tone("m", "out", ...tables(P, [0, 1]));
       } else {                                   // impasto: a few planes of colour, and light raking across the thick paint
         add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "3", result: "pb" });
         add("feColorMatrix", { in: "pb", type: "saturate", values: "1.25", result: "ps" });
@@ -776,13 +817,13 @@
       const grey = () => f.appendChild(svgEl("feColorMatrix", { type: "matrix", values: ".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0" }));
       if (look === "woodcut") {                  // a block prints black or nothing: two inks, the cut lines are laid over it in vt-looks.css
         f.appendChild(svgEl("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "1.4" })); grey();
-        steps([["feFuncR", "0.09 0.09 0.09 0.09 0.09 0.937"], ["feFuncG", "0.075 0.075 0.075 0.075 0.075 0.898"], ["feFuncB", "0.063 0.063 0.063 0.063 0.063 0.8"]], "discrete");
+        steps(rgb(tables(P, [0, 0, 0, 0, 0, 1])), "discrete");
       } else if (look === "engraving") {         // brown-black ink on cream in a few tones; the hatching is laid over it in vt-looks.css
         grey();
-        steps([["feFuncR", "0.17 0.24 0.42 0.62 0.953"], ["feFuncG", "0.13 0.19 0.36 0.56 0.925"], ["feFuncB", "0.1 0.15 0.3 0.47 0.859"]], "discrete");
+        steps(rgb(tables(P, [0, 1, 2, 3, 4])), "discrete");
       } else if (look === "ukiyoe") {            // flat printed inks: sumi, Prussian blue, grey-green, sand and paper
         f.appendChild(svgEl("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "1.6" })); grey();
-        steps([["feFuncR", "0.118 0.114 0.376 0.812 0.937"], ["feFuncG", "0.137 0.306 0.471 0.698 0.89"], ["feFuncB", "0.18 0.537 0.443 0.522 0.776"]], "discrete");
+        steps(rgb(tables(P, [0, 1, 2, 3, 4])), "discrete");
       } else {                                   // jewel glass: full colour pushed hard into a few flat panes; the lead is laid over it in vt-looks.css
         f.appendChild(svgEl("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "3" }));
         f.appendChild(svgEl("feColorMatrix", { type: "saturate", values: "2.4" }));
@@ -799,10 +840,10 @@
       if (look === "silkscreen") {               // a picture pulled through a screen in five flat inks (navy, teal, orange, sand, paper): hard steps, no detail finer than the stencil
         f.appendChild(svgEl("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2.2" }));
         f.appendChild(svgEl("feColorMatrix", { type: "matrix", values: ".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0" }));
-        steps([["feFuncR", "0.122 0.122 0.184 0.184 0.859 0.914 0.953"], ["feFuncG", "0.227 0.227 0.498 0.498 0.353 0.776 0.906"], ["feFuncB", "0.302 0.302 0.475 0.475 0.169 0.553 0.796"]], "discrete");
+        steps(rgb(tables(P, [0, 0, 1, 1, 2, 3, 4])), "discrete");
       } else {                                   // an old photograph: grey, with strong contrast; the dots are laid over it in vt-looks.css
         f.appendChild(svgEl("feColorMatrix", { type: "saturate", values: "0" }));
-        steps([["feFuncR", "0.09 0.2 0.55 0.86 0.94"], ["feFuncG", "0.075 0.18 0.52 0.82 0.9"], ["feFuncB", "0.06 0.16 0.45 0.73 0.82"]], "table");
+        steps(rgb(tables(P, [0, 1, 2, 3, 4])), "table");
       }
       svg.appendChild(f);
       root.appendChild(svg);
@@ -819,9 +860,27 @@
     svg.appendChild(f);
     // a picture becomes a chalk drawing: its light parts are chalk (in the ink colour), its dark parts let the board through
     const pf = svgEl("filter", { id: "vt-chalk-picture", "color-interpolation-filters": "sRGB" });
-    pf.appendChild(svgEl("feColorMatrix", { type: "matrix", values: "0 0 0 0 .93  0 0 0 0 .94  0 0 0 0 .9  .5 1 .17 0 -.3" }));
+    pf.appendChild(svgEl("feColorMatrix", { type: "matrix", values: `0 0 0 0 ${P[0][0].toFixed(3)}  0 0 0 0 ${P[0][1].toFixed(3)}  0 0 0 0 ${P[0][2].toFixed(3)}  .5 1 .17 0 -.3` }));
     svg.appendChild(pf);
     root.appendChild(svg);
+  }
+
+  /* Drawn decorations that belong to a look; their strokes and fills are theme colours, so recolouring the theme recolours them. */
+  const LOOK_ART = {
+    oneline: { fit: "foot", box: "0 0 1600 260", keep: "none",
+      svg: "<path d='M-20 200 C 140 200 160 90 260 110 S 330 230 420 190 S 470 60 560 80 S 640 210 700 200 C 760 190 780 120 840 130 C 920 145 880 240 960 230 S 1060 70 1150 100 S 1180 220 1270 205 S 1380 120 1450 150 S 1540 210 1620 190' fill='none' style='stroke:var(--ink)' stroke-width='3.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/><ellipse cx='1150' cy='100' rx='9' ry='9' style='fill:var(--accent)'/>" },
+    memphis: { fit: "full", box: "0 0 1600 900", keep: "xMidYMid slice",
+      svg: "<path d='M90 140 q30 -40 60 0 t60 0 t60 0 t60 0' fill='none' style='stroke:var(--accent2)' stroke-width='12' stroke-linecap='round'/><path d='M1380 700 q30 -40 60 0 t60 0 t60 0' fill='none' style='stroke:var(--accent)' stroke-width='12' stroke-linecap='round'/>" +
+        "<polygon points='1400,120 1470,230 1330,230' style='fill:var(--x2, #FFD23F);stroke:var(--ink)' stroke-width='6'/><circle cx='190' cy='760' r='58' fill='none' style='stroke:var(--x1, #5B3B8C)' stroke-width='12'/>" +
+        "<g style='fill:var(--ink)'><circle cx='1180' cy='90' r='7'/><circle cx='1215' cy='90' r='7'/><circle cx='1250' cy='90' r='7'/><circle cx='1180' cy='125' r='7'/><circle cx='1215' cy='125' r='7'/><circle cx='1250' cy='125' r='7'/></g>" +
+        "<rect x='330' y='790' width='120' height='34' style='fill:var(--accent);stroke:var(--ink)' stroke-width='6' transform='rotate(-14 390 807)'/>" },
+  };
+  function addLookArt(bg, look) {
+    const a = LOOK_ART[look];
+    if (!a) return;
+    const svg = svgEl("svg", { viewBox: a.box, preserveAspectRatio: a.keep, class: "look-art " + a.fit, "aria-hidden": "true" });
+    svg.innerHTML = a.svg;
+    bg.appendChild(svg);
   }
 
   /* Returns the animatable layers: [{el, kind}] (see animateBackground). */
@@ -900,6 +959,7 @@
       mk(W * 0.9, W * 0.45, -H * 0.12);
       mk(W * 0.75, -W * 0.4, H * 0.62);
     }
+    addLookArt(bg, theme.look);
     root.appendChild(bg);
     return layers;
   }
@@ -986,7 +1046,7 @@
     root.setAttribute("data-height", H);
     root.setAttribute("data-duration", D.duration);
     applyTheme(root, D.theme, fmt);
-    if (D.theme.look) { root.classList.add("look-" + D.theme.look); addLookFilters(root, D.theme.look); }   // a style's surface (vt-looks.css)
+    if (D.theme.look) { root.classList.add("look-" + D.theme.look); addLookFilters(root, D.theme.look, D.theme); }   // a style's surface (vt-looks.css)
     const bgLayers = buildBackground(root, D.theme, W, H);
 
     const M = MOTION[(D.theme.motion && D.theme.motion.preset) || "snappy"] || MOTION.snappy;

@@ -314,6 +314,19 @@ label.check { display: flex; align-items: center; gap: 9px; font-size: 14px; cur
 .group { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--radius-lg); background: var(--panel); box-shadow: var(--shadow); }
 .colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
 .color-row { display: flex; align-items: center; gap: 8px; }
+.more-colours { margin-top: 4px; }
+.more-colours > summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--muted, #8a8a8a); padding: 6px 0; list-style: none; }
+.more-colours > summary::before { content: "›"; display: inline-block; width: 1em; transition: transform .15s ease; }
+.more-colours[open] > summary::before { transform: rotate(90deg); }
+.more-colours[open] > * + * { margin-top: 14px; }
+.swatch-wells { display: flex; flex-wrap: wrap; gap: 10px; }
+.swatch-wells .well, .well-named .well { width: 32px; height: 32px; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.12); position: relative; transition: transform .12s ease; }
+.swatch-wells .well:hover, .well-named .well:hover { transform: scale(1.08); }
+.swatch-wells .well:focus-within, .well-named .well:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.swatch-wells.named { gap: 14px; }
+.well-named { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.well-named .well { display: block; }
+.swatch-wells .well input, .well-named .well input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; border: 0; padding: 0; }
 .color-row input[type="text"] { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 12px; height: 32px; }
 
 /* Design Studio: a full-screen sheet that slides up (same pattern as CertSend) */

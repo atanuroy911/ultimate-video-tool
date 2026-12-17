@@ -904,6 +904,8 @@ class ThemeColors(BaseModel):
     tag_bg: Optional[str] = None
     tag_ink: Optional[str] = None
     arc: Optional[str] = None
+    extra: Optional[list[str]] = None     # the look's own colours, in order (vt/look_colours.py): frames, planets, second cards
+    inks: Optional[list[str]] = None      # the inks the look prints pictures in (vt/look_colours.py)
 
 
 class ThemeFonts(BaseModel):
@@ -962,6 +964,15 @@ class Theme(BaseModel):
     palette: str = ""
     picture: Literal["emoji", "line"] = "emoji"   # line: drawn styles (blueprint, chalkboard, engraving) show line icons, never colour emoji
     look: Literal["", "chalk", "news", "chart", "glass", "kino", "ink", "vhs", "screen", "blueprint", "swiss", "whiteboard", "keynote", "deco", "terminal", "riso", "watercolour", "circuit", "dossier", "hud", "transit", "newsdesk", "gameshow", "spy", "silkscreen", "woodcut", "engraving", "stainedglass", "ukiyoe", "silent", "newsreel", "papercut", "pictogram", "oneline", "crayon", "puppet", "rubberhose", "midcentury", "sketch", "lantern", "impasto", "iso", "isobook", "memphis", "scifi", "tilt", "scratch", "tape", "satellite"] = ""   # a style's surface on top of the colours (renderer/runtime/vt-looks.css): chalk = everything written in chalk on slate; news = social news captions; chart = ink and pencil on paper; glass = frosted glass in a dark studio; kino = an ink-and-red poster on paper, photographs printed in ink; ink = an ink wash on rice paper, pictures painted in ink; vhs = 80s cel anime on a videotape, scanlines and colour fringes; screen = a screen recording as a window on a desktop
+
+    @model_validator(mode="after")
+    def _look_colours(self) -> "Theme":
+        """every style's colours can be changed: the look's own colours and picture inks are part of the theme"""
+        from .look_colours import fill
+        c = self.color.model_dump()
+        fill(c, self.look)
+        self.color.extra, self.color.inks = c.get("extra"), c.get("inks")
+        return self
 
 
 # --------------------------------------------------------------------------- project
@@ -1036,6 +1047,7 @@ class ProjectMeta(BaseModel):
     language: str = "bn"
     aspect: Literal["9:16", "1:1", "16:9"] = "9:16"
     theme: str = "paper"
+    colours: dict[str, Any] = Field(default_factory=dict)   # this video's own colours over its theme: slot -> "#hex", extra/inks -> lists (vt/look_colours.py)
     pace: Literal["calm", "normal", "fast"] = "normal"
     options: Options = Field(default_factory=Options)
     usecase: UseCase = "auto"

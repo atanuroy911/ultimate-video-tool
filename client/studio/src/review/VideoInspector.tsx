@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Swatches, Wells } from "../components/ColourWells";
 import RedoModal from "../components/RedoModal";
 import { tileFor, useStyleTiles } from "../components/StyleChoices";
 import { Panel, Segmented } from "../ds";
@@ -6,7 +7,7 @@ import { useFetch } from "../hooks";
 import { useThemes } from "../hooks";
 import { post } from "../api";
 import { toast } from "../store";
-import type { MediaItem, ProjectSummary, VideoStyle } from "../types";
+import type { MediaItem, ProjectSummary, Theme, VideoStyle } from "../types";
 import type { Review } from "./useReview";
 import ContextPanel from "./ContextPanel";
 
@@ -17,6 +18,7 @@ export default function VideoInspector({ r, p, useCases, onRedirect, onRepace }:
   const look = p.options?.look as string | undefined;
   const tile = tileFor(tiles, { kind: (look === "reel" || look === "story" ? look : p.video_kind ?? "explainer") as VideoStyle, theme: p.theme });
   const [restyle, setRestyle] = useState(false);
+  const theme = (themes || []).find((t) => t.name === p.theme);
   const media = useFetch<MediaItem[]>(`/api/projects/${p.id}/media`);
   const speaker = (media.data ?? []).find((m) => m.role === "a_roll");
   return (
@@ -36,6 +38,7 @@ export default function VideoInspector({ r, p, useCases, onRedirect, onRepace }:
             {(themes || []).filter((t) => t.name === p.theme || !/^(auto|style)-/.test(t.name)).map((t) => <option key={t.name} value={t.name}>{t.name.startsWith("auto-") ? "Designed for this video" : t.label || t.name}</option>)}
           </select>
         </label>}
+        {theme && <VideoColours p={p} theme={theme} onPatch={(colours) => r.patchProject({ colours })} />}
         <label className="field"><span>Purpose</span>
           <select value={p.usecase ?? "auto"} onChange={(e) => r.patchProject({ usecase: e.target.value }).then(() => toast("Changed. Use AI → Direct the whole video again to apply.", "ok", 4000))}>
             {useCases.map((u) => <option key={u.id} value={u.id}>{u.id === "auto" && p.usecase_used ? `Auto (${p.usecase_used.profile})` : u.label}</option>)}
@@ -69,6 +72,38 @@ export default function VideoInspector({ r, p, useCases, onRedirect, onRepace }:
           {p.ai_brief?.summary ? <div>{p.ai_brief.summary}</div> : null}
         </div>
       </Panel>
+    </div>
+  );
+}
+
+const MAIN: [string, string][] = [["bg", "Background"], ["ink", "Text"], ["accent", "Accent"], ["accent2", "Accent 2"]];
+
+/** This video's colours: the style's own, changed here for this video only (the style itself stays as it is). */
+function VideoColours({ p, theme, onPatch }: { p: ProjectSummary; theme: Theme; onPatch: (colours: Record<string, any>) => void }) {
+  const [mine, setMine] = useState<Record<string, any>>(p.colours ?? {});
+  const saved = JSON.stringify(p.colours ?? {});
+  useEffect(() => setMine(JSON.parse(saved)), [saved]);
+  const wait = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const change = (next: Record<string, any>) => {               // dragging in the colour picker sends one change when it settles
+    setMine(next);
+    clearTimeout(wait.current);
+    wait.current = setTimeout(() => onPatch(next), 400);
+  };
+  const val = (k: string) => mine[k] ?? theme.color[k];
+  const extra: string[] = mine.extra ?? theme.color.extra ?? [], inks: string[] = mine.inks ?? theme.color.inks ?? [];
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      <div className="row"><span className="small muted grow" style={{ fontWeight: 600 }}>Colours</span>
+        {Object.keys(mine).length > 0 && <button className="btn sm ghost" onClick={() => { setMine({}); onPatch({}); }}>Use the style's colours</button>}
+      </div>
+      <Wells items={MAIN.map(([k, l]) => [k, l, val(k)])} onChange={(k, v) => change({ ...mine, [k]: v })} />
+      {(extra.length > 0 || inks.length > 0) && (
+        <details className="more-colours">
+          <summary>More colours</summary>
+          {extra.length > 0 && <Swatches label="This style's own details" hint="Frames, shapes and shadows the style draws." list={extra} onChange={(l) => change({ ...mine, extra: l })} />}
+          {inks.length > 0 && <Swatches label="Picture colours" hint="The inks this style prints pictures and video in." list={inks} onChange={(l) => change({ ...mine, inks: l })} />}
+        </details>
+      )}
     </div>
   );
 }

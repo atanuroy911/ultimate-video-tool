@@ -7,6 +7,7 @@ import { settingsStore, toast, useStore } from "../store";
 import type { Aspect, Theme } from "../types";
 import { Field, Modal, Seg, contrastRatio } from "../ui";
 import DesignStudio from "./DesignStudio";
+import { Swatches } from "../components/ColourWells";
 
 const BUILTIN = new Set(["paper", "dark-neon", "minimal"]);
 const BN_FONTS = ["Hind Siliguri", "Baloo Da 2", "Noto Sans Bengali", "Anek Bangla"];
@@ -15,6 +16,7 @@ const COLOR_LABELS: [string, string][] = [
   ["card", "Card fill"], ["card_border", "Card border"], ["caption_bg", "Caption box"], ["caption_ink", "Caption text"],
   ["highlight_bg", "Highlight pill"], ["highlight_ink", "Highlight text"], ["tag_bg", "Tag fill"], ["tag_ink", "Tag text"], ["arc", "Decorative lines"],
 ];
+const MAIN_COLORS = ["bg", "ink", "accent", "accent2"];   // shown first; the rest fold under More colours
 const PAIRS: [string, string, string][] = [["ink", "bg", "Text on background"], ["caption_ink", "caption_bg", "Caption"], ["highlight_ink", "highlight_bg", "Highlight"], ["tag_ink", "tag_bg", "Tag"]];
 const ROLES: ["headline" | "body" | "numeral" | "caption", string][] = [["headline", "Headlines"], ["body", "Body text"], ["numeral", "Numbers"], ["caption", "Captions"]];
 
@@ -228,10 +230,24 @@ export default function ThemesPage() {
             <div className="group">
               <h3>Colours</h3>
               <div className="colors">
-                {COLOR_LABELS.filter(([k]) => k !== "bg2" || ["gradient", "mesh", "aurora"].includes(draft.background.kind)).map(([k, l]) => (
+                {COLOR_LABELS.filter(([k]) => MAIN_COLORS.includes(k)).map(([k, l]) => (
                   <ColorRow key={k} label={l} value={(draft.color as any)[k]} onChange={(v) => set(["color", k], v)} />
                 ))}
               </div>
+              <details className="more-colours">
+                <summary>More colours</summary>
+                <div className="colors">
+                  {COLOR_LABELS.filter(([k]) => !MAIN_COLORS.includes(k) && (k !== "bg2" || ["gradient", "mesh", "aurora"].includes(draft.background.kind))).map(([k, l]) => (
+                    <ColorRow key={k} label={l} value={(draft.color as any)[k]} onChange={(v) => set(["color", k], v)} />
+                  ))}
+                </div>
+                {!!draft.color.extra?.length && (
+                  <Swatches label="This style's own details" hint="Frames, shapes and shadows the style draws." list={draft.color.extra} onChange={(l) => set(["color", "extra"], l)} />
+                )}
+                {!!draft.color.inks?.length && (
+                  <Swatches label="Picture colours" hint="The inks this style prints pictures and video in." list={draft.color.inks} onChange={(l) => set(["color", "inks"], l)} />
+                )}
+              </details>
               <div className="row wrap">
                 {PAIRS.map(([a, b, l]) => {
                   const cr = contrastRatio((draft.color as any)[a] ?? "", (draft.color as any)[b] ?? draft.color.bg);

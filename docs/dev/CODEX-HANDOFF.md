@@ -2,7 +2,7 @@
 
 > **Current state (2026-12-03, Claude), read this first; the older notes below are history.**
 > - **2026-12-16: a push to `workbench` publishes a release** (docs-only pushes do not; `[skip release]` skips). The owner installs and tests each one. Never load this PC: idle priority, two cores, big builds on GitHub.
-> - **What is left of every plan: [docs/plans/README.md](../plans/README.md)** (2026-12-16). Styles: `server/design/styles/<slug>/` (PLAN-STYLES; 48 of 74 ready; previews rendered by the
+> - **What is left of every plan: [docs/plans/README.md](../plans/README.md)** (2026-12-16). Styles: `server/design/styles/<slug>/` (PLAN-STYLES; 56 of 74 ready; previews rendered by the
 >   workflow "Style previews" and then committed). Voice delivery and saying one line again: PLAN-VOICE-DIRECTION, `overdub_routes.py`.
 > - Branch `workbench`. The owner merged 0.6.0 into `main` themselves (release v0.6.0); every push to `main` publishes the next version, and the
 >   installed apps update themselves from the releases (desktop/updates.js). Work on `workbench` only; never merge into `main` yourself.

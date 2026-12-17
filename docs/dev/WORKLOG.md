@@ -1446,3 +1446,15 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Stills looked at in 16:9; fixed: Rubber Hose turned the picture's grain into static and its outline ate the letters, Mid-century's room lines and
   Paper-cut Lightbox's hills sat over the words, One-line's lines were too faint, Crayon's grain buried the picture. **Not looked at:** 9:16, and a
   whole video in any of them.
+
+## 2026-12-17 — the fifth group of eight styles
+
+- Isometric Infographic, Isometric Picture Book, Memphis Diorama, Sci-Fi Sitcom Toon, Tilt-Shift Miniature, Printed Long Take, Liminal Found Footage
+  (`backrooms`), Satellite Briefing. New picture treatments: Memphis flat inks with an ink line, Sci-Fi cartoon colour with a thick outline, Printed
+  Long Take a scratchboard line screen (noise stripes added to the tone, then cut to black or paper), Tilt-Shift a blur that grows towards the top and
+  the foot (an `feImage` gradient used as a mask; CSS `backdrop-filter` did not render in the preview).
+- Tilt-Shift, Satellite Briefing and Found Footage keep their own ink over pictures: their words sit on their own signs and bands, and the ink chosen
+  for the photograph made them white on white.
+- Tilt-Shift, Found Footage and Satellite Briefing are meant for real footage; their previews use a drawn stand-in, as News Package does.
+- The 18 styles left all need 3D, filmed or real material (teardowns, LiDAR, microscopy, a match, a launch), or a pixel font the renderer lacks.
+- `docs/plans/PLAN-CREATOR-KIT.MD` (written by another session today) went in with this commit; nothing in it is built yet.

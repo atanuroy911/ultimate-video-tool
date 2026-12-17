@@ -1,0 +1,50 @@
+{
+ "id": "shadow-puppet",
+ "slug": "shadow-puppet",
+ "name": "Shadow Puppetry",
+ "group": "Stories",
+ "category": "East Asian Traditions",
+ "summary": "Shadow theatre: carved, dyed leather puppets pressed against a cotton screen and lit from behind by a warm lamp.",
+ "uses": [
+  "Myths and folklore",
+  "Heritage",
+  "Festivals"
+ ],
+ "how": "Red and green translucent figures, carved like lace, move against a glowing amber screen inside a dark wooden stage.",
+ "kind": "story",
+ "theme": "style-shadow-puppet",
+ "needs": [
+  "pictures engine"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "A cotton screen lit warm from behind, brightest in the middle, darker at the edges.",
+  "Figures are flat, translucent leather in dyed red, green and black, with patterns carved through them.",
+  "Figures are seen in profile; their joints are pinned and they move from rods.",
+  "The dark stage frame is always there; nothing is outside the screen."
+ ],
+ "motion": [
+  "Figures slide in from the side of the screen and stop, as if carried on a rod (Blur slide).",
+  "When a figure lifts off the screen it goes soft; pressed back, it is sharp again.",
+  "Scenes change by the lamp dimming and coming up again."
+ ],
+ "native_moves": [
+  "The entrance: a figure slides along the screen and stops",
+  "The lamp: the screen dims, then glows on the next scene",
+  "Pressed close: a soft shadow sharpens as it touches the screen"
+ ],
+ "type": [
+  "A classical serif, set like a programme for the play."
+ ],
+ "pitfalls": [
+  "Front-lit or 3D figures, photographs, faces seen from the front.",
+  "Bright modern colours.",
+  "Anything outside the stage frame."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the shadow puppetry style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

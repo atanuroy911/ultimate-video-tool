@@ -515,3 +515,108 @@
 .look-pictogram .bar-col .bar { background: var(--accent2); border: 0; border-radius: 999px 999px 0 0; box-shadow: none; } .look-pictogram .bar-col:last-child .bar { background: var(--accent); }
 .look-pictogram :is(.kw-bar, .bignum-bar) { background: #F2B705; border: 0; border-radius: 99px; height: calc(16px * var(--s)) !important; }
 .look-pictogram .tag { border: 0 !important; border-radius: 99px !important; box-shadow: none !important; }
+
+/* ---------- pictures repainted by the eight hand-made looks of the fourth group (filters in vt.js addLookFilters) */
+.look-oneline .scene :is(img, video, .bd-media) { filter: url(#vt-oneline); } .look-crayon .scene :is(img, video, .bd-media) { filter: url(#vt-crayon); }
+.look-puppet .scene :is(img, video, .bd-media) { filter: url(#vt-puppet); } .look-rubberhose .scene :is(img, video, .bd-media) { filter: url(#vt-rubberhose); }
+.look-midcentury .scene :is(img, video, .bd-media) { filter: url(#vt-midcentury); } .look-sketch .scene :is(img, video, .bd-media) { filter: url(#vt-sketch); }
+.look-lantern .scene :is(img, video, .bd-media) { filter: url(#vt-lantern); } .look-impasto .scene :is(img, video, .bd-media) { filter: url(#vt-impasto); }
+:is(.look-oneline, .look-crayon, .look-puppet, .look-rubberhose, .look-midcentury, .look-sketch, .look-lantern, .look-impasto) :is(.scene, .cap-layer) { --sh-color: transparent; }
+:is(.look-oneline, .look-crayon, .look-puppet, .look-rubberhose, .look-midcentury, .look-sketch, .look-lantern, .look-impasto) .tag { box-shadow: none !important; }
+
+/* ---------- oneline: one black line on warm paper (One-line Drawing). A single unbroken stroke runs along the foot of the frame */
+.look-oneline .bg { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 260' preserveAspectRatio='none'><path d='M-20 200 C 140 200 160 90 260 110 S 330 230 420 190 S 470 60 560 80 S 640 210 700 200 C 760 190 780 120 840 130 C 920 145 880 240 960 230 S 1060 70 1150 100 S 1180 220 1270 205 S 1380 120 1450 150 S 1540 210 1620 190' fill='none' stroke='%231C1A17' stroke-width='3.2' stroke-linecap='round'/><circle cx='1150' cy='100' r='9' fill='%23D9472B'/></svg>") 50% 100% / 100% 22% no-repeat, var(--bg) !important; }
+.look-oneline :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: transparent !important; border: calc(3px * var(--s)) solid var(--ink) !important; border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px !important; box-shadow: none !important; }
+.look-oneline :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: none !important; line-height: 1.02; }
+.look-oneline .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--bg); padding: .02em .4em .08em; border-radius: 40% 12% 38% 14% / 20% 40% 18% 42%; }
+.look-oneline .bignum-val { color: var(--ink); } .look-oneline .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-oneline .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-oneline .cmp-vs { background: var(--bg); color: var(--ink); border: calc(3px * var(--s)) solid var(--ink); }
+.look-oneline .bar-col .bar { background: transparent; border: calc(3px * var(--s)) solid var(--ink); border-radius: 0; box-shadow: none; } .look-oneline .bar-col:last-child .bar { border-color: var(--accent); }
+.look-oneline :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 99px; height: calc(4px * var(--s)) !important; }
+.look-oneline .tag { border: calc(2px * var(--s)) solid var(--ink) !important; border-radius: 99px !important; }
+
+/* ---------- crayon: a picture-book page in wax crayon (Crayon Picture Book). Toothy paper, a wash under the drawing, wobbly outlines */
+.look-crayon .bg { background: radial-gradient(42% 30% at 30% 26%, rgba(79,134,184,.20), transparent 70%), radial-gradient(38% 28% at 74% 78%, rgba(246,201,69,.24), transparent 70%), radial-gradient(circle, rgba(46,58,107,.05) 1px, transparent 1.6px) 0 0 / calc(7px * var(--s)) calc(7px * var(--s)), var(--bg) !important; }
+.look-crayon :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(6px * var(--s)) solid var(--ink) !important; border-radius: 28px 46px 22px 52px / 50px 24px 44px 26px !important; box-shadow: calc(8px * var(--s)) calc(10px * var(--s)) 0 rgba(246,201,69,.55) !important; rotate: -.8deg; }
+.look-crayon :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: calc(1.5px * var(--s)) calc(1px * var(--s)) 0 rgba(46,58,107,.35), calc(-1px * var(--s)) calc(1.5px * var(--s)) 0 rgba(46,58,107,.25) !important; line-height: 1.02; }
+.look-crayon .title { background: linear-gradient(transparent 62%, rgba(246,201,69,.7) 62% 90%, transparent 90%); padding: 0 .2em; }
+.look-crayon .scene.has-backdrop .title { background: var(--card); border: calc(6px * var(--s)) solid var(--ink); border-radius: 26px 44px 22px 50px / 48px 24px 42px 26px; padding: .04em .4em .1em; }
+.look-crayon .bignum-val { color: var(--accent); } .look-crayon .cmp-side.b { background: #EAF4E8 !important; } .look-crayon .cmp-side.b .cmp-val { color: var(--accent2) !important; } .look-crayon .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-crayon .cmp-vs { background: var(--accent); color: #fff; border: calc(5px * var(--s)) solid var(--ink); }
+.look-crayon .bar-col .bar { background: repeating-linear-gradient(-28deg, var(--accent2) 0 calc(6px * var(--s)), rgba(63,163,77,.55) calc(6px * var(--s)) calc(10px * var(--s))); border: calc(5px * var(--s)) solid var(--ink); border-radius: 12px 18px 0 0; box-shadow: none; } .look-crayon .bar-col:last-child .bar { background: repeating-linear-gradient(-28deg, var(--accent) 0 calc(6px * var(--s)), rgba(228,87,46,.55) calc(6px * var(--s)) calc(10px * var(--s))); }
+.look-crayon :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 99px; height: calc(10px * var(--s)) !important; }
+.look-crayon .tag { border: calc(4px * var(--s)) solid var(--ink) !important; border-radius: 99px !important; }
+
+/* ---------- puppet: a lit shadow-theatre screen (Shadow Puppetry). Amber glow in a dark wooden stage, figures of dyed leather */
+.look-puppet .bg { background: radial-gradient(ellipse 62% 58% at 50% 46%, #FBDDA0, var(--bg) 52%, #B5651F 88%, var(--bg2)) !important; }
+.look-puppet::after { content: ""; position: absolute; inset: 0; z-index: 900; pointer-events: none; border: calc(34px * var(--s)) solid #2A1209; box-shadow: inset 0 0 0 calc(6px * var(--s)) #8E5A1E, inset 0 0 calc(80px * var(--s)) rgba(43,15,8,.55); }
+.look-puppet :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: rgba(163,38,26,.86) !important; color: #F7D9A0 !important; --ink: #F7D9A0; border: 0 !important; outline: calc(3px * var(--s)) dashed rgba(247,217,160,.7); outline-offset: calc(-12px * var(--s)); border-radius: 0 !important; box-shadow: 0 0 calc(14px * var(--s)) rgba(43,15,8,.5) !important; }
+.look-puppet :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: 0 0 calc(8px * var(--s)) rgba(43,15,8,.35) !important; letter-spacing: .02em; }
+.look-puppet .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: rgba(251,221,160,.88); padding: .06em .45em .1em; }
+.look-puppet .bignum-val { color: var(--accent); } .look-puppet .bignum-label { color: var(--ink); font-weight: 700; } .look-puppet .cmp-side.b { background: rgba(31,94,74,.88) !important; } .look-puppet .cmp-side.b .cmp-title { opacity: 1; }
+.look-puppet .cmp-vs { background: #2A1209; color: #F7D9A0; border: 0; }
+.look-puppet .bar-col .bar { background: rgba(31,94,74,.85); border: 0; border-radius: 0; box-shadow: none; } .look-puppet .bar-col:last-child .bar { background: rgba(163,38,26,.88); }
+.look-puppet :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; }
+.look-puppet .tag { border: 0 !important; border-radius: 0 !important; }
+
+/* ---------- rubberhose: a thirties black-and-white cartoon (Rubber Hose). Grain, a round vignette, fat letters with a thick outline */
+.look-rubberhose .bg { background: repeating-linear-gradient(90deg, rgba(18,16,16,.06) 0 calc(80px * var(--s)), transparent calc(80px * var(--s)) calc(160px * var(--s))) 0 100% / 100% 26% no-repeat, linear-gradient(180deg, transparent 73.6%, var(--ink) 73.6% 74%, transparent 74%), var(--bg) !important; }
+.look-rubberhose::after { content: ""; position: absolute; inset: 0; z-index: 900; pointer-events: none; background: radial-gradient(ellipse 72% 78% at 50% 50%, transparent 58%, rgba(18,16,16,.55) 78%, #121010 92%); }
+.look-rubberhose :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(7px * var(--s)) solid var(--ink) !important; border-radius: calc(46px * var(--s)) !important; box-shadow: 0 calc(10px * var(--s)) 0 var(--ink) !important; }
+.look-rubberhose :is(.title, .kw-text, .defn-term, .chk-title) { color: #fff !important; -webkit-text-stroke: calc(10px * var(--s)) var(--ink); paint-order: stroke fill; text-shadow: 0 calc(8px * var(--s)) 0 var(--ink) !important; line-height: 1.06; letter-spacing: .02em; }
+.look-rubberhose .bignum-val { color: #fff !important; -webkit-text-stroke: calc(22px * var(--s)) var(--ink); paint-order: stroke fill; text-shadow: 0 calc(12px * var(--s)) 0 var(--ink); } .look-rubberhose .bignum-label { color: var(--ink); font-weight: 700; }
+.look-rubberhose .cmp-side.b { background: var(--ink) !important; } .look-rubberhose .cmp-side.b :is(.cmp-val, .cmp-title) { color: #fff !important; opacity: 1; }
+.look-rubberhose .cmp-vs { background: #fff; color: var(--ink); border: calc(6px * var(--s)) solid var(--ink); }
+.look-rubberhose .bar-col .bar { background: var(--accent2); border: calc(6px * var(--s)) solid var(--ink); border-radius: calc(30px * var(--s)) calc(30px * var(--s)) 0 0; box-shadow: none; } .look-rubberhose .bar-col:last-child .bar { background: var(--ink); }
+.look-rubberhose :is(.kw-bar, .bignum-bar) { display: none; }
+.look-rubberhose .tag { border: calc(5px * var(--s)) solid var(--ink) !important; border-radius: 99px !important; }
+
+/* ---------- midcentury: a fifties classroom film (Mid-century Cartoon). Colour blocks for a room; the colour sits a little off the ink */
+.look-midcentury .bg { background: linear-gradient(var(--accent2), var(--accent2)) 0 0 / 34% 58% no-repeat, linear-gradient(#E9B44C, #E9B44C) 100% 100% / 42% 34% no-repeat, radial-gradient(circle at 86% 20%, var(--accent) 0 calc(70px * var(--s)), transparent calc(71px * var(--s))), var(--bg) !important; }
+.look-midcentury .bg::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent calc(34% + 6px), var(--ink) calc(34% + 6px) calc(34% + 9px), transparent calc(34% + 9px)) 0 0 / 100% 54% no-repeat, linear-gradient(180deg, transparent calc(66% - 4px), var(--ink) calc(66% - 4px) calc(66% - 1px), transparent calc(66% - 1px)) 100% 0 / 46% 100% no-repeat; opacity: .85; }
+.look-midcentury :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(4px * var(--s)) solid var(--ink) !important; border-radius: calc(18px * var(--s)) !important; box-shadow: calc(12px * var(--s)) calc(9px * var(--s)) 0 var(--accent) !important; }
+.look-midcentury :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: calc(7px * var(--s)) calc(5px * var(--s)) 0 rgba(233,180,76,.9) !important; letter-spacing: -.02em; line-height: 1.0; }
+.look-midcentury .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); padding: .06em .4em .1em; border: calc(4px * var(--s)) solid var(--ink); box-shadow: calc(12px * var(--s)) calc(9px * var(--s)) 0 var(--accent); }
+.look-midcentury .bignum-val { color: var(--accent); text-shadow: calc(8px * var(--s)) calc(6px * var(--s)) 0 var(--ink); } .look-midcentury .cmp-side.b { box-shadow: calc(12px * var(--s)) calc(9px * var(--s)) 0 var(--accent2) !important; } .look-midcentury .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-midcentury .cmp-vs { background: #E9B44C; color: var(--ink); border: calc(4px * var(--s)) solid var(--ink); }
+.look-midcentury .bar-col .bar { background: var(--accent2); border: calc(4px * var(--s)) solid var(--ink); border-radius: 0; box-shadow: calc(8px * var(--s)) 0 0 #E9B44C; } .look-midcentury .bar-col:last-child .bar { background: var(--accent); }
+.look-midcentury :is(.kw-bar, .bignum-bar) { background: var(--accent2); border: 0; border-radius: 0; }
+.look-midcentury .tag { border: calc(3px * var(--s)) solid var(--ink) !important; border-radius: calc(12px * var(--s)) !important; }
+
+/* ---------- sketch: a sketchbook page (Urban Sketch). Sepia pen that overshoots, loose watercolour past the lines */
+.look-sketch .bg { background: radial-gradient(40% 26% at 22% 20%, rgba(79,134,184,.16), transparent 72%), radial-gradient(34% 24% at 80% 82%, rgba(200,103,62,.14), transparent 72%), linear-gradient(90deg, transparent calc(50% - 1px), rgba(59,42,30,.08) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--bg) !important; }
+.look-sketch .scene.has-backdrop .bd { inset: 6%; overflow: hidden; -webkit-mask: radial-gradient(ellipse 58% 60% at 50% 50%, #000 62%, transparent 100%); mask: radial-gradient(ellipse 58% 60% at 50% 50%, #000 62%, transparent 100%); }
+.look-sketch :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: transparent !important; border: calc(2px * var(--s)) solid var(--ink) !important; border-radius: 4px 12px 6px 14px / 12px 4px 14px 6px !important; box-shadow: calc(10px * var(--s)) calc(8px * var(--s)) 0 rgba(79,134,184,.22) !important; }
+.look-sketch :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: none !important; line-height: 1.08; }
+.look-sketch .title { background: radial-gradient(ellipse 60% 70% at 55% 60%, rgba(79,134,184,.26), transparent 72%); padding: .1em .4em; }
+.look-sketch .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: rgba(246,240,226,.94); padding: .06em .4em .1em; border-bottom: calc(3px * var(--s)) solid var(--accent); }
+.look-sketch .bignum-val { color: var(--ink); } .look-sketch .bignum-label { color: var(--accent); } .look-sketch .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-sketch .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-sketch .cmp-vs { background: transparent; color: var(--ink); border: calc(2px * var(--s)) solid var(--ink); }
+.look-sketch .bar-col .bar { background: rgba(79,134,184,.45); border: calc(2px * var(--s)) solid var(--ink); border-radius: 0; box-shadow: none; } .look-sketch .bar-col:last-child .bar { background: rgba(200,103,62,.5); }
+.look-sketch :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; height: calc(3px * var(--s)) !important; }
+.look-sketch .tag { border: calc(2px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; }
+
+/* ---------- lantern: a paper-cut lightbox (Paper-cut Lightbox). A warm glow behind stacked dark card hills; words on the glow */
+.look-lantern .bg { background: radial-gradient(circle at 72% 24%, #FFF4D6 0 calc(54px * var(--s)), rgba(255,241,201,.5) calc(58px * var(--s)), transparent calc(130px * var(--s))), radial-gradient(ellipse 80% 70% at 50% 40%, var(--bg2), var(--bg) 60%, #9A4714) !important; }
+.look-lantern .bg::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; filter: drop-shadow(0 calc(-6px * var(--s)) calc(10px * var(--s)) rgba(42,20,12,.45));
+  background: radial-gradient(ellipse 34% 60% at 18% 100%, #2A140C 98%, transparent 100%), radial-gradient(ellipse 40% 70% at 82% 100%, #2A140C 98%, transparent 100%), radial-gradient(ellipse 60% 55% at 50% 100%, #4E2412 98%, transparent 100%), radial-gradient(ellipse 30% 82% at 36% 100%, #7A3A14 98%, transparent 100%), radial-gradient(ellipse 36% 90% at 68% 100%, #A3531A 98%, transparent 100%); }
+.look-lantern::after { content: ""; position: absolute; inset: 0; z-index: 900; pointer-events: none; box-shadow: inset 0 0 0 calc(26px * var(--s)) #2A140C, inset 0 0 calc(90px * var(--s)) rgba(42,20,12,.65); }
+.look-lantern :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; color: #FFE3A6 !important; --ink: #FFE3A6; border: 0 !important; border-radius: 0 !important; box-shadow: 0 calc(10px * var(--s)) calc(22px * var(--s)) rgba(42,20,12,.5) !important; }
+.look-lantern :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: 0 calc(6px * var(--s)) calc(12px * var(--s)) rgba(42,20,12,.35) !important; }
+.look-lantern .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: #2A140C; color: #FFE3A6 !important; padding: .06em .45em .1em; }
+.look-lantern .bignum-val { color: var(--ink); } .look-lantern .bignum-label { color: var(--ink); font-weight: 700; } .look-lantern .cmp-side.b { background: #6B2A0C !important; } .look-lantern .cmp-side.b .cmp-title { opacity: 1; }
+.look-lantern .cmp-vs { background: #FFF1C9; color: #2A140C; border: 0; }
+.look-lantern .bar-col .bar { background: #4E2412; border: 0; border-radius: 0; box-shadow: 0 calc(6px * var(--s)) calc(12px * var(--s)) rgba(42,20,12,.4); } .look-lantern .bar-col:last-child .bar { background: #2A140C; }
+.look-lantern :is(.kw-bar, .bignum-bar) { background: #2A140C; border: 0; border-radius: 0; }
+.look-lantern .tag { border: 0 !important; border-radius: 0 !important; }
+
+/* ---------- impasto: thick oil paint (Impasto Oil Painting). Big planes of colour with knife ridges; the title on a painted band */
+.look-impasto .bg { background: repeating-linear-gradient(112deg, rgba(255,255,255,.05) 0 calc(4px * var(--s)), transparent calc(4px * var(--s)) calc(22px * var(--s)), rgba(0,0,0,.08) calc(22px * var(--s)) calc(25px * var(--s)), transparent calc(25px * var(--s)) calc(48px * var(--s))), linear-gradient(158deg, var(--bg2) 0 30%, var(--bg) 30% 66%, #22324A 66% 82%, rgba(210,125,62,.75) 82%) !important; }
+.look-impasto :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-top: calc(10px * var(--s)) solid var(--accent) !important; border-radius: 0 !important; box-shadow: 0 calc(5px * var(--s)) 0 rgba(0,0,0,.25), inset 0 calc(3px * var(--s)) 0 rgba(255,255,255,.12) !important; }
+.look-impasto :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: calc(-2px * var(--s)) calc(-2px * var(--s)) 0 rgba(255,255,255,.18), calc(3px * var(--s)) calc(3px * var(--s)) 0 rgba(0,0,0,.35) !important; line-height: 1.02; }
+.look-impasto .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: linear-gradient(176deg, #24344B, #1E2A3A); padding: .06em .45em .12em; clip-path: polygon(0 6%, 22% 0, 64% 4%, 100% 0, 98% 94%, 70% 100%, 30% 96%, 2% 100%); }
+.look-impasto .bignum-val { color: var(--accent); } .look-impasto .cmp-side.b { border-top-color: var(--accent2) !important; } .look-impasto .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-impasto .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-impasto .cmp-vs { background: var(--accent2); color: #1E2A3A; border: 0; }
+.look-impasto .bar-col .bar { background: repeating-linear-gradient(100deg, var(--accent2) 0 calc(10px * var(--s)), #B86A32 calc(10px * var(--s)) calc(14px * var(--s))); border: 0; border-radius: 0; box-shadow: none; } .look-impasto .bar-col:last-child .bar { background: repeating-linear-gradient(100deg, var(--accent) 0 calc(10px * var(--s)), #D29A2E calc(10px * var(--s)) calc(14px * var(--s))); }
+.look-impasto :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; height: calc(12px * var(--s)) !important; }
+.look-impasto .tag { border: 0 !important; border-radius: 0 !important; }

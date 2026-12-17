@@ -1,0 +1,21 @@
+{
+ "about": "What the Mid-century Cartoon style must keep. Read by the director; checked by craft.check.",
+ "pictures": "flat colour blocks with a loose black line; no photographs",
+ "no_entrances": [
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "scan-bracket-sweep",
+  "chalk-write",
+  "pencil-write",
+  "typewriter-moves",
+  "glitch-cycle"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "gradient-transition",
+  "ink-bloom",
+  "tear-streak-transitions"
+ ]
+}

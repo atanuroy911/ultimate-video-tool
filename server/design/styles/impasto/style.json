@@ -1,0 +1,50 @@
+{
+ "id": "impasto",
+ "slug": "impasto",
+ "name": "Impasto Oil Painting",
+ "group": "Hand-made",
+ "category": "Hand-drawn & Painting",
+ "summary": "Thick oil paint laid on with a palette knife: big flat planes of colour with sharp edges, raked by light so every ridge of paint shows.",
+ "uses": [
+  "Art and artists",
+  "Nature and seasons",
+  "Moody stories"
+ ],
+ "how": "Pictures repainted in a few bold planes of thick paint, lit from the side, with the words on a clean painted band.",
+ "kind": "mixed",
+ "theme": "style-impasto",
+ "needs": [
+  "pictures engine"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Big, simple planes of colour with hard edges where the eye should go and soft ones elsewhere.",
+  "The paint is thick: light from the upper left catches every ridge.",
+  "A deep blue and a warm ochre carry most pictures; one bright yellow is the highlight.",
+  "Values first: a picture reads in black and white before it reads in colour."
+ ],
+ "motion": [
+  "Paint is laid in with a stroke (Brush writing).",
+  "The camera moves slowly, almost a still life.",
+  "Scenes change by a dissolve of wet paint (Ink bloom)."
+ ],
+ "native_moves": [
+  "The knife stroke: a band of paint lands under the title in one pass",
+  "Raking light: the light moves across and the ridges show",
+  "The hard edge: one sharp edge where the subject is, soft everywhere else"
+ ],
+ "type": [
+  "A heavy, high-contrast serif for titles; captions plain."
+ ],
+ "pitfalls": [
+  "Fine detail everywhere, smooth gradients, digital brush noise.",
+  "Too many colours.",
+  "Words over the busiest paint."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the impasto oil painting style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

@@ -1,56 +1,56 @@
 {
   "name": "style-rubber-hose",
-  "label": "1930s Rubber Hose Cartoon",
+  "label": "Rubber Hose Cartoon",
   "color": {
-    "bg": "#000000",
-    "bg2": "#121211",
-    "ink": "#99968A",
-    "muted": "#78766D",
-    "accent": "#969387",
-    "accent2": "#858277",
-    "card": "#0B0A0A",
-    "card_border": "#99968A",
-    "caption_bg": "#000000",
-    "caption_ink": "#99968A",
-    "highlight_bg": "#969387",
-    "highlight_ink": "#000000",
-    "tag_bg": "#858277",
-    "tag_ink": "#000000",
-    "arc": "rgba(153,150,138,0.08)"
+    "bg": "#E9E4D6",
+    "bg2": "#CFC9BA",
+    "ink": "#121010",
+    "muted": "#5C5852",
+    "accent": "#121010",
+    "accent2": "#7A756C",
+    "card": "#FFFFFF",
+    "card_border": "#121010",
+    "caption_bg": "#121010",
+    "caption_ink": "#FFFFFF",
+    "highlight_bg": "#121010",
+    "highlight_ink": "#FFFFFF",
+    "tag_bg": "#121010",
+    "tag_ink": "#FFFFFF",
+    "arc": "rgba(18,16,16,0.05)"
   },
   "font": {
     "headline": [
-      "IM Fell English",
+      "Lilita One",
       "Anek Bangla"
     ],
     "body": [
-      "Inter",
+      "Fredoka",
       "Hind Siliguri"
     ],
     "numeral": [
-      "IM Fell English",
+      "Lilita One",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Fredoka",
       "Hind Siliguri"
     ],
-    "headline_weight": 700
+    "headline_weight": 400
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 40,
+    "stroke": 6,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "flat",
+    "grain": 0.35,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "bouncy"
   },
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 48,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:rubber-hose",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "rubberhose"
 }

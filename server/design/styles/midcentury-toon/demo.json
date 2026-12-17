@@ -1,0 +1,41 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Setting up takes three easy steps.",
+  "Plug it in, press start, and let it work."
+ ],
+ "pictures": {
+  "a": "app_screen"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Three easy steps",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "checklist",
+     "items": [
+      "Plug it in",
+      "Press start",
+      "Let it work"
+     ],
+     "at_word": "1.1"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "about": "The moves the Urban Sketch style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "pencil-write"
+  ],
+  "keyword": [
+   "pencil-circle",
+   "marker-underline-title"
+  ],
+  "tag": [
+   "paper-title-card"
+  ],
+  "quote": [
+   "pencil-write"
+  ],
+  "question": [
+   "pencil-write"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "page-turn-transitions",
+  "ink-bloom"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

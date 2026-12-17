@@ -1,0 +1,38 @@
+{
+ "about": "The moves the One-line Drawing style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "pencil-write"
+  ],
+  "keyword": [
+   "pencil-write",
+   "pencil-circle"
+  ],
+  "tag": [
+   "draw-svg-trace"
+  ],
+  "quote": [
+   "pencil-write"
+  ],
+  "question": [
+   "pencil-write"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition",
+  "transition-hidden-cut"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

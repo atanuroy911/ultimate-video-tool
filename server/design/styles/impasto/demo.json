@@ -1,0 +1,38 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The harvest came late that year.",
+  "The fields turned gold in one week."
+ ],
+ "pictures": {
+  "a": "meadow"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A late harvest",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "1 week",
+     "label": "from green to gold",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

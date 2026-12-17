@@ -1,0 +1,39 @@
+{
+ "about": "The moves the Paper-cut Lightbox style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "spotlight-sweep-moves",
+   "letterspace-materialize"
+  ],
+  "keyword": [
+   "spotlight-sweep-moves"
+  ],
+  "tag": [
+   "paper-title-card"
+  ],
+  "quote": [
+   "paper-title-card"
+  ],
+  "question": [
+   "spotlight-sweep-moves",
+   "letterspace-materialize"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "gradient-transition",
+  "transition-hidden-cut"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

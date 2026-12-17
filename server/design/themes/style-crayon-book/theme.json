@@ -2,55 +2,55 @@
   "name": "style-crayon-book",
   "label": "Crayon Picture Book",
   "color": {
-    "bg": "#464961",
-    "bg2": "#5B5D71",
-    "ink": "#F4EFE3",
-    "muted": "#BBB9B9",
-    "accent": "#D4B969",
-    "accent2": "#D4B969",
-    "card": "#52556A",
-    "card_border": "#F4EFE3",
-    "caption_bg": "#2A2C3A",
-    "caption_ink": "#F4EFE3",
-    "highlight_bg": "#D4B969",
-    "highlight_ink": "#000000",
-    "tag_bg": "#D4B969",
-    "tag_ink": "#000000",
-    "arc": "rgba(244,239,227,0.08)"
+    "bg": "#FBF7EC",
+    "bg2": "#F2EAD6",
+    "ink": "#2E3A6B",
+    "muted": "#6A6E86",
+    "accent": "#E4572E",
+    "accent2": "#3FA34D",
+    "card": "#FFFFFF",
+    "card_border": "#2E3A6B",
+    "caption_bg": "#2E3A6B",
+    "caption_ink": "#FFFFFF",
+    "highlight_bg": "#F6C945",
+    "highlight_ink": "#2E3A6B",
+    "tag_bg": "#3FA34D",
+    "tag_ink": "#FFFFFF",
+    "arc": "rgba(79,134,184,0.08)"
   },
   "font": {
     "headline": [
-      "Caveat",
+      "Baloo 2",
       "Anek Bangla"
     ],
     "body": [
-      "Caveat",
+      "Baloo 2",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Caveat",
+      "Baloo 2",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Baloo 2",
       "Hind Siliguri"
     ],
-    "headline_weight": 700
+    "headline_weight": 800
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 28,
+    "stroke": 5,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
     "kind": "paper",
-    "grain": 0.25,
+    "grain": 0.3,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "smooth"
   },
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 50,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:crayon-book",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "crayon"
 }

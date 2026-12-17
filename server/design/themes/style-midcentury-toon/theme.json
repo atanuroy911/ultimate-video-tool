@@ -2,55 +2,55 @@
   "name": "style-midcentury-toon",
   "label": "Mid-century Cartoon",
   "color": {
-    "bg": "#FDCDBE",
-    "bg2": "#E2B7A9",
-    "ink": "#1B1311",
-    "muted": "#6F5851",
-    "accent": "#725A1D",
-    "accent2": "#725A1D",
-    "card": "#EDC0B2",
-    "card_border": "#1B1311",
-    "caption_bg": "#EDC0B2",
-    "caption_ink": "#1B1311",
-    "highlight_bg": "#725A1D",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#725A1D",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(27,19,17,0.08)"
+    "bg": "#F2E8D0",
+    "bg2": "#E6D8B8",
+    "ink": "#1E1A17",
+    "muted": "#5F574C",
+    "accent": "#E0644A",
+    "accent2": "#2A7F8A",
+    "card": "#FBF4E2",
+    "card_border": "#1E1A17",
+    "caption_bg": "#1E1A17",
+    "caption_ink": "#FBF4E2",
+    "highlight_bg": "#E9B44C",
+    "highlight_ink": "#1E1A17",
+    "tag_bg": "#2A7F8A",
+    "tag_ink": "#FBF4E2",
+    "arc": "rgba(30,26,23,0.04)"
   },
   "font": {
     "headline": [
-      "Jost",
+      "Bricolage Grotesque",
       "Anek Bangla"
     ],
     "body": [
-      "Jost",
+      "Outfit",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Jost",
+      "Bricolage Grotesque",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Outfit",
       "Hind Siliguri"
     ],
     "headline_weight": 800
   },
   "shape": {
     "radius": 18,
-    "stroke": 3,
+    "stroke": 4,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "flat",
+    "grain": 0.1,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -61,8 +61,8 @@
   "caption": {
     "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 46,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:midcentury-toon",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "midcentury"
 }

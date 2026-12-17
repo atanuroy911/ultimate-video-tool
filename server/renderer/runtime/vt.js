@@ -687,6 +687,63 @@
       root.appendChild(svg);
       return;
     }
+    if (/^(oneline|crayon|puppet|rubberhose|midcentury|sketch|lantern|impasto)$/.test(look)) {
+      const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
+      const f = svgEl("filter", { id: "vt-" + look, "color-interpolation-filters": "sRGB", x: "0", y: "0", width: "1", height: "1" });
+      const add = (tag, attrs, kids) => { const e = svgEl(tag, attrs); (kids || []).forEach((k) => e.appendChild(k)); f.appendChild(e); return e; };
+      const fn = (ch, v, type) => svgEl("feFunc" + ch, { type: type || "discrete", tableValues: v });
+      const tone = (inp, res, r, g, b, type) => add("feComponentTransfer", { in: inp, result: res }, [fn("R", r, type), fn("G", g, type), fn("B", b, type)]);
+      const GREY = ".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0";
+      const grey = (inp, res) => add("feColorMatrix", { in: inp, type: "matrix", values: GREY, result: res });
+      const flat = (res, blur, [r, g, b]) => {    // the picture in a few flat inks, chosen by how light each part is
+        add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: String(blur), result: res + "b" }); grey(res + "b", res + "g"); tone(res + "g", res, r, g, b);
+      };
+      const lines = (res, k, ink, blur) => {             // a pen line wherever the picture changes: its edges, in one ink on white
+        grey("SourceGraphic", res + "g"); add("feGaussianBlur", { in: res + "g", stdDeviation: String(blur || 1.2), result: res + "b" });
+        add("feConvolveMatrix", { in: res + "b", order: "3", kernelMatrix: [-k, -k, -k, -k, 8 * k, -k, -k, -k, -k].join(" "), divisor: "1", preserveAlpha: "true", result: res + "e" });
+        const t = (c) => "1 " + Array(7).fill(c).join(" ");
+        tone(res + "e", res, t(ink[0]), t(ink[1]), t(ink[2]));
+      };
+      const mul = (a, b, res) => add("feBlend", { in: a, in2: b, mode: "multiply", result: res });
+      if (look === "oneline") {                  // only the outlines, in black on the paper
+        lines("l", 9, [0.11, 0.1, 0.09], 1.4);
+        tone("l", "out", "0.11 0.973", "0.1 0.957", "0.09 0.918", "table");
+      } else if (look === "sketch") {            // a sepia pen drawing over a pale wash that spreads past the lines
+        add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "6", result: "wb" });
+        add("feColorMatrix", { in: "wb", type: "saturate", values: "1.3", result: "ws" });
+        tone("ws", "w", "0.5 1", "0.48 0.97", "0.45 0.92", "table");
+        lines("l", 4, [0.23, 0.16, 0.12]); mul("l", "w", "out");
+      } else if (look === "midcentury") {        // flat teal, coral, mustard and cream, with the black line printed a little off the colour
+        flat("c", 2.5, [".165 .878 .914 .957", ".498 .392 .706 .914", ".541 .29 .298 .824"]);
+        lines("l", 4, [0.12, 0.1, 0.09]); add("feOffset", { in: "l", dx: "7", dy: "5", result: "lo" }); mul("lo", "c", "out");
+      } else if (look === "crayon") {            // posterised colour, waxy grain from the paper's tooth, and a dark crayon outline
+        add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2", result: "cb" });
+        add("feColorMatrix", { in: "cb", type: "saturate", values: "2.2", result: "cs" });
+        tone("cs", "c", "0.2 0.55 0.85 1", "0.2 0.55 0.85 1", "0.25 0.55 0.85 1");
+        add("feTurbulence", { type: "fractalNoise", baseFrequency: "0.9", numOctaves: "2", seed: "4", result: "n" });
+        add("feColorMatrix", { in: "n", type: "matrix", values: ".7 0 0 0 .5  .7 0 0 0 .5  .7 0 0 0 .5  0 0 0 0 1", result: "ng" });
+        mul("c", "ng", "cg"); lines("l", 4, [0.18, 0.23, 0.42]); mul("l", "cg", "out");
+      } else if (look === "puppet") {            // dyed leather against the lit screen: black-brown, red, orange and the screen itself
+        flat("c", 1.2, [".231 .557 .847 .949", ".071 .173 .537 .761", ".047 .09 .227 .478"]);
+        lines("l", 4, [0.17, 0.06, 0.03]); mul("l", "c", "out");
+      } else if (look === "lantern") {           // cut card in front of a warm light: dark paper or glow, nothing between
+        flat("out", 2, [".165 .165 .91 1", ".078 .078 .541 .851", ".047 .047 .18 .541"]);
+      } else if (look === "rubberhose") {        // a cel print: black, one grey and white, with a thick ink line
+        flat("c", 3, ["0.07 0.07 0.55 0.93 0.93", "0.06 0.06 0.53 0.91 0.91", "0.06 0.06 0.5 0.86 0.86"]);
+        lines("l", 4, [0.07, 0.06, 0.06], 3); add("feMorphology", { in: "l", operator: "erode", radius: "1", result: "lt" }); mul("lt", "c", "out");
+      } else {                                   // impasto: a few planes of colour, and light raking across the thick paint
+        add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "3", result: "pb" });
+        add("feColorMatrix", { in: "pb", type: "saturate", values: "1.25", result: "ps" });
+        tone("ps", "p", "0 0.3 0.55 0.8 1", "0 0.3 0.55 0.8 1", "0 0.3 0.55 0.8 1");
+        add("feColorMatrix", { in: "pb", type: "matrix", values: "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .3 .59 .11 0 0", result: "h" });
+        const lt = add("feDiffuseLighting", { in: "h", surfaceScale: "9", diffuseConstant: "1.25", "lighting-color": "#ffffff", result: "lt" });
+        lt.appendChild(svgEl("feDistantLight", { azimuth: "225", elevation: "48" }));
+        mul("p", "lt", "out");
+      }
+      svg.appendChild(f);
+      root.appendChild(svg);
+      return;
+    }
     if (look === "woodcut" || look === "engraving" || look === "ukiyoe" || look === "stainedglass") {
       const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
       const f = svgEl("filter", { id: "vt-" + look, "color-interpolation-filters": "sRGB" });

@@ -1,56 +1,56 @@
 {
   "name": "style-urban-sketch",
-  "label": "Urban Sketch · Pen & Wash",
+  "label": "Urban Sketch",
   "color": {
-    "bg": "#C3C96F",
-    "bg2": "#B6B565",
-    "ink": "#57221D",
-    "muted": "#6E462F",
-    "accent": "#604B1F",
-    "accent2": "#833929",
-    "card": "#BBBD69",
-    "card_border": "#57221D",
-    "caption_bg": "#BBBD69",
-    "caption_ink": "#57221D",
-    "highlight_bg": "#604B1F",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#833929",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(87,34,29,0.08)"
+    "bg": "#F6F0E2",
+    "bg2": "#ECE2CC",
+    "ink": "#3B2A1E",
+    "muted": "#7D6A57",
+    "accent": "#C8673E",
+    "accent2": "#4F86B8",
+    "card": "#FBF7EE",
+    "card_border": "#3B2A1E",
+    "caption_bg": "#3B2A1E",
+    "caption_ink": "#FBF7EE",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#C8673E",
+    "tag_bg": "transparent",
+    "tag_ink": "#3B2A1E",
+    "arc": "rgba(79,134,184,0.06)"
   },
   "font": {
     "headline": [
-      "Caveat",
+      "Architects Daughter",
       "Anek Bangla"
     ],
     "body": [
-      "Caveat",
+      "Inter",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Caveat",
+      "Architects Daughter",
       "Anek Bangla"
     ],
     "caption": [
       "Inter",
       "Hind Siliguri"
     ],
-    "headline_weight": 700
+    "headline_weight": 400
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 2,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "dots",
-    "grain": 0.12,
+    "kind": "paper",
+    "grain": 0.22,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -61,8 +61,8 @@
   "caption": {
     "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 500,
+    "size": 44,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:urban-sketch",
-  "picture": "line"
+  "picture": "line",
+  "look": "sketch"
 }

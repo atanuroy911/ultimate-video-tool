@@ -1,0 +1,48 @@
+{
+ "id": "one-line",
+ "slug": "one-line",
+ "name": "One-line Drawing",
+ "group": "Hand-made",
+ "category": "Hand-drawn & Painting",
+ "summary": "Everything is one ink line that never leaves the paper: a face, a house, a hand, drawn without lifting the pen, and scenes that turn into each other instead of cutting.",
+ "uses": [
+  "Brand stories",
+  "Life milestones",
+  "Calm adverts"
+ ],
+ "how": "A single black line on warm white paper draws each idea; one small red mark is the only colour.",
+ "kind": "explainer",
+ "theme": "style-one-line",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Warm white paper and one black line of the same weight everywhere.",
+  "The line is continuous: shapes are joined, never drawn as separate strokes.",
+  "Lots of empty paper. One drawing per scene, never a crowd.",
+  "One small red mark may point at what matters."
+ ],
+ "motion": [
+  "The line draws itself at the speed of a calm hand (Pencil writing).",
+  "Scenes do not cut: the last line carries on into the next drawing (Line carry).",
+  "Nothing bounces, flashes or slides."
+ ],
+ "native_moves": [
+  "The unbroken line: a drawing appears as one stroke from start to end",
+  "The turn: one drawing reshapes itself into the next",
+  "The red dot: a single small colour mark lands on the point"
+ ],
+ "type": [
+  "Handwriting that matches the line: light, joined, unhurried."
+ ],
+ "pitfalls": [
+  "Fills, shading or a second line weight.",
+  "Several drawings at once.",
+  "Hard cuts."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the one-line drawing style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

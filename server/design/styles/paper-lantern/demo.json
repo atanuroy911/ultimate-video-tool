@@ -1,0 +1,38 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "A whole village made of paper.",
+  "Nine sheets and one small light."
+ ],
+ "pictures": {
+  "a": "meadow"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A village of paper",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "9 sheets",
+     "label": "one small light",
+     "at_word": "1.4"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The harbour wakes up at six.",
+  "By seven, forty boats are out."
+ ],
+ "pictures": {
+  "a": "mountains"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "The harbour at six",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "40 boats",
+     "label": "out by seven",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

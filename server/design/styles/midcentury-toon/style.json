@@ -1,0 +1,48 @@
+{
+ "id": "midcentury-toon",
+ "slug": "midcentury-toon",
+ "name": "Mid-century Cartoon",
+ "group": "Explainers",
+ "category": "Cartoon & Anime",
+ "summary": "A fifties classroom film in flat colour: colour printed slightly off its broken ink line, abstract colour-block rooms, and a calm narrator walking you through it.",
+ "uses": [
+  "Set-up guides",
+  "Help centres",
+  "How-to films"
+ ],
+ "how": "Flat teal, coral and mustard blocks, a loose black line printed a little off the colour, and one step at a time.",
+ "kind": "explainer",
+ "theme": "style-midcentury-toon",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Flat colour in four inks: teal, coral, mustard and cream. No gradients.",
+  "A loose, broken black line that does not quite sit on the colour, as in an old print.",
+  "Rooms are abstract: a block of colour is a wall, a line is a table.",
+  "Figures hold still; only the hands that do the work move."
+ ],
+ "motion": [
+  "One step at a time; the next one slides in when the voice says it (Blur slide).",
+  "Limited movement: few things move, and they move clearly.",
+  "Scenes change with a clean wipe."
+ ],
+ "native_moves": [
+  "Step one, two, three: each step appears with its number as it is said",
+  "The working hand: only the hand moves while the rest holds still",
+  "The off-register line: the ink line lands a moment after the colour"
+ ],
+ "type": [
+  "A friendly grotesque with character for titles; a plain sans for steps."
+ ],
+ "pitfalls": [
+  "Gradients, shadows, photographs.",
+  "More than one thing moving at once.",
+  "Modern flat icons."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the mid-century cartoon style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

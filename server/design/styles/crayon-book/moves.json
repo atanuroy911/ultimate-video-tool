@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Crayon Picture Book style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "pencil-write",
+   "paper-title-card"
+  ],
+  "keyword": [
+   "pencil-circle",
+   "marker-underline-title"
+  ],
+  "tag": [
+   "paper-title-card"
+  ],
+  "quote": [
+   "pencil-write",
+   "paper-title-card"
+  ],
+  "question": [
+   "pencil-write",
+   "paper-title-card"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "page-turn-transitions",
+  "ink-bloom"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

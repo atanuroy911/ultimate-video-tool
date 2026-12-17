@@ -1,0 +1,39 @@
+{
+ "about": "The moves the Shadow Puppetry style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "blur-slide",
+   "spotlight-sweep-moves"
+  ],
+  "keyword": [
+   "spotlight-sweep-moves"
+  ],
+  "tag": [
+   "paper-title-card"
+  ],
+  "quote": [
+   "paper-title-card"
+  ],
+  "question": [
+   "blur-slide",
+   "spotlight-sweep-moves"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "gradient-transition",
+  "transition-hidden-cut"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

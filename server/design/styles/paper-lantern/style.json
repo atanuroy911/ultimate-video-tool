@@ -1,0 +1,50 @@
+{
+ "id": "paper-lantern",
+ "slug": "paper-lantern",
+ "name": "Paper-cut Lightbox",
+ "group": "Hand-made",
+ "category": "East Asian Traditions",
+ "summary": "A shadow box of stacked paper cut-outs lit from behind: warm light glows through the layers, windows and moons burn through the holes.",
+ "uses": [
+  "Night stories and festivals",
+  "Places and memories",
+  "Gifts and greetings"
+ ],
+ "how": "Dark cut-paper layers in front of a warm glow, each layer a little lighter than the one before it, and words cut out of the paper.",
+ "kind": "mixed",
+ "theme": "style-paper-lantern",
+ "needs": [
+  "pictures engine"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Six to nine sheets of cut card stacked in a shallow box. The nearest is darkest, the farthest glows.",
+  "The only light is warm and behind everything; it shines through holes as windows, stars and a moon.",
+  "Each layer casts a soft shadow on the one behind.",
+  "Shapes are simple and cut with a knife: hills, roofs, trees, birds."
+ ],
+ "motion": [
+  "The light comes up slowly behind the layers (Spotlight).",
+  "The camera drifts a little sideways so the layers move against each other.",
+  "Scenes change by the light dimming and coming up on the next box."
+ ],
+ "native_moves": [
+  "Lights on: the box starts dark and the glow rises behind it",
+  "The cut window: a small hole in a layer lights up when it is named",
+  "Parallax: near layers slide faster than far ones"
+ ],
+ "type": [
+  "A warm, slightly old serif for titles, set as if cut from card."
+ ],
+ "pitfalls": [
+  "Cold light, glows in front of the paper, photographs.",
+  "Thin details nobody could cut.",
+  "More than one light colour."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the paper-cut lightbox style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

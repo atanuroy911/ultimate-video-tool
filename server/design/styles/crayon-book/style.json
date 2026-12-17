@@ -1,0 +1,50 @@
+{
+ "id": "crayon-book",
+ "slug": "crayon-book",
+ "name": "Crayon Picture Book",
+ "group": "Stories",
+ "category": "Hand-drawn & Painting",
+ "summary": "A picture-book page drawn in wax crayon on toothy paper, with a soft watercolour wash that brings up what the crayon left out.",
+ "uses": [
+  "Picture books",
+  "Bedtime stories",
+  "Learning for children"
+ ],
+ "how": "Waxy crayon colours and outlines on rough white paper, a watercolour wash underneath, and big round friendly words.",
+ "kind": "story",
+ "theme": "style-crayon-book",
+ "needs": [
+  "pictures engine"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Toothy white paper: crayon catches on the bumps and leaves little white flecks.",
+  "Outlines are dark crayon, a bit wobbly; colour is scribbled inside and goes over the line.",
+  "A pale watercolour wash sits under the crayon and spreads past it.",
+  "Warm, bright and simple, like a child's best drawing."
+ ],
+ "motion": [
+  "Words and shapes are scribbled in, stroke by stroke (Pencil writing).",
+  "The wash blooms behind a picture as it is named (Ink bloom).",
+  "Pages turn between scenes (Page turn)."
+ ],
+ "native_moves": [
+  "The scribble: a shape is drawn, then coloured in with quick strokes",
+  "The wash: a watercolour pool spreads under the drawing",
+  "The page turn: the next page of the book comes over"
+ ],
+ "type": [
+  "A round, friendly face for titles; captions large and easy to read."
+ ],
+ "pitfalls": [
+  "Photographs, perfect vector shapes, neon colours.",
+  "Scary or sharp moves.",
+  "Small text."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the crayon picture book style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

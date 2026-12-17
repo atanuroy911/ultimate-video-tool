@@ -1,0 +1,38 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The coffee cup woke up hungry.",
+  "It chased the sugar through three rooms."
+ ],
+ "pictures": {
+  "a": "factory"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Wake up, cup!",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "3 rooms",
+     "label": "of chasing",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

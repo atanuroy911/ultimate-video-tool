@@ -1,0 +1,48 @@
+{
+ "id": "rubber-hose",
+ "slug": "rubber-hose",
+ "name": "Rubber Hose Cartoon",
+ "group": "Stories",
+ "category": "Cartoon & Anime",
+ "summary": "A black-and-white cartoon of the thirties: every object is alive, arms bend like hoses, and everything bounces to a hot jazz band.",
+ "uses": [
+  "Food and drink",
+  "Retro adverts",
+  "Children"
+ ],
+ "how": "Grey-and-white pictures with thick black ink, a round vignette, film grain and fat friendly letters that bounce on the beat.",
+ "kind": "story",
+ "theme": "style-rubber-hose",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Black, white and greys only, with grain and a soft round vignette like an old print.",
+  "Thick even black outlines; shapes are round, limbs bend without elbows.",
+  "Objects have faces and white gloves; everything on screen is a little bit alive.",
+  "Backgrounds are simple and pale so the characters stand out."
+ ],
+ "motion": [
+  "Everything bounces on the beat; things squash when they land (Slam).",
+  "Moves overshoot and wobble back, never stop dead.",
+  "A circle closes on the end of a scene (Iris)."
+ ],
+ "native_moves": [
+  "The bounce: a word or a thing drops in, squashes and settles",
+  "The iris out: the picture closes to a circle and goes black",
+  "The take: a thing jumps in surprise exactly on the hit"
+ ],
+ "type": [
+  "A fat rounded display face with a thick outline; captions plain."
+ ],
+ "pitfalls": [
+  "Colour.",
+  "Thin lines, realistic shading, photographs.",
+  "Copying a real studio's characters."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the rubber hose cartoon style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

@@ -1,0 +1,37 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The moon could not sleep.",
+  "So she sang it a song from the roof."
+ ],
+ "pictures": {
+  "a": "mountains"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "The moon could not sleep",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A song from the roof",
+     "at_word": "2.6"
+    }
+   ]
+  }
+ ]
+}

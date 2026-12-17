@@ -2,55 +2,55 @@
   "name": "style-paper-lantern",
   "label": "Paper-cut Lightbox",
   "color": {
-    "bg": "#0A1330",
-    "bg2": "#242C47",
-    "ink": "#DFE6EE",
-    "muted": "#7F8798",
-    "accent": "#FFB862",
-    "accent2": "#FFD080",
-    "card": "#19223D",
-    "card_border": "#DFE6EE",
-    "caption_bg": "#060B1D",
-    "caption_ink": "#DFE6EE",
-    "highlight_bg": "#FFB862",
-    "highlight_ink": "#000000",
-    "tag_bg": "#FFD080",
-    "tag_ink": "#000000",
-    "arc": "rgba(223,230,238,0.08)"
+    "bg": "#E88A2E",
+    "bg2": "#FFD98A",
+    "ink": "#2A140C",
+    "muted": "#6B3A1E",
+    "accent": "#FFF1C9",
+    "accent2": "#2A140C",
+    "card": "#2A140C",
+    "card_border": "#2A140C",
+    "caption_bg": "#2A140C",
+    "caption_ink": "#FFE3A6",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#7A2E0C",
+    "tag_bg": "#2A140C",
+    "tag_ink": "#FFE3A6",
+    "arc": "rgba(42,20,12,0.06)"
   },
   "font": {
     "headline": [
-      "Cormorant Garamond",
+      "Fraunces",
       "Anek Bangla"
     ],
     "body": [
-      "Inter",
+      "Outfit",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Cormorant Garamond",
+      "Fraunces",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Outfit",
       "Hind Siliguri"
     ],
-    "headline_weight": 700
+    "headline_weight": 800
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "flat",
+    "grain": 0.12,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "bouncy"
   },
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 46,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:paper-lantern",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "lantern"
 }

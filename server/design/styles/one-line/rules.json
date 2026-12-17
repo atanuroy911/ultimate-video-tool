@@ -1,0 +1,27 @@
+{
+ "about": "What the One-line Drawing style must keep. Read by the director; checked by craft.check.",
+ "pictures": "single-line ink drawings on white; a picture becomes its outlines",
+ "accent_per_scene": 1,
+ "no_entrances": [
+  "slam-entrance-moves",
+  "chunk-slam",
+  "glitch-cycle",
+  "riso-print-hits",
+  "impact-feedback",
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "scan-bracket-sweep",
+  "chalk-write",
+  "brush-write",
+  "typewriter-moves"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "wipe-transitions",
+  "mosaic-reframe",
+  "card-flock-tumble",
+  "tear-streak-transitions"
+ ]
+}

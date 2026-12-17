@@ -1,0 +1,24 @@
+{
+ "about": "What the Rubber Hose Cartoon style must keep. Read by the director; checked by craft.check.",
+ "pictures": "black and white cartoon drawings with thick ink; no photographs",
+ "no_entrances": [
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "scan-bracket-sweep",
+  "typewriter-moves",
+  "scan-bracket-sweep",
+  "glow-flyline-moves",
+  "chalk-write",
+  "pencil-write",
+  "brush-write",
+  "letterspace-materialize"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "gradient-transition",
+  "ink-bloom",
+  "print-texture-transitions"
+ ]
+}

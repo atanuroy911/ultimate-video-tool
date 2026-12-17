@@ -1,0 +1,50 @@
+{
+ "id": "urban-sketch",
+ "slug": "urban-sketch",
+ "name": "Urban Sketch",
+ "group": "Hand-made",
+ "category": "Hand-drawn & Painting",
+ "summary": "A sketchbook page drawn on the spot: a fine sepia pen line that wobbles and overshoots, and loose watercolour dropped on top that spills past the lines.",
+ "uses": [
+  "Travel and places",
+  "Architecture",
+  "Diaries and journeys"
+ ],
+ "how": "Pictures become a quick pen drawing with a transparent wash, on cream paper, with handwritten notes beside them.",
+ "kind": "mixed",
+ "theme": "style-urban-sketch",
+ "needs": [
+  "pictures engine"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Cream cold-press paper. A fine sepia pen line that wobbles, overshoots corners and leaves gaps.",
+  "Watercolour is loose and transparent, slightly off the lines, fading into the paper.",
+  "Plenty of paper left white; the edges of a drawing dissolve.",
+  "Notes are handwritten beside the drawing, like a diary."
+ ],
+ "motion": [
+  "The pen draws first, the colour follows (Pencil writing).",
+  "Washes bloom and settle (Ink bloom).",
+  "The camera drifts across the page; scenes change with a page turn."
+ ],
+ "native_moves": [
+  "Pen first: lines draw the place, then colour floods in",
+  "The margin note: a handwritten line with an arrow to the detail",
+  "The next page: the sketchbook turns to a new spread"
+ ],
+ "type": [
+  "A neat handwriting for titles and notes; captions plain and readable."
+ ],
+ "pitfalls": [
+  "Perfect straight lines, full-bleed colour, photographs left as photographs.",
+  "Thick black outlines.",
+  "Neat corporate charts."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the urban sketch style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

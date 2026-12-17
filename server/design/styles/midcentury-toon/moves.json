@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Mid-century Cartoon style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "blur-slide",
+   "paper-title-card"
+  ],
+  "keyword": [
+   "highlight-sweep",
+   "blur-slide"
+  ],
+  "tag": [
+   "pill-slot-cycle"
+  ],
+  "quote": [
+   "blur-slide",
+   "paper-title-card"
+  ],
+  "question": [
+   "blur-slide",
+   "paper-title-card"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "wipe-transitions",
+  "bottom-push-stack-wipe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

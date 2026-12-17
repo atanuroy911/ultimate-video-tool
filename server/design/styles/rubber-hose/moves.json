@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Rubber Hose Cartoon style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "slam-entrance-moves",
+   "element-body-moves"
+  ],
+  "keyword": [
+   "slam-entrance-moves"
+  ],
+  "tag": [
+   "slam-entrance-moves",
+   "element-body-moves"
+  ],
+  "quote": [
+   "slam-entrance-moves",
+   "element-body-moves"
+  ],
+  "question": [
+   "slam-entrance-moves",
+   "element-body-moves"
+  ],
+  "number": [
+   "impact-feedback"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "circle-match-iris",
+  "wipe-transitions"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

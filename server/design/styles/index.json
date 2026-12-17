@@ -72,18 +72,6 @@
   "theme": "style-countdown"
  },
  {
-  "slug": "crayon-book",
-  "name": "Crayon Picture Book",
-  "category": "Hand-drawn & Painting",
-  "uses": [
-   "Picture books",
-   "Bedtime stories",
-   "Kids' learning"
-  ],
-  "summary": "A picture-book page drawn live in wax crayon on toothy paper, with a watercolour wash that reveals what the crayon was hiding.",
-  "theme": "style-crayon-book"
- },
- {
   "slug": "data-physical",
   "name": "Data Physicalization",
   "category": "Evidence Films",
@@ -118,18 +106,6 @@
   ],
   "summary": "Hand-made pixel sprites standing like paper cut-outs inside a lit, fogged, fully 3D diorama, shot from a high three-quarter angle through a tilt-shift lens: a toy world where every lamp throws a real shadow.",
   "theme": "style-hd-2d"
- },
- {
-  "slug": "impasto",
-  "name": "Impasto Oil Painting",
-  "category": "Hand-drawn & Painting",
-  "uses": [
-   "Music videos",
-   "Art & culture",
-   "Emotional ads"
-  ],
-  "summary": "Thick oil paint laid with a palette knife: big, flat, sharp-edged planes of colour, raked by light so every ridge of paint shows. Clarity first: value structure before texture, hard edges at the focus, calm planes everywhere else.",
-  "theme": "style-impasto"
  },
  {
   "slug": "iso-infographic",
@@ -216,42 +192,6 @@
   "theme": "style-microscope"
  },
  {
-  "slug": "midcentury-toon",
-  "name": "Mid-century Cartoon",
-  "category": "Cartoon & Anime",
-  "uses": [
-   "Set-up guides",
-   "Help centres",
-   "How-to"
-  ],
-  "summary": "1950s flat colour and limited animation for \"follow along\" films: colour printed a few pixels off its broken ink line, bodies that hold still while hands do the work, abstract colour-block rooms, a calm classroom narrator, and a cool-jazz combo.",
-  "theme": "style-midcentury-toon"
- },
- {
-  "slug": "one-line",
-  "name": "One-line Drawing",
-  "category": "Hand-drawn & Painting",
-  "uses": [
-   "Brand stories",
-   "Life milestones",
-   "Minimal ads"
-  ],
-  "summary": "A single ink line that never leaves the paper. Everything on screen is that one line being drawn; scenes don't cut, they morph.",
-  "theme": "style-one-line"
- },
- {
-  "slug": "paper-lantern",
-  "name": "Paper-cut Lightbox",
-  "category": "East Asian Traditions",
-  "uses": [
-   "Journeys and travel",
-   "Farewells and anniversaries",
-   "Places and their stories"
-  ],
-  "summary": "A layered paper-cut shadow box (纸雕灯) lit from behind: 6–9 sheets of cut card stacked in a shallow box, a warm light glowing through the paper, windows and moons burning through holes, soft shadows falling from each layer onto the next. The camera is a macro lens inside a lamp: it can show the box, or let the paper scenery fill the whole screen.",
-  "theme": "style-paper-lantern"
- },
- {
   "slug": "paper-popup",
   "name": "Paper Pop-up Book",
   "category": "Materials & 3D",
@@ -288,18 +228,6 @@
   "theme": "style-printed-long-take"
  },
  {
-  "slug": "rubber-hose",
-  "name": "1930s Rubber Hose Cartoon",
-  "category": "Cartoon & Anime",
-  "uses": [
-   "Food & drink",
-   "Retro ads",
-   "Kids"
-  ],
-  "summary": "Black-and-white hand-inked cartoons where every object is alive and swings to a hot jazz band.",
-  "theme": "style-rubber-hose"
- },
- {
   "slug": "satellite-briefing",
   "name": "Satellite Briefing",
   "category": "Evidence Films",
@@ -322,18 +250,6 @@
   ],
   "summary": "Adult-animation sci-fi sitcom: thick boiling outlines, flat colour, a duo whose reactions don't match, a glowing portal, and one palette per world.",
   "theme": "style-scifi-toon"
- },
- {
-  "slug": "shadow-puppet",
-  "name": "Shadow Puppetry",
-  "category": "East Asian Traditions",
-  "uses": [
-   "Myths & folklore",
-   "Heritage",
-   "Festivals"
-  ],
-  "summary": "Chinese shadow theatre: translucent dyed-hide puppets, carved like lace, pressed against a cotton screen and lit from behind by oil lamps.",
-  "theme": "style-shadow-puppet"
  },
  {
   "slug": "teardown",
@@ -370,18 +286,6 @@
   ],
   "summary": "A real-looking place photographed from high above with a tilted lens and a time-lapse camera, so the whole world reads as a tabletop model.",
   "theme": "style-tilt-shift"
- },
- {
-  "slug": "urban-sketch",
-  "name": "Urban Sketch · Pen & Wash",
-  "category": "Hand-drawn & Painting",
-  "uses": [
-   "City & travel",
-   "Architecture",
-   "Lifestyle brands"
-  ],
-  "summary": "A sketchbook page drawn on location: fine sepia fineliner lines that wobble, overshoot and never quite close, with loose transparent watercolour dropped on top. The colour sits slightly off the lines, spills over them, and dissolves into cream cold-press paper at the page edge.",
-  "theme": "style-urban-sketch"
  },
  {
   "slug": "visual-investigation",

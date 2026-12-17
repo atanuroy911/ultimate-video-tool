@@ -2,55 +2,55 @@
   "name": "style-impasto",
   "label": "Impasto Oil Painting",
   "color": {
-    "bg": "#744D3B",
-    "bg2": "#856251",
-    "ink": "#FFFAF3",
-    "muted": "#D8CABF",
-    "accent": "#E3CB9C",
-    "accent2": "#E3CB9C",
-    "card": "#7E5948",
-    "card_border": "#FFFAF3",
-    "caption_bg": "#462E23",
-    "caption_ink": "#FFFAF3",
-    "highlight_bg": "#E3CB9C",
-    "highlight_ink": "#000000",
-    "tag_bg": "#E3CB9C",
-    "tag_ink": "#000000",
-    "arc": "rgba(255,250,243,0.08)"
+    "bg": "#2E4057",
+    "bg2": "#3C5473",
+    "ink": "#F7EEDC",
+    "muted": "#C9BFAE",
+    "accent": "#F0B53F",
+    "accent2": "#D27D3E",
+    "card": "#2A3A50",
+    "card_border": "#F0B53F",
+    "caption_bg": "#1E2A3A",
+    "caption_ink": "#F7EEDC",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#F0B53F",
+    "tag_bg": "#D27D3E",
+    "tag_ink": "#1E2A3A",
+    "arc": "rgba(247,238,220,0.05)"
   },
   "font": {
     "headline": [
-      "Cormorant Garamond",
+      "Playfair Display",
       "Anek Bangla"
     ],
     "body": [
-      "Inter",
+      "Outfit",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Cormorant Garamond",
+      "Playfair Display",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Outfit",
       "Hind Siliguri"
     ],
-    "headline_weight": 700
+    "headline_weight": 900
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "flat",
+    "grain": 0.15,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "snappy"
   },
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 46,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:impasto",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "impasto"
 }

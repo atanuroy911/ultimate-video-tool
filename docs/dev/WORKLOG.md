@@ -1424,3 +1424,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   look and demo each. Silkscreen prints a picture in five flat inks, Dossier in black dots; both keep their own ink over pictures.
 - The renderer passes a theme's second colour to the looks (`--bg2`); without it two backgrounds were dropped without a word.
 - Two stills of each were looked at in 16:9. **Not looked at:** 9:16, and a whole video in any of them.
+
+## 2026-12-17 — the third group of eight styles
+
+- Woodcut Print, Copperplate Engraving, Stained Glass, Ukiyo-e, Silent Film, Newsreel, Red Paper-cut, Pictogram Motion: guide, moves, rules, theme,
+  look and demo each. Woodcut prints a picture in black and paper with cut lines; Engraving in brown-black tones with hatching; Ukiyo-e in five flat
+  inks under a blue sky; Stained Glass in jewel panes behind a lead lattice. Engraving and Ukiyo-e keep their own ink over pictures.
+- The looks are still pictures: the renderer captures by time, so there is no flicker or moving grain in Silent Film and Newsreel.
+- Stills looked at in 16:9; fixed before committing: the Stained Glass windows covered the title, Pictogram's discs were drawn as bars, Engraving's
+  picture was too pale and its caption unreadable, Woodcut printed too little black. **Not looked at:** 9:16, and a whole video in any of them.

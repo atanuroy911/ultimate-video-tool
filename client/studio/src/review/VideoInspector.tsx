@@ -26,7 +26,6 @@ export default function VideoInspector({ r, p, useCases, onRedirect, onRepace }:
       <RedoModal id={p.id} title={p.title} open={restyle} onClose={() => setRestyle(false)} />
       <div style={{ padding: "12px 14px 4px" }}>
         <h2>Video</h2>
-        <span className="small muted">Choose the style, captions and shape for the whole video. Return to selection to keep editing an individual item.</span>
       </div>
       <Panel title="Style">
         <div className="col" style={{ gap: 6 }}>

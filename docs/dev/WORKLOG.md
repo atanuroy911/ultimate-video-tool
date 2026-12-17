@@ -1488,3 +1488,7 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Themes page: four colours first (Background, Text, Accent, Accent 2), the rest under **More colours**, with round wells for the style's own
   details and picture colours (it showed 15 rows before). Editor → Video panel: the same wells for this video only (`ProjectMeta.colours`, laid
   over the theme in `Project.theme`, cleared when the style changes). Before, a video in a film style had no colour control at all.
+- Checked in the running app (scratch data folder, `client/studio/e2e/_look_audit.mjs` takes the screenshots): Themes shows the four colours and
+  the fold; the editor's Video panel shows Woodcut Print's four wells, and setting Background to blue was saved as this video's colour and the
+  preview turned blue. Apple-style pass: the Video panel said what to do twice; the second sentence is gone. Not changed: the scene thumbnails on
+  the left keep the old colours until they are redrawn; Themes still shows a hex field beside each well (useful for brand colours, kept).

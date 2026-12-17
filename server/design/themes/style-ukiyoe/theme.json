@@ -2,49 +2,49 @@
   "name": "style-ukiyoe",
   "label": "Ukiyo-e",
   "color": {
-    "bg": "#D5D2C6",
-    "bg2": "#BEBEB7",
-    "ink": "#16294A",
-    "muted": "#4E5A6E",
-    "accent": "#7D4C3D",
-    "accent2": "#325280",
-    "card": "#C8C6BD",
-    "card_border": "#16294A",
-    "caption_bg": "#C8C6BD",
-    "caption_ink": "#16294A",
-    "highlight_bg": "#7D4C3D",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#325280",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(22,41,74,0.08)"
+    "bg": "#EFE3C6",
+    "bg2": "#E3D2AE",
+    "ink": "#1E232E",
+    "muted": "#6B675A",
+    "accent": "#CF4630",
+    "accent2": "#1D4E89",
+    "card": "#F5ECD6",
+    "card_border": "#1E232E",
+    "caption_bg": "#1E232E",
+    "caption_ink": "#F5ECD6",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#CF4630",
+    "tag_bg": "#CF4630",
+    "tag_ink": "#F5ECD6",
+    "arc": "rgba(29,78,137,0.05)"
   },
   "font": {
     "headline": [
-      "Caveat",
+      "Fraunces",
       "Anek Bangla"
     ],
     "body": [
-      "Caveat",
+      "Josefin Sans",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Caveat",
+      "Fraunces",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Josefin Sans",
       "Hind Siliguri"
     ],
     "headline_weight": 700
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 2,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
@@ -61,8 +61,8 @@
   "caption": {
     "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 46,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:ukiyoe",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "ukiyoe"
 }

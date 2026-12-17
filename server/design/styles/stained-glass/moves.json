@@ -1,0 +1,38 @@
+{
+ "about": "The moves the Stained Glass style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "spotlight-sweep-moves"
+  ],
+  "keyword": [
+   "spotlight-sweep-moves",
+   "letterspace-materialize"
+  ],
+  "tag": [
+   "letterspace-materialize"
+  ],
+  "quote": [
+   "spotlight-sweep-moves"
+  ],
+  "question": [
+   "spotlight-sweep-moves"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "gradient-transition",
+  "circle-match-iris"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

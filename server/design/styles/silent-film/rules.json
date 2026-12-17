@@ -1,0 +1,28 @@
+{
+ "about": "What the Silent Film style must keep. Read by the director; checked by craft.check.",
+ "pictures": "black and white pictures with a soft round vignette",
+ "accent_per_scene": 1,
+ "no_entrances": [
+  "slam-entrance-moves",
+  "chunk-slam",
+  "glitch-cycle",
+  "riso-print-hits",
+  "impact-feedback",
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "chalk-write",
+  "pencil-write",
+  "brush-write",
+  "typewriter-moves",
+  "blur-slide"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "gradient-transition",
+  "bottom-push-stack-wipe",
+  "tear-streak-transitions",
+  "card-flock-tumble"
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Red Paper-cut style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "card-flip-reveal",
+   "paper-title-card"
+  ],
+  "keyword": [
+   "paper-title-card"
+  ],
+  "tag": [
+   "paper-title-card"
+  ],
+  "quote": [
+   "card-flip-reveal",
+   "paper-title-card"
+  ],
+  "question": [
+   "card-flip-reveal",
+   "paper-title-card"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "page-turn-transitions",
+  "card-flip-reveal"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -1,0 +1,31 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The city runs on four lines.",
+  "A train comes every three minutes."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Four lines",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "3 min",
+     "label": "between trains",
+     "at_word": "2.3"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "id": "engraving",
+ "slug": "engraving",
+ "name": "Copperplate Engraving",
+ "group": "Hand-made",
+ "category": "Print & Printmaking",
+ "summary": "A copper plate engraved line by line: fine swelling lines, cross-hatching for shadow, a plate mark on cream paper and lettering cut in the same hand.",
+ "uses": [
+  "Science and nature",
+  "Museums and history",
+  "Heritage brands"
+ ],
+ "how": "Pictures become fine engraved lines in brown-black ink, inside a pressed plate mark, with a magnified detail beside them.",
+ "kind": "mixed",
+ "theme": "style-engraving",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Cream paper with the shallow pressed edge of a copper plate around the picture.",
+  "Shading is made of lines: one direction for light grey, crossed lines for shadow, never a smooth tone.",
+  "One ink, a warm brown-black. A copper tone may mark the single detail that matters.",
+  "Labels sit in fine capitals under the picture, as in an old atlas."
+ ],
+ "motion": [
+  "The outline comes first, then the hatching builds the shadow (Draw the outline).",
+  "Magnify one detail in a circle while the voice names it.",
+  "Scenes change like turning a plate in a book (Page turn)."
+ ],
+ "native_moves": [
+  "The burin: a line swells and thins as it is drawn",
+  "The magnified detail: a circle shows one part larger, with a fine leader line",
+  "Plate and caption: the picture, then its title in small capitals beneath"
+ ],
+ "type": [
+  "A high-contrast engraved serif for titles; a quiet old serif for the rest."
+ ],
+ "pitfalls": [
+  "Solid black areas or flat colour fills.",
+  "Bold modern sans type.",
+  "More than one copper accent."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the copperplate engraving style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

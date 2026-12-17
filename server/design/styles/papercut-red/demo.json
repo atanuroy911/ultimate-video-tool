@@ -1,0 +1,31 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Every window gets a paper flower.",
+  "Cut from one red sheet."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A flower for every window",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "1 sheet",
+     "label": "no glue, no paint",
+     "at_word": "1.4"
+    }
+   ]
+  }
+ ]
+}

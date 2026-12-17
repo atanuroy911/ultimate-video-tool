@@ -22,7 +22,7 @@ def test_the_guide_is_the_whole_bible_with_the_moves_and_the_rules():
     g = styles.guide("chalkboard")
     assert "## Avoid" in g and "Wrong, wipe, right" in g and "eraser-wipe" in g and "## What is checked" in g
     assert "lemo" not in g.lower()
-    assert styles.guide("engraving") == styles.brief("engraving") != ""          # not rebuilt yet: the short brief
+    assert styles.guide("brick-toy") == styles.brief("brick-toy") != ""          # not rebuilt yet: the short brief
     from vt.script.prompt import build_prompt
     from vt.schema import Beats, Transcript
 
@@ -38,7 +38,7 @@ def test_the_director_chooses_only_where_the_look_was_left_to_it(tmp_path):
     with pytest.raises(ValueError, match="person chose"):
         styles.choose(FakeProject(tmp_path / "x", "paper"), "dataviz", "It is all numbers.")
     with pytest.raises(ValueError, match="no finished style"):
-        styles.choose(p, "engraving", "Not finished yet.")
+        styles.choose(p, "brick-toy", "Not finished yet.")
 
 
 def test_an_ai_without_tools_is_asked_once_and_may_say_none(tmp_path, monkeypatch):

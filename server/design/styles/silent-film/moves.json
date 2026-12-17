@@ -1,0 +1,37 @@
+{
+ "about": "The moves the Silent Film style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "paper-title-card"
+  ],
+  "keyword": [
+   "paper-title-card"
+  ],
+  "tag": [
+   "letterspace-materialize"
+  ],
+  "quote": [
+   "paper-title-card"
+  ],
+  "question": [
+   "paper-title-card"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "circle-match-iris",
+  "beat-cut-moves"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

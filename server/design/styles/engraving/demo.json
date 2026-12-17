@@ -1,0 +1,44 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Under the lens, one drop of water held a crowd.",
+  "Nobody had seen them before."
+ ],
+ "pictures": {
+  "a": "meadow"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A crowd in one drop",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "compare",
+     "left": {
+      "title": "By eye",
+      "value": "Nothing"
+     },
+     "right": {
+      "title": "By lens",
+      "value": "A crowd"
+     },
+     "at_word": "1.3"
+    }
+   ]
+  }
+ ]
+}

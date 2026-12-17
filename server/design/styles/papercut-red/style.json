@@ -1,0 +1,48 @@
+{
+ "id": "papercut-red",
+ "slug": "papercut-red",
+ "name": "Red Paper-cut",
+ "group": "Hand-made",
+ "category": "East Asian Traditions",
+ "summary": "Window-flower paper-cuts in one red sheet: the cut is the drawing, the holes let the light through, and everything is folded and symmetrical.",
+ "uses": [
+  "New Year and festivals",
+  "Greetings",
+  "Folk tales"
+ ],
+ "how": "Red cut paper on warm rice paper: symmetrical flowers and clouds, lacy borders, and words cut from the same red sheet.",
+ "kind": "explainer",
+ "theme": "style-papercut-red",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Warm rice paper behind one red sheet. Everything is cut from the red; nothing is painted.",
+  "Shapes are often mirror-symmetric, as if cut from folded paper.",
+  "Holes are small and regular: crescents, teardrops and saw-tooth edges make the detail.",
+  "A little gold may edge the frame; the paper sits slightly above the ground with a soft shadow."
+ ],
+ "motion": [
+  "Shapes unfold from the centre, as a folded cut does when opened.",
+  "Pieces swing on their joints like a paper puppet, gently.",
+  "Scenes change by a paper sheet sliding over, or a turn of the page."
+ ],
+ "native_moves": [
+  "The unfold: a folded shape opens into a symmetrical flower",
+  "Light through the holes: a soft light behind the red shows the pattern",
+  "The jointed figure: a cut-out figure moves at the shoulder and the knee"
+ ],
+ "type": [
+  "A heavy, rounded display face that looks cut with scissors; captions plain."
+ ],
+ "pitfalls": [
+  "More than red and a touch of gold.",
+  "Gradients, photographs, outlines drawn with a pen.",
+  "Fake Chinese characters used as decoration."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the red paper-cut style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

@@ -1,0 +1,21 @@
+{
+ "about": "What the Pictogram Motion style must keep. Read by the director; checked by craft.check.",
+ "pictures": "line",
+ "no_entrances": [
+  "chalk-write",
+  "pencil-write",
+  "brush-write",
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "typewriter-moves",
+  "paper-title-card"
+ ],
+ "no_transitions": [
+  "ink-bloom",
+  "eraser-wipe",
+  "page-turn-transitions",
+  "print-texture-transitions",
+  "tear-streak-transitions"
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "id": "ukiyoe",
+ "slug": "ukiyoe",
+ "name": "Ukiyo-e",
+ "group": "Hand-made",
+ "category": "East Asian Traditions",
+ "summary": "An Edo woodblock print: flat colour, a carved black line, a sky that fades from deep blue, soft paper and a red seal.",
+ "uses": [
+  "Travel and places",
+  "Japanese culture",
+  "Poems and seasons"
+ ],
+ "how": "Pictures printed in a few flat inks with a blue sky that fades to paper, a title in a narrow cartouche and a small red seal.",
+ "kind": "mixed",
+ "theme": "style-ukiyoe",
+ "needs": [
+  "pictures engine"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Soft cream paper you can almost feel. Colours are flat and printed, never shaded smoothly, except the sky.",
+  "The sky fades from deep Prussian blue at the top to bare paper (bokashi).",
+  "A carved black outline holds every shape.",
+  "A narrow cartouche carries the title; a small vermilion seal signs the frame."
+ ],
+ "motion": [
+  "The camera moves across the print slowly, like a scroll being unrolled.",
+  "Words are printed in one block at a time.",
+  "Scenes change with a soft print texture or a slide along the scroll."
+ ],
+ "native_moves": [
+  "The unrolling scroll: the view travels sideways across one long landscape",
+  "The cartouche: a narrow paper label with the title appears in the corner",
+  "The seal: a small red stamp lands once, at the end of a thought"
+ ],
+ "type": [
+  "A calm, slightly old-fashioned serif for titles; a plain sans for captions."
+ ],
+ "pitfalls": [
+  "Gradients anywhere but the sky.",
+  "Bright modern colours or neon.",
+  "Copying a real print or its signature."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the ukiyo-e style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

@@ -1,56 +1,56 @@
 {
   "name": "style-newsreel",
-  "label": "1920s Newsreel",
+  "label": "Newsreel",
   "color": {
-    "bg": "#F3EEE4",
-    "bg2": "#D9D4CA",
-    "ink": "#17140F",
-    "muted": "#6E6A63",
-    "accent": "#6C6860",
-    "accent2": "#6B6860",
-    "card": "#E4DFD5",
-    "card_border": "#17140F",
-    "caption_bg": "#E4DFD5",
-    "caption_ink": "#17140F",
-    "highlight_bg": "#6C6860",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#6B6860",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(23,20,15,0.08)"
+    "bg": "#121211",
+    "bg2": "#262624",
+    "ink": "#F2F0EA",
+    "muted": "#B5B2A8",
+    "accent": "#E9DDB4",
+    "accent2": "#F2F0EA",
+    "card": "#E9DDB4",
+    "card_border": "#121211",
+    "caption_bg": "#121211",
+    "caption_ink": "#F2F0EA",
+    "highlight_bg": "#E9DDB4",
+    "highlight_ink": "#121211",
+    "tag_bg": "#F2F0EA",
+    "tag_ink": "#121211",
+    "arc": "rgba(242,240,234,0.03)"
   },
   "font": {
     "headline": [
-      "Cormorant Garamond",
+      "League Gothic",
       "Anek Bangla"
     ],
     "body": [
-      "Inter",
+      "Old Standard TT",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Cormorant Garamond",
+      "League Gothic",
       "Anek Bangla"
     ],
     "caption": [
       "Inter",
       "Hind Siliguri"
     ],
-    "headline_weight": 700
+    "headline_weight": 400
   },
   "shape": {
-    "radius": 4,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "flat",
+    "grain": 0.35,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -61,8 +61,8 @@
   "caption": {
     "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 44,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:newsreel",
-  "picture": "line"
+  "picture": "line",
+  "look": "newsreel"
 }

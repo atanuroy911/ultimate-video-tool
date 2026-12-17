@@ -1,0 +1,21 @@
+{
+ "about": "What the Newsreel style must keep. Read by the director; checked by craft.check.",
+ "pictures": "black and white archive photographs and film",
+ "accent_per_scene": 1,
+ "no_entrances": [
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "chalk-write",
+  "pencil-write",
+  "brush-write",
+  "letterspace-materialize"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "gradient-transition",
+  "ink-bloom",
+  "eraser-wipe"
+ ]
+}

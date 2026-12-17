@@ -1,0 +1,22 @@
+{
+ "about": "What the Ukiyo-e style must keep. Read by the director; checked by craft.check.",
+ "pictures": "woodblock landscapes in flat inks with a blue sky",
+ "accent_per_scene": 1,
+ "no_entrances": [
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "chalk-write",
+  "pencil-write",
+  "chunk-slam",
+  "slam-entrance-moves",
+  "typewriter-moves"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "gradient-transition",
+  "eraser-wipe",
+  "tear-streak-transitions"
+ ]
+}

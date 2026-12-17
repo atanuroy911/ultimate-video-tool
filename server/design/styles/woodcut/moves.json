@@ -1,0 +1,38 @@
+{
+ "about": "The moves the Woodcut Print style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "riso-print-hits"
+  ],
+  "keyword": [
+   "riso-print-hits",
+   "marker-underline-title"
+  ],
+  "tag": [
+   "paper-title-card"
+  ],
+  "quote": [
+   "paper-title-card"
+  ],
+  "question": [
+   "riso-print-hits"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "print-texture-transitions",
+  "beat-cut-moves"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

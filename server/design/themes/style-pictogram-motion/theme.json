@@ -2,55 +2,55 @@
   "name": "style-pictogram-motion",
   "label": "Pictogram Motion",
   "color": {
-    "bg": "#006658",
-    "bg2": "#1F786C",
-    "ink": "#FFFFFF",
-    "muted": "#BDD7D4",
-    "accent": "#F1CE74",
-    "accent2": "#B7DAD6",
-    "card": "#127164",
-    "card_border": "#FFFFFF",
-    "caption_bg": "#003D35",
+    "bg": "#F3F0E8",
+    "bg2": "#E6E1D4",
+    "ink": "#141414",
+    "muted": "#5B5B5B",
+    "accent": "#E6432A",
+    "accent2": "#1F58D6",
+    "card": "#FFFFFF",
+    "card_border": "#141414",
+    "caption_bg": "#141414",
     "caption_ink": "#FFFFFF",
-    "highlight_bg": "#F1CE74",
-    "highlight_ink": "#000000",
-    "tag_bg": "#B7DAD6",
-    "tag_ink": "#000000",
-    "arc": "rgba(255,255,255,0.08)"
+    "highlight_bg": "#F2B705",
+    "highlight_ink": "#141414",
+    "tag_bg": "#1F58D6",
+    "tag_ink": "#FFFFFF",
+    "arc": "rgba(20,20,20,0.04)"
   },
   "font": {
     "headline": [
-      "Inter Tight",
+      "Outfit",
       "Anek Bangla"
     ],
     "body": [
-      "Inter Tight",
+      "Outfit",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Inter Tight",
+      "Outfit",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Outfit",
       "Hind Siliguri"
     ],
     "headline_weight": 800
   },
   "shape": {
-    "radius": 4,
-    "stroke": 3,
+    "radius": 48,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "flat",
+    "grain": 0.0,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "smooth"
   },
   "caption": {
-    "style": "pop",
+    "style": "pill",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 46,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:pictogram-motion",
-  "picture": "line"
+  "picture": "line",
+  "look": "pictogram"
 }

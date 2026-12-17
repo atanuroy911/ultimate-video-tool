@@ -1,0 +1,39 @@
+{
+ "about": "The moves the Newsreel style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "chunk-slam"
+  ],
+  "keyword": [
+   "chunk-slam",
+   "marker-underline-title"
+  ],
+  "tag": [
+   "paper-title-card"
+  ],
+  "quote": [
+   "paper-title-card"
+  ],
+  "question": [
+   "chunk-slam"
+  ],
+  "number": [
+   "impact-feedback"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "wipe-transitions",
+  "circle-match-iris",
+  "beat-cut-moves"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -1,0 +1,48 @@
+{
+ "id": "woodcut",
+ "slug": "woodcut",
+ "name": "Woodcut Print",
+ "group": "Hand-made",
+ "category": "Print & Printmaking",
+ "summary": "A relief print carved from a black block: light exists only where the knife has cut, and one red is kept for the thing that burns.",
+ "uses": [
+  "Folk tales",
+  "Craft and makers",
+  "Book trailers"
+ ],
+ "how": "Black wood blocks on rough paper, white cut lines that follow the shape of things, and carved lettering.",
+ "kind": "mixed",
+ "theme": "style-woodcut",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Every frame is a black block printed on warm paper, with a ragged edge where the ink stops.",
+  "Light is cut out of the black: lines follow the form, wide where it is bright, none where it is dark.",
+  "Figures are black shapes with a thin white edge where the light touches them.",
+  "At most one colour, red, and only for fire, blood or the one thing that matters."
+ ],
+ "motion": [
+  "Words are printed in, as if a block was pressed (Print hits).",
+  "The camera stays still or drifts slowly over the print.",
+  "Scenes change by a press of the next block or a print texture."
+ ],
+ "native_moves": [
+  "The cut: white lines appear one stroke after another, as a knife would make them",
+  "The burning thing: a single red shape in a black world",
+  "Proof: the whole print appears at once, as when the paper is lifted"
+ ],
+ "type": [
+  "An old book face with heavy, slightly rough letters; everything in black on paper or paper on black."
+ ],
+ "pitfalls": [
+  "Grey tones or smooth shading: a block prints black or nothing.",
+  "More than one colour.",
+  "Clean digital edges."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the woodcut print style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

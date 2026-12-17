@@ -1,0 +1,48 @@
+{
+ "id": "stained-glass",
+ "slug": "stained-glass",
+ "name": "Stained Glass",
+ "group": "Graphic & type",
+ "category": "Graphic & Type",
+ "summary": "A church window seen from a dark stone hall: jewel colours held in black lead, and light that falls through them onto the words.",
+ "uses": [
+  "Legends and saints",
+  "Heritage and buildings",
+  "Holiday stories"
+ ],
+ "how": "Deep ruby, cobalt and gold panes in black lead lines, glowing in the dark, with the words on a quiet stone panel.",
+ "kind": "explainer",
+ "theme": "style-stained-glass",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "A dark stone hall. The only light comes through glass.",
+  "Glass is ruby, cobalt, gold and green, always outlined in thick black lead.",
+  "Pictures are cut into panes: flat jewel colours and a lattice of lead.",
+  "Words sit on dark stone or on a pale gold pane, never on busy glass."
+ ],
+ "motion": [
+  "Light comes up on a pane as the voice reaches it (Spotlight).",
+  "Slow and solemn: things glow into place, nothing bounces.",
+  "Scenes change as the light moves to the next window."
+ ],
+ "native_moves": [
+  "The lit pane: one pane brightens while the rest stays dim",
+  "The leading: black lines are drawn first, then the colour fills in",
+  "The procession: three panes lit one after another, as in a row of windows"
+ ],
+ "type": [
+  "A classical serif in capitals, widely spaced, like letters cut in stone."
+ ],
+ "pitfalls": [
+  "Pastel or neon colours.",
+  "Glass without lead lines.",
+  "Text over the coloured glass."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the stained glass style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

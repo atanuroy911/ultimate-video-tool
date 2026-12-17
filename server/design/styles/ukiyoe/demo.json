@@ -1,0 +1,38 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The road to Kyoto had fifty-three stations.",
+  "Walkers took about two weeks."
+ ],
+ "pictures": {
+  "a": "mountains"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Fifty-three stations",
+     "at_word": "1.6"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "2 weeks",
+     "label": "on foot",
+     "at_word": "2.3"
+    }
+   ]
+  }
+ ]
+}

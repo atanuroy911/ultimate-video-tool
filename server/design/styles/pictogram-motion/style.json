@@ -1,0 +1,48 @@
+{
+ "id": "pictogram-motion",
+ "slug": "pictogram-motion",
+ "name": "Pictogram Motion",
+ "group": "Graphic & type",
+ "category": "Graphic & Type",
+ "summary": "A beat-cut film made of three things: a grid of circles and half-discs, simple pictograms built from bars and dots, and bold type that slides up out of a mask.",
+ "uses": [
+  "City and public services",
+  "Event and brand films",
+  "Explainers told through signs"
+ ],
+ "how": "A grid of flat circles and half-discs in four colours, round-capped pictograms, and big bold words that land on every beat.",
+ "kind": "explainer",
+ "theme": "style-pictogram-motion",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "A square grid of circles, half-discs and quarter-discs in red, blue, yellow and black on off-white.",
+  "Pictograms are made of round-capped bars, discs and capsules, all the same stroke.",
+  "Type is heavy and tight, set flush left, sliding up out of an invisible mask.",
+  "Nothing has a shadow, a gradient or a texture."
+ ],
+ "motion": [
+  "Every cut lands on a beat; rows of the grid slide past each other between ideas.",
+  "Words slide up from a mask and stop exactly (Blur slide).",
+  "A shape turns into the next one: a disc becomes a wheel, a bar becomes a road."
+ ],
+ "native_moves": [
+  "The grid shift: rows of the grid slide one step and form a new pattern",
+  "The pictogram: a sign is built from bars and discs as the voice names the thing",
+  "The masked word: a word rises out of a line and holds"
+ ],
+ "type": [
+  "A heavy geometric sans, tightly set, flush left."
+ ],
+ "pitfalls": [
+  "Photographs, outlines of different widths, decorative icons.",
+  "More than four colours.",
+  "Moves that ignore the beat."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the pictogram motion style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

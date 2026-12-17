@@ -1,56 +1,56 @@
 {
   "name": "style-silent-film",
-  "label": "1920s Silent Film",
+  "label": "Silent Film",
   "color": {
-    "bg": "#D7D6D5",
-    "bg2": "#BDBCBC",
-    "ink": "#010101",
-    "muted": "#5C5C5C",
-    "accent": "#2C1A18",
-    "accent2": "#190B0A",
-    "card": "#C8C7C6",
-    "card_border": "#010101",
-    "caption_bg": "#C8C7C6",
-    "caption_ink": "#010101",
-    "highlight_bg": "#2C1A18",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#190B0A",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(1,1,1,0.08)"
+    "bg": "#0D0C0A",
+    "bg2": "#4A0F14",
+    "ink": "#EEE6D4",
+    "muted": "#B3AA98",
+    "accent": "#D8C08A",
+    "accent2": "#7A1A20",
+    "card": "#0D0C0A",
+    "card_border": "#EEE6D4",
+    "caption_bg": "#0D0C0A",
+    "caption_ink": "#EEE6D4",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#D8C08A",
+    "tag_bg": "transparent",
+    "tag_ink": "#EEE6D4",
+    "arc": "rgba(238,230,212,0.03)"
   },
   "font": {
     "headline": [
-      "Inter",
+      "Playfair Display",
       "Anek Bangla"
     ],
     "body": [
-      "Inter",
+      "Playfair Display",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Inter",
+      "Playfair Display",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Playfair Display",
       "Hind Siliguri"
     ],
-    "headline_weight": 800
+    "headline_weight": 700
   },
   "shape": {
-    "radius": 4,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 2,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "flat",
+    "grain": 0.35,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -61,8 +61,8 @@
   "caption": {
     "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 500,
+    "size": 44,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:silent-film",
-  "picture": "line"
+  "picture": "line",
+  "look": "silent"
 }

@@ -1,0 +1,38 @@
+{
+ "about": "The moves the Ukiyo-e style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "riso-print-hits"
+  ],
+  "keyword": [
+   "marker-underline-title",
+   "riso-print-hits"
+  ],
+  "tag": [
+   "paper-title-card"
+  ],
+  "quote": [
+   "paper-title-card"
+  ],
+  "question": [
+   "riso-print-hits"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "print-texture-transitions",
+  "bottom-push-stack-wipe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

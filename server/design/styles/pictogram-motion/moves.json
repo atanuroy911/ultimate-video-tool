@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Pictogram Motion style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "blur-slide",
+   "word-relay-geometry"
+  ],
+  "keyword": [
+   "blur-slide"
+  ],
+  "tag": [
+   "pill-slot-cycle"
+  ],
+  "quote": [
+   "blur-slide",
+   "word-relay-geometry"
+  ],
+  "question": [
+   "blur-slide",
+   "word-relay-geometry"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "mosaic-reframe",
+  "wipe-transitions",
+  "beat-cut-moves"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

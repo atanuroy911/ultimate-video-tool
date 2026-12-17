@@ -1,0 +1,48 @@
+{
+ "id": "silent-film",
+ "slug": "silent-film",
+ "name": "Silent Film",
+ "group": "Stories",
+ "category": "Cinema & Eras",
+ "summary": "A picture-house film from the twenties: silver and black pictures in a soft vignette, red curtains at the edges, and intertitles in ornate frames.",
+ "uses": [
+  "Comedy and anecdotes",
+  "Retro brands",
+  "Stories told without dialogue"
+ ],
+ "how": "Black-and-silver pictures with a round vignette and film grain, and the words on black intertitle cards with a white ornamental border.",
+ "kind": "mixed",
+ "theme": "style-silent-film",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Pictures are silver and black, soft at the edges, with grain and a faint scratch.",
+  "Words never sit on the picture: they get their own black card with a thin double white border.",
+  "Red velvet curtains frame the screen at the sides.",
+  "Nothing in colour on the screen except a faint warm tone."
+ ],
+ "motion": [
+  "Cut between picture and intertitle, as the old films did.",
+  "A slow iris opens on a scene and closes at its end (Iris).",
+  "Things appear plainly; no slides or bounces."
+ ],
+ "native_moves": [
+  "The intertitle: a black card with the line, held long enough to read twice",
+  "The iris: the picture opens from a circle and closes back to black",
+  "The punchline card: a short card after a long one"
+ ],
+ "type": [
+  "An elegant high-contrast serif for intertitles, centred."
+ ],
+ "pitfalls": [
+  "Colour photographs, modern type, sound effects shown as text.",
+  "Words over the moving picture.",
+  "Fake damage so heavy it hides the story."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the silent film style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

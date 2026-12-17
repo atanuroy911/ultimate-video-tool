@@ -108,18 +108,6 @@
   "theme": "style-desktop-flythrough"
  },
  {
-  "slug": "engraving",
-  "name": "Copperplate Engraving",
-  "category": "Print & Printmaking",
-  "uses": [
-   "Museum labels",
-   "Science explainers",
-   "Brand heritage"
-  ],
-  "summary": "An intaglio plate that engraves itself: a burin cuts swelling lines into copper, a proof is pulled, and the figure builds up — outline, hatching, cross-hatching — until engraved lettering, magnified details and a hand-laid wash make a finished plate.",
-  "theme": "style-engraving"
- },
- {
   "slug": "hd-2d",
   "name": "HD-2D",
   "category": "Games",
@@ -240,18 +228,6 @@
   "theme": "style-midcentury-toon"
  },
  {
-  "slug": "newsreel",
-  "name": "1920s Newsreel",
-  "category": "Edit & Documentary",
-  "uses": [
-   "History stories",
-   "Fads & eras",
-   "Anniversaries"
-  ],
-  "summary": "A sound newsreel of the late 1920s, cut from real archive material: a searchlight-and-globe ident with a brass fanfare, a newspaper that spins into the lens, a fast and cheerful announcer on an optical soundtrack, place-and-date cards, maps, magazine pages and documents, wipes, flips and irises, and a hot band that can stop dead for the punchline.",
-  "theme": "style-newsreel"
- },
- {
   "slug": "one-line",
   "name": "One-line Drawing",
   "category": "Hand-drawn & Painting",
@@ -286,30 +262,6 @@
   ],
   "summary": "A pop-up book on a real desk becomes a stage: flat cut-paper actors with white borders perform in front of paper sets that spring up from the page, under real lamp light and a real macro lens.",
   "theme": "style-paper-popup"
- },
- {
-  "slug": "papercut-red",
-  "name": "Red Paper-cut",
-  "category": "East Asian Traditions",
-  "uses": [
-   "Lunar New Year",
-   "Festive greetings",
-   "Folk tales"
-  ],
-  "summary": "Chinese window-flower paper-cuts brought to life: jointed red cut-outs on paper grounds, where the cut *is* the drawing and the holes are where the light gets in.",
-  "theme": "style-papercut-red"
- },
- {
-  "slug": "pictogram-motion",
-  "name": "Pictogram Motion",
-  "category": "Graphic & Type",
-  "uses": [
-   "Public services and city stories",
-   "Brand and event identity films",
-   "Explainers told through signs and objects"
-  ],
-  "summary": "A beat-locked film built from three things only: a **square-grid \"core graphic\"** of circles, half-discs and tiny patterned cells whose rows slide past each other; **geometric pictograms** (objects, vehicles, weather, signs, and a disc-headed figure when one is needed) made of round-capped bars, discs and capsules; and **bold bilingual type** that slides up out of masks. Every cut lands on a drum hit.",
-  "theme": "style-pictogram-motion"
  },
  {
   "slug": "pixel-rpg",
@@ -384,30 +336,6 @@
   "theme": "style-shadow-puppet"
  },
  {
-  "slug": "silent-film",
-  "name": "1920s Silent Film",
-  "category": "Cinema & Eras",
-  "uses": [
-   "Comedy",
-   "Retro brands",
-   "Silent storytelling"
-  ],
-  "summary": "An engraved-illustration silent film projected in a picture house: ink line and silver wash, a 4:3 print that flickers and weaves between velvet curtains, intertitles instead of voices, and a cinema pianist who plays every beat.",
-  "theme": "style-silent-film"
- },
- {
-  "slug": "stained-glass",
-  "name": "Stained Glass",
-  "category": "Graphic & Type",
-  "uses": [
-   "Legends",
-   "Heritage",
-   "Holiday stories"
-  ],
-  "summary": "A medieval stained-glass window seen from inside a dark stone hall, alive only where the sun touches it: light is the clock, the camera and the story.",
-  "theme": "style-stained-glass"
- },
- {
   "slug": "teardown",
   "name": "Exploded Teardown",
   "category": "Evidence Films",
@@ -444,18 +372,6 @@
   "theme": "style-tilt-shift"
  },
  {
-  "slug": "ukiyoe",
-  "name": "Ukiyo-e",
-  "category": "East Asian Traditions",
-  "uses": [
-   "Travel",
-   "Japanese culture",
-   "Poetry"
-  ],
-  "summary": "Edo-period woodblock prints brought to life: flat colour blocks, carved ink lines, bokashi skies, paper you can feel, and a camera that moves over the print like an unrolling handscroll.",
-  "theme": "style-ukiyoe"
- },
- {
   "slug": "urban-sketch",
   "name": "Urban Sketch · Pen & Wash",
   "category": "Hand-drawn & Painting",
@@ -490,17 +406,5 @@
   ],
   "summary": "A pure white massing model of a real place stands on a plinth in a dark room, and a projector paints data onto it as light: one layer at a time, falling on the surfaces that face it, spilling a little past the plate. The model never changes; only the light on it does.",
   "theme": "style-white-model"
- },
- {
-  "slug": "woodcut",
-  "name": "Woodcut Print",
-  "category": "Print & Printmaking",
-  "uses": [
-   "Folk tales",
-   "Craft brands",
-   "Book trailers"
-  ],
-  "summary": "A relief print that carves itself: every frame is a black wood block, and light only exists where a knife has cut it away. One colour at most, and only for the thing that burns.",
-  "theme": "style-woodcut"
  }
 ]

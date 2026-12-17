@@ -388,3 +388,130 @@
 .look-silkscreen .bar-col .bar { background: var(--accent2); border: 0; border-radius: 0; box-shadow: none; } .look-silkscreen .bar-col:last-child .bar { background: var(--accent); }
 .look-silkscreen :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; }
 .look-silkscreen .tag { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- woodcut: a black block printed on paper (Woodcut Print). Light only where the knife cut; one red */
+.look-woodcut .scene, .look-woodcut .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-woodcut .bg { background: radial-gradient(70% 40% at 50% 30%, transparent 0 40%, var(--bg) 75%), repeating-linear-gradient(172deg, transparent 0 calc(19px * var(--s)), rgba(239,229,204,.10) calc(19px * var(--s)) calc(23px * var(--s))) 0 0 / 100% 46% no-repeat, var(--bg) !important; }
+.look-woodcut::after { content: ""; position: absolute; inset: 0; z-index: 900; pointer-events: none; border: calc(30px * var(--s)) solid #EFE5CC; box-shadow: inset 0 0 0 calc(3px * var(--s)) rgba(23,19,16,.55), inset 0 0 calc(18px * var(--s)) rgba(23,19,16,.5); }
+.look-woodcut .scene :is(img, video, .bd-media) { filter: url(#vt-woodcut); }
+.look-woodcut .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(104deg, transparent 0 calc(7px * var(--s)), rgba(239,229,204,.55) calc(7px * var(--s)) calc(9px * var(--s))); mix-blend-mode: lighten; opacity: .45; }
+.look-woodcut :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(4px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-woodcut :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: none !important; line-height: 1.04; }
+.look-woodcut .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--bg); padding: .08em .3em .12em; }
+.look-woodcut .bignum-val { color: var(--ink); } .look-woodcut .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-woodcut .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-woodcut .cmp-vs { background: var(--bg); color: var(--ink); border: calc(3px * var(--s)) solid var(--ink); }
+.look-woodcut .bar-col .bar { background: repeating-linear-gradient(100deg, var(--ink) 0 calc(5px * var(--s)), var(--bg) calc(5px * var(--s)) calc(9px * var(--s))); border: calc(3px * var(--s)) solid var(--ink); border-radius: 0; box-shadow: none; } .look-woodcut .bar-col:last-child .bar { background: var(--accent); }
+.look-woodcut :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; }
+.look-woodcut .tag { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- engraving: a copper plate on cream (Copperplate Engraving). Fine lines, a plate mark, one copper tone */
+.look-engraving .scene, .look-engraving .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-engraving::before { content: ""; position: absolute; inset: 4.5%; z-index: 1; pointer-events: none; border: calc(2px * var(--s)) solid rgba(43,33,26,.38); box-shadow: inset 0 0 0 calc(7px * var(--s)) rgba(231,220,195,.75), inset 0 0 0 calc(8px * var(--s)) rgba(43,33,26,.18), 0 calc(2px * var(--s)) 0 rgba(255,255,255,.7); background: rgba(43,33,26,.025); }
+.look-engraving .scene :is(img, video, .bd-media) { filter: url(#vt-engraving); }
+.look-engraving .scene.has-backdrop .bd { inset: 6.5%; overflow: hidden; outline: calc(2px * var(--s)) solid var(--ink); }
+.look-engraving .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(48deg, transparent 0 calc(3px * var(--s)), rgba(43,33,26,.5) calc(3px * var(--s)) calc(4px * var(--s))), repeating-linear-gradient(-42deg, transparent 0 calc(5px * var(--s)), rgba(43,33,26,.22) calc(5px * var(--s)) calc(6px * var(--s))); mix-blend-mode: multiply; opacity: .55; }
+.look-engraving :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: transparent !important; border: calc(5px * var(--s)) double var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-engraving :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: .06em; text-shadow: none !important; line-height: 1.1; }
+.look-engraving .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); padding: .14em .5em .16em; outline: calc(2px * var(--s)) solid var(--ink); outline-offset: calc(-8px * var(--s)); }
+.look-engraving .bignum-val { color: var(--ink); } .look-engraving .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-engraving .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-engraving .cmp-vs { background: var(--bg); color: var(--ink); border: calc(2px * var(--s)) solid var(--ink); font-style: italic; }
+.look-engraving .bar-col .bar { background: repeating-linear-gradient(45deg, var(--ink) 0 calc(2px * var(--s)), transparent calc(2px * var(--s)) calc(6px * var(--s))); border: calc(2px * var(--s)) solid var(--ink); border-radius: 0; box-shadow: none; } .look-engraving .bar-col:last-child .bar { background: repeating-linear-gradient(45deg, var(--accent) 0 calc(3px * var(--s)), transparent calc(3px * var(--s)) calc(5px * var(--s))); border-color: var(--accent); }
+.look-engraving :is(.kw-bar, .bignum-bar) { background: var(--ink); border: 0; height: calc(2px * var(--s)) !important; }
+.look-engraving .tag { border: calc(2px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- stainedglass: windows in a dark stone hall (Stained Glass). Jewel panes in black lead; words on stone */
+.look-stainedglass .scene, .look-stainedglass .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-stainedglass .bg { background: radial-gradient(48% 40% at 50% 46%, rgba(231,181,60,.16), transparent 70%), linear-gradient(rgba(0,0,0,.35) calc(3px * var(--s)), transparent calc(3px * var(--s))) 0 0 / 100% calc(150px * var(--s)), linear-gradient(90deg, rgba(0,0,0,.3) calc(3px * var(--s)), transparent calc(3px * var(--s))) 0 0 / calc(260px * var(--s)) calc(300px * var(--s)), linear-gradient(90deg, rgba(0,0,0,.3) calc(3px * var(--s)), transparent calc(3px * var(--s))) calc(130px * var(--s)) calc(150px * var(--s)) / calc(260px * var(--s)) calc(300px * var(--s)), var(--bg) !important; }
+.look-stainedglass .bg::before, .look-stainedglass .bg::after { content: ""; position: absolute; top: 9%; height: 72%; width: 13%; pointer-events: none; border: calc(12px * var(--s)) solid #0B0A0D; border-radius: 999px 999px 0 0 / 22% 22% 0 0; box-shadow: 0 0 calc(90px * var(--s)) rgba(231,181,60,.28);
+  background: repeating-linear-gradient(60deg, transparent 0 calc(44px * var(--s)), #0B0A0D calc(44px * var(--s)) calc(50px * var(--s))), repeating-linear-gradient(-60deg, transparent 0 calc(44px * var(--s)), #0B0A0D calc(44px * var(--s)) calc(50px * var(--s))), linear-gradient(180deg, #E7B53C 0 18%, #B3172D 18% 46%, #1F4FB5 46% 76%, #2F8A4A 76%); }
+.look-stainedglass .bg::before { left: 3.5%; } .look-stainedglass .bg::after { right: 3.5%; }
+.look-stainedglass .scene :is(img, video, .bd-media) { filter: url(#vt-stainedglass); }
+.look-stainedglass .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(60deg, transparent 0 calc(70px * var(--s)), #0B0A0D calc(70px * var(--s)) calc(77px * var(--s))), repeating-linear-gradient(-60deg, transparent 0 calc(70px * var(--s)), #0B0A0D calc(70px * var(--s)) calc(77px * var(--s))); }
+.look-stainedglass :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(4px * var(--s)) solid var(--accent) !important; outline: calc(8px * var(--s)) solid #0B0A0D; border-radius: 0 !important; box-shadow: 0 0 calc(60px * var(--s)) rgba(231,181,60,.18) !important; }
+.look-stainedglass :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: .08em; text-shadow: 0 0 calc(30px * var(--s)) rgba(231,181,60,.35) !important; }
+.look-stainedglass .title { background: rgba(20,18,24,.95); padding: .14em .5em .18em; box-shadow: 0 0 0 calc(6px * var(--s)) #0B0A0D; letter-spacing: .05em; }
+.look-stainedglass .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: rgba(20,18,24,.92); padding: .12em .5em .16em; outline: calc(4px * var(--s)) solid var(--accent); }
+.look-stainedglass .bignum-val { color: var(--accent); text-shadow: 0 0 calc(40px * var(--s)) rgba(231,181,60,.45); } .look-stainedglass .cmp-side.b { border-color: var(--accent2) !important; } .look-stainedglass .cmp-side.b .cmp-val { color: #F06A7E !important; } .look-stainedglass .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-stainedglass .cmp-vs { background: #0B0A0D; color: var(--accent); border: calc(3px * var(--s)) solid var(--accent); }
+.look-stainedglass .bar-col .bar { background: #1F4FB5; border: calc(6px * var(--s)) solid #0B0A0D; border-radius: 999px 999px 0 0; box-shadow: none; } .look-stainedglass .bar-col:last-child .bar { background: #B3172D; }
+.look-stainedglass :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; height: calc(4px * var(--s)) !important; }
+.look-stainedglass .tag { border: calc(3px * var(--s)) solid var(--accent) !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- ukiyoe: an Edo woodblock print (Ukiyo-e). Flat inks, a blue sky fading to paper, a cartouche and a red seal */
+.look-ukiyoe .scene, .look-ukiyoe .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-ukiyoe .bg { background: linear-gradient(180deg, var(--accent2) 0, rgba(29,78,137,.55) 12%, rgba(29,78,137,0) 32%), var(--bg) !important; }
+.look-ukiyoe::after { content: ""; position: absolute; z-index: 900; right: 5%; bottom: 6%; width: calc(64px * var(--s)); height: calc(64px * var(--s)); pointer-events: none; background: linear-gradient(var(--bg), var(--bg)) 50% 30% / 52% calc(5px * var(--s)) no-repeat, linear-gradient(var(--bg), var(--bg)) 50% 70% / 52% calc(5px * var(--s)) no-repeat, linear-gradient(var(--bg), var(--bg)) 50% 50% / calc(5px * var(--s)) 62% no-repeat, var(--accent); border-radius: calc(6px * var(--s)); box-shadow: inset 0 0 0 calc(5px * var(--s)) var(--accent), inset 0 0 0 calc(8px * var(--s)) var(--bg); opacity: .92; }
+.look-ukiyoe .scene :is(img, video, .bd-media) { filter: url(#vt-ukiyoe); }
+.look-ukiyoe .scene.has-backdrop .bd { inset: calc(28px * var(--s)); overflow: hidden; }
+.look-ukiyoe .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(29,78,137,.85) 0, rgba(29,78,137,.35) 16%, transparent 34%); mix-blend-mode: multiply; }
+.look-ukiyoe :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(3px * var(--s)) solid var(--ink) !important; border-top: calc(14px * var(--s)) solid var(--accent2) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-ukiyoe :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: none !important; }
+.look-ukiyoe .title { background: var(--card); border: calc(3px * var(--s)) solid var(--ink); padding: .1em .45em .14em; }
+.look-ukiyoe .bignum-val { color: var(--ink); } .look-ukiyoe .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-ukiyoe .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-ukiyoe .cmp-vs { background: var(--accent); color: var(--card); border: 0; border-radius: calc(6px * var(--s)); }
+.look-ukiyoe .bar-col .bar { background: var(--accent2); border: calc(3px * var(--s)) solid var(--ink); border-radius: 0; box-shadow: none; } .look-ukiyoe .bar-col:last-child .bar { background: var(--accent); }
+.look-ukiyoe :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; }
+.look-ukiyoe .tag { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- silent: a twenties picture house (Silent Film). Silver pictures in a vignette, red curtains, intertitle cards */
+.look-silent .scene, .look-silent .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-silent .bg { background: repeating-linear-gradient(90deg, #5E141A 0, #2A0709 calc(28px * var(--s)), #6B1A20 calc(56px * var(--s))) 0 0 / 8% 100% no-repeat, repeating-linear-gradient(90deg, #6B1A20 0, #2A0709 calc(28px * var(--s)), #5E141A calc(56px * var(--s))) 100% 0 / 8% 100% no-repeat, radial-gradient(ellipse 60% 55% at 50% 48%, #23211C, var(--bg) 80%) !important; }
+.look-silent::after { content: ""; position: absolute; inset: 0 8%; z-index: 900; pointer-events: none; background: linear-gradient(90deg, transparent 23%, rgba(238,230,212,.10) 23.1% 23.25%, transparent 23.3% 71%, rgba(238,230,212,.07) 71.1% 71.2%, transparent 71.3%), radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.55)); }
+.look-silent .scene :is(img, video, .bd-media) { filter: grayscale(1) sepia(.22) contrast(1.18) brightness(.95); }
+.look-silent .scene.has-backdrop .bd { inset: 0 8%; overflow: hidden; }
+.look-silent .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 62% 60% at 50% 48%, transparent 50%, rgba(13,12,10,.95) 82%); }
+.look-silent :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(6px * var(--s)) double var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-silent :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: none !important; line-height: 1.15; }
+.look-silent .title { background: var(--card); border: calc(7px * var(--s)) double var(--ink); outline: calc(2px * var(--s)) solid rgba(238,230,212,.6); outline-offset: calc(12px * var(--s)); padding: .35em .8em .4em; font-style: italic; }
+.look-silent .bignum-val { color: var(--ink); } .look-silent .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-silent .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-silent .cmp-vs { background: var(--card); color: var(--ink); border: calc(2px * var(--s)) solid var(--ink); font-style: italic; }
+.look-silent .bar-col .bar { background: var(--muted); border: 0; border-radius: 0; box-shadow: none; } .look-silent .bar-col:last-child .bar { background: var(--ink); }
+.look-silent :is(.kw-bar, .bignum-bar) { background: var(--ink); border: 0; height: calc(3px * var(--s)) !important; }
+.look-silent .tag { border: calc(2px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- newsreel: a late-twenties cinema newsreel (Newsreel). Grey archive, tall condensed capitals, newspaper clippings */
+.look-newsreel .scene, .look-newsreel .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-newsreel .bg { background: radial-gradient(ellipse 70% 62% at 50% 46%, var(--bg2), var(--bg) 85%) !important; }
+.look-newsreel::after { content: ""; position: absolute; inset: 0; z-index: 900; pointer-events: none; background: linear-gradient(90deg, transparent 17%, rgba(242,240,234,.09) 17.1% 17.2%, transparent 17.3% 62%, rgba(0,0,0,.25) 62.1% 62.25%, transparent 62.3%), radial-gradient(ellipse 80% 75% at 50% 50%, transparent 55%, rgba(0,0,0,.6)); }
+.look-newsreel .scene :is(img, video, .bd-media) { filter: grayscale(1) contrast(1.28) brightness(.9); }
+.look-newsreel :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; color: var(--bg) !important; --ink: #121211; border: 0 !important; border-radius: 0 !important; box-shadow: 0 calc(14px * var(--s)) calc(34px * var(--s)) rgba(0,0,0,.6) !important; rotate: -1.2deg; clip-path: polygon(0 1%, 4% 0, 9% 1.2%, 16% 0, 27% .8%, 41% 0, 55% 1%, 68% .2%, 83% 1.1%, 100% 0, 99.4% 30%, 100% 62%, 99.2% 100%, 80% 99%, 62% 100%, 44% 99.2%, 25% 100%, 9% 99%, 0 100%, .6% 66%, 0 33%); }
+.look-newsreel :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: .02em; line-height: .96; text-shadow: none !important; }
+.look-newsreel.a169 .title { font-size: calc(200px * var(--s)); }
+.look-newsreel .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--bg); padding: .08em .3em .04em; }
+.look-newsreel :is(.bignum-val, .stat-val) { color: var(--ink); text-transform: uppercase; font-size: calc(320px * var(--s)); line-height: .92; } .look-newsreel .bignum-label { text-transform: uppercase; letter-spacing: .14em; }
+.look-newsreel .cmp-side.b { rotate: 1.4deg; } .look-newsreel .cmp-title { color: #3A3833; opacity: 1; }
+.look-newsreel .cmp-vs { display: none; }
+.look-newsreel .bar-col .bar { background: var(--muted); border: 0; border-radius: 0; box-shadow: none; } .look-newsreel .bar-col:last-child .bar { background: var(--ink); }
+.look-newsreel :is(.kw-bar, .bignum-bar) { background: var(--ink); border: 0; border-radius: 0; height: calc(6px * var(--s)) !important; }
+.look-newsreel .tag { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- papercut: window flowers cut from one red sheet (Red Paper-cut). Cream rice paper, a lace frame, a soft lift */
+.look-papercut .scene, .look-papercut .cap-layer { --sh-color: transparent; --radius: 0px; }
+.look-papercut .bg { background: radial-gradient(circle at 50% 46%, var(--bg) 0 17%, transparent 17.3% 31%, var(--bg) 31.3%), repeating-conic-gradient(from 0deg at 50% 46%, rgba(184,20,27,.13) 0 6deg, transparent 6deg 12deg), var(--bg) !important; }
+.look-papercut::before { content: ""; position: absolute; inset: 2.6%; z-index: 1; pointer-events: none; border: calc(26px * var(--s)) solid var(--accent2); box-shadow: 0 calc(5px * var(--s)) calc(10px * var(--s)) rgba(90,20,10,.28), inset 0 calc(5px * var(--s)) calc(10px * var(--s)) rgba(90,20,10,.22);
+  -webkit-mask: radial-gradient(circle, transparent 0 calc(5px * var(--s)), #000 calc(6px * var(--s))) 0 0 / calc(26px * var(--s)) calc(26px * var(--s)); mask: radial-gradient(circle, transparent 0 calc(5px * var(--s)), #000 calc(6px * var(--s))) 0 0 / calc(26px * var(--s)) calc(26px * var(--s)); }
+.look-papercut::after { content: ""; position: absolute; inset: calc(2.6% + 40px * var(--s)); z-index: 1; pointer-events: none; border: calc(4px * var(--s)) solid var(--accent); }
+.look-papercut :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; --ink: #F8EDD6; color: #F8EDD6; border: 0 !important; outline: calc(3px * var(--s)) dashed var(--bg); outline-offset: calc(-14px * var(--s)); border-radius: 0 !important; box-shadow: 0 calc(6px * var(--s)) calc(12px * var(--s)) rgba(90,20,10,.3) !important; }
+.look-papercut :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: 0 calc(4px * var(--s)) calc(6px * var(--s)) rgba(90,20,10,.28) !important; line-height: 1.08; }
+.look-papercut .bignum-val { color: var(--accent2); text-shadow: 0 calc(5px * var(--s)) calc(8px * var(--s)) rgba(90,20,10,.28); } .look-papercut .bignum-label { color: var(--muted); }
+.look-papercut .cmp-side.b { background: var(--accent) !important; } .look-papercut .cmp-side.b :is(.cmp-val, .cmp-title) { color: var(--accent2) !important; opacity: 1; }
+.look-papercut .cmp-vs { background: var(--bg); color: var(--accent2); border: calc(4px * var(--s)) solid var(--accent2); }
+.look-papercut .bar-col .bar { background: var(--accent2); border: 0; border-radius: 0; box-shadow: 0 calc(4px * var(--s)) calc(8px * var(--s)) rgba(90,20,10,.3); } .look-papercut .bar-col:last-child .bar { background: var(--accent); }
+.look-papercut :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; }
+.look-papercut .tag { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+
+/* ---------- pictogram: circles, bars and bold words on the beat (Pictogram Motion). A grid strip of discs and half-discs */
+.look-pictogram .scene, .look-pictogram .cap-layer { --sh-color: transparent; }
+.look-pictogram::before, .look-pictogram::after { --u: calc(120px * var(--s)); content: ""; position: absolute; left: 0; right: 0; height: var(--u); z-index: 1; pointer-events: none;
+  background: radial-gradient(circle at calc(var(--u) / 2) 50%, #E6432A 0 calc(var(--u) * .46), transparent calc(var(--u) * .46 + 1px)) var(--o, 0px) 0 / calc(var(--u) * 4) var(--u) repeat-x,
+    radial-gradient(circle at 0 50%, #1F58D6 0 calc(var(--u) / 2), transparent calc(var(--u) / 2 + 1px)) calc(var(--o, 0px) + var(--u)) 0 / calc(var(--u) * 4) var(--u) repeat-x,
+    radial-gradient(circle at 0 100%, #F2B705 0 calc(var(--u) - 2px), transparent var(--u)) calc(var(--o, 0px) + var(--u) * 2) 0 / calc(var(--u) * 4) var(--u) repeat-x,
+    radial-gradient(circle at calc(var(--u) / 2) 50%, transparent 0 calc(var(--u) * .2), #141414 calc(var(--u) * .2 + 1px) calc(var(--u) * .46), transparent calc(var(--u) * .46 + 1px)) calc(var(--o, 0px) + var(--u) * 3) 0 / calc(var(--u) * 4) var(--u) repeat-x; }
+.look-pictogram::before { top: 0; } .look-pictogram::after { bottom: 0; --o: calc(120px * var(--s) * 2); }
+.look-pictogram :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-radius: calc(48px * var(--s)) !important; box-shadow: none !important; }
+.look-pictogram :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.035em; line-height: .98; text-shadow: none !important; }
+.look-pictogram .bignum-val { color: var(--accent); letter-spacing: -.05em; } .look-pictogram .cmp-side.b { background: var(--accent2) !important; } .look-pictogram .cmp-side.b :is(.cmp-val, .cmp-title) { color: #fff !important; opacity: 1; }
+.look-pictogram .cmp-vs { background: #F2B705; color: var(--ink); border: 0; }
+.look-pictogram .bar-col .bar { background: var(--accent2); border: 0; border-radius: 999px 999px 0 0; box-shadow: none; } .look-pictogram .bar-col:last-child .bar { background: var(--accent); }
+.look-pictogram :is(.kw-bar, .bignum-bar) { background: #F2B705; border: 0; border-radius: 99px; height: calc(16px * var(--s)) !important; }
+.look-pictogram .tag { border: 0 !important; border-radius: 99px !important; box-shadow: none !important; }

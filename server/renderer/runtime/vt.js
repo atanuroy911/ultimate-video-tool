@@ -687,6 +687,29 @@
       root.appendChild(svg);
       return;
     }
+    if (look === "woodcut" || look === "engraving" || look === "ukiyoe" || look === "stainedglass") {
+      const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
+      const f = svgEl("filter", { id: "vt-" + look, "color-interpolation-filters": "sRGB" });
+      const steps = (pairs, type) => { const ct = svgEl("feComponentTransfer", {}); pairs.forEach(([fn, v]) => ct.appendChild(svgEl(fn, { type, tableValues: v }))); f.appendChild(ct); };
+      const grey = () => f.appendChild(svgEl("feColorMatrix", { type: "matrix", values: ".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0" }));
+      if (look === "woodcut") {                  // a block prints black or nothing: two inks, the cut lines are laid over it in vt-looks.css
+        f.appendChild(svgEl("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "1.4" })); grey();
+        steps([["feFuncR", "0.09 0.09 0.09 0.09 0.09 0.937"], ["feFuncG", "0.075 0.075 0.075 0.075 0.075 0.898"], ["feFuncB", "0.063 0.063 0.063 0.063 0.063 0.8"]], "discrete");
+      } else if (look === "engraving") {         // brown-black ink on cream in a few tones; the hatching is laid over it in vt-looks.css
+        grey();
+        steps([["feFuncR", "0.17 0.24 0.42 0.62 0.953"], ["feFuncG", "0.13 0.19 0.36 0.56 0.925"], ["feFuncB", "0.1 0.15 0.3 0.47 0.859"]], "discrete");
+      } else if (look === "ukiyoe") {            // flat printed inks: sumi, Prussian blue, grey-green, sand and paper
+        f.appendChild(svgEl("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "1.6" })); grey();
+        steps([["feFuncR", "0.118 0.114 0.376 0.812 0.937"], ["feFuncG", "0.137 0.306 0.471 0.698 0.89"], ["feFuncB", "0.18 0.537 0.443 0.522 0.776"]], "discrete");
+      } else {                                   // jewel glass: full colour pushed hard into a few flat panes; the lead is laid over it in vt-looks.css
+        f.appendChild(svgEl("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "3" }));
+        f.appendChild(svgEl("feColorMatrix", { type: "saturate", values: "2.4" }));
+        steps([["feFuncR", "0.08 0.45 0.7 0.95"], ["feFuncG", "0.07 0.3 0.62 0.85"], ["feFuncB", "0.1 0.42 0.55 0.6"]], "discrete");
+      }
+      svg.appendChild(f);
+      root.appendChild(svg);
+      return;
+    }
     if (look === "silkscreen" || look === "dossier") {
       const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
       const f = svgEl("filter", { id: "vt-" + look, "color-interpolation-filters": "sRGB" });

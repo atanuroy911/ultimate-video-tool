@@ -1,0 +1,38 @@
+{
+ "about": "The moves the Copperplate Engraving style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "draw-svg-trace"
+  ],
+  "keyword": [
+   "marker-underline-title",
+   "draw-svg-trace"
+  ],
+  "tag": [
+   "letterspace-materialize"
+  ],
+  "quote": [
+   "paper-title-card"
+  ],
+  "question": [
+   "draw-svg-trace"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "page-turn-transitions",
+  "print-texture-transitions"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

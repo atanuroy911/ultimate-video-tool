@@ -1,0 +1,50 @@
+{
+ "id": "newsreel",
+ "slug": "newsreel",
+ "name": "Newsreel",
+ "group": "News & documentary",
+ "category": "Edit & Documentary",
+ "summary": "A late-twenties cinema newsreel: grey archive pictures, a bold place-and-date card, a newspaper clipping that spins in, and a cheerful announcer.",
+ "uses": [
+  "History stories",
+  "Fads and eras",
+  "Anniversaries"
+ ],
+ "how": "Black-and-white archive pictures, tall condensed capitals for the headline, and facts on yellowed newspaper clippings.",
+ "kind": "mixed",
+ "theme": "style-newsreel",
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Archive pictures in black and white with grain and a dark edge.",
+  "Headlines are tall condensed capitals, white on black, like a cinema caption card.",
+  "Facts arrive on a yellowed newspaper clipping with a heavy headline.",
+  "Place and date are given plainly whenever the script names them."
+ ],
+ "motion": [
+  "Quick and cheerful: cut on the beat, wipe between stories (Wipes).",
+  "A clipping spins in and stops dead.",
+  "An iris closes on the last picture of a story."
+ ],
+ "native_moves": [
+  "The place card: a black card with the place and the date",
+  "The clipping: a newspaper cutting with one headline lands and holds",
+  "The wipe: a hard edge sweeps the old story away"
+ ],
+ "type": [
+  "A tall condensed sans in capitals for headlines; an old serif for clippings."
+ ],
+ "pitfalls": [
+  "Colour, modern graphics or a real newspaper's name.",
+  "Dates or places the script does not give.",
+  "Slow, sad pacing; a newsreel keeps moving."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the newsreel style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

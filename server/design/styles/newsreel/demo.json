@@ -1,0 +1,38 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Ten thousand people came to see the airship.",
+  "It stayed above the town for forty minutes."
+ ],
+ "pictures": {
+  "a": "factory"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Ten thousand came",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "40 minutes",
+     "label": "above the town",
+     "at_word": "2.5"
+    }
+   ]
+  }
+ ]
+}

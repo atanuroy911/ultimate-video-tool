@@ -2,55 +2,55 @@
   "name": "style-papercut-red",
   "label": "Red Paper-cut",
   "color": {
-    "bg": "#D2201F",
-    "bg2": "#D73B3A",
-    "ink": "#FFFFFF",
-    "muted": "#FBEBEB",
-    "accent": "#FBE9E8",
-    "accent2": "#FBEDEF",
-    "card": "#D5302F",
-    "card_border": "#FFFFFF",
-    "caption_bg": "#7E1313",
-    "caption_ink": "#FFFFFF",
-    "highlight_bg": "#FBE9E8",
-    "highlight_ink": "#000000",
-    "tag_bg": "#FBEDEF",
-    "tag_ink": "#000000",
-    "arc": "rgba(255,255,255,0.08)"
+    "bg": "#F5E8CC",
+    "bg2": "#EBD8B2",
+    "ink": "#B8141B",
+    "muted": "#8A5A44",
+    "accent": "#D9A23A",
+    "accent2": "#B8141B",
+    "card": "#B8141B",
+    "card_border": "#D9A23A",
+    "caption_bg": "#B8141B",
+    "caption_ink": "#F8EDD6",
+    "highlight_bg": "#B8141B",
+    "highlight_ink": "#F8EDD6",
+    "tag_bg": "#B8141B",
+    "tag_ink": "#F8EDD6",
+    "arc": "rgba(184,20,27,0.05)"
   },
   "font": {
     "headline": [
-      "Fraunces",
+      "Dela Gothic One",
       "Anek Bangla"
     ],
     "body": [
-      "Inter",
+      "Outfit",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Fraunces",
+      "Dela Gothic One",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Outfit",
       "Hind Siliguri"
     ],
-    "headline_weight": 700
+    "headline_weight": 400
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 0,
     "shadow": {
-      "x": 6,
-      "y": 6,
-      "color": "#FFFFFF",
+      "x": 0,
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
       "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
     "kind": "paper",
-    "grain": 0.25,
+    "grain": 0.18,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "snappy"
   },
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 46,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:papercut-red",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "papercut"
 }

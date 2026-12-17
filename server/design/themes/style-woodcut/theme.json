@@ -2,21 +2,21 @@
   "name": "style-woodcut",
   "label": "Woodcut Print",
   "color": {
-    "bg": "#F4EBDD",
-    "bg2": "#D9D1C5",
-    "ink": "#141315",
-    "muted": "#6F6A66",
-    "accent": "#6C6862",
-    "accent2": "#6C6861",
-    "card": "#E4DCCF",
-    "card_border": "#141315",
-    "caption_bg": "#E4DCCF",
-    "caption_ink": "#141315",
-    "highlight_bg": "#6C6862",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#6C6861",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(20,19,21,0.08)"
+    "bg": "#171310",
+    "bg2": "#0E0B09",
+    "ink": "#EFE5CC",
+    "muted": "#BCAF92",
+    "accent": "#C9361E",
+    "accent2": "#EFE5CC",
+    "card": "#171310",
+    "card_border": "#EFE5CC",
+    "caption_bg": "#EFE5CC",
+    "caption_ink": "#171310",
+    "highlight_bg": "#C9361E",
+    "highlight_ink": "#EFE5CC",
+    "tag_bg": "#EFE5CC",
+    "tag_ink": "#171310",
+    "arc": "rgba(239,229,204,0.04)"
   },
   "font": {
     "headline": [
@@ -24,7 +24,7 @@
       "Anek Bangla"
     ],
     "body": [
-      "Inter",
+      "IM Fell English",
       "Hind Siliguri"
     ],
     "numeral": [
@@ -32,25 +32,25 @@
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "IM Fell English",
       "Hind Siliguri"
     ],
-    "headline_weight": 700
+    "headline_weight": 400
   },
   "shape": {
-    "radius": 4,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
     "kind": "paper",
-    "grain": 0.25,
+    "grain": 0.3,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -61,8 +61,8 @@
   "caption": {
     "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 400,
+    "size": 46,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:woodcut",
-  "picture": "line"
+  "picture": "line",
+  "look": "woodcut"
 }

@@ -1464,3 +1464,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Two stills of each of the 26 styles made today were looked at in 9:16. Fixed: Stained Glass's side windows cut into the words (they are two short
   lancets above the words now), Rubber Hose's title over a pale picture had no band, the isometric styles' corner blocks sat on the caption,
   Sci-Fi's portal ran into the title. The other 22 held up. The square frame uses the same rules and was not looked at separately.
+
+## 2026-12-17 — creator kit CK2: the retention playbook
+
+- The owner's playbook (`Atanu Roy - Social/Manager/PLAYBOOK.md`) is now four director's notes every director reads (`house_rules.py`): hook in 5 s
+  with no greeting and no logo, promise + proof + open loop by 30 s, re-hooks near 3:00 and 6:00, never announce the end.
+- Checks: `craft.check` flags a greeting in the first 5 s (`hook.no_greeting`, English and Bangla) and Bangla end lines ("ভিডিও এখানেই শেষ") under
+  `ending.no_fluff`; Bangla vowel signs are not word characters, so those phrases have their own pattern without `\b`. `retention.scorecard` lists
+  a re-hook moment when nothing big (a third of the screen at once) happens within 40 s of 3:00 or 6:00 in a long video; the score is unchanged.
+- **Not run:** a real Bangla talking head through the checks. Title and thumbnail before the script is a note only.

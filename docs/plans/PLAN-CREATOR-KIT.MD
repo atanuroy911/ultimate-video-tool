@@ -145,7 +145,7 @@ The owner's rule: the folder must work when moved to another PC. Video Tool alre
 | Phase | Content | Done when |
 |---|---|---|
 | CK1 | Channel profiles (C1) + brand kits (C2) incl. thumbnail template and motion pieces | The four channels exist; a video made for each uses its kit with no manual choice |
-| CK2 | Retention rules (C3) in house rules + new retention checks | A plan that greets in the first 5 s or signals the end is flagged with the reason |
+| CK2 | Retention rules (C3) in house rules + new retention checks | A plan that greets in the first 5 s or signals the end is flagged with the reason. **Done 2026-12-17**: four playbook notes in `house_rules.py`; `hook.no_greeting` and Bangla end lines in `craft.check`; re-hook moments near 3:00 and 6:00 in `retention.scorecard` (reported, not scored); `tests/test_creator_playbook.py`. Title and thumbnail first (item 1) is still a note, not a step in the app |
 | CK3 | Script alignment (C4) + audio-decided cuts (C5) | A Bangla talking head with its script gets captions identical to the script; no spoken word is cut |
 | CK4 | Story series (C6) + route maps | One "CSE-এর পথে" episode from the owner's photos, with map and cards |
 | CK5 | 3D titles (C7), SFX seed (C9) | A Bangla 3D title renders correctly on a clean machine |

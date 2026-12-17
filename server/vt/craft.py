@@ -55,6 +55,9 @@ RULES: list[dict[str, Any]] = [
     {"area": "hook", "id": "hook.frame0", "measured": True, "source": "reels; faceless-shorts make-short; retention-pass",
      "rule": "Frame 0 is fully composed and already shows the subject: something meaningful lands by 0.5 s. No fade from black, no logo, no intro.",
      "why": "Viewers decide in about 1.7 s; frame 0 is also the default thumbnail."},
+    {"area": "hook", "id": "hook.no_greeting", "measured": True, "source": "owner's retention playbook, 2026-12-17 (PLAN-CREATOR-KIT C3)",
+     "rule": "The first 5 seconds show the result or say the stake. No greeting, no name, no 'today we will see' (আজকে আমরা দেখব, স্বাগতম, আসসালামু আলাইকুম).",
+     "why": "Viewers decide in the first seconds; a greeting spends them on nothing."},
     {"area": "hook", "id": "hook.topic", "measured": True, "source": "i-hate-editing rules/hooks.md; lab round 1",
      "rule": "The first picture is the topic itself (sleep for a sleep video), not a filler like a thinking face.",
      "why": "The visual, the spoken words and the text must make the same promise; conflicting cues cause an immediate skip."},
@@ -151,7 +154,8 @@ RULES: list[dict[str, Any]] = [
      "why": "Landing late feels accidental."},
     # ending
     {"area": "ending", "id": "ending.no_fluff", "measured": True, "source": "faceless-shorts make-short; retention-pass",
-     "rule": "End on the payoff. No 'comment below', 'like and subscribe', 'finally', 'that's it' and nothing that announces the end early.",
+     "rule": "End on the payoff. No 'comment below', 'like and subscribe', 'finally', 'that's it', 'ভিডিও এখানেই শেষ' and nothing that announces the end early; "
+             "a subscribe ask belongs mid-video, after a moment of value.",
      "why": "Wrap-up signals make viewers leave before the end; a clean end lets the video loop."},
     {"area": "ending", "id": "ending.loop", "measured": False, "source": "faceless-shorts make-short",
      "rule": "Where it fits, the last frame resolves back into the first so the short replays seamlessly.",
@@ -170,6 +174,23 @@ RULES: list[dict[str, Any]] = [
 AREAS = ("hook", "sync", "pacing", "captions", "motion", "ending", "sound", "facts")
 FLUFF = re.compile(r"\b(comment below|like and subscribe|subscribe for more|smash (that|the) like|let me know in the comments|that'?s it for today|"
                    r"thanks for watching|see you next time|in conclusion|finally)\b", re.I)
+# Bangla has vowel signs that are not word characters, so \b cannot frame these: they are matched as plain phrases
+FLUFF_BN = re.compile(r"এখানেই শেষ|এই পর্যন্তই|আজকের মতো এই|আজকের মত এই|আজ এই পর্যন্ত|দেখা হবে পরের|পরের ভিডিওতে দেখা|দেখার জন্য ধন্যবাদ|ধন্যবাদ সবাইকে|সাবস্ক্রাইব করে (?:রাখুন|ফেলুন)|লাইক দিন")
+GREET = re.compile(r"\b(hi|hello|hey (?:guys|everyone|friends)|welcome (?:back )?to|what'?s up|today we(?:'ll| will| are going to)|in (?:this|today'?s) video)\b", re.I)
+GREET_BN = re.compile(r"আসসালামু|সালাম|নমস্কার|হ্যালো|স্বাগতম|কেমন আছেন|আজকে আমরা|আজ আমরা|আজকের ভিডিওতে|এই ভিডিওতে আমরা|বন্ধুরা")
+HOOK_S = 5.0                                      # the playbook's hook window
+
+
+def greeting(text: str) -> Optional[str]:
+    """The greeting in an opening line, or None (rule hook.no_greeting)."""
+    m = GREET.search(text or "") or GREET_BN.search(text or "")
+    return m.group(0) if m else None
+
+
+def end_signal(text: str) -> Optional[str]:
+    """A line that announces the end, in English or Bangla, or None (rule ending.no_fluff)."""
+    m = FLUFF.search(text or "") or FLUFF_BN.search(text or "")
+    return m.group(0) if m else None
 
 
 def rules(area: str = "") -> list[dict[str, Any]]:
@@ -446,6 +467,13 @@ def check(project) -> dict[str, Any]:
         bad("hook.frame0", 0.0, first, f"Nothing is on screen until {first:.1f} s.", "Anchor the first picture on the first spoken word.", "critical")
     else:
         passed.append("hook.frame0")
+    # hook.no_greeting ----------------------------------------------------------------------------------------------------------------
+    said = greeting(" ".join(w.text for w in kept if w.start < start + HOOK_S))
+    if said:
+        bad("hook.no_greeting", start, start + HOOK_S, f"The opening greets ('{said}') instead of showing the result or the stake.",
+            "Start on the result or the stake; the greeting can go, or come after the hook.")
+    elif kept:
+        passed.append("hook.no_greeting")
     # hook.topic ----------------------------------------------------------------------------------------------------------------------
     opening = [w.text for w in kept[:14]]
     topic = T.topic_terms((w.text for w in kept), opening, 2)
@@ -591,9 +619,9 @@ def check(project) -> dict[str, Any]:
         passed.append("style.rules")
     # ending.no_fluff -------------------------------------------------------------------------------------------------------------------
     tail = " ".join(w.text for w in kept[int(len(kept) * 0.8):])
-    m = FLUFF.search(tail)
-    if m:
-        bad("ending.no_fluff", end - 3, end, f"The ending says '{m.group(0)}'.", "End on the payoff line instead.")
+    said = end_signal(tail)
+    if said:
+        bad("ending.no_fluff", end - 3, end, f"The ending says '{said}'.", "End on the payoff line instead; ask for the subscription mid-video, after a moment of value.")
     else:
         passed.append("ending.no_fluff")
     weight = {"critical": 20, "major": 8, "minor": 3}

@@ -48,6 +48,22 @@ RULES: list[Rule] = [
     Rule("choices-win", ("plan", "story", "cartoon"),
          "What the user chose (voice, music, sounds, captions, style) is kept exactly; only what they left on Automatic is yours to decide.",
          "Owner, 2026-11-04: 'if i choose settings rather auto detect it should respect it'."),
+    # the owner's retention playbook (PLAN-CREATOR-KIT C3, 2026-12-17): how his own channels are scripted and edited
+    Rule("hook-no-greeting", ("plan", "story", "cartoon"),
+         "The first frame is the most interesting one (the result, a face mid-sentence), never a logo; the first 5 seconds show the result or say "
+         "the stake, with no greeting, no name and no 'today we will see' (আজকে আমরা দেখব).",
+         "Owner's retention playbook, 2026-12-17: viewers decide in the first seconds."),
+    Rule("promise-proof-loop", ("plan", "story"),
+         "By 30 seconds: promise what the viewer gets by the end, give one proof (a screen, a number) and open a loop that only the ending closes.",
+         "Owner's retention playbook, 2026-12-17."),
+    Rule("re-hooks", ("plan",),
+         "In a video longer than four minutes, put a re-hook near 3:00 and again near 6:00: a surprise, a demo, a number or a chapter card. "
+         "In minute one something new every 5-10 s, after that every 15-30 s.",
+         "Owner's retention playbook, 2026-12-17: long talking-head videos lose people at those points."),
+    Rule("never-signal-the-end", ("plan", "story", "cartoon"),
+         "End right after the payoff. Never announce the end ('ভিডিও এখানেই শেষ', 'that's it for today'); a subscribe ask goes mid-video, "
+         "after a moment of value.",
+         "Owner's retention playbook, 2026-12-17."),
 ]
 
 

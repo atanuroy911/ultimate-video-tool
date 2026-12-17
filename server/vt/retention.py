@@ -15,7 +15,10 @@ Measured from the rendered MP4 (4 frames a second, small, in colour):
                        swapping words covers about 3 % and does not count. Target 3 s: the high-retention reels change the picture every 2.3 s (about
                        one picture per 7 spoken words, docs/research/REELS-ANALYSIS.md);
   * fill             - how much of the height above the caption zone holds something (top of the highest thing to the bottom of the lowest):
-                       a tall video with everything in its top third reads as half empty even when the empty-area check passes.
+                       a tall video with everything in its top third reads as half empty even when the empty-area check passes;
+  * re-hooks         - in a long video, a big visual event (over a third of the screen changes at once: a chapter card, a full-screen picture,
+                       a hard zoom) near 3 and 6 minutes, where long talking-head videos lose people (owner's playbook, PLAN-CREATOR-KIT C3).
+                       Reported as a moment; it does not change the score, so earlier scores stay comparable.
 """
 from __future__ import annotations
 
@@ -41,7 +44,23 @@ TARGETS = {
     "picture_hold_s": 3.0,
     "picture_share": 0.08,                # share of the screen that must change for a *picture* change
     "fill": 0.60,                         # share of the safe height in use (tall); wide frames are judged at 0.45
+    "rehook_at": (180.0, 360.0),          # seconds where the playbook wants a re-hook
+    "rehook_window_s": 40.0,              # how far either side of the mark it may land
+    "rehook_share": 0.35,                 # share of the screen that changes at once for an event
 }
+
+
+def rehooks(big: np.ndarray, fps: float, dur: float) -> list[dict]:
+    """For each re-hook mark the video reaches (with half a minute to spare): the first big event near it, or None."""
+    events = [i / fps for i in range(1, len(big)) if big[i] >= TARGETS["rehook_share"]]
+    out = []
+    for mark in TARGETS["rehook_at"]:
+        if dur < mark + 30:
+            continue
+        w = TARGETS["rehook_window_s"]
+        near = [t for t in events if mark - w <= t <= mark + w]
+        out.append({"mark": mark, "at": round(near[0], 2) if near else None})
+    return out
 WEIGHTS = {"hook": 15, "gaps": 12, "picture": 20, "empty": 25, "dead_air": 10, "reading": 8, "motion": 10}  # points lost at the very worst; they add up to 100
 CAPTION_ZONE = {"tall": 0.30, "wide": 0.22}                                                  # the bottom part where captions and the platforms' own buttons live
 
@@ -243,13 +262,19 @@ def scorecard(video: Path, aspect: str, composition: Optional[dict] = None, voic
         moments.append({"t0": s, "t1": e, "kind": "dead_air", "severity": round(e - s, 2), "message": f"Silence for {e - s:.1f} s."})
     for s, e, w in fast:
         moments.append({"t0": round(s, 2), "t1": round(e, 2), "kind": "reading", "severity": w, "message": f"Captions go by at {w} words a second: hard to read."})
+    hooks = rehooks(a["big"], fps, dur)
+    for h in hooks:
+        if h["at"] is None:
+            w = TARGETS["rehook_window_s"]
+            moments.append({"t0": h["mark"] - w, "t1": h["mark"] + w, "kind": "rehook", "severity": 3.0,
+                            "message": f"No re-hook near {int(h['mark'] // 60)}:00: nothing big happens on screen. Add a surprise, a demo, a number or a chapter card."})
     moments.sort(key=lambda m: -m["severity"])
     return {
         "aspect": aspect, "duration": round(dur, 2), "risk": risk, "score": 100 - risk,
         "hook_s": round(hook, 2), "longest_gap_s": round(longest[2], 2), "longest_gap_at": round(longest[0], 2), "gaps_over_target": len(long_gaps),
         "empty_longest_s": round(emp_longest, 2), "empty_stretches": emp, "dead_air": dead, "fast_captions": len(fast), "motion": round(motion, 2),
         "picture_hold_longest_s": round(pic_longest[1], 2), "picture_hold_at": round(pic_longest[0], 2), "picture_hold_median_s": round(pic_median, 2),
-        "picture_changes_per_min": round((len(pics) - 2) / max(dur, 1) * 60, 1), "fill": round(fill_mean, 2),
+        "picture_changes_per_min": round((len(pics) - 2) / max(dur, 1) * 60, 1), "fill": round(fill_mean, 2), "rehooks": hooks,
         "targets": {"hook_s": TARGETS["hook_s"], "gap_s": limit, "picture_hold_s": pic_limit, "fill": fill_target, "empty_s": TARGETS["empty_s"], "dead_air_s": TARGETS["dead_air_s"], "wps": TARGETS["wps"]},
         "points_lost": {k: round(v, 1) for k, v in lost.items()},
         "worst": moments[:5],

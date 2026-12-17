@@ -414,6 +414,7 @@ class BasicsInstaller(Installer):
               lambda say: embed.ensure_model())
         return [pinned("text-finder", "finds stray lettering in drawn pictures"), pinned("kokoro", "voices that work without the internet"),
                 pinned("isnet-general-use", "cuts people and things out of a picture"), e5, pinned("chatterbox-turbo", "speaks in your own voice"),
+                pinned("mms-fa", "places the script you read on your recording, word by word"),
                 speech(asr.model_for_language("bn-medium", "en"), "Speech recognition", "hears the words of a recording, in most languages"),
                 speech("bn-medium", "Speech recognition, Bangla", "hears Bangla")]
 

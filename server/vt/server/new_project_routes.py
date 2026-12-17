@@ -75,7 +75,7 @@ async def inspect_upload(file: Optional[UploadFile] = File(None), file_upload: s
 async def create_project(audio: Optional[UploadFile] = File(None), audio_upload: str = Form(""), title: str = Form(""), language: str = Form("en"),
                          aspect: str = Form("9:16"), theme: str = Form("paper"), pace: str = Form("normal"),
                          options: str = Form("{}"), start: Optional[str] = Form(None), usecase: str = Form("auto"), kind: str = Form("explainer"),
-                         subtitles: Optional[UploadFile] = File(None)) -> dict:
+                         subtitles: Optional[UploadFile] = File(None), read_script: str = Form("")) -> dict:
     # NOTE: an omitted boolean form field arrives as False in recent FastAPI versions, so parse explicitly (default: start)
     start_now = start is None or start.strip().lower() in ("1", "true", "yes", "on")
     if aspect not in FORMATS:
@@ -128,6 +128,10 @@ async def create_project(audio: Optional[UploadFile] = File(None), audio_upload:
             from ..ingest import attach_subtitles
 
             attach_subtitles(p, sub, language)
+        elif read_script.strip():                                # the script the person read: the captions use its words (vt/stages/script_align.py)
+            from ..stages.script_align import attach
+
+            attach(p, read_script)
     except ValidationError as e:
         raise HTTPException(422, str(e))
     except ValueError as e:

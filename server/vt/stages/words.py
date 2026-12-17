@@ -100,7 +100,7 @@ def build_transcript(raw: dict, cuts: Cuts, glossary: Optional[dict[str, str]] =
             continue
         heard = unicodedata.normalize("NFC", w["text"].strip())
         text = ed.get("text") or apply_glossary(heard, glossary)
-        if not ed.get("text") and text == heard and language == "bn":
+        if not ed.get("text") and text == heard and language == "bn" and not raw.get("exact"):     # a script or subtitle file the person wrote is shown as written
             text = to_policy(heard, policy)
         text = fix_latin_vowel_sign(text)
         if not text:

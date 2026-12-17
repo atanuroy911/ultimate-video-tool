@@ -75,6 +75,9 @@ MODELS: dict[str, Model] = {m.id: m for m in (
              "https://huggingface.co/SWHL/RapidOCR/resolve/1cfba2e90fc938db55889873735088de210cc173/PP-OCRv4/ch_PP-OCRv4_det_infer.onnx",
              "d2a7720d45a54257208b1e13e36a8479894cb74155a5efe29462512d42f49da9"),
     )),
+    Model("mms-fa", "Script timing (Meta MMS aligner)", "mms-fa", "CC-BY-NC-4.0", (        # vt/stages/script_align.py; torchaudio.pipelines.MMS_FA
+        File("model.pt", 1_262_047_414, "https://dl.fbaipublicfiles.com/mms/torchaudio/ctc_alignment_mling_uroman/model.pt"),
+    )),
     Model("kokoro", "Offline voices (Kokoro)", "kokoro", "Apache-2.0", (
         File("kokoro-v1.0.int8.onnx", 92_361_271, _KOKORO + "kokoro-v1.0.int8.onnx",
              "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb"),

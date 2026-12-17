@@ -224,6 +224,7 @@ export default function NewPage() {
   const [typedText, setTypedText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [subtitles, setSubtitles] = useState<File | null>(null);       // the recording's own .srt: its words and timing replace speech recognition
+  const [readScript, setReadScript] = useState<string | null>(null);  // the script the person read: the captions use its words (vt/stages/script_align.py)
   const subtitlesInput = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -416,6 +417,7 @@ export default function NewPage() {
         form.append("title", title.trim());
         Object.entries(common).forEach(([key, value]) => form.append(key, value));
         if (subtitles) form.append("subtitles", subtitles);
+        else if (readScript?.trim()) form.append("read_script", readScript.trim());
         if (pictures.length) form.append("start", "false");
         form.append("options", JSON.stringify(projectOptions()));
         const res = await upload<{ project: ProjectSummary }>("/api/projects", form, setUploadShare);
@@ -574,7 +576,7 @@ export default function NewPage() {
                 <div className="row file-chip">
                   {isVideoFile(file) ? <Video size={16} /> : <Music size={16} />} <strong className="grow">{file.name}</strong>
                   {inspecting && <span className="small muted row" style={{ gap: 6 }}><Spinner size={13} /> {t("tf.looking")}</span>}
-                  <button className="btn sm ghost" onClick={() => { setFile(null); setSubtitles(null); }}>{t("tf.remove")}</button>
+                  <button className="btn sm ghost" onClick={() => { setFile(null); setSubtitles(null); setReadScript(null); }}>{t("tf.remove")}</button>
                 </div>
                 <input ref={subtitlesInput} type="file" accept=".srt,.vtt" hidden aria-label="Choose a subtitle file" onChange={(e) => { setSubtitles(e.target.files?.[0] || null); e.target.value = ""; }} />
                 {subtitles ? (
@@ -582,10 +584,21 @@ export default function NewPage() {
                     <Subtitles size={16} /> <span className="grow"><strong>{subtitles.name}</strong><span className="small muted" style={{ display: "block" }}>Your words and timing will be used. No transcription.</span></span>
                     <button className="btn sm ghost" onClick={() => setSubtitles(null)}>{t("tf.remove")}</button>
                   </div>
+                ) : readScript !== null ? (
+                  <div className="col" style={{ gap: 6 }}>
+                    <textarea rows={5} className="bn" value={readScript} autoFocus maxLength={60000} aria-label="The script you read"
+                      placeholder={"Paste the script you read. The captions will use its exact words.\nযে স্ক্রিপ্ট পড়েছেন, এখানে দিন।"} onChange={(e) => setReadScript(e.target.value)} />
+                    <button type="button" className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setReadScript(null)}>{t("tf.remove")}</button>
+                  </div>
                 ) : (
-                  <button type="button" className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => subtitlesInput.current?.click()} data-testid="srt-add">
-                    <Subtitles size={14} /> Add your subtitles (.srt) and skip transcription
-                  </button>
+                  <div className="row wrap" style={{ gap: 6 }}>
+                    <button type="button" className="btn ghost sm" onClick={() => setReadScript("")} data-testid="script-add">
+                      <CornerDownLeft size={14} /> Add the script you read
+                    </button>
+                    <button type="button" className="btn ghost sm" onClick={() => subtitlesInput.current?.click()} data-testid="srt-add">
+                      <Subtitles size={14} /> Add your subtitles (.srt)
+                    </button>
+                  </div>
                 )}
               </div>
             ) : (

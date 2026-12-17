@@ -271,10 +271,11 @@ def list_projects() -> list[dict]:
 
 @tool
 def create_project(audio_path: str, title: str, language: str = "bn", aspect: str = "9:16", theme: str = "paper",
-                   pace: str = "normal", music: Optional[str] = None, remove_fillers: bool = True, srt_path: str = "") -> dict:
+                   pace: str = "normal", music: Optional[str] = None, remove_fillers: bool = True, srt_path: str = "", read_script: str = "") -> dict:
     """Create a project from an audio or video file. audio_path is a path on the server computer, or 'upload:<id>' for a file sent with
     prepare_upload (when you run on another computer than the server). srt_path (same rules) is the recording's own .srt: its words and timing
-    are used and speech recognition is skipped. Then call run_pipeline."""
+    are used and speech recognition is skipped. read_script is the text the speaker read: the captions use its words, placed on the speech.
+    Then call run_pipeline."""
     from ..server.uploads import resolve
 
     f = resolve(audio_path).expanduser()
@@ -289,6 +290,10 @@ def create_project(audio_path: str, title: str, language: str = "bn", aspect: st
         if not sub.is_file():
             raise ValueError(f"file not found: {srt_path}")
         return {"project": p.id, "subtitles": attach_subtitles(p, sub, language), "next": "run_pipeline"}
+    if read_script.strip():
+        from ..stages.script_align import attach
+
+        return {"project": p.id, "script_words": attach(p, read_script), "next": "run_pipeline"}
     return {"project": p.id, "next": "run_pipeline"}
 
 

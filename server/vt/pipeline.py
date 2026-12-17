@@ -388,6 +388,7 @@ class Pipeline:
         removed = A.removed_from_cuts(base) + [(a, b) for a, b in edits["cuts"]]
         raw = read_json(p.raw_transcript_path) or {"words": []}
         first = min((w["start"] for w in raw.get("words", [])), default=0.0)
+        first = min(first, base.keep[0][0]) if base.keep else first  # the audio decides where speech starts: a first word the recogniser missed is not cut
         if not protected and first > LEAD_IN_MAX:                    # a tutorial's silent pointer demonstrations are intentional
             removed.append((0.0, first - LEAD_IN_KEEP))
         if not protected and meta.options.remove_fillers:
@@ -416,11 +417,14 @@ class Pipeline:
         meta = p.meta()
         edits_path = p.dir / "edits.json"
         gloss = p.glossary()
-        h = file_hash(p.raw_transcript_path, p.cuts_path, edits_path, p.dir / "speakers.json", extra=f"{sorted(gloss.items())}|{meta.options.script_policy}|{meta.options.speakers}" + (f"|hold{REEL_HOLD_S}" if meta.options.look == "reel" else ""))
+        from .stages import script_align as SA
+
+        h = file_hash(p.raw_transcript_path, p.cuts_path, edits_path, p.dir / "speakers.json", p.dir / SA.FILE, extra=f"{sorted(gloss.items())}|{meta.options.script_policy}|{meta.options.speakers}" + (f"|hold{REEL_HOLD_S}" if meta.options.look == "reel" else ""))
         if self._fresh("words", h, force, p.transcript_path, p.beats_path):
             return
         raw = read_json(p.raw_transcript_path)
         cuts = p.cuts()
+        raw = SA.aligned_raw(p, raw, cuts) or raw                     # the script the person read: its words, at the times they were said
         edits = (read_json(edits_path, {}) or {}).get("words", {})
         tr = W.build_transcript(raw, cuts, gloss, meta.language, edits, meta.options.script_policy)
         hold = None if meta.options.look != "reel" else REEL_HOLD_S * (1.6 if tr.words and tr.words[-1].end > 180 else 1.0)          # a picture never holds longer than this: the three-second rule, kept at the sentence stage

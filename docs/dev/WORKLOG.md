@@ -1512,3 +1512,21 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Checked: `tests/test_channels.py` (10), route table, api, options, director agent, planner tests; tsc and the Studio build; pieces and
   thumbnails rendered in a scratch data folder (Bangla shapes correctly, all words kept); the Channels page screenshotted light and dark.
   **Not run:** a face photo cut-out on a thumbnail, the owner's real logo, posting to a real group.
+
+## 2026-12-17 — captions that follow the script that was read; cuts decided by the audio (creator kit CK3)
+
+- A recording can come with the script the person read (New video: **Add the script you read**, next to Add your subtitles; `vt new --script`;
+  MCP `create_project(read_script=)`). It is kept as `read_script.txt`. Speech recognition still runs, because fillers and retakes come from it.
+- In the words stage, the script is forced-aligned to the cut audio (retakes are gone by then) with Meta's MMS aligner
+  (`vt/stages/script_align.py`: uroman romanises each word, the model runs in 20 s windows with 1 s of context each side, `forced_align` +
+  `merge_tokens` give each word its span). Times are mapped back to the recording (`to_source`) and replace the recognised words, so the
+  captions are the script's words. Digits and symbols take the gap between their neighbours. The result is cached by script and cut audio. On
+  any failure the recognised words stay and a notice says so. A script or subtitle file is shown as written (no Bangla/English term policy).
+- Decision: keep torchaudio's aligner, not `ctc-forced-aligner`. torchaudio is pinned below 2.8 and `forced_align` is removed only in 2.9.
+  The model is pinned in `vt/models.py` as `mms-fa` (1,262,047,414 bytes; its server gives no hash). Setup fetches it with the other basics.
+  Its licence is CC-BY-NC 4.0, the same terms as the lemo docs the owner accepted.
+- C5: the cuts already come from the audio (energy over an adaptive threshold between noise floor and speech). The one place the recogniser
+  could cut speech was the lead-in trim before the first recognised word. It now starts at the audio's first kept sound when that is earlier.
+- Checked: `tests/test_script_align.py` (11), using a hand-made emission in place of the model; models, setup, retakes, words, MCP, CLI,
+  pipeline, golden render and channel tests; tsc. **Not run:** the real MMS model on a real Bangla talking head (1.26 GB, not downloaded on
+  this PC); the 138/139-word result in the plan is from the earlier trial.

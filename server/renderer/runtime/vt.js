@@ -687,7 +687,18 @@
       root.appendChild(svg);
       return;
     }
-    if (/^(oneline|crayon|puppet|rubberhose|midcentury|sketch|lantern|impasto)$/.test(look)) {
+    if (look === "tilt") {                       // a miniature: toy-bright colour, sharp across the middle, blurred towards the top and the foot
+      const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
+      const f = svgEl("filter", { id: "vt-tilt", "color-interpolation-filters": "sRGB", x: "0", y: "0", width: "1", height: "1", primitiveUnits: "objectBoundingBox" });
+      const band = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='10' height='100' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-opacity='1'/><stop offset='.36' stop-opacity='0'/><stop offset='.62' stop-opacity='0'/><stop offset='1' stop-opacity='1'/></linearGradient></defs><rect width='10' height='100' fill='url(#g)'/></svg>");
+      [["feColorMatrix", { in: "SourceGraphic", type: "saturate", values: "1.7", result: "s" }], ["feGaussianBlur", { in: "s", stdDeviation: "0.0045 0.008", result: "b" }],
+       ["feImage", { href: band, x: "0", y: "0", width: "1", height: "1", preserveAspectRatio: "none", result: "m" }], ["feComposite", { in: "b", in2: "m", operator: "in", result: "bm" }],
+       ["feComposite", { in: "bm", in2: "s", operator: "over" }]].forEach(([t, a]) => f.appendChild(svgEl(t, a)));
+      svg.appendChild(f);
+      root.appendChild(svg);
+      return;
+    }
+    if (/^(oneline|crayon|puppet|rubberhose|midcentury|sketch|lantern|impasto|memphis|scifi|scratch)$/.test(look)) {
       const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
       const f = svgEl("filter", { id: "vt-" + look, "color-interpolation-filters": "sRGB", x: "0", y: "0", width: "1", height: "1" });
       const add = (tag, attrs, kids) => { const e = svgEl(tag, attrs); (kids || []).forEach((k) => e.appendChild(k)); f.appendChild(e); return e; };
@@ -731,6 +742,20 @@
       } else if (look === "rubberhose") {        // a cel print: black, one grey and white, with a thick ink line
         flat("c", 3, ["0.07 0.07 0.55 0.93 0.93", "0.06 0.06 0.53 0.91 0.91", "0.06 0.06 0.5 0.86 0.86"]);
         lines("l", 4, [0.07, 0.06, 0.06], 3); add("feMorphology", { in: "l", operator: "erode", radius: "1", result: "lt" }); mul("lt", "c", "out");
+      } else if (look === "memphis") {           // flat purple, teal, pink, yellow and cream with a black ink outline
+        flat("c", 2.5, [".357 .169 1 1 1", ".231 .702 .369 .824 .965", ".549 .651 .612 .247 .902"]);
+        lines("l", 4, [0.11, 0.11, 0.18], 1.6); mul("l", "c", "out");
+      } else if (look === "scifi") {             // cartoon colour in three steps per channel, with a thick outline
+        add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "2", result: "sb" });
+        add("feColorMatrix", { in: "sb", type: "saturate", values: "1.6", result: "ss" });
+        tone("ss", "c", "0 0.4 0.75 1", "0 0.4 0.75 1", "0.1 0.45 0.8 1");
+        lines("l", 5, [0.05, 0.03, 0.12], 1.8); add("feMorphology", { in: "l", operator: "erode", radius: "1.2", result: "lt" }); mul("lt", "c", "out");
+      } else if (look === "scratch") {          // a scratchboard: the picture's tone pushed through a screen of fine horizontal lines, black or paper
+        grey("SourceGraphic", "g");
+        add("feTurbulence", { type: "fractalNoise", baseFrequency: "0.004 0.34", numOctaves: "1", seed: "9", result: "st" });
+        add("feColorMatrix", { in: "st", type: "matrix", values: "1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1", result: "sg" });
+        add("feComposite", { in: "g", in2: "sg", operator: "arithmetic", k1: "0", k2: "1.0", k3: "0.9", k4: "-0.72", result: "m" });
+        tone("m", "out", "0.055 0.929", "0.051 0.902", "0.047 0.839");
       } else {                                   // impasto: a few planes of colour, and light raking across the thick paint
         add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: "3", result: "pb" });
         add("feColorMatrix", { in: "pb", type: "saturate", values: "1.25", result: "ps" });

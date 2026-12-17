@@ -620,3 +620,107 @@
 .look-impasto .bar-col .bar { background: repeating-linear-gradient(100deg, var(--accent2) 0 calc(10px * var(--s)), #B86A32 calc(10px * var(--s)) calc(14px * var(--s))); border: 0; border-radius: 0; box-shadow: none; } .look-impasto .bar-col:last-child .bar { background: repeating-linear-gradient(100deg, var(--accent) 0 calc(10px * var(--s)), #D29A2E calc(10px * var(--s)) calc(14px * var(--s))); }
 .look-impasto :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 0; height: calc(12px * var(--s)) !important; }
 .look-impasto .tag { border: 0 !important; border-radius: 0 !important; }
+
+/* ---------- the fifth group: shared */
+:is(.look-iso, .look-isobook, .look-memphis, .look-scifi, .look-tilt, .look-scratch, .look-tape, .look-satellite) :is(.scene, .cap-layer) { --sh-color: transparent; }
+:is(.look-iso, .look-isobook, .look-memphis, .look-scifi, .look-tilt, .look-scratch, .look-tape, .look-satellite) .tag { box-shadow: none !important; }
+.look-memphis .scene :is(img, video, .bd-media) { filter: url(#vt-memphis); } .look-scifi .scene :is(img, video, .bd-media) { filter: url(#vt-scifi); }
+.look-scratch .scene :is(img, video, .bd-media) { filter: url(#vt-scratch); }
+.look-tilt .scene :is(img, video, .bd-media) { filter: url(#vt-tilt); }
+.look-tape .scene :is(img, video, .bd-media) { filter: sepia(.55) saturate(.75) contrast(.88) brightness(1.06) blur(.7px); }
+.look-satellite .scene :is(img, video, .bd-media) { filter: grayscale(.92) contrast(1.18) brightness(.82); }
+
+/* ---------- iso: an isometric diorama of flat three-tone blocks (Isometric Infographic). A thirty-degree grid; blocks are hexagons cut from a conic */
+.look-iso .bg { background: repeating-linear-gradient(30deg, transparent 0 calc(58px * var(--s)), rgba(27,36,51,.07) calc(58px * var(--s)) calc(60px * var(--s))), repeating-linear-gradient(150deg, transparent 0 calc(58px * var(--s)), rgba(27,36,51,.07) calc(58px * var(--s)) calc(60px * var(--s))), var(--bg) !important; }
+.look-iso .bg::before, .look-iso .bg::after { content: ""; position: absolute; aspect-ratio: .866; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.look-iso .bg::before { left: 5%; bottom: 7%; height: 26%; background: conic-gradient(from -60deg at 50% 50%, #8EC5DA 0 120deg, #1F5F7A 120deg 240deg, #2C7DA0 240deg); }
+.look-iso .bg::after { right: 6%; top: 8%; height: 16%; background: conic-gradient(from -60deg at 50% 50%, #F8CB85 0 120deg, #C27A1D 120deg 240deg, #F2A541 240deg); }
+.look-iso :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(2px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 #1F5F7A !important; }
+.look-iso :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.03em; text-shadow: none !important; }
+.look-iso .bignum-val { color: var(--accent); letter-spacing: -.04em; } .look-iso .cmp-side.b { box-shadow: calc(10px * var(--s)) calc(10px * var(--s)) 0 #C27A1D !important; } .look-iso .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-iso .cmp-vs { background: var(--ink); color: #fff; border: 0; }
+.look-iso .bar-col .bar { background: linear-gradient(90deg, #2C7DA0 50%, #1F5F7A 50%); border: 0; border-radius: 0; box-shadow: none; } .look-iso .bar-col:last-child .bar { background: linear-gradient(90deg, #F2A541 50%, #C27A1D 50%); }
+.look-iso :is(.kw-bar, .bignum-bar) { background: var(--accent2); border: 0; border-radius: 0; }
+.look-iso .tag { border: 0 !important; border-radius: 0 !important; }
+
+/* ---------- isobook: a calm isometric picture-book page (Isometric Picture Book). Pale diamond tiles, soft flat colour, serif words */
+.look-isobook .bg { background: repeating-linear-gradient(30deg, transparent 0 calc(88px * var(--s)), rgba(255,255,255,.9) calc(88px * var(--s)) calc(92px * var(--s))), repeating-linear-gradient(150deg, transparent 0 calc(88px * var(--s)), rgba(255,255,255,.9) calc(88px * var(--s)) calc(92px * var(--s))), linear-gradient(180deg, var(--bg) 0 30%, var(--bg2)) !important; }
+.look-isobook .bg::before { content: ""; position: absolute; right: 7%; bottom: 8%; height: 30%; aspect-ratio: .866; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, #F2B8A2 0 120deg, #C9604A 120deg 240deg, #E07A5F 240deg); }
+.look-isobook .bg::after { content: ""; position: absolute; left: 8%; top: 10%; height: 18%; aspect-ratio: .866; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: conic-gradient(from -60deg at 50% 50%, #A8D8C2 0 120deg, #2F7A5D 120deg 240deg, #3E9C78 240deg); }
+.look-isobook :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-bottom: calc(8px * var(--s)) solid var(--accent) !important; border-radius: calc(10px * var(--s)) !important; box-shadow: 0 calc(10px * var(--s)) calc(24px * var(--s)) rgba(45,49,66,.08) !important; }
+.look-isobook :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: none !important; line-height: 1.05; }
+.look-isobook .bignum-val { color: var(--accent); } .look-isobook .cmp-side.b { border-bottom-color: var(--accent2) !important; } .look-isobook .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-isobook .cmp-vs { background: var(--bg); color: var(--ink); border: 0; font-style: italic; }
+.look-isobook .bar-col .bar { background: var(--accent); border: 0; border-radius: calc(8px * var(--s)) calc(8px * var(--s)) 0 0; box-shadow: none; } .look-isobook .bar-col:last-child .bar { background: var(--accent2); }
+.look-isobook :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 99px; }
+.look-isobook .tag { border: 0 !important; border-radius: 99px !important; }
+
+/* ---------- memphis: a Memphis tabletop model (Memphis Diorama). Flat brights with ink outlines, hard purple shadows, confetti */
+.look-memphis .bg { background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'><path d='M90 140 q30 -40 60 0 t60 0 t60 0 t60 0' fill='none' stroke='%2322B3A6' stroke-width='12' stroke-linecap='round'/><path d='M1380 700 q30 -40 60 0 t60 0 t60 0' fill='none' stroke='%23FF5E9C' stroke-width='12' stroke-linecap='round'/><polygon points='1400,120 1470,230 1330,230' fill='%23FFD23F' stroke='%231D1B2E' stroke-width='6'/><circle cx='190' cy='760' r='58' fill='none' stroke='%235B3B8C' stroke-width='12'/><g fill='%231D1B2E'><circle cx='1180' cy='90' r='7'/><circle cx='1215' cy='90' r='7'/><circle cx='1250' cy='90' r='7'/><circle cx='1180' cy='125' r='7'/><circle cx='1215' cy='125' r='7'/><circle cx='1250' cy='125' r='7'/></g><rect x='330' y='790' width='120' height='34' fill='%23FF5E9C' stroke='%231D1B2E' stroke-width='6' transform='rotate(-14 390 807)'/></svg>") 50% 50% / cover no-repeat, var(--bg) !important; }
+.look-memphis :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(5px * var(--s)) solid var(--ink) !important; border-radius: calc(24px * var(--s)) !important; box-shadow: calc(14px * var(--s)) calc(14px * var(--s)) 0 #5B3B8C !important; }
+.look-memphis :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: calc(7px * var(--s)) calc(7px * var(--s)) 0 var(--accent) !important; line-height: 1.04; }
+.look-memphis .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); border: calc(5px * var(--s)) solid var(--ink); border-radius: calc(24px * var(--s)); padding: .04em .4em .1em; box-shadow: calc(14px * var(--s)) calc(14px * var(--s)) 0 #5B3B8C; }
+.look-memphis .bignum-val { color: var(--accent2); text-shadow: calc(9px * var(--s)) calc(9px * var(--s)) 0 #5B3B8C; } .look-memphis .cmp-side.b { background: #FFD23F !important; } .look-memphis .cmp-side.b .cmp-title { opacity: 1; }
+.look-memphis .cmp-vs { background: var(--accent); color: #fff; border: calc(5px * var(--s)) solid var(--ink); }
+.look-memphis .bar-col .bar { background: var(--accent2); border: calc(5px * var(--s)) solid var(--ink); border-radius: 0; box-shadow: calc(8px * var(--s)) calc(8px * var(--s)) 0 #5B3B8C; } .look-memphis .bar-col:last-child .bar { background: var(--accent); }
+.look-memphis :is(.kw-bar, .bignum-bar) { background: #FFD23F; border: calc(4px * var(--s)) solid var(--ink); border-radius: 99px; }
+.look-memphis .tag { border: calc(4px * var(--s)) solid var(--ink) !important; border-radius: 99px !important; }
+
+/* ---------- scifi: an adult sci-fi sitcom cartoon (Sci-Fi Sitcom Toon). Purple space, hard stars, an acid-green portal, thick outlines */
+.look-scifi .bg { background: radial-gradient(circle at 84% 30%, #0E0820 0 calc(70px * var(--s)), #8DFF3A calc(78px * var(--s)), #3DCB2A calc(110px * var(--s)), rgba(141,255,58,.35) calc(150px * var(--s)), transparent calc(220px * var(--s))), radial-gradient(circle, #fff 0 1.5px, transparent 2.5px) 0 0 / calc(170px * var(--s)) calc(130px * var(--s)), radial-gradient(circle, rgba(255,255,255,.7) 0 1px, transparent 2px) calc(60px * var(--s)) calc(80px * var(--s)) / calc(110px * var(--s)) calc(150px * var(--s)), radial-gradient(ellipse 80% 70% at 30% 70%, var(--bg2), var(--bg)) !important; }
+.look-scifi :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(6px * var(--s)) solid #0E0820 !important; border-radius: calc(30px * var(--s)) !important; box-shadow: 0 0 0 calc(3px * var(--s)) rgba(141,255,58,.5) !important; }
+.look-scifi :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--accent) !important; -webkit-text-stroke: calc(10px * var(--s)) #0E0820; paint-order: stroke fill; text-shadow: 0 0 calc(30px * var(--s)) rgba(141,255,58,.45) !important; line-height: 1.06; }
+.look-scifi .bignum-val { color: var(--accent); -webkit-text-stroke: calc(12px * var(--s)) #0E0820; paint-order: stroke fill; } .look-scifi .bignum-label { color: var(--ink); }
+.look-scifi .cmp-side.b { background: #4A1F7A !important; } .look-scifi .cmp-side.b .cmp-val { color: var(--accent2) !important; } .look-scifi .cmp-side.b .cmp-title { opacity: 1; }
+.look-scifi .cmp-vs { background: var(--accent); color: #0E0820; border: calc(5px * var(--s)) solid #0E0820; }
+.look-scifi .bar-col .bar { background: var(--accent2); border: calc(6px * var(--s)) solid #0E0820; border-radius: calc(16px * var(--s)) calc(16px * var(--s)) 0 0; box-shadow: none; } .look-scifi .bar-col:last-child .bar { background: var(--accent); }
+.look-scifi :is(.kw-bar, .bignum-bar) { background: var(--accent); border: calc(4px * var(--s)) solid #0E0820; border-radius: 99px; }
+.look-scifi .tag { border: calc(4px * var(--s)) solid #0E0820 !important; border-radius: 99px !important; }
+
+/* ---------- tilt: a tilt-shift miniature (Tilt-Shift Miniature). Toy-bright pictures, a sharp band across the middle, neat white signs */
+.look-tilt :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-radius: calc(14px * var(--s)) !important; box-shadow: 0 calc(10px * var(--s)) calc(26px * var(--s)) rgba(22,32,42,.18) !important; }
+.look-tilt :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-shadow: none !important; letter-spacing: -.02em; }
+.look-tilt .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: #fff; border-radius: calc(14px * var(--s)); padding: .08em .45em .12em; box-shadow: 0 calc(12px * var(--s)) calc(28px * var(--s)) rgba(0,0,0,.25); }
+.look-tilt .bignum-val { color: var(--accent); } .look-tilt .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-tilt .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-tilt .cmp-vs { background: var(--accent2); color: #fff; border: 0; }
+.look-tilt .bar-col .bar { background: var(--accent2); border: 0; border-radius: calc(10px * var(--s)) calc(10px * var(--s)) 0 0; box-shadow: none; } .look-tilt .bar-col:last-child .bar { background: var(--accent); }
+.look-tilt :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; border-radius: 99px; }
+.look-tilt .tag { border: 0 !important; border-radius: 99px !important; }
+
+/* ---------- scratch: a scratchboard print (Printed Long Take). Fine white lines cut from black, one red */
+.look-scratch .bg { background: radial-gradient(ellipse 80% 70% at 50% 50%, transparent 40%, rgba(0,0,0,.6)), repeating-linear-gradient(176deg, transparent 0 calc(9px * var(--s)), rgba(237,230,214,.07) calc(9px * var(--s)) calc(10px * var(--s))), var(--bg) !important; }
+.look-scratch :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(1.5px * var(--s)) solid var(--ink) !important; outline: calc(1px * var(--s)) solid rgba(237,230,214,.5); outline-offset: calc(6px * var(--s)); border-radius: 0 !important; box-shadow: none !important; }
+.look-scratch :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: .12em; text-shadow: none !important; }
+.look-scratch .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--bg); padding: .12em .55em .16em; outline: calc(1.5px * var(--s)) solid var(--ink); outline-offset: calc(-8px * var(--s)); }
+.look-scratch .bignum-val { color: var(--ink); letter-spacing: .02em; } .look-scratch .bignum-label { text-transform: uppercase; letter-spacing: .16em; color: var(--accent); } .look-scratch .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-scratch .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-scratch .cmp-vs { background: var(--bg); color: var(--ink); border: calc(1.5px * var(--s)) solid var(--ink); }
+.look-scratch .bar-col .bar { background: repeating-linear-gradient(0deg, var(--ink) 0 calc(2px * var(--s)), transparent calc(2px * var(--s)) calc(6px * var(--s))); border: calc(1.5px * var(--s)) solid var(--ink); border-radius: 0; box-shadow: none; } .look-scratch .bar-col:last-child .bar { background: var(--accent); border-color: var(--accent); }
+.look-scratch :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; height: calc(3px * var(--s)) !important; }
+.look-scratch .tag { border: calc(1.5px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; }
+
+/* ---------- tape: a recovered camcorder tape (Liminal Found Footage). Soft yellow video, scan lines, PLAY in the corner, rule cards on black */
+.look-tape .bg { background: radial-gradient(ellipse 70% 60% at 50% 50%, #1A1913, var(--bg) 80%) !important; }
+.look-tape::after { content: ""; position: absolute; inset: 0; z-index: 900; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px), radial-gradient(ellipse 85% 80% at 50% 50%, transparent 60%, rgba(0,0,0,.5)); }
+.look-tape::before { content: "PLAY \25B6"; position: absolute; z-index: 901; left: 5%; top: 6%; pointer-events: none; font-family: var(--font-body); font-weight: 600; font-size: calc(40px * var(--s)); letter-spacing: .06em; color: #F4F1E6; text-shadow: calc(2px * var(--s)) 0 rgba(255,40,40,.55), calc(-2px * var(--s)) 0 rgba(40,170,255,.55); }
+.look-tape :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(2px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-tape :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: .04em; line-height: 1.15; text-shadow: calc(2px * var(--s)) 0 rgba(255,40,40,.5), calc(-2px * var(--s)) 0 rgba(40,170,255,.5) !important; }
+.look-tape.a169 .title { font-size: calc(96px * var(--s)); }
+.look-tape .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: rgba(11,11,9,.72); padding: .1em .4em .12em; }
+.look-tape .bignum-val { color: var(--ink); } .look-tape .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-tape .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-tape .cmp-vs { background: transparent; color: var(--muted); border: 0; }
+.look-tape .bar-col .bar { background: var(--muted); border: 0; border-radius: 0; box-shadow: none; } .look-tape .bar-col:last-child .bar { background: var(--ink); }
+.look-tape :is(.kw-bar, .bignum-bar) { background: var(--ink); border: 0; height: calc(3px * var(--s)) !important; }
+.look-tape .tag { border: calc(2px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; }
+
+/* ---------- satellite: an analyst's satellite view (Satellite Briefing). Cool grey ground, hairline target corners, one amber reading */
+.look-satellite .bg { background: linear-gradient(rgba(242,244,245,.04) 1px, transparent 1px) 0 0 / calc(80px * var(--s)) calc(80px * var(--s)), linear-gradient(90deg, rgba(242,244,245,.04) 1px, transparent 1px) 0 0 / calc(80px * var(--s)) calc(80px * var(--s)), var(--bg) !important; }
+.look-satellite .scene.has-backdrop .bd::after { content: ""; position: absolute; left: 50%; top: 52%; width: 34%; aspect-ratio: 1.4; translate: -50% -50%; pointer-events: none;
+  background: linear-gradient(#fff, #fff) 0 0 / calc(46px * var(--s)) 2px, linear-gradient(#fff, #fff) 0 0 / 2px calc(46px * var(--s)), linear-gradient(#fff, #fff) 100% 0 / calc(46px * var(--s)) 2px, linear-gradient(#fff, #fff) 100% 0 / 2px calc(46px * var(--s)), linear-gradient(#fff, #fff) 0 100% / calc(46px * var(--s)) 2px, linear-gradient(#fff, #fff) 0 100% / 2px calc(46px * var(--s)), linear-gradient(#fff, #fff) 100% 100% / calc(46px * var(--s)) 2px, linear-gradient(#fff, #fff) 100% 100% / 2px calc(46px * var(--s)), linear-gradient(#fff, #fff) 50% 50% / calc(26px * var(--s)) 1px, linear-gradient(#fff, #fff) 50% 50% / 1px calc(26px * var(--s)); background-repeat: no-repeat; }
+.look-satellite :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 1px solid rgba(242,244,245,.6) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-satellite :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.02em; text-shadow: none !important; }
+.look-satellite .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: rgba(21,24,27,.86); padding: .08em .45em .12em; border-left: calc(4px * var(--s)) solid var(--accent); }
+.look-satellite .bignum-val { color: var(--accent); letter-spacing: -.04em; } .look-satellite .bignum-label { font-family: var(--font-cap, monospace); text-transform: uppercase; letter-spacing: .14em; } .look-satellite .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-satellite .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-satellite .cmp-vs { background: transparent; color: var(--muted); border: 1px solid var(--muted); }
+.look-satellite .bar-col .bar { background: rgba(242,244,245,.18); border: 1px solid var(--ink); border-radius: 0; box-shadow: none; } .look-satellite .bar-col:last-child .bar { background: rgba(255,181,71,.4); border-color: var(--accent); }
+.look-satellite :is(.kw-bar, .bignum-bar) { background: var(--accent); border: 0; height: 2px !important; }
+.look-satellite .tag { border: 1px solid var(--ink) !important; border-radius: 0 !important; }

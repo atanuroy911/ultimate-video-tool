@@ -97,7 +97,7 @@
       bd.style.transform = "scale(" + Math.min(1.4, 1 / Math.max(0.5, mn.m.textBand)).toFixed(3) + ")";
     }
     // these looks repaint the picture as pale paper: the light or dark words chosen for the original photograph would be wrong, the look keeps its own ink
-    const s = /^(ink|riso|watercolour|dossier|silkscreen|engraving|ukiyoe|oneline|crayon|sketch|midcentury|puppet|lantern)$/.test((D.theme && D.theme.look) || "") ? { own: true } : b.scrim || {};
+    const s = /^(ink|riso|watercolour|dossier|silkscreen|engraving|ukiyoe|oneline|crayon|sketch|midcentury|puppet|lantern|memphis|scratch|tilt|satellite|tape)$/.test((D.theme && D.theme.look) || "") ? { own: true } : b.scrim || {};
     const scrim = h("div", "bd-scrim bd-" + (s.kind || "none") + " bd-edge-" + (s.edge || "bottom"));
     scrim.style.setProperty("--a", String(s.strength || 0));
     scrim.style.setProperty("--sc", s.ink === "dark" ? "255,255,255" : "0,0,0");   // a dark scrim sits under light text and vice versa

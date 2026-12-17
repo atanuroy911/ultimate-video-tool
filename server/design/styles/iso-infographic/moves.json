@@ -1,0 +1,38 @@
+{
+ "about": "The moves the Isometric Infographic style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "lead-word-zoom-assemble"
+  ],
+  "keyword": [
+   "marker-underline-title",
+   "lead-word-zoom-assemble"
+  ],
+  "tag": [
+   "pill-slot-cycle"
+  ],
+  "quote": [
+   "lead-word-zoom-assemble"
+  ],
+  "question": [
+   "lead-word-zoom-assemble"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition",
+  "mosaic-reframe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

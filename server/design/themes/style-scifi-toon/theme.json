@@ -2,55 +2,55 @@
   "name": "style-scifi-toon",
   "label": "Sci-Fi Sitcom Toon",
   "color": {
-    "bg": "#8FA39C",
-    "bg2": "#7E8F8B",
-    "ink": "#00000D",
-    "muted": "#30373D",
-    "accent": "#661C17",
-    "accent2": "#1E3712",
-    "card": "#859892",
-    "card_border": "#00000D",
-    "caption_bg": "#859892",
-    "caption_ink": "#00000D",
-    "highlight_bg": "#661C17",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#1E3712",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(0,0,13,0.08)"
+    "bg": "#21123F",
+    "bg2": "#3A1D6E",
+    "ink": "#F4F1FF",
+    "muted": "#B9AEE0",
+    "accent": "#8DFF3A",
+    "accent2": "#FF7AD9",
+    "card": "#2E1A57",
+    "card_border": "#0E0820",
+    "caption_bg": "#0E0820",
+    "caption_ink": "#F4F1FF",
+    "highlight_bg": "#8DFF3A",
+    "highlight_ink": "#0E0820",
+    "tag_bg": "#8DFF3A",
+    "tag_ink": "#0E0820",
+    "arc": "rgba(141,255,58,0.06)"
   },
   "font": {
     "headline": [
-      "Baloo 2",
+      "Lilita One",
       "Anek Bangla"
     ],
     "body": [
-      "Baloo 2",
+      "Fredoka",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Baloo 2",
+      "Lilita One",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Fredoka",
       "Hind Siliguri"
     ],
-    "headline_weight": 800
+    "headline_weight": 400
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 30,
+    "stroke": 6,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "gradient",
-    "grain": 0.12,
+    "kind": "flat",
+    "grain": 0.04,
     "arcs": false,
     "pattern": 0.35,
     "animated": true
@@ -61,8 +61,8 @@
   "caption": {
     "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 48,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:scifi-toon",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "scifi"
 }

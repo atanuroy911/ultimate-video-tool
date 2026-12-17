@@ -1,0 +1,38 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The new café opens on the corner.",
+  "Coffee is half price on Friday."
+ ],
+ "pictures": {
+  "a": "meadow"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Open on the corner",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "50%",
+     "label": "off on Friday",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

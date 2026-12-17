@@ -1,0 +1,42 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "From above, the city looks like a toy.",
+  "Forty thousand cars cross it every hour."
+ ],
+ "pictures": {
+  "a": "neon_city"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A city of toys",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "40,000",
+     "label": "cars an hour",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

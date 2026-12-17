@@ -2,33 +2,33 @@
   "name": "style-printed-long-take",
   "label": "Printed Long Take",
   "color": {
-    "bg": "#16171B",
-    "bg2": "#303030",
-    "ink": "#EDE5CD",
-    "muted": "#8C887D",
-    "accent": "#DFA443",
-    "accent2": "#D05C55",
-    "card": "#252527",
-    "card_border": "#EDE5CD",
-    "caption_bg": "#0D0E10",
-    "caption_ink": "#EDE5CD",
-    "highlight_bg": "#DFA443",
-    "highlight_ink": "#000000",
-    "tag_bg": "#D05C55",
-    "tag_ink": "#000000",
-    "arc": "rgba(237,229,205,0.08)"
+    "bg": "#0E0D0C",
+    "bg2": "#1A1816",
+    "ink": "#EDE6D6",
+    "muted": "#A8A091",
+    "accent": "#D8382A",
+    "accent2": "#EDE6D6",
+    "card": "#0E0D0C",
+    "card_border": "#EDE6D6",
+    "caption_bg": "#EDE6D6",
+    "caption_ink": "#0E0D0C",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#D8382A",
+    "tag_bg": "transparent",
+    "tag_ink": "#EDE6D6",
+    "arc": "rgba(237,230,214,0.04)"
   },
   "font": {
     "headline": [
-      "Cormorant Garamond",
+      "Old Standard TT",
       "Anek Bangla"
     ],
     "body": [
-      "Inter",
+      "Old Standard TT",
       "Hind Siliguri"
     ],
     "numeral": [
-      "Cormorant Garamond",
+      "Old Standard TT",
       "Anek Bangla"
     ],
     "caption": [
@@ -38,19 +38,19 @@
     "headline_weight": 700
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 1,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "paper",
-    "grain": 0.25,
+    "kind": "flat",
+    "grain": 0.1,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "smooth"
   },
   "caption": {
-    "style": "pop",
+    "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 500,
+    "size": 42,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:printed-long-take",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "scratch"
 }

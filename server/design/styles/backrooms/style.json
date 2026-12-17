@@ -1,0 +1,50 @@
+{
+ "id": "backrooms",
+ "slug": "backrooms",
+ "name": "Liminal Found Footage",
+ "group": "Stories",
+ "category": "Cinema & Eras",
+ "summary": "Camcorder tapes recovered from empty, endless, fluorescent-lit rooms: soft yellow picture, a tape label in the corner, and rules instead of monsters.",
+ "uses": [
+  "Mystery stories",
+  "Puzzles and games",
+  "Eerie places"
+ ],
+ "how": "Washed-out yellow video with soft focus, scan lines and a PLAY mark, and plain white words like on-screen camera text.",
+ "kind": "mixed",
+ "theme": "style-backrooms",
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Old camcorder video: soft, a little yellow, low contrast, with scan lines.",
+  "Empty rooms under fluorescent light; carpets, doors, corridors that repeat.",
+  "The camera's own white text: PLAY in a corner, plain capitals for words.",
+  "No monsters, no blood: the fear is in the rules and the emptiness."
+ ],
+ "motion": [
+  "Hard cuts, as when a tape is stopped and started.",
+  "Long, quiet holds; the camera drifts as if hand-held.",
+  "A short tracking glitch between tapes, never constant shaking."
+ ],
+ "native_moves": [
+  "The rule card: one rule, white capitals on black, held long enough to read twice",
+  "The tape cut: the picture stops on a frame and the next tape starts",
+  "The empty corridor: a slow push into a doorway where nothing happens"
+ ],
+ "type": [
+  "A plain monospace in capitals, like a camera's own text."
+ ],
+ "pitfalls": [
+  "Monsters, gore or jump scares.",
+  "Sharp modern colour.",
+  "Fake dates or names presented as real records."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the liminal found footage style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

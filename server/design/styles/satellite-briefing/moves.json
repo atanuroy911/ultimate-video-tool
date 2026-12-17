@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Satellite Briefing style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "scan-bracket-sweep",
+   "letterspace-materialize"
+  ],
+  "keyword": [
+   "scan-bracket-sweep"
+  ],
+  "tag": [
+   "letterspace-materialize"
+  ],
+  "quote": [
+   "scan-bracket-sweep",
+   "letterspace-materialize"
+  ],
+  "question": [
+   "scan-bracket-sweep",
+   "letterspace-materialize"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition",
+  "transition-hidden-cut"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

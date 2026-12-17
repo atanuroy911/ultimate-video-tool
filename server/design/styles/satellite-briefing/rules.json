@@ -1,0 +1,27 @@
+{
+ "about": "What the Satellite Briefing style must keep. Read by the director; checked by craft.check.",
+ "pictures": "real satellite photographs, graded grey",
+ "accent_per_scene": 1,
+ "no_entrances": [
+  "slam-entrance-moves",
+  "chunk-slam",
+  "glitch-cycle",
+  "riso-print-hits",
+  "impact-feedback",
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "chalk-write",
+  "pencil-write",
+  "brush-write",
+  "card-flip-reveal"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "ink-bloom",
+  "page-turn-transitions",
+  "card-flock-tumble",
+  "tear-streak-transitions"
+ ]
+}

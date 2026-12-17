@@ -2,21 +2,21 @@
   "name": "style-backrooms",
   "label": "Liminal Found Footage",
   "color": {
-    "bg": "#D5BD66",
-    "bg2": "#C2AC5D",
-    "ink": "#3A2E1C",
-    "muted": "#594B2B",
-    "accent": "#584A26",
-    "accent2": "#365256",
-    "card": "#CAB361",
-    "card_border": "#3A2E1C",
-    "caption_bg": "#CAB361",
-    "caption_ink": "#3A2E1C",
-    "highlight_bg": "#584A26",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#365256",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(58,46,28,0.08)"
+    "bg": "#0B0B09",
+    "bg2": "#C9B977",
+    "ink": "#F4F1E6",
+    "muted": "#B9B39C",
+    "accent": "#E9D98B",
+    "accent2": "#C9B977",
+    "card": "#0B0B09",
+    "card_border": "#F4F1E6",
+    "caption_bg": "#0B0B09",
+    "caption_ink": "#F4F1E6",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#E9D98B",
+    "tag_bg": "transparent",
+    "tag_ink": "#F4F1E6",
+    "arc": "rgba(244,241,230,0.03)"
   },
   "font": {
     "headline": [
@@ -32,25 +32,25 @@
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "IBM Plex Mono",
       "Hind Siliguri"
     ],
-    "headline_weight": 800
+    "headline_weight": 600
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 0,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "stripes",
-    "grain": 0.12,
+    "kind": "flat",
+    "grain": 0.3,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -61,8 +61,8 @@
   "caption": {
     "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 500,
+    "size": 40,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:backrooms",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "tape"
 }

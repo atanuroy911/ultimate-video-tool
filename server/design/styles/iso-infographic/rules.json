@@ -1,0 +1,24 @@
+{
+ "about": "What the Isometric Infographic style must keep. Read by the director; checked by craft.check.",
+ "pictures": "line",
+ "no_entrances": [
+  "slam-entrance-moves",
+  "chunk-slam",
+  "glitch-cycle",
+  "riso-print-hits",
+  "impact-feedback",
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "chalk-write",
+  "pencil-write",
+  "brush-write"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "ink-bloom",
+  "page-turn-transitions",
+  "tear-streak-transitions"
+ ]
+}

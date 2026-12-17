@@ -1,0 +1,21 @@
+{
+ "about": "What the Tilt-Shift Miniature style must keep. Read by the director; checked by craft.check.",
+ "pictures": "real aerial photographs and footage taken from high above",
+ "no_entrances": [
+  "glitch-cycle",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "chalk-write",
+  "pencil-write",
+  "brush-write",
+  "chunk-slam",
+  "typewriter-moves"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "ink-bloom",
+  "page-turn-transitions",
+  "print-texture-transitions"
+ ]
+}

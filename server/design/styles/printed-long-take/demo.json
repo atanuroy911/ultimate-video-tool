@@ -1,0 +1,42 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The river runs four hundred miles to the sea.",
+  "The camera never stops."
+ ],
+ "pictures": {
+  "a": "mountains"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "To the sea",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "400 miles",
+     "label": "without a cut",
+     "at_word": "2.3"
+    }
+   ]
+  }
+ ]
+}

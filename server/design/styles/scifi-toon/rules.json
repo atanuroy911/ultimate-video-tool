@@ -1,0 +1,19 @@
+{
+ "about": "What the Sci-Fi Sitcom Toon style must keep. Read by the director; checked by craft.check.",
+ "pictures": "flat cartoon colour with thick outlines; no photographs",
+ "no_entrances": [
+  "chalk-write",
+  "pencil-write",
+  "brush-write",
+  "typewriter-moves",
+  "letterspace-materialize",
+  "paper-title-card"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "ink-bloom",
+  "page-turn-transitions",
+  "print-texture-transitions"
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "id": "memphis-diorama",
+ "slug": "memphis-diorama",
+ "name": "Memphis Diorama",
+ "group": "Graphic & type",
+ "category": "Materials & 3D",
+ "summary": "A place built as a tabletop model in Memphis colours: warm white paper, flat pink, teal and yellow, ink outlines, hard purple shadows and little patterns everywhere.",
+ "uses": [
+  "Cafés, shops and places",
+  "Events",
+  "Cheerful brands"
+ ],
+ "how": "Flat bright shapes with black outlines and hard purple shadows, squiggles and dots on warm white, and fat rounded letters.",
+ "kind": "explainer",
+ "theme": "style-memphis-diorama",
+ "needs": [
+  "pictures engine"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Warm white paper; shapes in flat pink, teal, yellow and purple with a black ink outline.",
+  "Shadows are hard, solid purple and fall the same way everywhere.",
+  "Small patterns fill the gaps: dots, squiggles, little triangles and stripes.",
+  "A tiny world with small motions: a door swings, steam rises, a sign turns."
+ ],
+ "motion": [
+  "Things pop up with a little bounce (Slam).",
+  "The camera moves slowly over the model.",
+  "Scenes change with a playful wipe or flip."
+ ],
+ "native_moves": [
+  "The pop-up: a shape springs up from the paper and settles",
+  "Confetti: little patterned pieces land around the title",
+  "The turning sign: a sign flips to show the next word"
+ ],
+ "type": [
+  "A fat, rounded display face for titles; a plain geometric sans for the rest."
+ ],
+ "pitfalls": [
+  "Gradients, soft shadows, photographs.",
+  "Grey or dark backgrounds.",
+  "More than four colours plus ink."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the memphis diorama style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

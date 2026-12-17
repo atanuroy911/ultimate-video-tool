@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Isometric Picture Book style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "letterspace-materialize",
+   "paper-title-card"
+  ],
+  "keyword": [
+   "marker-underline-title"
+  ],
+  "tag": [
+   "paper-title-card"
+  ],
+  "quote": [
+   "letterspace-materialize",
+   "paper-title-card"
+  ],
+  "question": [
+   "letterspace-materialize",
+   "paper-title-card"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition",
+  "gradient-transition"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

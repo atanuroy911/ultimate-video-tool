@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Printed Long Take style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "letterspace-materialize",
+   "marker-underline-title"
+  ],
+  "keyword": [
+   "marker-underline-title"
+  ],
+  "tag": [
+   "letterspace-materialize"
+  ],
+  "quote": [
+   "letterspace-materialize",
+   "marker-underline-title"
+  ],
+  "question": [
+   "letterspace-materialize",
+   "marker-underline-title"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition",
+  "transition-hidden-cut"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

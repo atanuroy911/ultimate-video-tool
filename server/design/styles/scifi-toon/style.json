@@ -1,0 +1,50 @@
+{
+ "id": "scifi-toon",
+ "slug": "scifi-toon",
+ "name": "Sci-Fi Sitcom Toon",
+ "group": "Stories",
+ "category": "Cartoon & Anime",
+ "summary": "An adult sci-fi sitcom cartoon: thick wobbly outlines, flat colour, a glowing green portal, and two characters who never react the same way.",
+ "uses": [
+  "Comedy",
+  "Science jokes",
+  "Absurd stories"
+ ],
+ "how": "Flat cartoon colour with thick black outlines, deep space purples, a swirling green portal and bold outlined titles.",
+ "kind": "story",
+ "theme": "style-scifi-toon",
+ "needs": [
+  "pictures engine"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Flat colour, thick black outlines, no soft shading.",
+  "Each world has its own palette; the portal is always the same acid green.",
+  "Deep purple space with a few hard white stars.",
+  "Two characters, two reactions: one calm, one panicking."
+ ],
+ "motion": [
+  "Cuts land on the joke; reactions are held a beat longer than you expect.",
+  "Things pop in with a squash, the portal spins slowly.",
+  "Scenes change through the portal (Iris)."
+ ],
+ "native_moves": [
+  "Through the portal: a green swirl opens and the next scene is inside it",
+  "The deadpan: a long still hold on the calm face",
+  "The sign: a big outlined title slams in on the punchline"
+ ],
+ "type": [
+  "A fat rounded display face with a thick outline; captions plain."
+ ],
+ "pitfalls": [
+  "Copying real shows' characters, names or catchphrases.",
+  "Gradients except the portal glow.",
+  "Gore."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the sci-fi sitcom toon style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

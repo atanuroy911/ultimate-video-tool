@@ -1,0 +1,37 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Tape four. The hallway does not end.",
+  "Rule one: do not count the doors."
+ ],
+ "pictures": {
+  "a": "road_lights"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "The hallway does not end",
+     "at_word": "1.6"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Rule one: do not count the doors",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

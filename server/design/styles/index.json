@@ -12,18 +12,6 @@
   "theme": "style-archive-lighttable"
  },
  {
-  "slug": "backrooms",
-  "name": "Liminal Found Footage",
-  "category": "Cinema & Eras",
-  "uses": [
-   "Horror",
-   "Mystery & ARG",
-   "Game teasers"
-  ],
-  "summary": "Camcorder tapes recovered from empty, endless, fluorescent-lit spaces. Rules instead of monsters.",
-  "theme": "style-backrooms"
- },
- {
   "slug": "brick-toy",
   "name": "Brick Toy",
   "category": "Materials & 3D",
@@ -108,30 +96,6 @@
   "theme": "style-hd-2d"
  },
  {
-  "slug": "iso-infographic",
-  "name": "Isometric Infographic",
-  "category": "Information & Keynote",
-  "uses": [
-   "Process explainers",
-   "Supply chains",
-   "Annual reports"
-  ],
-  "summary": "A system diagram comes alive: an isometric diorama of flat three-tone blocks, thin ink labels and Isotype numbers, where things open up to show their insides and the numbers are drawn, not stated.",
-  "theme": "style-iso-infographic"
- },
- {
-  "slug": "isometric-picture-book",
-  "name": "Isometric Picture Book",
-  "category": "Information & Keynote",
-  "uses": [
-   "Everyday rules",
-   "Queues",
-   "Comparisons"
-  ],
-  "summary": "A calm explainer of an everyday rule, set in one real place drawn in true isometric with flat colour: small faceless people seen from behind do the thing in order, while serif type lands on the ground, character by character, as if painted there. Whatever hides the action (a roof, a wall) is cut away or lifts off like a paper flap. The order of movement is the explanation.",
-  "theme": "style-isometric-picture-book"
- },
- {
   "slug": "lidar-survey",
   "name": "LiDAR Survey",
   "category": "Evidence Films",
@@ -154,18 +118,6 @@
   ],
   "summary": "A tiny faceted world seen through an orthographic isometric lens: everything is a geometric block, and everything that appears arrives with a bounce and a note.",
   "theme": "style-lowpoly-island"
- },
- {
-  "slug": "memphis-diorama",
-  "name": "Memphis Diorama",
-  "category": "Materials & 3D",
-  "uses": [
-   "Web heroes",
-   "Ambient loops",
-   "Seasons"
-  ],
-  "summary": "A place built as a tabletop model: on warm white paper an organic, grainy frame grows open, and inside it a small world in flat Memphis colours, ink outlines, hard purple shadows and tiny patterns, full of small motions under a slow camera. Calm, bright and warm; a place you watch, not a story you follow.",
-  "theme": "style-memphis-diorama"
  },
  {
   "slug": "microgame",
@@ -216,42 +168,6 @@
   "theme": "style-pixel-rpg"
  },
  {
-  "slug": "printed-long-take",
-  "name": "Printed Long Take",
-  "category": "Print & Printmaking",
-  "uses": [
-   "Journeys",
-   "Wildlife",
-   "Landscapes"
-  ],
-  "summary": "A three-dimensional world rendered as a scratchboard print, ink and paper with one red, crossed by one unbroken camera move. Depth, weather and light are all cut lines; the camera travels through the print instead of the print being turned page by page.",
-  "theme": "style-printed-long-take"
- },
- {
-  "slug": "satellite-briefing",
-  "name": "Satellite Briefing",
-  "category": "Evidence Films",
-  "uses": [
-   "Climate",
-   "News explainers",
-   "Geography"
-  ],
-  "summary": "Real satellite imagery of a real place, graded down to an analyst's grey, with thin white measurement lines drawn on the ground: a lock-on reticle, outlines, a range line, one reading. One continuous zoom built from stacked imagery plates carries the viewer from orbit to the ground and back, and time can run inside one locked frame.",
-  "theme": "style-satellite-briefing"
- },
- {
-  "slug": "scifi-toon",
-  "name": "Sci-Fi Sitcom Toon",
-  "category": "Cartoon & Anime",
-  "uses": [
-   "Comedy",
-   "Tech brands",
-   "Social shorts"
-  ],
-  "summary": "Adult-animation sci-fi sitcom: thick boiling outlines, flat colour, a duo whose reactions don't match, a glowing portal, and one palette per world.",
-  "theme": "style-scifi-toon"
- },
- {
   "slug": "teardown",
   "name": "Exploded Teardown",
   "category": "Evidence Films",
@@ -274,18 +190,6 @@
   ],
   "summary": "The TV football analysis segment: play the clip at full speed, rewind, freeze it, and draw on the broadcast picture — rings under players' feet, marker arrows for the ball, a red patch for the space nobody covered — then play on, switch angles, count the frames, and flatten the pitch into a board. Real match footage is the ground; every line is drawn on top of it and moves with it. A studio show's packaging (sting, corner bug, score bar, a yellow wipe) holds it together. 16:9.",
   "theme": "style-telestrator"
- },
- {
-  "slug": "tilt-shift",
-  "name": "Tilt-Shift Miniature",
-  "category": "Materials & 3D",
-  "uses": [
-   "City promos",
-   "Real estate",
-   "Transport"
-  ],
-  "summary": "A real-looking place photographed from high above with a tilted lens and a time-lapse camera, so the whole world reads as a tabletop model.",
-  "theme": "style-tilt-shift"
  },
  {
   "slug": "visual-investigation",

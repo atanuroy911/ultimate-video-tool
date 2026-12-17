@@ -1,0 +1,48 @@
+{
+ "id": "isometric-picture-book",
+ "slug": "isometric-picture-book",
+ "name": "Isometric Picture Book",
+ "group": "Explainers",
+ "category": "Information & Keynote",
+ "summary": "A calm picture-book page for an everyday rule: one real place in true isometric, small figures seen from behind doing it in order, and serif words that settle on the ground.",
+ "uses": [
+  "Everyday rules",
+  "Queues and turns",
+  "Simple comparisons"
+ ],
+ "how": "Soft flat colours on an isometric ground of pale tiles, little faceless figures in a row, and gentle serif type.",
+ "kind": "explainer",
+ "theme": "style-isometric-picture-book",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "One place, drawn in true isometric with flat, soft colours and no outlines.",
+  "People are small, faceless and seen from behind; they show the rule by doing it.",
+  "The ground is a pale tiled plane; type lies on it like painted road markings.",
+  "Calm, quiet and generous with space."
+ ],
+ "motion": [
+  "Figures step forward one at a time, in order.",
+  "Words appear letter by letter, as if painted on the ground.",
+  "Scenes change by a slow pan to the next corner of the place."
+ ],
+ "native_moves": [
+  "In order: figures move one after another, never together",
+  "Painted on the ground: a word appears on the tiles, letter by letter",
+  "Before and after: the same place with the rule ignored, then kept"
+ ],
+ "type": [
+  "A friendly old-style serif, set calmly; numbers in the same face."
+ ],
+ "pitfalls": [
+  "Faces, speech bubbles, angry people.",
+  "Perspective or fisheye.",
+  "Bright alarm colours."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the isometric picture book style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

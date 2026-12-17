@@ -1,0 +1,50 @@
+{
+ "id": "tilt-shift",
+ "slug": "tilt-shift",
+ "name": "Tilt-Shift Miniature",
+ "group": "News & documentary",
+ "category": "Materials & 3D",
+ "summary": "A real place filmed from high above through a tilted lens: only a thin band is sharp, colours are bright, and the whole world looks like a tabletop model.",
+ "uses": [
+  "Cities and places",
+  "Property",
+  "Transport"
+ ],
+ "how": "Real aerial pictures with sharp middles and blurred tops and bottoms, toy-bright colours, and small clean labels like model signs.",
+ "kind": "mixed",
+ "theme": "style-tilt-shift",
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Real places from high above. Only a narrow band across the middle is sharp.",
+  "Colours are brighter than life, like painted plastic.",
+  "Time runs fast: cars and crowds move in little quick steps.",
+  "Words are small and neat, on white signs or labels, never huge."
+ ],
+ "motion": [
+  "Time-lapse: things move quickly, the camera very slowly.",
+  "Labels pop on with a small bounce, like a sign placed on a model.",
+  "Scenes change with a short push to the next view."
+ ],
+ "native_moves": [
+  "The sharp band: the focus band settles on the thing the voice names",
+  "Speed up: everything below starts to hurry while the camera stays still",
+  "The model sign: a small white label points at one building"
+ ],
+ "type": [
+  "A clean geometric sans, small and tidy."
+ ],
+ "pitfalls": [
+  "Fake blur on pictures that are not seen from above.",
+  "Huge titles over the sharp band.",
+  "Dark, moody grading."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the tilt-shift miniature style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

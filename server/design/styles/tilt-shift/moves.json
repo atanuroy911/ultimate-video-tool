@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Tilt-Shift Miniature style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "blur-slide",
+   "pill-slot-cycle"
+  ],
+  "keyword": [
+   "highlight-sweep"
+  ],
+  "tag": [
+   "pill-slot-cycle"
+  ],
+  "quote": [
+   "blur-slide",
+   "pill-slot-cycle"
+  ],
+  "question": [
+   "blur-slide",
+   "pill-slot-cycle"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "bottom-push-stack-wipe",
+  "wipe-transitions"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

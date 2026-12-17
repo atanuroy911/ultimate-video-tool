@@ -1,0 +1,48 @@
+{
+ "id": "iso-infographic",
+ "slug": "iso-infographic",
+ "name": "Isometric Infographic",
+ "group": "Explainers",
+ "category": "Information & Keynote",
+ "summary": "A system drawn as an isometric diorama of flat three-tone blocks: thin ink labels, counted icons for numbers, and parts that open to show what is inside.",
+ "uses": [
+  "How systems work",
+  "Supply chains",
+  "Facts and figures"
+ ],
+ "how": "Flat blocks seen at thirty degrees, each in three tones of one colour, joined by thin labelled lines; numbers are shown as rows of little symbols.",
+ "kind": "infographic",
+ "theme": "style-iso-infographic",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Everything sits on one isometric grid: thirty-degree lines, no perspective.",
+  "Each block has three tones of one colour: light top, middle left, dark right.",
+  "Labels are thin ink lines ending in small capitals; they never cover a block.",
+  "Numbers are counted in rows of identical small symbols, one symbol per unit."
+ ],
+ "motion": [
+  "Blocks rise from the ground, one after another, as the voice names them.",
+  "Parts slide apart to show the inside, then close.",
+  "Scenes change by panning along the grid (Line carry)."
+ ],
+ "native_moves": [
+  "Build up: blocks rise in the order the process runs",
+  "Open it: a block lifts its lid to show what is inside",
+  "Count it: symbols fill a row one by one until the number is reached"
+ ],
+ "type": [
+  "A tight, clear grotesque for titles; a small monospace for labels."
+ ],
+ "pitfalls": [
+  "Perspective, shadows that fall sideways, gradients.",
+  "Decorative 3D text.",
+  "More than three colours plus ink."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the isometric infographic style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

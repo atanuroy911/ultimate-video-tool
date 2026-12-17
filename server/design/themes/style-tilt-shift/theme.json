@@ -2,55 +2,55 @@
   "name": "style-tilt-shift",
   "label": "Tilt-Shift Miniature",
   "color": {
-    "bg": "#405633",
-    "bg2": "#576848",
-    "ink": "#FFEDDF",
-    "muted": "#C9C3AF",
-    "accent": "#FEB275",
-    "accent2": "#D9BEA6",
-    "card": "#4D613F",
-    "card_border": "#FFEDDF",
-    "caption_bg": "#26341F",
-    "caption_ink": "#FFEDDF",
-    "highlight_bg": "#FEB275",
-    "highlight_ink": "#000000",
-    "tag_bg": "#D9BEA6",
-    "tag_ink": "#000000",
-    "arc": "rgba(255,237,223,0.08)"
+    "bg": "#F3F6F8",
+    "bg2": "#E2E9EE",
+    "ink": "#16202A",
+    "muted": "#5A6B78",
+    "accent": "#FF6B3D",
+    "accent2": "#2E86DE",
+    "card": "#FFFFFF",
+    "card_border": "#16202A",
+    "caption_bg": "#FFFFFF",
+    "caption_ink": "#16202A",
+    "highlight_bg": "#FF6B3D",
+    "highlight_ink": "#FFFFFF",
+    "tag_bg": "#FFFFFF",
+    "tag_ink": "#16202A",
+    "arc": "rgba(22,32,42,0.04)"
   },
   "font": {
     "headline": [
-      "IBM Plex Mono",
+      "Space Grotesk",
       "Anek Bangla"
     ],
     "body": [
-      "IBM Plex Mono",
+      "Space Grotesk",
       "Hind Siliguri"
     ],
     "numeral": [
-      "IBM Plex Mono",
+      "Space Grotesk",
       "Anek Bangla"
     ],
     "caption": [
-      "Inter",
+      "Space Grotesk",
       "Hind Siliguri"
     ],
-    "headline_weight": 800
+    "headline_weight": 700
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 14,
+    "stroke": 0,
     "shadow": {
-      "x": 6,
-      "y": 6,
-      "color": "#FFEDDF",
+      "x": 0,
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
       "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "dots",
-    "grain": 0.12,
+    "kind": "flat",
+    "grain": 0.0,
     "arcs": false,
     "pattern": 0.35,
     "animated": false
@@ -59,10 +59,10 @@
     "preset": "bouncy"
   },
   "caption": {
-    "style": "pop",
+    "style": "pill",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 600,
+    "size": 42,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:tilt-shift",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "tilt"
 }

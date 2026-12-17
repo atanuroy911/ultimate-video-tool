@@ -1,0 +1,35 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Water reaches your tap in four stages.",
+  "Pumped, cleaned, stored and piped."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Four stages to the tap",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "checklist",
+     "items": [
+      "Pumped",
+      "Cleaned",
+      "Stored",
+      "Piped"
+     ],
+     "at_word": "1.1"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "id": "satellite-briefing",
+ "slug": "satellite-briefing",
+ "name": "Satellite Briefing",
+ "group": "News & documentary",
+ "category": "Evidence Films",
+ "summary": "Real satellite pictures graded to an analyst's grey, with thin white lines drawn on the ground: a lock-on mark, an outline, a range line and one reading.",
+ "uses": [
+  "Climate and environment",
+  "News explainers",
+  "Geography"
+ ],
+ "how": "Cool grey pictures from above, a thin white target mark, measurement lines and small monospace readings, with one amber number.",
+ "kind": "mixed",
+ "theme": "style-satellite-briefing",
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Pictures from straight above, cooled to a quiet grey so the white lines stand out.",
+  "Everything drawn is a thin white hairline: corners of a target, an outline, a range line.",
+  "Readings are small monospace labels; one amber number is the answer.",
+  "The source of the imagery is named whenever the script names it."
+ ],
+ "motion": [
+  "One slow continuous zoom from the region to the spot.",
+  "Lines draw themselves, then the reading settles.",
+  "Scenes change by zooming on, not by cutting."
+ ],
+ "native_moves": [
+  "Lock on: four thin corners close around the place",
+  "Measure: a line stretches across and its length appears",
+  "Before and after: the same place in two years, side by side"
+ ],
+ "type": [
+  "A tight grotesque for titles; a small monospace for readings."
+ ],
+ "pitfalls": [
+  "Invented coordinates or readings.",
+  "Colourful map styles, glows, 3D globes.",
+  "Satellite pictures of places other than the one named."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the satellite briefing style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

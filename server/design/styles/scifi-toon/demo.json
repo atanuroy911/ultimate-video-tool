@@ -1,0 +1,37 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The portal opened in the garage.",
+  "Nobody had paid the electricity bill."
+ ],
+ "pictures": {
+  "a": "neon_city"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A portal in the garage",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Who pays the bill?",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

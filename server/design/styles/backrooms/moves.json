@@ -1,0 +1,39 @@
+{
+ "about": "The moves the Liminal Found Footage style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "typewriter-moves",
+   "paper-title-card"
+  ],
+  "keyword": [
+   "typewriter-moves"
+  ],
+  "tag": [
+   "typewriter-moves"
+  ],
+  "quote": [
+   "typewriter-moves"
+  ],
+  "question": [
+   "typewriter-moves",
+   "paper-title-card"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "element-body-moves"
+  ],
+  "icon": [
+   "element-body-moves"
+  ]
+ },
+ "transitions": [
+  "beat-cut-moves",
+  "transition-hidden-cut"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

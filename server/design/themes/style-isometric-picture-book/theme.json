@@ -2,21 +2,21 @@
   "name": "style-isometric-picture-book",
   "label": "Isometric Picture Book",
   "color": {
-    "bg": "#F1E8D8",
-    "bg2": "#D9D2C3",
-    "ink": "#2A2E29",
-    "muted": "#696960",
-    "accent": "#826421",
-    "accent2": "#AC4830",
-    "card": "#E3DBCC",
-    "card_border": "#2A2E29",
-    "caption_bg": "#E3DBCC",
-    "caption_ink": "#2A2E29",
-    "highlight_bg": "#826421",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#AC4830",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(42,46,41,0.08)"
+    "bg": "#F4EFE6",
+    "bg2": "#E7DFD0",
+    "ink": "#2D3142",
+    "muted": "#6F7280",
+    "accent": "#3E9C78",
+    "accent2": "#E07A5F",
+    "card": "#FFFDF8",
+    "card_border": "#2D3142",
+    "caption_bg": "#2D3142",
+    "caption_ink": "#FFFDF8",
+    "highlight_bg": "transparent",
+    "highlight_ink": "#3E9C78",
+    "tag_bg": "#3E9C78",
+    "tag_ink": "#FFFDF8",
+    "arc": "rgba(45,49,66,0.04)"
   },
   "font": {
     "headline": [
@@ -38,19 +38,19 @@
     "headline_weight": 700
   },
   "shape": {
-    "radius": 18,
-    "stroke": 3,
+    "radius": 10,
+    "stroke": 0,
     "shadow": {
       "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
+      "y": 0,
+      "color": "rgba(0,0,0,0)",
+      "blur": 0
     },
     "card_tilt": 0
   },
   "background": {
-    "kind": "aurora",
-    "grain": 0.12,
+    "kind": "flat",
+    "grain": 0.05,
     "arcs": false,
     "pattern": 0.35,
     "animated": true
@@ -61,8 +61,8 @@
   "caption": {
     "style": "box",
     "reveal": "line",
-    "weight": 800,
-    "size": 60,
+    "weight": 500,
+    "size": 44,
     "words_per_line": 3,
     "safe_bottom": {
       "portrait": 380,
@@ -70,5 +70,6 @@
     }
   },
   "style": "lemo:isometric-picture-book",
-  "picture": "emoji"
+  "picture": "line",
+  "look": "isobook"
 }

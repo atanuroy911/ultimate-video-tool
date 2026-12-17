@@ -1,0 +1,42 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The lake has lost a third of its water.",
+  "In only ten years."
+ ],
+ "pictures": {
+  "a": "mountains"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A third of the lake",
+     "at_word": "1.5"
+    }
+   ]
+  },
+  {
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "−33%",
+     "label": "in ten years",
+     "at_word": "2.3"
+    }
+   ]
+  }
+ ]
+}

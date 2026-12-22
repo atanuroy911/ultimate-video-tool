@@ -113,7 +113,7 @@ def duplicate_project(pid: str) -> dict:
     while (paths.PROJECTS / new_id).exists():
         new_id, n = f"{base}-{n}", n + 1
     dst = paths.PROJECTS / new_id
-    shutil.copytree(src.dir, dst, ignore=shutil.ignore_patterns("exports", "snapshots", "qa_frames", "cover_frames", "cover_comp", "*.tmp", "requests"))
+    shutil.copytree(src.dir, dst, ignore=shutil.ignore_patterns("exports", "snapshots", "qa_frames", "cover_frames", "cover_comp", "*.tmp", "requests", "results.json", "posted.json"))
     meta = read_json(dst / "project.json", {}) or {}
     meta.update(id=new_id, title=f"{meta.get('title') or src.id} (copy)", created_at=now_iso(), status="planned" if (dst / "scenes.json").exists() else "draft")
     write_json(dst / "project.json", meta)

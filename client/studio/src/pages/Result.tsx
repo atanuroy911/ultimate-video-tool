@@ -297,6 +297,7 @@ export default function ResultPage() {
             </div>
           )}
           <SocialDispatch projectId={id!} videoFilename={main.name} defaultTitle={kit.data?.kit?.title || p.title} defaultDescription={kit.data?.kit?.description || main.credits?.trim() || ""} defaultTags={kit.data?.kit?.hashtags || []} />
+          <Link className="small muted" to={`/social?tab=results&video=${id}`}>How did it do? See its results</Link>
           </div></details>}
           <Link className="small muted" to={`/p/${id}/export`}>Export settings (quality, frame rate, music level)…</Link>
         </div>

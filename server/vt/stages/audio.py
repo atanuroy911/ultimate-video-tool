@@ -160,6 +160,27 @@ def removed_from_cuts(cuts: Cuts) -> list[tuple[float, float]]:
     return out
 
 
+def level_swing(x: np.ndarray, sr: int) -> float:
+    """How far the loudness moves between syllables and the gaps in between, in dB (50 ms steps)."""
+    n = max(1, sr // 20)
+    x = x[: len(x) // n * n].reshape(-1, n)
+    if len(x) < 10:
+        return 0.0
+    db = 20 * np.log10(np.sqrt((x ** 2).mean(axis=1)) + 1e-5)
+    return float(np.percentile(db, 90) - np.percentile(db, 10))
+
+
+SPOKEN_SWING = 12.0                 # dB; measured: read speech 18 to 80 (18 with loud noise under it), steady noise under 1. Music can pass: then it is kept, never the other way round
+
+
+def sounds_spoken(master: Path, keep: list, until: float) -> bool:
+    """Whether what was kept before `until` moves like speech, not like a steady noise the recording starts with."""
+    x, sr = sf.read(str(master), dtype="float32")
+    x = x.mean(axis=1) if x.ndim > 1 else x
+    parts = [x[int(a * sr): int(min(b, until) * sr)] for a, b in keep if a < until]
+    return bool(parts) and level_swing(np.concatenate(parts), sr) >= SPOKEN_SWING
+
+
 def apply_cuts(master: Path, cuts: Cuts, out: Path) -> float:
     """Assemble the kept ranges with tiny crossfades. Returns the output duration (seconds)."""
     x, sr = sf.read(str(master), dtype="float32", always_2d=True)

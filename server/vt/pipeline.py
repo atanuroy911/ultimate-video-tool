@@ -388,7 +388,8 @@ class Pipeline:
         removed = A.removed_from_cuts(base) + [(a, b) for a, b in edits["cuts"]]
         raw = read_json(p.raw_transcript_path) or {"words": []}
         first = min((w["start"] for w in raw.get("words", [])), default=0.0)
-        first = min(first, base.keep[0][0]) if base.keep else first  # the audio decides where speech starts: a first word the recogniser missed is not cut
+        if first > LEAD_IN_MAX and base.keep and A.sounds_spoken(p.master, base.keep, first - LEAD_IN_KEEP):
+            first = base.keep[0][0]                                  # the audio decides where speech starts: an opening the recogniser missed is not cut
         if not protected and first > LEAD_IN_MAX:                    # a tutorial's silent pointer demonstrations are intentional
             removed.append((0.0, first - LEAD_IN_KEEP))
         if not protected and meta.options.remove_fillers:

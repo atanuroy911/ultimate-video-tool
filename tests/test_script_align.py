@@ -148,7 +148,7 @@ def test_speech_the_recogniser_missed_at_the_start_is_not_cut(projects_dir, tmp_
     sr = 16000
     x = np.zeros(sr * 12, dtype="float32")
     t = np.arange(sr * 10) / sr
-    x[sr // 2: sr // 2 + len(t)] = 0.3 * np.sin(2 * np.pi * 220 * t)       # "speech" from 0.5 s to 10.5 s
+    x[sr // 2: sr // 2 + len(t)] = 0.3 * np.sin(2 * np.pi * 220 * t) * np.sin(np.pi * 3 * t) ** 2       # "syllables" from 0.5 s to 10.5 s
     wav = tmp_path / "in.wav"
     sf.write(wav, x, sr)
     p = Project.create("Lead", wav, language="bn", options={"remove_fillers": False, "remove_retakes": False})

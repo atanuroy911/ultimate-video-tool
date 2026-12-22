@@ -116,6 +116,14 @@ function ReviewEditor() {
   }, [Math.floor(time * 4)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const seek = useCallback((t: number) => player.current?.seek(t), []);
+  const startAt = useRef(Number(new URLSearchParams(location.search).get("t")) || 0);      // ?t=12.5 opens the video there (a moment on the Results page)
+  useEffect(() => {
+    if (!startAt.current || !r.timing.duration || !player.current) return;
+    const t = Math.min(startAt.current, r.timing.duration - 0.05), there = r.timing.scenes.find((s) => t >= s.start && t < s.end);
+    seek(t);
+    if (there) setSelected(there.id);
+    startAt.current = 0;
+  });
   const pickScene = useCallback((sid: string) => {
     setSelectedWord(null); setSel(null); setSelLayer(null); setSelected(sid); setSelEl(null); setSelAction(null); setVideoSel(false);
   }, []);

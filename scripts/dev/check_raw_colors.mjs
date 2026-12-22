@@ -23,6 +23,8 @@ const EXEMPT = [
   ["src/review/VisualControls.tsx", "colour pickers for video elements"],
   ["src/review/LayerInspector.tsx", "colour fields for video elements"],
   ["src/components/ColorField.tsx", "colour pickers"],
+  ["src/workbench/effects.ts", "the colours an effect is put on the video with"],
+  ["src/review/layerOps.ts", "a new text layer's colours in the video"],
 ];
 const exempt = (rel) => EXEMPT.some(([p]) => rel.includes(p));
 

@@ -1570,3 +1570,16 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Fixed on the way: undo pressed while the last layer change was still being saved did nothing; it now waits for the save.
 - Checked: sfx, layers, effects, three, route table, registry, tool specs, MCP sizes, composer, packaging, golden sheets (9:16), tsc, build, `e2e/sound_library.mjs`;
   an export of the reference video with two 3D titles and a sound, looked at frame by frame. **Not run:** the full suite; listening (sounds were measured, not heard).
+
+## 2026-12-22: results of posted videos (creator kit CK6), and why releases had stopped
+
+- `vt/analytics.py`: the YouTube Analytics API gives 100 points of the retention curve; the channel's last ten videos of similar length give the usual band (middle half and
+  median). A drop is a loss above the usual at that place, so an opening that always falls the same way is not reported. Other videos' numbers are kept for three days.
+- The timeline is saved when a video is posted; if it was edited since and the length differs, the page says it cannot show what was on screen instead of guessing.
+- An element shown for more than about a third of a video is never named as something that lost viewers there.
+- The note: worded by the director's AI from measured moments, plain wording without AI, edited and added by the person. Tried once with Claude Sonnet: a usable note in 6 s,
+  and a screenshot of our own page read correctly in 9 s.
+- **Releases had failed since 2026-12-17** (0.6.9 is the last): `check_raw_colors.mjs` was over its limit after the Channels page, and CK3's opening rule kept a long noisy
+  intro (test_audio_edit). Fixed: colours use the tokens; an opening the recogniser missed is kept only if its loudness moves like speech (`audio.sounds_spoken`, 12 dB).
+- Checked: test_results, social, channels, modules, route table, script_align, audio_edit, packaging; tsc, build, `e2e/results.mjs`; the page in light, dark and narrow.
+  **Not run:** a real YouTube account; the full suite here (GitHub runs it).

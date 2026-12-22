@@ -440,6 +440,35 @@ def publish_dispatch(ws: Workspace, inputs: DispatchIn) -> DispatchOut:
     return DispatchOut.model_validate(dispatch(ws.root.name, body))
 
 
+class ResultsIn(BaseModel):
+    pass
+
+
+class ResultsOut(BaseModel):
+    known: bool = Field(description="False until the person has brought in the numbers of the posted video.")
+    summary: dict[str, Any] = Field(default_factory=dict, description="Views, average viewed, share still watching after the opening, and the channel's usual values.")
+    drops: list[dict[str, Any]] = Field(default_factory=list, description="Where viewers left faster than usual, with what was said and shown there.")
+    repeated: list[dict[str, Any]] = Field(default_factory=list, description="Kinds of moment that lost viewers in several of this channel's videos.")
+
+
+@module(id="publish.results", version=1, summary="Read how the posted video held its viewers and where they left.",
+        when_to_use="Someone asks how a posted video did, or a next video of the channel should learn from it.", when_not_to_use="For a video that has not been posted.",
+        inputs=ResultsIn, outputs=ResultsOut, requires=("project.meta",), produces=(), cost=Cost("instant", ("cpu",), 0.1),
+        effects="external_api", determinism="external", grounding=(), fallback=None, fallback_reason="Without numbers it says so.",
+        examples=(Example(inputs={}, outputs={"known": False}),),
+        toolboxes=("studio", "full"), plain_name="Reading the results", log_line=lambda i, o: "Read the results." if o.known else "No results yet.")
+def publish_results(ws: Workspace, inputs: ResultsIn) -> ResultsOut:
+    from ... import analytics
+    from ...project import Project
+    p = Project(ws.root.name, ws.root.parent)
+    r = analytics.load(p)
+    if not r:
+        return ResultsOut(known=False)
+    keep = ("views", "avg_seconds", "avg_percent", "early", "early_at", "duration", "ctr")
+    return ResultsOut(known=True, summary={**{k: r.get(k) for k in keep}, "usual": {k: v for k, v in r["usual"].items() if k != "band"}},
+                      drops=r["drops"], repeated=analytics.repeated(p))
+
+
 class PlaceIn(BaseModel):
     fragments: list[Fragment] = Field(description="Validated audio-first fragments to place as editable clips.")
 

@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 import httpx
 
+from .. import analytics
 from ..project import Project
 from ..social import core
 
@@ -171,6 +172,8 @@ def dispatch(pid: str, body: DispatchInput):
             task_tags = override.get("hashtags") if isinstance(override.get("hashtags"), list) else body.hashtags
             db.execute("INSERT INTO task(id,batch_id,project_id,video_path,account_id,platform,account_name,title,description,tags,scheduled_for) VALUES(?,?,?,?,?,?,?,?,?,?,?)", (task_id, batch_id, pid, str(video), account["id"], account["platform"], account["name"], task_title, task_description, json.dumps(task_tags), scheduled_for))
             core.event(db, task_id, "queued", "Queued for publishing")
+    if any(a["platform"] == "youtube" for a in members):
+        analytics.remember(project)                          # what the viewers will see, for the Results page (vt/analytics.py)
     core.start_worker()
     return {"batch_id": batch_id, "total_tasks": len(members)}
 

@@ -32,7 +32,7 @@ export default function Channels() {
           <nav className="channel-list" aria-label="Channels">
             {channels.map((c) => (
               <button key={c.id} className={`channel-pick ${c.id === openId ? "on" : ""}`} aria-pressed={c.id === openId} onClick={() => setOpenId(c.id)}>
-                <span className="channel-mark" style={{ background: c.brand.colours.bg || "#111", color: c.brand.colours.accent || "#fff" }}>
+                <span className="channel-mark" style={{ background: c.brand.colours.bg || "var(--primary)", color: c.brand.colours.accent || "var(--on-primary)" }}>
                   {c.logo_url ? <img src={c.logo_url} alt="" /> : (c.brand.mark || c.name.slice(0, 2)).toUpperCase()}
                 </span>
                 <span className="col"><strong>{c.name}</strong><small className="muted">{c.language === "bn" ? "Bangla" : c.language === "en" ? "English" : "Any language"} · {c.series.length ? `${c.series.length} series` : "no series"}</small></span>

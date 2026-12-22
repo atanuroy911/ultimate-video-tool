@@ -22,7 +22,7 @@ from .. import paths
 from ..project import Project
 from . import (ai_routes, catalog_routes, channel_routes, comfy_routes, context_routes, decisions_routes, direction_routes, effects_routes, engines_routes, export_routes,
                gen_routes, hub_routes, insight_routes, jobs_routes, layers_routes, llm_routes, log_routes, media_routes, meta_routes,
-               modules_routes, music_routes, new_project_routes, overdub_routes, plan_routes, projects_routes, reel_routes, requests_routes,
+               modules_routes, music_routes, new_project_routes, overdub_routes, plan_routes, projects_routes, reel_routes, requests_routes, results_routes,
                reshow_routes, review_routes, scenes_routes, script_review_routes, settings_routes, setup_routes, shorts_routes, shot_routes,
                social_routes, sounds_routes, stock_routes, story_routes, system_routes, theme_routes, thumbs_routes, transcript_routes, uploads,
                voice_track_routes, voices_routes)
@@ -134,7 +134,7 @@ async def job_busy(_, e: JobBusy):
 for module in (meta_routes, settings_routes, reshow_routes, media_routes, stock_routes, llm_routes, ai_routes, new_project_routes,
                decisions_routes, projects_routes, jobs_routes, transcript_routes, catalog_routes, voice_track_routes, scenes_routes,
                requests_routes, thumbs_routes, layers_routes, overdub_routes, context_routes, voices_routes, sounds_routes, export_routes,
-               theme_routes, music_routes, channel_routes, effects_routes):
+               theme_routes, music_routes, channel_routes, effects_routes, results_routes):
     app.include_router(module.router)
 
 

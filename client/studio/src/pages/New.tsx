@@ -588,6 +588,7 @@ export default function NewPage() {
                   <div className="col" style={{ gap: 6 }}>
                     <textarea rows={5} className="bn" value={readScript} autoFocus maxLength={60000} aria-label="The script you read"
                       placeholder={"Paste the script you read. The captions will use its exact words.\nযে স্ক্রিপ্ট পড়েছেন, এখানে দিন।"} onChange={(e) => setReadScript(e.target.value)} />
+                    <p className="small muted" style={{ margin: 0 }}>Start a line with <code>[R]</code> to have it in a short clip too. It is never read as a word.</p>
                     <button type="button" className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setReadScript(null)}>{t("tf.remove")}</button>
                   </div>
                 ) : (

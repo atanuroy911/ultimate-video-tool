@@ -139,3 +139,81 @@ def test_short_slicer_rebases_words_and_preserves_origin(tmp_path, monkeypatch):
     assert child.meta().options.aroll == "off"
     assert child.input_audio.exists()
 
+
+
+# ---------------------------------------------------------------------------------------------------- the lines marked [R] in the script
+SCRIPT = "Hello and welcome here\n[R] The model learned without any labels\nThis part is only for the long one\n[R]\nIt was trained on one laptop\nThanks for watching"
+
+
+def test_marked_lines_of_a_script():
+    from vt.shorts.marked import script_lines
+
+    assert [t for t, m in script_lines(SCRIPT) if m] == ["The model learned without any labels", "It was trained on one laptop"]
+    assert script_lines("Long part. [R] Short part.") == [("Long part.", False), ("Short part.", True)]
+    assert not any(m for _, m in script_lines("[Slide 3] No mark here\nRead (R) this"))
+
+
+def _long_take(tmp_path, monkeypatch, video=False):
+    """A recording of SCRIPT, one word every half second, with a second cut out at 4 s of the original. A tone tells the pieces apart."""
+    import subprocess
+
+    from vt.stages.script_align import attach
+    from vt.util import find_tool
+
+    monkeypatch.setattr(paths, "PROJECTS", tmp_path / "projects")
+    said = [w for w in SCRIPT.split() if w != "[R]"]
+    said[said.index("labels")] = "lebels"                                      # a misheard word changes nothing
+    length = len(said) * 0.5
+    src = tmp_path / ("take.mp4" if video else "take.wav")
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error"]
+    if video:
+        cmd += ["-f", "lavfi", "-i", f"testsrc=size=320x180:rate=25:duration={length + 1}"]
+    subprocess.run([*cmd, "-f", "lavfi", "-i", f"sine=440:sample_rate=48000:duration={length + 1}", "-shortest", str(src)], check=True)
+    p = Project.create("Long take", src, language="en")
+    attach(p, SCRIPT)
+    words = [{"id": f"w{i + 1}", "text": t, "start": round(i * 0.5 + 0.05, 3), "end": round(i * 0.5 + 0.45, 3), "lang": "en"} for i, t in enumerate(said)]
+    write_json(p.transcript_path, {"language": "en", "words": words})
+    write_json(p.cuts_path, {"source_duration": length + 1, "keep": [[0, 4], [5, length + 1]]})
+    subprocess.run([find_tool("ffmpeg"), "-y", "-v", "error", "-f", "lavfi", "-i", f"sine=440:sample_rate=48000:duration={length}", str(p.cut_audio)], check=True)
+    return p
+
+
+def test_the_marked_lines_become_one_clip(tmp_path, monkeypatch):
+    from vt.shorts.marked import candidates
+
+    p = _long_take(tmp_path, monkeypatch)
+    write_json(p.dir / "shorts_candidates.json", {"highlights": [{"title": "Found by the AI", "start_time": 0, "end_time": 3, "score": 80}], "content_info": {}, "total_duration": 14})
+    first, second = candidates(p)["highlights"]
+    assert first["marked"] and second["title"] == "Found by the AI"
+    assert len(first["parts"]) == 2 and first["play"] == first["parts"]        # sound only: the player plays the edited recording
+    child = slice_short_project(p.id, first, run_pipeline=False, aroll="off")
+    assert read_json(child.raw_transcript_path)["exact"]                       # captions the person already has are not spelled again
+    words = read_json(child.raw_transcript_path)["words"]
+    assert " ".join(w["text"] for w in words) == "The model learned without any lebels It was trained on one laptop"
+    assert all(a["end"] <= b["start"] + 1e-6 for a, b in zip(words, words[1:]))
+    with wave.open(str(child.input_audio)) as f:
+        assert abs(f.getnframes() / f.getframerate() - sum(b - a for a, b in first["parts"])) < 0.02 and f.getframerate() == 48000
+    assert child.meta().title == "Long take (short)" and child.meta().aspect == "9:16"
+
+
+def test_the_picture_of_a_marked_line_is_cut_like_its_sound(tmp_path, monkeypatch):
+    from vt.aroll import video_info
+    from vt.shorts.marked import pick
+
+    p = _long_take(tmp_path, monkeypatch, video=True)
+    mine = pick(p)
+    assert len(mine["parts"]) == 2 and len(mine["play"]) == 3                  # the cut at 4 s falls inside the first line
+    assert abs(sum(b - a for a, b in mine["play"]) - sum(b - a for a, b in mine["parts"])) < 0.01
+    child = slice_short_project(p.id, mine, run_pipeline=False, aroll="auto")
+    assert abs(video_info(child.dir / "input.mp4")["duration"] - sum(b - a for a, b in mine["parts"])) < 0.09
+
+
+def test_nothing_marked_or_not_said(tmp_path, monkeypatch):
+    from vt.shorts.marked import pick
+    from vt.stages.script_align import attach
+
+    p = _long_take(tmp_path, monkeypatch)
+    attach(p, SCRIPT.replace("[R]", ""))
+    assert pick(p) is None
+    attach(p, SCRIPT + "\n[R] Nobody ever read these particular words aloud")
+    assert len(pick(p)["parts"]) == 2

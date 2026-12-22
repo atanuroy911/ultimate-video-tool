@@ -16,7 +16,7 @@ from .. import gpu, paths
 from ..pipeline import Pipeline
 from ..project import Project
 from ..schema import Cuts, ProjectMeta
-from ..util import find_tool, now_iso, read_json, run, slugify, write_json
+from ..util import ProgressFn, find_tool, noop_progress, now_iso, read_json, run, slugify, write_json
 
 
 def _find_source_video(proj: Project) -> Optional[Path]:
@@ -45,6 +45,48 @@ def _find_source_audio(proj: Project) -> Path:
     raise FileNotFoundError(f"No audio file found in project {proj.id}")
 
 
+def _join(ffmpeg: str, parent: Project, child: Project, parts: list[tuple[float, float]], want_video: bool) -> bool:
+    """Several pieces of the edited recording as one sound, and their picture when there is one. Returns whether there is a picture."""
+    from .marked import in_source, is_video
+
+    pieces = "".join(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={max(0.0, b - a - 0.01):.3f}:d=0.01[p{i}];" for i, (a, b) in enumerate(parts))
+    run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(parent.cut_audio), "-filter_complex",
+         pieces + "".join(f"[p{i}]" for i in range(len(parts))) + f"concat=n={len(parts)}:v=0:a=1[out]", "-map", "[out]", "-ar", "48000", "-ac", "1", str(child.dir / "input.wav")])
+    from ..aroll import video_info
+
+    if not want_video or not is_video(parent) or not video_info(parent.input_audio):
+        return False
+    src = in_source(parts, [tuple(k) for k in parent.cuts().keep])
+    # one clock for the whole picture: each frame moves back by what was left out before it, so rounding to frames never adds up against the sound
+    gone = [f"{src[0][0]:.3f}"] + [f"{b[0] - a[1]:.3f}*gte(T,{b[0]:.3f})" for a, b in zip(src, src[1:])]
+    chain = (f"select='{'+'.join(f'gte(t,{a:.3f})*lt(t,{b:.3f})' for a, b in src)}',setpts='PTS-({'+'.join(gone)})/TB'")
+    long_side = "scale='if(gt(iw,ih),min(1920,iw),-2)':'if(gt(iw,ih),-2,min(1920,ih))'"
+    codecs = [["h264_nvenc", *gpu.nvenc_device(), "-preset", "p4", "-cq", "22"]] if gpu.has_nvenc() else []
+    for codec in [*codecs, ["libx264", "-preset", "fast", "-crf", "22"]]:
+        try:
+            run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(parent.input_audio), "-i", str(child.dir / "input.wav"),
+                 "-filter_complex", f"[0:v]{chain},{long_side}[v]", "-map", "[v]", "-map", "1:a", "-fps_mode", "cfr", "-c:v", *codec, "-pix_fmt", "yuv420p",
+                 "-c:a", "aac", "-b:a", "192k", "-t", f"{sum(b - a for a, b in parts):.3f}", str(child.dir / "input.mp4")])
+            return True
+        except Exception:                                 # noqa: BLE001 - the graphics card's encoder can be busy or missing; the processor always works
+            (child.dir / "input.mp4").unlink(missing_ok=True)
+    return False
+
+
+def _joined_words(parent: Project, parts: list[tuple[float, float]]) -> list[dict]:
+    """The words said in these pieces, on the clock of the joined clip."""
+    out, pos = [], 0.0
+    words = parent.transcript().kept()
+    for a, b in parts:
+        for w in words:
+            if a <= (w.start + w.end) / 2 < b:
+                s = max(0.0, w.start - a)
+                out.append({"id": f"w{len(out) + 1}", "text": w.text, "start": round(pos + s, 3), "end": round(pos + max(s + 0.05, min(w.end, b) - a), 3),
+                            "conf": w.conf, "lang": w.lang, "speaker": w.speaker})
+        pos += b - a
+    return out
+
+
 def slice_short_project(
     parent_pid: str,
     highlight: dict[str, Any],
@@ -52,6 +94,7 @@ def slice_short_project(
     run_pipeline: bool = True,
     aroll: str = "auto",
     caption_style: str = "pop",
+    progress: ProgressFn = noop_progress,
 ) -> Project:
     """Slice a highlight segment out of a parent project into a new 9:16 project."""
     parent = Project(parent_pid)
@@ -62,8 +105,11 @@ def slice_short_project(
     start_time = max(0.0, float(highlight.get("start_time", 0.0)))
     end_time = float(highlight.get("end_time", start_time + 30.0))
     duration = max(1.0, end_time - start_time)
+    parts = [(float(a), float(b)) for a, b in highlight.get("parts") or [] if float(b) > float(a) >= 0]        # several pieces joined: the lines marked [R]
+    if parts:
+        duration = sum(b - a for a, b in parts)
 
-    title = str(highlight.get("title") or f"Short {index}: {parent_meta.title[:30]}")
+    title = f"{parent_meta.title[:60]} (short)" if parts else str(highlight.get("title") or f"Short {index}: {parent_meta.title[:30]}")
     title_slug = slugify(title)[:25] or f"short-{index}"
     prefix = f"{parent_pid[:45]}-s{index}-"
     child_pid = (prefix + title_slug)[:72]
@@ -79,87 +125,92 @@ def slice_short_project(
     child.dir.mkdir(parents=True, exist_ok=True)
 
     ffmpeg = find_tool("ffmpeg")
-    src_audio = _find_source_audio(parent)
     child_audio = child.dir / "input.wav"
+    if parts:
+        has_video = _join(ffmpeg, parent, child, parts, aroll != "off")
+        child_words = _joined_words(parent, parts)
+    else:
+        src_audio = _find_source_audio(parent)
 
-    # 1. Slice audio (16kHz mono WAV for Whisper & VT pipeline)
-    audio_cmd = [
-        ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
-        "-ss", f"{start_time:.3f}",
-        "-t", f"{duration:.3f}",
-        "-i", str(src_audio),
-        "-ar", "16000", "-ac", "1",
-        str(child_audio),
-    ]
-    run(audio_cmd)
-
-    # 2. Slice source video if present
-    src_video = _find_source_video(parent)
-    has_video = False
-    if src_video:
-        child_video = child.dir / "input.mp4"
-        use_nvenc = gpu.has_nvenc()
-        vcodec = "h264_nvenc" if use_nvenc else "libx264"
-        vopts = [*gpu.nvenc_device(), "-preset", "p4", "-cq", "22"] if use_nvenc else ["-preset", "fast", "-crf", "22"]
-
-        video_cmd = [
+        # 1. Slice audio (this is also the sound of the export, so full quality: speech recognition brings it down itself)
+        audio_cmd = [
             ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
             "-ss", f"{start_time:.3f}",
             "-t", f"{duration:.3f}",
-            "-i", str(src_video),
-            "-c:v", vcodec, *vopts,
-            "-c:a", "aac", "-b:a", "192k",
-            str(child_video),
+            "-i", str(src_audio),
+            "-ar", "48000", "-ac", "1",
+            str(child_audio),
         ]
-        try:
-            run(video_cmd)
-            has_video = True
-        except Exception:
-            # Fallback to pure CPU libx264 copy
-            fallback_cmd = [
+        run(audio_cmd)
+
+        # 2. Slice source video if present
+        src_video = _find_source_video(parent)
+        has_video = False
+        if src_video:
+            child_video = child.dir / "input.mp4"
+            use_nvenc = gpu.has_nvenc()
+            vcodec = "h264_nvenc" if use_nvenc else "libx264"
+            vopts = [*gpu.nvenc_device(), "-preset", "p4", "-cq", "22"] if use_nvenc else ["-preset", "fast", "-crf", "22"]
+
+            video_cmd = [
                 ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
                 "-ss", f"{start_time:.3f}",
                 "-t", f"{duration:.3f}",
                 "-i", str(src_video),
-                "-c:v", "libx264", "-preset", "fast", "-crf", "23",
-                "-c:a", "aac", "-b:a", "128k",
+                "-c:v", vcodec, *vopts,
+                "-c:a", "aac", "-b:a", "192k",
                 str(child_video),
             ]
             try:
-                run(fallback_cmd)
+                run(video_cmd)
                 has_video = True
             except Exception:
-                has_video = False
+                # Fallback to pure CPU libx264 copy
+                fallback_cmd = [
+                    ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+                    "-ss", f"{start_time:.3f}",
+                    "-t", f"{duration:.3f}",
+                    "-i", str(src_video),
+                    "-c:v", "libx264", "-preset", "fast", "-crf", "23",
+                    "-c:a", "aac", "-b:a", "128k",
+                    str(child_video),
+                ]
+                try:
+                    run(fallback_cmd)
+                    has_video = True
+                except Exception:
+                    has_video = False
 
-    # 3. Use the same transcript clock as the audio chosen above.
-    parent_raw_path = parent.transcript_path if src_audio == parent.cut_audio and parent.transcript_path.exists() else parent.raw_transcript_path
-    if not parent_raw_path.exists():
-        parent_raw_path = parent.transcript_path
-    child_words: list[dict] = []
-    if parent_raw_path.exists():
-        raw_data = read_json(parent_raw_path) or {}
-        raw_words = raw_data.get("words", [])
-        w_idx = 1
-        for w in raw_words:
-            w_start = float(w.get("start", 0.0))
-            w_end = float(w.get("end", 0.0))
-            # Keep words that fall inside [start_time, end_time]
-            if w_end > start_time and w_start < end_time:
-                s_shifted = max(0.0, round(w_start - start_time, 3))
-                e_shifted = max(s_shifted + 0.05, round(w_end - start_time, 3))
-                if s_shifted < duration:
-                    child_words.append({
-                        "id": f"w{w_idx}",
-                        "text": w.get("text", ""),
-                        "start": s_shifted,
-                        "end": min(round(duration, 3), e_shifted),
-                        "conf": w.get("conf", 1.0),
-                        "lang": w.get("lang", parent_meta.language),
-                        "speaker": w.get("speaker"),
-                    })
-                    w_idx += 1
+        # 3. Use the same transcript clock as the audio chosen above.
+        parent_raw_path = parent.transcript_path if src_audio == parent.cut_audio and parent.transcript_path.exists() else parent.raw_transcript_path
+        if not parent_raw_path.exists():
+            parent_raw_path = parent.transcript_path
+        child_words: list[dict] = []
+        if parent_raw_path.exists():
+            raw_data = read_json(parent_raw_path) or {}
+            raw_words = raw_data.get("words", [])
+            w_idx = 1
+            for w in raw_words:
+                w_start = float(w.get("start", 0.0))
+                w_end = float(w.get("end", 0.0))
+                # Keep words that fall inside [start_time, end_time]
+                if w_end > start_time and w_start < end_time:
+                    s_shifted = max(0.0, round(w_start - start_time, 3))
+                    e_shifted = max(s_shifted + 0.05, round(w_end - start_time, 3))
+                    if s_shifted < duration:
+                        child_words.append({
+                            "id": f"w{w_idx}",
+                            "text": w.get("text", ""),
+                            "start": s_shifted,
+                            "end": min(round(duration, 3), e_shifted),
+                            "conf": w.get("conf", 1.0),
+                            "lang": w.get("lang", parent_meta.language),
+                            "speaker": w.get("speaker"),
+                        })
+                        w_idx += 1
 
-    write_json(child.raw_transcript_path, {"language": parent_meta.language, "words": child_words})
+    # the joined words come from the finished captions, so their spelling is final
+    write_json(child.raw_transcript_path, {"language": parent_meta.language, "words": child_words, **({"exact": True} if parts else {})})
     write_json(child.transcript_path, {"language": parent_meta.language, "words": child_words})
 
     # 4. Write initial cuts (full duration kept)
@@ -199,7 +250,16 @@ def slice_short_project(
 
     # 6. Prepare the child before the job reports success.
     if run_pipeline and child_words:
-        pl = Pipeline(child)
+        # planning can take minutes (the AI may even have to be set up first): the page says what is happening
+        share = {"words": (0.2, 0.05), "context": (0.25, 0.25), "aroll": (0.5, 0.1), "plan": (0.6, 0.35), "compose": (0.95, 0.05)}
+        step = [0.2]
+
+        def tell(stage: str, frac: float, msg: str = "") -> None:
+            at, size = share.get(stage, (step[0], 0.0))
+            step[0] = max(step[0], at + size * min(1.0, max(0.0, frac)))
+            progress("slice", step[0], msg)
+
+        pl = Pipeline(child, tell)
         pl.stage_words(force=True)
         pl.stage_context(force=True)
         if has_video and aroll != "off":

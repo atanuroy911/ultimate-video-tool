@@ -1598,3 +1598,13 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - `uv.lock`: only pypdfium2 was added, by hand. A plain `uv lock` also rewrites the torch and nvidia packages; `uv lock --check` passes.
 - Checked: test_deck, media tags, route table, runtime syntax, packaging, MCP, script_align, composer, golden sheets, tsc, build, `e2e/slides_new.mjs`; a real PowerPoint
   file; a 17 s tall video exported and looked at. **Not run:** the LibreOffice way, a real recording with a real deck, the full suite here (GitHub runs it).
+
+## 2026-12-22: a short clip from the lines marked [R] (creator kit, C11)
+
+- `vt/shorts/marked.py` works on the edited recording, so a line read twice is taken from the good take; for the picture each piece is mapped back to the original file.
+- The picture is cut in one pass on one clock (`select` + `setpts`), so rounding to whole frames cannot add up against the sound.
+- The list on the page and the numbers it sends back come from one function (`candidates`), marked lines first.
+- **Fixed on the way:** clips made on this page had 16 kHz sound (dull on export); now 48 kHz. Making a clip only ever said "Cutting the selected video", even while the
+  AI planned or was being set up for minutes; it now says what it is doing.
+- Dev note: a server on scratch data with no `settings.json` downloads Ollama (~1.5 GB) at the first planning. Give it `{"llm_auto_download": false}`.
+- Checked: test_shorts, route table, tsc, `e2e/marked_short.mjs` in the running app with Claude Sonnet as director. **Not run:** a real talking-head recording.

@@ -14,6 +14,7 @@ interface Highlight {
   score: number;
   hook_sentence: string;
   virality_reason: string;
+  play?: [number, number][];        // several pieces joined (the lines marked [R] in the script), on the player's clock
 }
 
 interface ShortsData {
@@ -291,7 +292,10 @@ export default function ShortsExtractor() {
   const picks=shortsData?.highlights ?? [];
   const current=picks[focusedIndex];
   const showSource=!picks.length||changingSource;
+  const seconds=(h:Highlight)=>Math.round(h.play?h.play.reduce((n,[a,b])=>n+b-a,0):h.end_time-h.start_time);
   const stopAtEnd=(e:React.SyntheticEvent<HTMLMediaElement>)=>{
+    const t=e.currentTarget.currentTime,next=current?.play&&playingIndex===focusedIndex&&!current.play.some(([a,b])=>t>=a-.05&&t<b)&&current.play.find(([a])=>a>t);
+    if(next){e.currentTarget.currentTime=next[0];return;}
     if(playingIndex===focusedIndex&&current&&e.currentTarget.currentTime>=current.end_time){e.currentTarget.pause();setPlayingIndex(null);}
   };
   const startPreview=(e:React.SyntheticEvent<HTMLMediaElement>)=>{
@@ -312,12 +316,12 @@ export default function ShortsExtractor() {
     {statusMsg&&<div className={`banner ${busy?'':'info'}`} role="status">{busy&&<RefreshCw size={16} className="spin"/>}{statusMsg}{importing&&uploadProgress>0&&uploadProgress<1&&<progress max={1} value={uploadProgress} aria-label="Upload progress"/>}</div>}
     {!!picks.length&&!showSource&&<>
       <div className="shorts-workspace">
-        <aside className="shorts-picks" aria-label="Suggested moments"><div className="row wrap"><h2 className="grow">{picks.length} moments</h2><button className="btn ghost sm" disabled={busy} onClick={()=>setSelectedIndices(selectedIndices.length===picks.length?[]:picks.map((_,i)=>i))}>{selectedIndices.length===picks.length?'Clear picks':'Keep all'}</button></div>
-          {picks.map((h,i)=><article key={i} className={`shorts-pick ${i===focusedIndex?'on':''}`}><label className="shorts-keep"><input type="checkbox" aria-label={`Keep ${h.title}`} checked={selectedIndices.includes(i)} disabled={busy} onChange={()=>toggleSelectIndex(i)}/></label><button className="shorts-pick-body" onClick={()=>focusClip(i)} aria-pressed={i===focusedIndex}><strong>{h.title}</strong><small>{formatTime(h.start_time)} – {formatTime(h.end_time)} · {Math.round(h.end_time-h.start_time)}s</small></button></article>)}
+        <aside className="shorts-picks" aria-label="Suggested moments"><div className="row wrap"><h2 className="grow">{picks.length} {picks.length===1?"moment":"moments"}</h2><button className="btn ghost sm" disabled={busy} onClick={()=>setSelectedIndices(selectedIndices.length===picks.length?[]:picks.map((_,i)=>i))}>{selectedIndices.length===picks.length?'Clear picks':'Keep all'}</button></div>
+          {picks.map((h,i)=><article key={i} className={`shorts-pick ${i===focusedIndex?'on':''}`}><label className="shorts-keep"><input type="checkbox" aria-label={`Keep ${h.title}`} checked={selectedIndices.includes(i)} disabled={busy} onChange={()=>toggleSelectIndex(i)}/></label><button className="shorts-pick-body" onClick={()=>focusClip(i)} aria-pressed={i===focusedIndex}><strong>{h.title}</strong><small>{h.play?`${h.play.length} ${h.play.length===1?"piece":"pieces"}`:`${formatTime(h.start_time)} – ${formatTime(h.end_time)}`} · {seconds(h)}s</small></button></article>)}
           <button className="btn ghost sm" disabled={busy} onClick={()=>handleDetect()}><RefreshCw size={14}/> Find new suggestions</button>
         </aside>
         {current&&<section className="shorts-review card card-pad" aria-label="Review moment"><div className="shorts-player">{shortsData?.preview_url&&/\.(mp4|mov|mkv|webm)(\?|$)/i.test(shortsData.preview_url)?<video key={selectedPid} ref={mediaRef as React.RefObject<HTMLVideoElement>} src={shortsData.preview_url} controls playsInline preload="metadata" onLoadedMetadata={e=>{e.currentTarget.currentTime=current.start_time;}} onPlay={startPreview} onPause={()=>setPlayingIndex(null)} onTimeUpdate={stopAtEnd} onEnded={()=>setPlayingIndex(null)}/>:<div className="col"><Video size={30}/><span>Audio preview</span><audio ref={mediaRef as React.RefObject<HTMLAudioElement>} src={shortsData?.preview_url||projects.find(p=>p.id===selectedPid)?.audio_url||''} controls onPlay={startPreview} onPause={()=>setPlayingIndex(null)} onTimeUpdate={stopAtEnd}/></div>}</div>
-          <div className="row"><span className="small muted grow">Moment {focusedIndex+1} of {picks.length} · {formatTime(current.start_time)} – {formatTime(current.end_time)}</span><button className="btn icon sm" aria-label="Previous moment" disabled={!focusedIndex} onClick={()=>focusClip(focusedIndex-1)}><ChevronLeft size={16}/></button><button className="btn icon sm" aria-label="Next moment" disabled={focusedIndex===picks.length-1} onClick={()=>focusClip(focusedIndex+1)}><ChevronRight size={16}/></button></div>
+          <div className="row"><span className="small muted grow">Moment {focusedIndex+1} of {picks.length} · {current.play?`${seconds(current)}s`:`${formatTime(current.start_time)} – ${formatTime(current.end_time)}`}</span><button className="btn icon sm" aria-label="Previous moment" disabled={!focusedIndex} onClick={()=>focusClip(focusedIndex-1)}><ChevronLeft size={16}/></button><button className="btn icon sm" aria-label="Next moment" disabled={focusedIndex===picks.length-1} onClick={()=>focusClip(focusedIndex+1)}><ChevronRight size={16}/></button></div>
           <h2>{current.title}</h2><blockquote>{current.hook_sentence}</blockquote><p className="small muted">{current.virality_reason}</p>
           <div className="row wrap"><button className="btn" onClick={()=>handlePlayToggle(focusedIndex,current)}>{playingIndex===focusedIndex?<Pause size={15}/>:<Play size={15}/>} {playingIndex===focusedIndex?'Pause':'Play moment'}</button><button className="btn" disabled={busy} onClick={()=>handleSliceOne(focusedIndex)}><Scissors size={15}/> Edit this clip</button></div>
         </section>}

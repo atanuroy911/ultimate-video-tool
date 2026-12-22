@@ -128,6 +128,22 @@ def _progress_runner(fn):
         return fn(cb)
 
 
+@app.command("from-talk")
+def from_talk(file: Path, length: str = typer.Option("long", "--length", help="long (3 to 5 minutes) | short (about a minute)"),
+              language: str = typer.Option("", "--language", help="bn | en; empty: the talk's own")) -> None:
+    """Rewrite a talk (a text file) as a script for social media and print it."""
+    from .ai import AIUnavailable
+    from .script.from_talk import rewrite
+
+    try:
+        out = rewrite(file.read_text(encoding="utf-8"), length=length, language=language or None)
+    except (ValueError, AIUnavailable, OSError) as e:
+        typer.echo(str(e), err=True)
+        raise typer.Exit(1) from e
+    typer.echo(out["script"])
+    typer.echo(f"\nTitle: {out['title']}" + (f"\nNot in the talk, check: {', '.join(out['check'])}" if out["check"] else "") + (f"\nLeft out: {'; '.join(out['left_out'])}" if out["left_out"] else ""), err=True)
+
+
 @app.command("rules")
 def rules() -> None:
     """The house rules every video follows (vt/house_rules.py): what the AI is told and the video that taught it."""

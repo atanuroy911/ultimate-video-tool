@@ -12,7 +12,7 @@ right is the owner's judgement and is listed separately below.
 | [Director fixes its own cut](PLAN-SELF-FIX.MD) | Done; now phase A of the agentic plan | — |
 | [Voice direction](PLAN-VOICE-DIRECTION.MD) | Notes, sounds, one narrator, voice cast from the script, one sentence said again with a delivery: done | Listening to whether direction helps (VD-5); a Chinese script end to end (VD-6) |
 | [Scene tools](PLAN-SCENE-TOOLS.MD) | Parts S1–S4 and G1–G4 done, with reference pictures | Real pictures and clips, also ones that follow a reference, need a picture engine to be seen |
-| [Workbench](PLAN-WORKBENCH.MD) | Done | A model chooser in the Assistant pane; Codex inside the pane |
+| [Workbench](PLAN-WORKBENCH.MD) | Done | Codex inside the Assistant pane (the model chooser is in its menu) |
 | [One editor](PLAN-ONE-EDITOR.MD) | Done | — |
 | [Code-native editor](PLAN-CODE-NATIVE-EDITOR.MD) | Done as part of the one editor | — |
 | [OpenChatCut's parts in our timeline](PLAN-OPENCHATCUT.MD) | Done | — |
@@ -26,8 +26,8 @@ right is the owner's judgement and is listed separately below.
 | [Motion clips with ComfyUI](PLAN-COMFYUI-VIDEO.MD) | Built | A computer with a picture engine to run it on |
 | [Shorts](PLAN-SHORTS.MD) | Done | — |
 | [Social posting](PLAN-SOCIAL.MD) | Built | The owner's accounts and app keys |
-| [Creator kit](PLAN-CREATOR-KIT.MD) | CK1–CK6 done: channels with their own look and brand pieces; the retention playbook is read and checked; captions follow the script that was read; story series with their own photos, route maps and episode cards; 3D titles in Bangla; 69 sounds of the app's own; Results shows where viewers left and turns it into a note for the channel; each account says what it takes; a deck with a voice-over becomes a video; lines marked `[R]` in the script become a short clip | A real YouTube account for Results; a talk rewritten for social media |
-| [Effects library](PLAN-EFFECTS.MD) | Done: text looks, motion, cuts, graphics and picture effects in one click, with moving tiles | Saving your own combinations |
+| [Creator kit](PLAN-CREATOR-KIT.MD) | CK1–CK6 done: channels with their own look and brand pieces; the retention playbook is read and checked; captions follow the script that was read; story series with their own photos, route maps and episode cards; 3D titles in Bangla; 69 sounds of the app's own; Results shows where viewers left and turns it into a note for the channel; each account says what it takes; a deck with a voice-over becomes a video; lines marked `[R]` in the script become a short clip; a talk is rewritten as a script for social media | A real YouTube account for Results |
+| [Effects library](PLAN-EFFECTS.MD) | Done: text looks, motion, cuts, graphics and picture effects in one click, with moving tiles; your own combinations are saved under Yours | Favourites |
 | [Nothing left to fix](PLAN-PERFECT.MD) | Done except its judging steps | The owner's judgement of finished videos |
 | [Rust](PLAN-RUST.MD) | Measured; the server manager is built and tested | R3–R5 are on hold (owner) |
 | [Cloud AI](PLAN-CLOUD-AI.MD) | A plan only (owner: "don't implement yet") | Everything |

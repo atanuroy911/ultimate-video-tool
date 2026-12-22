@@ -13,7 +13,7 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from ..compose import FORMATS
 from ..project import Project
@@ -213,6 +213,26 @@ def voices() -> list[dict]:
     from .. import tts
 
     return tts.voice_choices()
+
+
+class TalkIn(BaseModel):
+    talk: str = Field(max_length=200_000)
+    length: str = "long"
+    language: Optional[str] = None
+
+
+@router.post("/api/script/from-talk")
+def script_from_talk(body: TalkIn) -> dict:
+    """A talk rewritten as a script for social media, for the person to read and change; nothing is made from it."""
+    from ..ai import AIUnavailable
+    from ..script.from_talk import rewrite
+
+    try:
+        return rewrite(body.talk, length=body.length, language=body.language or None)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    except AIUnavailable as e:
+        raise HTTPException(503, f"The AI could not rewrite it: {e}") from e
 
 
 @router.post("/api/projects/from-script")

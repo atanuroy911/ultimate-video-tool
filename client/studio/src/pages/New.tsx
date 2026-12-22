@@ -23,6 +23,7 @@ import { Seg, Spinner } from "../ui";
 import CatalogList from "../review/CatalogList";
 import ElementExample from "../review/ElementExample";
 import PictureChoices from "../components/PictureChoices";
+import TalkToScript from "../components/TalkToScript";
 import StyleChoices, { tileFor, useStyleTiles } from "../components/StyleChoices";
 import { DirectorChoices, OptionPage, OptionsHub, isDeck, optionDef, type OptionId, type OptionsCtx } from "./NewOptions";
 
@@ -222,6 +223,7 @@ export default function NewPage() {
 
   /* ---- answers */
   const [typedText, setTypedText] = useState("");
+  const [fromTalk, setFromTalk] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [subtitles, setSubtitles] = useState<File | null>(null);       // the recording's own .srt: its words and timing replace speech recognition
   const [readScript, setReadScript] = useState<string | null>(null);  // the script the person read: the captions use its words (vt/stages/script_align.py)
@@ -229,6 +231,7 @@ export default function NewPage() {
   const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const trimmedText = typedText.trim();
+  const promptedScript = recorder.blob && !LINK.test(trimmedText) ? trimmedText : "";       // it was on screen to read from while recording: the captions use its words
   const source: SourceKind | null = recorder.blob ? "voice" : file ? "file" : LINK.test(trimmedText) ? "link" : trimmedText ? "script" : null;
 
   const [detected, setDetected] = useState<{ mode: SourceMode; face_share?: number; width?: number; height?: number } | null>(null);
@@ -417,7 +420,7 @@ export default function NewPage() {
         form.append("title", title.trim());
         Object.entries(common).forEach(([key, value]) => form.append(key, value));
         if (subtitles) form.append("subtitles", subtitles);
-        else if (readScript?.trim()) form.append("read_script", readScript.trim());
+        else if (source === "voice" ? promptedScript : readScript?.trim()) form.append("read_script", source === "voice" ? promptedScript : readScript!.trim());
         if (pictures.length) form.append("start", "false");
         form.append("options", JSON.stringify(projectOptions()));
         const res = await upload<{ project: ProjectSummary }>("/api/projects", form, setUploadShare);
@@ -519,7 +522,7 @@ export default function NewPage() {
     theme, setTheme, themes: (themes || []).filter((th) => !/^(auto|style)-/.test(th.name)) as any,
     musicTrack, setMusicTrack, music: (music || []) as any, previewingTrack, toggleTrackPreview, captions, setCaptions, pace, setPace,
     removeFillers, setRemoveFillers, removeRetakes, setRemoveRetakes, targetLength, setTargetLength, soundEffects, setSoundEffects, glossary, setGlossary,
-    hasScript: source === "script" || !!readScript?.trim(), pictures, addPictures: () => pictureInput.current?.click(), removePicture: (i) => setPictures((list) => list.filter((_, j) => j !== i)),
+    hasScript: source === "script" || !!promptedScript || !!readScript?.trim(), pictures, addPictures: () => pictureInput.current?.click(), removePicture: (i) => setPictures((list) => list.filter((_, j) => j !== i)),
     reviewScript, setReviewScript, endCard, setEndCard, voiceSummary: `${chosenEngine?.label ?? "Automatic"}${voice && voice !== "auto" ? ` · ${chosenEngine?.voices.find((v) => v.id === voice)?.label ?? voice}` : ""}`,
     usecase, setUsecase, usecases: usecases.data ?? [],
     speakers, setSpeakers, scriptPolicy, setScriptPolicy, subtitlesMode, setSubtitlesMode,
@@ -567,6 +570,8 @@ export default function NewPage() {
               </label>
             )}
             {recorder.state === "recorded" && recorder.url && <audio controls src={recorder.url} style={{ width: "min(420px, 100%)" }} />}
+            {recorder.state === "recorded" && promptedScript && <div className="row small muted" style={{ gap: 6 }}>The captions will use the exact words of your script.
+              <button type="button" className="btn sm ghost" onClick={() => setTypedText("")}>I said something else</button></div>}
             {recorder.warn && <div className="banner warn" style={{ width: "100%" }}>{recorder.warn}</div>}
             {recorder.error && <div className="banner err" style={{ width: "100%" }}>{recorder.error}</div>}
           </div>
@@ -634,6 +639,7 @@ export default function NewPage() {
                 })()}
                 <div className="row wrap" style={{ justifyContent: "center" }}>
                   <button type="button" className="btn sm" onClick={() => fileInput.current?.click()}><Upload size={14} /> {t("tf.source.choose")}</button>
+                  {!LINK.test(trimmedText) && <button type="button" className="btn sm" onClick={() => setFromTalk(true)}><Sparkles size={14} /> Start from a talk</button>}
                   <span className="small muted">{t("tf.source.drop")}</span>
                 </div>
                 {!trimmedText && (
@@ -649,6 +655,7 @@ export default function NewPage() {
               </>
             )
           )}
+          {fromTalk && <TalkToScript talk={trimmedText} onClose={() => setFromTalk(false)} onUse={(script, name) => { setTypedText(script); setTitle((now) => now.trim() ? now : name); setFromTalk(false); }} />}
           <input ref={fileInput} type="file" accept="audio/*,video/*,.m4a,.webm,.opus,.mkv" hidden onChange={(e) => takeFile(e.target.files?.[0])} aria-label="Choose a file" />
         </div>
       ),

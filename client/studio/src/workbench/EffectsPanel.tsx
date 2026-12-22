@@ -1,13 +1,14 @@
 // The Effects tab of the Library (docs/plans/PLAN-EFFECTS.MD): every text look, animation, transition, motion graphic and picture effect as a small
 // moving picture drawn by the video's own code. One click puts it in the video: on what is selected when it fits, else at the playhead.
+import { X as Cross } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as Ops from "../review/layerOps";
 import type { Layers } from "../review/useLayers";
 import type { Review } from "../review/useReview";
 import { toast } from "../store";
 import type { LClip, MediaItem, Scene } from "../types";
-import { Check2, Seg, Spinner } from "../ui";
-import { bringSounds, graphicWith, loadRuntime, soundsAt, stack, templateClips, textWith, useEffects, type SoundAt, type Demo, type FxItem, type FxKind, type FxTemplate } from "./effects";
+import { Check2, Modal, Seg, Spinner } from "../ui";
+import { bringSounds, graphicWith, loadRuntime, ownClips, removeOwn, soundsAt, stack, templateClips, textWith, useEffects, useOwnEffects, type OwnEffect, type SoundAt, type Demo, type FxItem, type FxKind, type FxTemplate } from "./effects";
 import { useSelection } from "./selection";
 
 type Part = "templates" | "looks" | "motion" | "transitions" | "graphics" | "effects";
@@ -20,7 +21,7 @@ const FIELD = { entrances: "enter", loop: "loop", exit: "exit" } as const;
 
 const W = 124, H = 72;
 /** One preset, still until the pointer or the keyboard is on it. Drawn only while it is on screen. */
-function Tile({ kind, item, on, disabled, onPick }: { kind: FxKind | "templates"; item: FxItem | FxTemplate; on?: boolean; disabled?: boolean; onPick: () => void }) {
+function Tile({ kind, item, on, disabled, onPick, onRemove }: { onRemove?: () => void; kind: FxKind | "templates"; item: { id: string; name: string }; on?: boolean; disabled?: boolean; onPick: () => void }) {
   const host = useRef<HTMLSpanElement>(null), demo = useRef<Demo | null>(null), hot = useRef(false);
   useEffect(() => {
     const el = host.current;
@@ -48,6 +49,7 @@ function Tile({ kind, item, on, disabled, onPick }: { kind: FxKind | "templates"
         <span className="fx-tile-pic" ref={host} aria-hidden />
         <span className="fx-tile-name">{item.name}</span>
       </button>
+      {onRemove && <button type="button" className="fx-tile-x" aria-label={`Remove ${item.name} from your effects`} title="Remove from your effects" onClick={onRemove}><Cross size={12} /></button>}
     </li>
   );
 }
@@ -65,6 +67,19 @@ function Groups<T extends FxItem | FxTemplate>({ kind, items, query, current, no
       </section>
     ))}
   </>;
+}
+
+/** The person's own effects, first in the Ready-made part. */
+function Yours({ query, onPick }: { query: string; onPick: (o: OwnEffect) => void }) {
+  const items = useOwnEffects(), q = query.trim().toLowerCase();
+  const shown = useMemo(() => items.filter((o) => !q || `${o.name} yours`.toLowerCase().includes(q)).map((o) => ({ o, tile: { ...o, layers: ownClips(o, 0.1) } })), [items, q]);
+  const [leaving, setLeaving] = useState<OwnEffect | null>(null);
+  if (!shown.length) return q ? null : <p className="small muted fx-hint">To add your own: select a text or graphic on the timeline, then “Save to Effects”.</p>;
+  return <section className="fx-group"><h3>Yours</h3>
+    <ul className="fx-grid">{shown.map(({ o, tile }) => <Tile key={o.id} kind="templates" item={tile} onPick={() => onPick(o)} onRemove={() => setLeaving(o)} />)}</ul>
+    {leaving && <Modal title={`Remove “${leaving.name}”?`} onClose={() => setLeaving(null)} footer={<><button className="btn" onClick={() => setLeaving(null)}>Keep it</button>
+      <button className="btn danger" onClick={() => { const o = leaving; setLeaving(null); removeOwn(o.id).catch((e) => toast(e.message, "err")); }}>Remove</button></>}><p>It leaves your effects. Videos that use it stay as they are.</p></Modal>}
+  </section>;
 }
 
 const WITH_SOUND = "vt.effects.sound";
@@ -136,6 +151,7 @@ export default function EffectsPanel({ r, layers, query, scene, idx, selectLayer
       {part === "motion" && <Seg<When> label="When it moves" value={when} onChange={setWhen} options={[{ value: "entrances", label: "In" }, { value: "loop", label: "All along" }, { value: "exit", label: "Out" }]} />}
       <p className="small muted fx-hint" role="status">{hint}</p>
       {(part === "templates" || part === "graphics" || part === "effects") && <Check2 checked={loud} onChange={keepLoud}>With its sound</Check2>}
+      {part === "templates" && <Yours query={query} onPick={(o) => { const at = playhead(); add(ownClips(o, at), o.sounds.map(([id, s, dur]) => ({ id, at: at + s, dur }))); }} />}
       {part === "templates" && <Groups kind="templates" items={ready} query={query} onPick={(t: FxTemplate) => { const at = playhead(); add(templateClips(t, at, fx), (t.sounds ?? []).map(([id, s, dur]) => ({ id, at: at + s, dur }))); }} />}
       {part === "looks" && <Groups kind="looks" items={fx.looks} query={query} current={clip?.look} none={clip?.look ? () => change({ look: undefined }) : undefined} onPick={pickLook} />}
       {part === "motion" && <Groups key={when} kind={when} items={fx[when]} query={query} current={motionNow} none={movable && motionNow ? () => change({ [FIELD[when]]: undefined }) : undefined} onPick={pickMotion} />}

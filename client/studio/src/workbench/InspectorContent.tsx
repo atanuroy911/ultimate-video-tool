@@ -56,7 +56,7 @@ export default function InspectorContent({ r, layers, layerClip, mediaMap, media
       detail={when ? `${fmtTime(when.start)}–${fmtTime(when.end)} · ${(when.end - when.start).toFixed(1)} s` : undefined}
       onClose={onClose} onAsk={kind === "video" || kind === "voice" ? undefined : onAsk}>
       {kind === "voice" && sel ? <VoiceSelection r={r} layers={layers} dur={dur} seek={seek} onSoundsChanged={onSoundsChanged} onLayer={selectLayer} />
-      : kind === "layer" && layerClip ? <LayerInspector key={layerClip.id} layers={layers} clip={layerClip} media={mediaMap} total={dur} onSelect={setSelLayer} seek={seek} time={time} />
+      : kind === "layer" && layerClip ? <LayerInspector key={layerClip.id} project={r.project.data!.id} layers={layers} clip={layerClip} media={mediaMap} total={dur} onSelect={setSelLayer} seek={seek} time={time} />
       : kind === "caption" && captionWord ? <CaptionInspector key={captionWord.id} word={captionWord} r={r} total={dur} seek={seek} />
       : kind === "video" || !scene ? <>
         <div className="ed-project-info"><StatusChip status={p.status} /><ModeSwitch r={r} /><DirectorLogButton pid={p.id} /></div>

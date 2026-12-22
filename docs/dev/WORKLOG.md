@@ -1608,3 +1608,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   AI planned or was being set up for minutes; it now says what it is doing.
 - Dev note: a server on scratch data with no `settings.json` downloads Ollama (~1.5 GB) at the first planning. Give it `{"llm_auto_download": false}`.
 - Checked: test_shorts, route table, tsc, `e2e/marked_short.mjs` in the running app with Claude Sonnet as director. **Not run:** a real talking-head recording.
+
+## 2026-12-22: your own effects, and a talk turned into a script (PLAN-EFFECTS, creator kit C11)
+
+- Saved effects live in `DATA/effects.json` (`vt/effects.py`: `mine`, `save_mine`, `remove_mine`), at most 100. They show first in Ready-made under Yours; the directors see them as `library.yours`.
+- `vt/script/from_talk.py` rewrites a talk. The AI names the sentences for a short clip in a separate field and code puts the `[R]` marks on them word for word: asked to write the marks itself, it left them out. Numbers the talk does not have are listed for the person to check.
+- A script read from the prompter while recording is now sent as the exact words for the captions, with a button for when something else was said.
+- The title in a Bangla run dropped a condition ("more than inspectors", true only at normal speed); the brief now asks for a title that is true read alone.
+- Checked: test_from_talk, test_effects, route table, modules, tsc, build, raw colours, contrast; in the running app `own_effects`, `slides_new`, `new_flow`, and `talk` with Claude Sonnet; the Bangla rewrite from the command line.
+  **Not run:** a real recording read from the prompter, a saved effect in an exported film, the full suite here (GitHub runs it).

@@ -99,7 +99,29 @@ def test_the_editor_gets_the_list_and_the_typefaces():
 def test_a_director_finds_the_library_and_a_scene_may_name_its_cuts():
     from vt.visual_motion import catalogue, recipe
 
-    assert set(FX.kit()) == {"looks", "loop", "exit", "graphics", "effects", "templates", "sounds"}
+    assert set(FX.kit()) == {"looks", "loop", "exit", "graphics", "effects", "templates", "sounds", "yours"}
     assert recipe("fx-heart", "transitions") == "fx-heart" and recipe("fx-pop", "entrances") == "fx-pop"
     for kind, items in catalogue().items():
         assert len({r["id"] for r in items}) == len(items), kind
+
+
+def test_a_persons_own_effect_is_kept_for_every_video(ref, tmp_path, monkeypatch):
+    from vt.server.app import app
+
+    monkeypatch.setattr(paths, "DATA", tmp_path)
+    clips = [{"id": "a", "track": "v2", "type": "graphic", "preset": "subscribe", "start": 4.0, "dur": 2.0, "x": 0.3},
+             {"id": "b", "track": "v1", "type": "text", "text": "শুরু", "look": "neon", "enter": "fx-jelly", "start": 4.5, "dur": 1.5, "style": {"size": 0.12, "color": "#ff0000", "weight": 700},
+              "keyframes": [{"time": 4.5, "x": 0.2}, {"time": 5.5, "x": 0.8}]},
+             {"id": "p", "track": "v3", "type": "media", "media": "of-this-video", "start": 4.0, "dur": 2.0}]
+    with TestClient(app) as c:
+        r = c.post("/api/effects/mine", json={"project": ref.id, "name": "  My   opener ", "clips": clips})
+        assert r.status_code == 200, r.text
+        made = r.json()
+        assert made["name"] == "My opener" and [x["start"] for x in made["clips"]] == [0.0, 0.5]                     # the picture stays with its video
+        text = made["clips"][1]
+        assert text["look"] == "neon" and text["style"]["color"] == "#ff0000" and [k["time"] for k in text["keyframes"]] == [0.5, 1.5]
+        assert not {"id", "track"} & set(text)
+        assert [x["id"] for x in c.get("/api/effects/mine").json()] == [made["id"]] == [x["id"] for x in FX.kit()["yours"]]
+        assert c.post("/api/effects/mine", json={"project": ref.id, "clips": clips[2:]}).status_code == 400
+        assert c.delete(f"/api/effects/mine/{made['id']}").status_code == 200 and c.get("/api/effects/mine").json() == []
+        assert c.delete(f"/api/effects/mine/{made['id']}").status_code == 404

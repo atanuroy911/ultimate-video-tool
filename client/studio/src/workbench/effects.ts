@@ -1,7 +1,7 @@
 // The effects library in the editor (docs/plans/PLAN-EFFECTS.MD): the list the server keeps (vt/effects.py), and the video's own drawing code,
 // loaded once so a tile shows exactly what the video will show. Placing and applying are pure edits of the layers document.
-import { useEffect, useState } from "react";
-import { get, post } from "../api";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { del, get, post } from "../api";
 import * as Ops from "../review/layerOps";
 import type { LClip, LDoc, MediaItem } from "../types";
 
@@ -29,6 +29,32 @@ export function useEffects(): { data: Effects | null; error: string | null } {
   useEffect(() => { let on = true; loadEffects().then((data) => on && set({ data, error: null }), (e) => on && set({ data: null, error: e.message })); return () => { on = false; }; }, []);
   return s;
 }
+
+/* ---------------------------------------------------------------- the person's own */
+/** Layers saved as one effect: kept on the server, there in every video. Their times count from the first of them. */
+export interface OwnEffect { id: string; name: string; group: string; clips: Omit<LClip, "id" | "track">[]; sounds: [string, number, number][] }
+let own: OwnEffect[] | null = null;
+const ownListeners = new Set<() => void>();
+const setOwn = (next: OwnEffect[]) => { own = next; ownListeners.forEach((l) => l()); };
+export function useOwnEffects(): OwnEffect[] {
+  const now = useSyncExternalStore((l) => { ownListeners.add(l); return () => { ownListeners.delete(l); }; }, () => own);
+  useEffect(() => { get<OwnEffect[]>("/api/effects/mine").then(setOwn, () => { /* the library's own effects still work */ }); }, []);
+  return now ?? NONE;
+}
+const NONE: OwnEffect[] = [];
+export async function saveOwn(project: string, name: string, clips: LClip[]): Promise<OwnEffect> {
+  const made = await post<OwnEffect>("/api/effects/mine", { project, name, clips });
+  setOwn([made, ...(own ?? [])]);
+  return made;
+}
+export async function removeOwn(id: string) { await del(`/api/effects/mine/${id}`); setOwn((own ?? []).filter((x) => x.id !== id)); }
+/** What is saved when a layer is: the layer, and what else is written or drawn on the picture (and heard from the library) while it shows, from the bottom up. */
+export function together(d: LDoc, clip: LClip): LClip[] {
+  const row = new Map(d.tracks.map((t, i) => [t.id, i])), hidden = new Set(d.tracks.filter((t) => t.hidden || (t.kind === "audio" && t.muted)).map((t) => t.id));
+  return d.clips.filter((c) => c.id === clip.id || (c.type !== "media" && !hidden.has(c.track) && c.start < Ops.endOf(clip) - 0.01 && Ops.endOf(c) > clip.start + 0.01))
+    .sort((a, b) => row.get(b.track)! - row.get(a.track)! || a.start - b.start);
+}
+export const ownClips = (o: OwnEffect, at: number): Fresh[] => o.clips.map((c) => ({ ...c, id: Ops.uid("c"), start: at + c.start, ...(c.keyframes ? { keyframes: c.keyframes.map((k) => ({ ...k, time: k.time + at })) } : {}) }));
 
 let runtime: Promise<Runtime> | null = null;
 /** The video's drawing code, once per page. */
@@ -87,7 +113,7 @@ export function stack(d: LDoc, fresh: Fresh[], total: number): { doc: LDoc; ids:
     if (fresh.length > 1) while (k >= 0 && !ok(k)) k--;
     else { while (k < doc.tracks.length && !ok(k)) k++; if (k >= doc.tracks.length) k = -1; }
     if (k < 0) { doc = Ops.addTrack(doc, "visual").doc; k = 0; }
-    doc = { ...doc, clips: [...doc.clips, { ...c, start, dur, track: doc.tracks[k].id } as LClip] };
+    doc = { ...doc, clips: [...doc.clips, { ...c, start, dur, track: doc.tracks[k].id, ...(c.keyframes ? { keyframes: c.keyframes.map((p) => ({ ...p, time: Ops.round(p.time + start - c.start) })) } : {}) } as LClip] };
     above = k; ids.push(c.id);
   }
   return { doc, ids };

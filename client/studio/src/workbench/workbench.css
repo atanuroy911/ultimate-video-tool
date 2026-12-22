@@ -179,6 +179,11 @@
 .fx-hint { margin: 0; }
 .fx-group h3 { margin: var(--sp-2) 0 var(--sp-1); font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
 .fx-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, 124px); justify-content: space-between; gap: var(--sp-2) 0; }
+.fx-grid li { position: relative; }
+.fx-tile-x { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--bg-raised); color: var(--text); cursor: pointer; opacity: 0; }
+.fx-grid li:hover .fx-tile-x, .fx-tile-x:focus-visible { opacity: 1; }
+.fx-tile-x:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+@media (hover: none) { .fx-tile-x { opacity: 1; } }
 .fx-tile { display: flex; flex-direction: column; gap: 4px; width: 124px; padding: 0; border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; border-radius: var(--r-md); }
 .fx-tile-pic { position: relative; display: block; width: 124px; height: 72px; border-radius: var(--r-md); overflow: hidden; background: #3a4152; color: #fff; font-size: var(--fs-11); isolation: isolate; contain: strict; --font-head: "Inter", "Anek Bangla", sans-serif; --ink: #111827; --accent2: #ffd400; }
 .fx-tile-name { font-size: var(--fs-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

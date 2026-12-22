@@ -3,6 +3,7 @@
 > **Current state (2026-12-03, Claude), read this first; the older notes below are history.**
 > - **2026-12-16: a push to `workbench` publishes a release** (docs-only pushes do not; `[skip release]` skips). The owner installs and tests each one. Never load this PC: idle priority, two cores, big builds on GitHub.
 > - **What is left of every plan: [docs/plans/README.md](../plans/README.md)** (2026-12-16). Styles: `server/design/styles/<slug>/` (PLAN-STYLES; 56 of 74 ready; previews rendered by the
+> - **Own effects and talks** (2026-12-22): `vt/effects.py` keeps saved effects in `DATA/effects.json`; `vt/script/from_talk.py` rewrites a talk (the AI picks the clip sentences, code writes `[R]`).
 > - **Script the person read** (2026-12-17, CK3): `read_script.txt` in the project; `vt/stages/script_align.py` replaces the recognised words in the words stage only (cuts still use the recogniser for fillers/retakes). Do not raise torchaudio to 2.9: `forced_align` is gone there.
 > - **Route maps and series photos** (2026-12-22): `vt/routemap.py` makes the drawing, `vt-map.js` plays it; the editor adds the server's `map` to its local layers in `Preview.tsx` (`layersFor`). SVG groups move by the `transform` attribute, pins by `svgOrigin`: GSAP shifts a group whose `svgOrigin` changes scale. Series photos are a Project at `DATA/channels/<id>/series/<series>`.
 > - **Pushing while a release waits** (2026-12-22): a new push replaces the release run that is waiting, so a `[skip release]` push right after a releasing one means no release at all. A running one is safe.

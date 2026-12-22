@@ -1,4 +1,4 @@
-import { Copy, Scissors, Trash2 } from "lucide-react";
+import { Copy, Scissors, Sparkles, Trash2 } from "lucide-react";
 import { Panel } from "../ds";
 import type { LClip, MediaItem } from "../types";
 import * as Ops from "./layerOps";
@@ -9,7 +9,9 @@ import { useEffect, useState } from "react";
 import { get } from "../api";
 import { repositionMotion } from "./motionMath";
 import TransformControls from "./TransformControls";
-import { useEffects, type FxItem } from "../workbench/effects";
+import { saveOwn, together, useEffects, type FxItem } from "../workbench/effects";
+import { toast } from "../store";
+import { Check2, Modal } from "../ui";
 
 /** A range input that shows the change at once and saves when it is let go. */
 function Num({ label, value, min, max, step, unit, layers, onSet, fmt }: { label: string; value: number; min: number; max: number; step: number; unit?: string; layers: Layers; onSet: (v: number) => void; fmt?: (v: number) => string }) {
@@ -31,8 +33,29 @@ function Pick({ label, value, items, none, onPick }: { label: string; value?: st
     </select></label>;
 }
 
+/** Keep this layer, with its colours and motion, as an effect to use in any video. */
+function SaveToEffects({ layers, clip, name: first, project }: { layers: Layers; clip: LClip; name: string; project: string }) {
+  const [open, setOpen] = useState(false), [name, setName] = useState(""), [all, setAll] = useState(true), [busy, setBusy] = useState(false);
+  const group = open ? together(layers.doc, clip) : [], others = group.filter((c) => c.id !== clip.id).length;
+  const save = async () => {
+    setBusy(true);
+    try { const made = await saveOwn(project, name.trim() || first, all ? group : [clip]); setOpen(false); toast(`“${made.name}” is in Effects, Ready-made, under Yours.`, "ok"); }
+    catch (e: any) { toast(e.message, "err"); }
+    finally { setBusy(false); }
+  };
+  return <>
+    <button type="button" className="btn sm ghost" onClick={() => { setName(first); setAll(true); setOpen(true); }}><Sparkles size={13} /> Save to Effects</button>
+    {open && <Modal title="Save to Effects" onClose={() => setOpen(false)} footer={<><button className="btn" onClick={() => setOpen(false)}>Cancel</button><button className="btn primary" disabled={busy} onClick={save}>Save</button></>}>
+      <form className="col" onSubmit={(e) => { e.preventDefault(); if (!busy) save(); }}>
+        <label className="field"><span>Name</span><input autoFocus value={name} maxLength={40} onFocus={(e) => e.target.select()} onChange={(e) => setName(e.target.value)} /></label>
+        {others > 0 && <Check2 checked={all} onChange={setAll}>With the {others === 1 ? "other layer" : `${others} other layers`} shown at the same time</Check2>}
+        <p className="small muted">Words, colours, place and motion are kept. Use it in any video from Effects, Ready-made. Pictures and your own sounds stay with this video.</p>
+      </form></Modal>}
+  </>;
+}
+
 /** The inspector for a clip on an extra track: what it says or shows, where, how big, how long it fades, how loud. */
-export default function LayerInspector({ layers, clip, media, total, onSelect, seek, time }: { layers: Layers; clip: LClip; media: Map<string, MediaItem>; total: number; onSelect: (id: string | null) => void; seek: (t: number) => void; time: number }) {
+export default function LayerInspector({ project, layers, clip, media, total, onSelect, seek, time }: { project: string; layers: Layers; clip: LClip; media: Map<string, MediaItem>; total: number; onSelect: (id: string | null) => void; seek: (t: number) => void; time: number }) {
   const m = clip.media ? media.get(clip.media) : undefined;
   const set = (patch: Partial<LClip>) => layers.setLocal(Ops.patchClip(layers.doc, clip.id, repositionMotion(clip,patch)));
   const commitNow = (patch: Partial<LClip>) => layers.commit(Ops.patchClip(layers.doc, clip.id, repositionMotion(clip,patch)));
@@ -53,6 +76,7 @@ export default function LayerInspector({ layers, clip, media, total, onSelect, s
       <div style={{ padding: "12px 14px 4px" }}>
         <h2>{clip.type === "text" ? "Text layer" : clip.type === "graphic" ? preset?.name ?? "Graphic" : clip.type === "audio" ? "Sound layer" : "Picture / video layer"}</h2>
         <span className="small muted">{track?.name} · {clip.start.toFixed(2)}–{(clip.start + clip.dur).toFixed(2)} s{m ? ` · ${m.caption || m.id}` : ""}</span>
+        {(clip.type === "text" || clip.type === "graphic") && <div><SaveToEffects layers={layers} clip={clip} name={(clip.type === "text" ? clip.text ?? "" : preset?.name ?? "").split("\n")[0].slice(0, 40)} project={project} /></div>}
       </div>
       {track?.locked && <p className="banner">This track is locked. Unlock it from its timeline menu to edit.</p>}
       <div className="inspector-section-tabs" role="tablist" aria-label="Layer controls">

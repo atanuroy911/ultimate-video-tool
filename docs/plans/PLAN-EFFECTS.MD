@@ -42,5 +42,5 @@ Write it in `vt-fx.js` or `vt-graphics.js` (contracts at the top of `vt-fx.js`),
 
 ## Not in it yet
 
-- Saving your own combination as a ready-made one, and favourites.
+- Favourites. (Saving your own combination is built, 2026-12-22: select the pieces, Save to Effects; it appears under Yours.)
 - Text behind a person: the person has to be cut out of the footage first.

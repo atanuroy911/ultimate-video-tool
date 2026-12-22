@@ -9,7 +9,7 @@ Ultimate Video Tool itself is licensed under the [GNU AGPL-3.0-or-later](LICENSE
 | [OpenChatCut](https://github.com/0xsline/OpenChatCut) timeline, captions and agent parts | `client/studio/src/occ/src`, `client/studio/src/occ/shared` | AGPL-3.0-or-later. See `client/studio/src/occ/NOTICE.md`. |
 | cartoon-studio | `third_party/cartoon-studio` | Apache-2.0 (its `LICENSE`) |
 | video-shotcraft | `third_party/video-shotcraft` | Apache-2.0 (its `LICENSE`) |
-| lemo-opuscar style bibles (adapted) | `server/design/styles/*.json`, themes `server/design/themes/style-*` | Adapted from its STYLE.md documents, which are CC BY-NC 4.0 (non-commercial; its code is MIT). See `server/design/styles/CREDITS.md` and docs/plans/PLAN-STYLES.MD section 3. |
+| Film style ideas from lemo-opuscar | `server/design/styles/*/`, themes `server/design/themes/style-*` | Names and ideas only; every description, theme and drawing is our own since 2026-12-22. See `server/design/styles/CREDITS.md`. |
 
 ## Libraries (installed by the package managers)
 

@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Desk Flythrough style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-drop",
+   "fx-rise"
+  ],
+  "keyword": [
+   "fx-drop"
+  ],
+  "tag": [
+   "fx-pop"
+  ],
+  "quote": [
+   "fx-drop",
+   "fx-rise"
+  ],
+  "question": [
+   "fx-drop",
+   "fx-rise"
+  ],
+  "number": [
+   "fx-drop"
+  ],
+  "sticker": [
+   "deck-deal-flyin"
+  ],
+  "icon": [
+   "deck-deal-flyin"
+  ]
+ },
+ "transitions": [
+  "transition-travel",
+  "fx-push-left"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

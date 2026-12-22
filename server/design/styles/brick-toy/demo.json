@@ -1,0 +1,39 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The tower takes six hundred bricks.",
+  "The last one goes on top."
+ ],
+ "pictures": {
+  "a": "meadow"
+ },
+ "poster": 1.9,
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "none"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "One brick at a time",
+     "at_word": "1.2"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "600",
+     "label": "bricks in the tower",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

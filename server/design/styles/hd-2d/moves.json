@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Lantern-lit Pixel World style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-doors",
+   "typewriter-moves"
+  ],
+  "keyword": [
+   "fx-doors"
+  ],
+  "tag": [
+   "fx-doors"
+  ],
+  "quote": [
+   "fx-doors",
+   "typewriter-moves"
+  ],
+  "question": [
+   "fx-doors",
+   "typewriter-moves"
+  ],
+  "number": [
+   "fx-doors"
+  ],
+  "sticker": [
+   "fx-fade"
+  ],
+  "icon": [
+   "fx-fade"
+  ]
+ },
+ "transitions": [
+  "fx-dissolve",
+  "transition-travel"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

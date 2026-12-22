@@ -1,0 +1,27 @@
+{
+ "about": "What the Party Microgames style must keep. Read by the director; checked by craft.check.",
+ "pictures": "one bright thing on a plain ground",
+ "accent_per_scene": 1,
+ "no_entrances": [
+  "chunk-slam",
+  "glitch-cycle",
+  "riso-print-hits",
+  "impact-feedback",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "chalk-write",
+  "brush-write",
+  "fx-neon-on",
+  "fx-tumble"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "ink-bloom",
+  "card-flock-tumble",
+  "tear-streak-transitions",
+  "fx-heart",
+  "fx-glitch",
+  "fx-swirl"
+ ]
+}

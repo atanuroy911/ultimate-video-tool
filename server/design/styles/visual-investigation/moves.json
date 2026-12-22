@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Visual Investigation style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "typewriter-moves",
+   "fx-fade"
+  ],
+  "keyword": [
+   "highlight-sweep",
+   "typewriter-moves"
+  ],
+  "tag": [
+   "typewriter-moves"
+  ],
+  "quote": [
+   "typewriter-moves",
+   "fx-fade"
+  ],
+  "question": [
+   "typewriter-moves",
+   "fx-fade"
+  ],
+  "number": [
+   "typewriter-moves"
+  ],
+  "sticker": [
+   "fx-fade"
+  ],
+  "icon": [
+   "fx-fade"
+  ]
+ },
+ "transitions": [
+  "beat-cut-moves",
+  "transition-hidden-cut"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

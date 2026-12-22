@@ -1,0 +1,38 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Every night one window stayed lit.",
+  "The baker was never asleep."
+ ],
+ "pictures": {
+  "a": "neon_city"
+ },
+ "poster": 1.9,
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "The last lit window",
+     "at_word": "1.3"
+    }
+   ]
+  },
+  {
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "The baker is awake",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

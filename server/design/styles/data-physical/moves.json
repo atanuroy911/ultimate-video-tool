@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Physical Data style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-rise",
+   "letterspace-materialize"
+  ],
+  "keyword": [
+   "fx-rise"
+  ],
+  "tag": [
+   "fx-fade"
+  ],
+  "quote": [
+   "fx-rise",
+   "letterspace-materialize"
+  ],
+  "question": [
+   "fx-rise",
+   "letterspace-materialize"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "fx-rise"
+  ],
+  "icon": [
+   "fx-rise"
+  ]
+ },
+ "transitions": [
+  "transition-hidden-cut",
+  "fx-dissolve"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -1,0 +1,50 @@
+{
+ "id": "countdown",
+ "slug": "countdown",
+ "name": "Launch Countdown",
+ "group": "Shorts & social",
+ "category": "Edit & Documentary",
+ "summary": "A live control-room feed: dark panels with thin edges, condensed capitals, a clock that rules the screen, and one signal orange that takes over at zero.",
+ "uses": [
+  "Launches",
+  "Countdowns",
+  "Live events"
+ ],
+ "how": "Dark control-room panels, a huge running clock, condensed type, and orange kept for the clock and what is live.",
+ "kind": "mixed",
+ "theme": "style-countdown",
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Near-black panels with hairline edges, set in a strict grid.",
+  "The clock is the biggest thing on screen.",
+  "Orange means live, synced or done, and nothing else.",
+  "At zero the colours turn over: orange ground, black type."
+ ],
+ "motion": [
+  "Numbers step; they do not float.",
+  "Panels open from an edge in one quick move.",
+  "Everything holds still in the last seconds before zero."
+ ],
+ "native_moves": [
+  "The clock: a large number that steps with the voice",
+  "Status line: a short list that ticks to done",
+  "Zero: the frame turns orange for one beat"
+ ],
+ "type": [
+  "Condensed bold capitals; figures of equal width."
+ ],
+ "pitfalls": [
+  "Fake alarms and flashing red.",
+  "More than one orange block at a time.",
+  "A clock that does not match the voice."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the countdown style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

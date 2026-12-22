@@ -1,0 +1,48 @@
+{
+ "id": "desktop-flythrough",
+ "slug": "desktop-flythrough",
+ "name": "Desk Flythrough",
+ "group": "Explainers",
+ "category": "Materials & 3D",
+ "summary": "An app laid out as paper on a sunny desk: cards cut from thick paper on a dotted mat, a drawn route from step to step, window light across it all.",
+ "uses": [
+  "App explainers",
+  "Workflows",
+  "Products"
+ ],
+ "how": "Paper cards on a pale dotted mat in morning light, joined by one orange route; each card is a step.",
+ "kind": "explainer",
+ "theme": "style-desktop-flythrough",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "A pale mat with small dots, crossed by soft light from a window.",
+  "Every step is a thick paper card with a real shadow.",
+  "One orange route joins the steps in order.",
+  "A few desk things, a pencil or a cup, stay at the edges."
+ ],
+ "motion": [
+  "The view travels along the route and stops at each card.",
+  "Cards land with a small, soft drop.",
+  "The route draws ahead of the voice by a moment."
+ ],
+ "native_moves": [
+  "Follow the route: the line runs to the next card",
+  "Lift the card: the current step rises a little",
+  "The whole desk: pull back to see every step at once"
+ ],
+ "type": [
+  "A friendly rounded grotesque, dark on paper."
+ ],
+ "pitfalls": [
+  "Real product screens redrawn from memory.",
+  "Dark mode and neon.",
+  "Too many desk toys."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the desktop flythrough style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

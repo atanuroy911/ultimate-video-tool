@@ -1,0 +1,31 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Quick! Catch the falling plate!",
+  "Seven caught, none broken."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Catch it!",
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "7",
+     "label": "caught, none broken",
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

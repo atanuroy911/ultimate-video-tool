@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Launch Countdown style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-from-left",
+   "chunk-slam"
+  ],
+  "keyword": [
+   "chunk-slam"
+  ],
+  "tag": [
+   "fx-from-left"
+  ],
+  "quote": [
+   "fx-from-left",
+   "chunk-slam"
+  ],
+  "question": [
+   "fx-from-left",
+   "chunk-slam"
+  ],
+  "number": [
+   "fx-stomp",
+   "slam-entrance-moves"
+  ],
+  "sticker": [
+   "fx-from-below"
+  ],
+  "icon": [
+   "fx-from-below"
+  ]
+ },
+ "transitions": [
+  "beat-cut-moves",
+  "fx-blinds-flat"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

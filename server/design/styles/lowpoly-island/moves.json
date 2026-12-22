@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Low-poly Island style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-rise",
+   "fx-fade"
+  ],
+  "keyword": [
+   "fx-rise"
+  ],
+  "tag": [
+   "fx-fade"
+  ],
+  "quote": [
+   "fx-rise",
+   "fx-fade"
+  ],
+  "question": [
+   "fx-rise",
+   "fx-fade"
+  ],
+  "number": [
+   "fx-rise"
+  ],
+  "sticker": [
+   "fx-pop"
+  ],
+  "icon": [
+   "fx-pop"
+  ]
+ },
+ "transitions": [
+  "fx-dissolve",
+  "fx-soft-wipe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

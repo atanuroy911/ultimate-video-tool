@@ -1,0 +1,38 @@
+{
+ "about": "The moves the Briefing Board style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "pencil-write"
+  ],
+  "keyword": [
+   "pencil-circle",
+   "pencil-write"
+  ],
+  "tag": [
+   "pencil-write"
+  ],
+  "quote": [
+   "pencil-write"
+  ],
+  "question": [
+   "pencil-write"
+  ],
+  "number": [
+   "pencil-write"
+  ],
+  "sticker": [
+   "deck-deal-flyin"
+  ],
+  "icon": [
+   "deck-deal-flyin"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition",
+  "fx-push-left"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

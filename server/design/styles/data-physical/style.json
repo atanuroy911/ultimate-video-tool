@@ -1,0 +1,48 @@
+{
+ "id": "data-physical",
+ "slug": "data-physical",
+ "name": "Physical Data",
+ "group": "Explainers",
+ "category": "Evidence Films",
+ "summary": "Numbers built as objects in a daylight studio: brass and silver cylinders above an oak shelf, soft shadows, small dark labels, one orange reading.",
+ "uses": [
+  "Annual reports",
+  "Investor decks",
+  "Energy data"
+ ],
+ "how": "Charts become metal cylinders in a daylight studio with an oak shelf; material tells the series apart, orange marks the answer.",
+ "kind": "infographic",
+ "theme": "style-data-physical",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "A warm, empty studio with one oak shelf along the foot of the frame.",
+  "Quantities are solid objects: height is the value.",
+  "Brass, silver and pale teal separate the series, not paint.",
+  "Labels are small and dark; the answer alone is orange."
+ ],
+ "motion": [
+  "Objects rise from the shelf to their value and stop.",
+  "Light and camera stay still while something is measured.",
+  "One change at a time."
+ ],
+ "native_moves": [
+  "Stand it up: each value rises as a cylinder",
+  "Side by side: two amounts on the same shelf",
+  "The reading: one orange number beside the tallest"
+ ],
+ "type": [
+  "A calm grotesque; figures large, labels small."
+ ],
+ "pitfalls": [
+  "Rainbow series.",
+  "Objects whose height does not match the value.",
+  "Glows, reflections and dark backgrounds."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the data physical style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

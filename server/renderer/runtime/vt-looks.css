@@ -734,3 +734,265 @@
 .look-iso.a916 .bg::before { left: 8%; top: 5%; bottom: auto; height: 10%; } .look-iso.a916 .bg::after { right: 8%; top: 6%; height: 8%; }
 .look-isobook.a916 .bg::before { right: 8%; top: 5%; bottom: auto; height: 11%; } .look-isobook.a916 .bg::after { left: 8%; top: 6%; height: 8%; }
 .look-scifi.a916 .bg { background: radial-gradient(circle at 50% 12%, var(--x1, #0E0820) 0 calc(60px * var(--s)), var(--x2, #8DFF3A) calc(68px * var(--s)), var(--x3, #3DCB2A) calc(96px * var(--s)), color-mix(in srgb, var(--x2, #8DFF3A) 35%, transparent) calc(130px * var(--s)), transparent calc(190px * var(--s))), radial-gradient(circle, var(--x4, #FFFFFF) 0 1.5px, transparent 2.5px) 0 0 / calc(170px * var(--s)) calc(130px * var(--s)), radial-gradient(ellipse 80% 70% at 30% 70%, var(--bg2), var(--bg)) !important; }
+
+/* ---------- the last eighteen: a drawn scene or object stands behind the words (vt.js LOOK_ART), the frame is the material */
+:is(.look-lighttable, .look-board, .look-city, .look-count, .look-physical, .look-desk, .look-lidar, .look-lowpoly, .look-party, .look-brick, .look-hd2d, .look-micro, .look-popup, .look-pixel, .look-teardown, .look-tele, .look-evidence, .look-model) :is(.scene, .cap-layer) { --sh-color: transparent; }
+:is(.look-lighttable, .look-board, .look-city, .look-count, .look-physical, .look-desk, .look-lidar, .look-lowpoly, .look-party, .look-brick, .look-hd2d, .look-micro, .look-popup, .look-pixel, .look-teardown, .look-tele, .look-evidence, .look-model) .tag { box-shadow: none !important; }
+.look-art.at { width: auto; height: auto; } .look-art.at.tl { left: 0; top: 0; } .look-art.at.tr { left: auto; right: 0; top: 0; } .look-art.at.bl { left: 0; bottom: 0; } .look-art.at.br { left: auto; right: 0; bottom: 0; } .look-art.at.floor { left: 0; bottom: 0; width: 100%; }
+:is(.look-lighttable, .look-board, .look-city, .look-count, .look-physical, .look-desk, .look-lidar, .look-lowpoly, .look-party, .look-brick, .look-hd2d, .look-micro, .look-popup, .look-pixel, .look-teardown, .look-tele, .look-evidence, .look-model) .cmp-side { padding-left: calc(38px * var(--s)); padding-right: calc(38px * var(--s)); }
+
+/* ---------- lighttable: Archive Light Table. A lit white table with a metal rim, real archive pictures as prints on it, typed labels, and one orange reading. */
+.look-lighttable .bg { background: radial-gradient(ellipse 75% 70% at 50% 46%, rgba(255,255,255,1), var(--bg) 55%, var(--bg2)) !important; box-shadow: inset 0 0 0 calc(26px * var(--s)) var(--x1, #B9C0C6), inset 0 0 0 calc(30px * var(--s)) var(--x2, #8C959C); }
+.look-lighttable .scene :is(img, video, .bd-media) { filter: saturate(.82) contrast(1.04); }
+.look-lighttable :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent) !important; border-top: calc(6px * var(--s)) solid var(--accent2) !important; border-radius: 2px !important; box-shadow: 0 calc(4px * var(--s)) calc(18px * var(--s)) rgba(0,0,0,.16) !important; }
+.look-lighttable :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.02em; text-shadow: none !important; }
+.look-lighttable .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); box-shadow: 0 calc(3px * var(--s)) calc(16px * var(--s)) rgba(0,0,0,.35); padding: .1em .45em .14em; }
+.look-lighttable .bignum-val { color: var(--accent); } .look-lighttable .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-lighttable .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-lighttable .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-lighttable .bar-col .bar { background: var(--accent2); border: 0; border-radius: 0; } .look-lighttable .bar-col:last-child .bar { background: var(--accent); }
+.look-lighttable :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(4px * var(--s)) !important; }
+.look-lighttable .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-lighttable :is(.bignum-val, .cmp-val, .bar-val) { word-spacing: -.42em; }
+.look-lighttable .bignum-label { font-family: var(--font-num); }
+.look-lighttable .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 calc(26px * var(--s)) var(--x1, #B9C0C6), inset 0 0 0 calc(30px * var(--s)) var(--x2, #8C959C), inset 0 0 0 calc(62px * var(--s)) var(--bg), inset 0 0 calc(24px * var(--s)) calc(62px * var(--s)) rgba(0,0,0,.35); }
+.look-lighttable .look-art { --drawn: var(--x2, #8C959C) var(--x3, #2B2F33) var(--x4, #93A4AC) var(--x5, #DCE4E8); }
+
+/* ---------- board: Briefing Board. Hand lettering on a white metal board, cards held by magnets, blue dimension lines, and red kept for the verdict. */
+.look-board .bg { background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 42%, transparent 56%), radial-gradient(ellipse 80% 70% at 42% 34%, rgba(255,255,255,1), var(--bg) 60%, var(--bg2)) !important; box-shadow: inset 0 0 0 calc(22px * var(--s)) var(--x1, #A9ADB0), inset 0 0 calc(40px * var(--s)) calc(26px * var(--s)) rgba(0,0,0,.14); }
+.look-board .scene :is(img, video, .bd-media) { filter: saturate(.9); }
+.look-board :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-radius: 2px !important; box-shadow: 0 calc(5px * var(--s)) calc(14px * var(--s)) rgba(0,0,0,.24) !important; }
+.look-board :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; line-height: 1.12; text-shadow: none !important; }
+.look-board .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); box-shadow: 0 calc(5px * var(--s)) calc(14px * var(--s)) rgba(0,0,0,.25); rotate: -.6deg; padding: .1em .45em .14em; }
+.look-board .bignum-val { color: var(--accent2); } .look-board .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-board .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-board .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-board .bar-col .bar { background: repeating-linear-gradient(135deg, var(--accent2) 0 calc(4px * var(--s)), transparent calc(4px * var(--s)) calc(12px * var(--s))); border: calc(4px * var(--s)) solid var(--accent2); border-radius: 0; } .look-board .bar-col:last-child .bar { background: repeating-linear-gradient(135deg, var(--accent) 0 calc(4px * var(--s)), transparent calc(4px * var(--s)) calc(12px * var(--s))); border-color: var(--accent); }
+.look-board :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent2); height: calc(6px * var(--s)) !important; border-radius: 99px; }
+.look-board .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-board :is(.bignum-val, .cmp-val, .bar-val) { word-spacing: -.42em; }
+.look-board :is(.vcard-box, .cmp-side, .defn, .quote-box)::after { content: ""; position: absolute; left: 50%; top: calc(-16px * var(--s)); width: calc(34px * var(--s)); aspect-ratio: 1; margin-left: calc(-17px * var(--s)); border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--x2, #6E7479), var(--x3, #2A2D30) 70%); box-shadow: 0 calc(4px * var(--s)) calc(7px * var(--s)) rgba(0,0,0,.35); } .look-board :is(.vcard-box, .cmp-side, .defn, .quote-box) { position: relative; }
+.look-board .look-art { --drawn: var(--x2, #6E7479) var(--x3, #2A2D30); }
+
+/* ---------- city: City Symphony. Real city footage in a wide black frame, cut on the beat, with spare thin type and one orange accent. */
+.look-city .bg { background: radial-gradient(ellipse 60% 55% at 50% 60%, var(--x1, #2A211A), var(--bg) 75%) !important; }
+.look-city .scene :is(img, video, .bd-media) { filter: contrast(1.12) saturate(.78) brightness(.86); }
+.look-city :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-top: calc(2px * var(--s)) solid var(--accent) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-city :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: .01em; line-height: 1.06; text-shadow: none !important; }
+.look-city .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: none; text-shadow: 0 0 calc(34px * var(--s)) rgba(0,0,0,.85), 0 calc(2px * var(--s)) calc(8px * var(--s)) rgba(0,0,0,.7) !important; padding: .1em .45em .14em; }
+.look-city .bignum-val { color: var(--ink); } .look-city .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-city .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-city .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-city .bar-col .bar { background: var(--muted); border: 0; border-radius: 0; } .look-city .bar-col:last-child .bar { background: var(--accent); }
+.look-city :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(3px * var(--s)) !important; }
+.look-city .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-city .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, var(--x2, #000000) 0 9%, transparent 9% 91%, var(--x2, #000000) 91%); }
+.look-city .bignum-val { font-weight: 400; letter-spacing: -.03em; } .look-city .bignum-label { font-weight: 400; color: var(--muted); border-top: calc(4px * var(--s)) solid var(--accent); padding-top: .35em; margin-top: .2em; }
+
+/* ---------- count: Launch Countdown. Dark control-room panels, a huge running clock, condensed type, and orange kept for the clock and what is live. */
+.look-count .bg { background: linear-gradient(90deg, transparent calc(50% - .5px), var(--x1, #232B31) calc(50% - .5px) calc(50% + 1px), transparent calc(50% + 1px)), linear-gradient(180deg, transparent 82%, var(--x1, #232B31) 82% calc(82% + 1.5px), transparent calc(82% + 1.5px)), radial-gradient(ellipse 60% 60% at 50% 42%, var(--x2, #131A1F), var(--bg)) !important; }
+.look-count .scene :is(img, video, .bd-media) { filter: contrast(1.08) saturate(.8) brightness(.8); }
+.look-count :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 1px solid var(--x3, #37424A) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-count :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: .01em; line-height: .98; text-shadow: none !important; }
+.look-count .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: color-mix(in srgb, var(--bg) 86%, transparent); border-left: calc(8px * var(--s)) solid var(--accent); padding: .1em .45em .14em; }
+.look-count .bignum-val { color: var(--accent); } .look-count .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-count .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-count .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-count .bar-col .bar { background: var(--x3, #37424A); border: 0; border-radius: 0; } .look-count .bar-col:last-child .bar { background: var(--accent); }
+.look-count :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(6px * var(--s)) !important; }
+.look-count .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-count .scene:not(.has-backdrop) .bignum { background: var(--accent); padding: .1em .9em .35em; } .look-count .scene:not(.has-backdrop) :is(.bignum-val, .bignum-label, .bignum-unit) { color: var(--x4, #0A0B0C); } .look-count .scene:not(.has-backdrop) .bignum-bar { background: var(--x4, #0A0B0C); }
+.look-count .bignum-label { text-transform: uppercase; letter-spacing: .06em; } .look-count .bignum-val { font-variant-numeric: tabular-nums; }
+
+/* ---------- physical: Physical Data. Charts become metal cylinders in a daylight studio with an oak shelf; material tells the series apart, orange marks the answer. */
+.look-physical .bg { background: linear-gradient(100deg, rgba(255,255,255,.55), transparent 45%), linear-gradient(180deg, var(--bg) 0 60%, var(--bg2)) !important; }
+.look-physical .scene :is(img, video, .bd-media) { filter: saturate(.85) brightness(1.03); }
+.look-physical :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-radius: calc(6px * var(--s)) !important; box-shadow: 0 calc(12px * var(--s)) calc(26px * var(--s)) rgba(0,0,0,.24) !important; }
+.look-physical :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.025em; text-shadow: none !important; }
+.look-physical .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); border-radius: calc(6px * var(--s)); box-shadow: 0 calc(10px * var(--s)) calc(26px * var(--s)) rgba(0,0,0,.3); padding: .1em .45em .14em; }
+.look-physical .bignum-val { color: var(--accent); } .look-physical .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-physical .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-physical .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-physical .bar-col .bar { background: linear-gradient(90deg, var(--x1, #8E9498), var(--x2, #E9ECEE) 32%, var(--x1, #8E9498) 78%, var(--x3, #6D7276)); border: 0; border-radius: 50% / calc(22px * var(--s)); box-shadow: calc(16px * var(--s)) calc(8px * var(--s)) calc(20px * var(--s)) rgba(0,0,0,.3); } .look-physical .bar-col:last-child .bar { background: linear-gradient(90deg, var(--x4, #A07A2E), var(--x5, #F0D58C) 32%, var(--x4, #A07A2E) 78%, var(--x6, #7A5A1C)); }
+.look-physical :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(5px * var(--s)) !important; }
+.look-physical .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-physical .bar-col .bar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(22px * var(--s)); border-radius: 50%; background: rgba(255,255,255,.45); } .look-physical .bar-col .bar { position: relative; }
+.look-physical .look-art { --drawn: var(--x7, #B98A56) var(--x8, #D9B07C) var(--x9, #9A6F40); }
+
+/* ---------- desk: Desk Flythrough. Paper cards on a pale dotted mat in morning light, joined by one orange route; each card is a step. */
+.look-desk .bg { background: linear-gradient(112deg, transparent 18%, color-mix(in srgb, var(--x8, #FFF6E0) 80%, transparent) 18.2% 33%, transparent 33.4% 37%, color-mix(in srgb, var(--x8, #FFF6E0) 80%, transparent) 37.2% 52%, transparent 52.4%), radial-gradient(circle, var(--x1, #B9C3CB) 0 calc(2.4px * var(--s)), transparent calc(3px * var(--s))) 0 0 / calc(44px * var(--s)) calc(44px * var(--s)), linear-gradient(160deg, var(--bg), var(--bg2)) !important; }
+.look-desk :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-radius: calc(24px * var(--s)) !important; box-shadow: 0 calc(4px * var(--s)) 0 var(--x2, #E3DDD0), calc(10px * var(--s)) calc(20px * var(--s)) calc(34px * var(--s)) rgba(0,0,0,.24) !important; }
+.look-desk :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.015em; text-shadow: none !important; }
+.look-desk .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); border-radius: calc(22px * var(--s)); box-shadow: 0 calc(3px * var(--s)) 0 var(--x2, #E3DDD0), 0 calc(16px * var(--s)) calc(30px * var(--s)) rgba(0,0,0,.3); padding: .1em .45em .14em; }
+.look-desk .bignum-val { color: var(--accent); } .look-desk .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-desk .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-desk .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-desk .bar-col .bar { background: var(--accent2); border: 0; border-radius: calc(16px * var(--s)) calc(16px * var(--s)) 0 0; box-shadow: calc(8px * var(--s)) calc(8px * var(--s)) calc(16px * var(--s)) rgba(0,0,0,.22); } .look-desk .bar-col:last-child .bar { background: var(--accent); }
+.look-desk :is(.kw-bar, .bignum-bar) { border: 0; background: repeating-linear-gradient(90deg, var(--accent) 0 calc(18px * var(--s)), transparent calc(18px * var(--s)) calc(30px * var(--s))); height: calc(7px * var(--s)) !important; }
+.look-desk .tag { border: 1px solid var(--muted) !important; border-radius: 99px !important; }
+.look-desk .look-art { --drawn: var(--x3, #F2B632) var(--x4, #D99A1C) var(--x5, #F3DFC0) var(--x6, #C9CED3) var(--x7, #E58B8B); }
+
+/* ---------- lidar: Point Cloud Survey. Pictures turn into fine green-white points on black, over a dotted terrain; hairlines and one amber reading. */
+.look-lidar .bg { background: radial-gradient(ellipse 70% 50% at 50% 88%, var(--x1, #12302C), var(--bg) 70%) !important; }
+.look-lidar .scene :is(img, video, .bd-media) { filter: grayscale(1) invert(1) contrast(1.7) brightness(1.1) sepia(1) hue-rotate(105deg) saturate(1.1); }
+.look-lidar :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 1px solid color-mix(in srgb, var(--accent2) 55%, transparent) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-lidar :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: .01em; text-shadow: none !important; }
+.look-lidar .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: color-mix(in srgb, var(--bg) 88%, transparent); border-bottom: calc(2px * var(--s)) solid var(--accent); padding: .1em .45em .14em; }
+.look-lidar .bignum-val { color: var(--accent); } .look-lidar .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-lidar .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-lidar .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-lidar .bar-col .bar { background: radial-gradient(circle, var(--accent2) 0 calc(2.2px * var(--s)), transparent calc(2.8px * var(--s))) 0 0 / calc(9px * var(--s)) calc(9px * var(--s)); border: 1px solid var(--accent2); border-radius: 0; } .look-lidar .bar-col:last-child .bar { background: radial-gradient(circle, var(--accent) 0 calc(2.2px * var(--s)), transparent calc(2.8px * var(--s))) 0 0 / calc(9px * var(--s)) calc(9px * var(--s)); border-color: var(--accent); }
+.look-lidar :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: 2px !important; }
+.look-lidar .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-lidar :is(.bignum-val, .cmp-val, .bar-val) { word-spacing: -.42em; }
+.look-lidar .scene .bd-media { -webkit-mask: radial-gradient(circle, #000 0 2px, transparent 3px) 0 0 / 7px 7px; mask: radial-gradient(circle, #000 0 2px, transparent 3px) 0 0 / 7px 7px; } .look-lidar .scene .bd { background: var(--bg); }
+
+/* ---------- lowpoly: Low-poly Island. A folded-paper sea and island in soft pastels along the foot of the frame, with quiet white cards above. */
+.look-lowpoly .bg { background: radial-gradient(circle at 87% 50%, var(--x1, #FFF3D0) 0 calc(76px * var(--s)), transparent calc(78px * var(--s))), linear-gradient(180deg, var(--bg), var(--bg2) 82%) !important; }
+.look-lowpoly .scene :is(img, video, .bd-media) { filter: saturate(.85) brightness(1.08) contrast(.92); }
+.look-lowpoly :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-radius: calc(26px * var(--s)) !important; box-shadow: 0 calc(10px * var(--s)) calc(28px * var(--s)) rgba(0,0,0,.14) !important; }
+.look-lowpoly :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.01em; text-shadow: none !important; }
+.look-lowpoly .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); border-radius: calc(26px * var(--s)); box-shadow: 0 calc(10px * var(--s)) calc(26px * var(--s)) rgba(0,0,0,.2); padding: .1em .45em .14em; }
+.look-lowpoly .bignum-val { color: var(--accent); } .look-lowpoly .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-lowpoly .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-lowpoly .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-lowpoly .bar-col .bar { background: linear-gradient(105deg, var(--x2, #7CC4BC) 50%, var(--x3, #5AA9A2) 50.2%); border: 0; border-radius: 0; clip-path: polygon(50% 0, 100% calc(26px * var(--s)), 100% 100%, 0 100%, 0 calc(26px * var(--s))); } .look-lowpoly .bar-col:last-child .bar { background: linear-gradient(105deg, var(--x4, #F0A184) 50%, var(--x5, #DC7F60) 50.2%); }
+.look-lowpoly :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent2); border-radius: 99px; }
+.look-lowpoly .tag { border: 1px solid var(--muted) !important; border-radius: 99px !important; }
+.look-lowpoly .look-art { --drawn: var(--x4, #F0A184) var(--x5, #DC7F60) var(--x6, #8CCBD3) var(--x7, #79BFC9) var(--x8, #9DD6DB) var(--x9, #F2DCAE) var(--x10, #DFC28B) var(--x11, #9CC57E) var(--x12, #7DAE66) var(--x13, #64965A) var(--x14, #8A6A4E) var(--x15, #FFF8EC) var(--x16, #E7D9C4); }
+
+/* ---------- party: Party Microgames. A sunburst stage, one command word at a time in fat outlined type, and quick rounds that end in a stamp. */
+.look-party .bg { background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,.55)), repeating-conic-gradient(from 3deg at 50% 50%, var(--bg) 0 12deg, var(--x1, #42208A) 12deg 24deg) !important; }
+.look-party .scene :is(img, video, .bd-media) { filter: saturate(1.35) contrast(1.06); }
+.look-party :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(7px * var(--s)) solid var(--x2, #190937) !important; border-radius: calc(28px * var(--s)) !important; box-shadow: 0 calc(10px * var(--s)) 0 var(--x2, #190937) !important; }
+.look-party :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--accent) !important; text-transform: uppercase; -webkit-text-stroke: calc(14px * var(--s)) var(--x2, #190937); paint-order: stroke fill; line-height: 1.02; text-shadow: none !important; }
+.look-party .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: none; rotate: -2deg; padding: .1em .45em .14em; }
+.look-party .bignum-val { color: var(--accent); } .look-party .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-party .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-party .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-party .bar-col .bar { background: var(--x3, #1FD1D1); border: calc(6px * var(--s)) solid var(--x2, #190937); border-radius: calc(16px * var(--s)) calc(16px * var(--s)) 0 0; } .look-party .bar-col:last-child .bar { background: var(--accent); }
+.look-party :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent2); border: calc(4px * var(--s)) solid var(--x2, #190937); border-radius: 99px; }
+.look-party .tag { border: 1px solid var(--muted) !important; border-radius: 99px !important; }
+.look-party :is(.bignum-val, .bignum-label) { -webkit-text-stroke: calc(12px * var(--s)) var(--x2, #190937); paint-order: stroke fill; }
+
+/* ---------- brick: Brick Toy. Bright plastic bricks on a warm table; cards carry studs, bars are stacks of bricks, pictures become mosaics. */
+.look-brick .bg { background: repeating-linear-gradient(1deg, color-mix(in srgb, var(--x4, #784B19) 10%, transparent) 0 calc(3px * var(--s)), transparent calc(3px * var(--s)) calc(17px * var(--s))), repeating-linear-gradient(0deg, transparent 0 calc(208px * var(--s)), color-mix(in srgb, var(--x4, #784B19) 40%, transparent) calc(208px * var(--s)) calc(212px * var(--s))), linear-gradient(170deg, var(--bg), var(--bg2)) !important; }
+.look-brick .scene :is(img, video, .bd-media) { filter: url(#vt-brick); }
+.look-brick :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-radius: calc(8px * var(--s)) !important; box-shadow: inset 0 calc(-9px * var(--s)) 0 rgba(0,0,0,.14), 0 calc(12px * var(--s)) calc(20px * var(--s)) rgba(0,0,0,.32) !important; }
+.look-brick :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.01em; text-shadow: none !important; }
+.look-brick .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); border-radius: calc(8px * var(--s)); box-shadow: inset 0 calc(-8px * var(--s)) 0 rgba(0,0,0,.14), 0 calc(10px * var(--s)) calc(18px * var(--s)) rgba(0,0,0,.35); padding: .1em .45em .14em; }
+.look-brick .bignum-val { color: var(--accent); } .look-brick .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-brick .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-brick .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-brick .bar-col .bar { background: linear-gradient(90deg, rgba(255,255,255,.22) 0 12%, transparent 12% 86%, rgba(0,0,0,.16) 86%), repeating-linear-gradient(0deg, transparent 0 calc(38px * var(--s)), rgba(0,0,0,.32) calc(38px * var(--s)) calc(41px * var(--s))), var(--accent2); border: 0; border-radius: calc(4px * var(--s)); box-shadow: none; } .look-brick .bar-col:last-child .bar { background: linear-gradient(90deg, rgba(255,255,255,.22) 0 12%, transparent 12% 86%, rgba(0,0,0,.16) 86%), repeating-linear-gradient(0deg, transparent 0 calc(38px * var(--s)), rgba(0,0,0,.32) calc(38px * var(--s)) calc(41px * var(--s))), var(--accent); }
+.look-brick :is(.kw-bar, .bignum-bar) { border: 0; background: var(--x1, #F5C400); border-radius: calc(4px * var(--s)); }
+.look-brick .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-brick .scene :is(.vcard-box, .cmp-side, .defn, .quote-box, .chk-box, .bar-col .bar) { position: relative; } .look-brick :is(.vcard-box, .cmp-side, .defn, .quote-box, .chk-box, .bar-col .bar)::before { content: ""; position: absolute; left: calc(14px * var(--s)); right: calc(14px * var(--s)); top: calc(-13px * var(--s)); height: calc(14px * var(--s)); background: repeating-linear-gradient(90deg, var(--stud, var(--x2, #E9E4DA)) 0 calc(34px * var(--s)), transparent calc(34px * var(--s)) calc(52px * var(--s))); } .look-brick .bar-col .bar { --stud: var(--accent2); } .look-brick .bar-col:last-child .bar { --stud: var(--accent); }
+.look-brick .look-art { --drawn: var(--x1, #F5C400) var(--x2, #E9E4DA) var(--x3, #2F8F3E); }
+
+/* ---------- hd2d: Lantern-lit Pixel World. Pixel pictures under deep blue fog and warm lamp glow, with dark, gold-framed text panels. */
+.look-hd2d .bg { background: radial-gradient(ellipse 46% 40% at 24% 86%, color-mix(in srgb, var(--accent) 26%, transparent), transparent), radial-gradient(ellipse 40% 34% at 74% 90%, color-mix(in srgb, var(--accent) 20%, transparent), transparent), linear-gradient(180deg, var(--bg), var(--bg2) 60%, var(--x1, #44538A)) !important; }
+.look-hd2d .scene :is(img, video, .bd-media) { filter: url(#vt-hd2d); }
+.look-hd2d :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(4px * var(--s)) solid var(--accent) !important; outline: calc(3px * var(--s)) solid var(--x2, #0A1024); border-radius: 0 !important; box-shadow: none !important; }
+.look-hd2d :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: .01em; line-height: 1.06; text-shadow: 0 0 calc(34px * var(--s)) color-mix(in srgb, var(--accent) 45%, transparent) !important; }
+.look-hd2d .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: color-mix(in srgb, var(--card) 90%, transparent); border: calc(4px * var(--s)) solid var(--accent); outline: calc(3px * var(--s)) solid var(--x2, #0A1024); padding: .1em .45em .14em; }
+.look-hd2d .bignum-val { color: var(--accent); } .look-hd2d .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-hd2d .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-hd2d .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-hd2d .bar-col .bar { background: var(--accent2); border: calc(4px * var(--s)) solid var(--x2, #0A1024); border-radius: 0; } .look-hd2d .bar-col:last-child .bar { background: var(--accent); box-shadow: 0 0 calc(34px * var(--s)) color-mix(in srgb, var(--accent) 55%, transparent); }
+.look-hd2d :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(8px * var(--s)) !important; }
+.look-hd2d .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-hd2d { font-synthesis: none; } .look-hd2d :is(.title, .kw-text, .bignum-val, .bignum-label, .cap-inner, .chk-title) { letter-spacing: .03em; }
+.look-hd2d .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 70% 62% at 50% 55%, transparent 40%, color-mix(in srgb, var(--bg) 78%, transparent)); }
+.look-hd2d .look-art { --drawn: var(--x3, #37457C) var(--x4, #26325F) var(--x5, #121A38) var(--x6, #FFE9B0); }
+
+/* ---------- micro: Microscope. Round microscope pictures against a dark ring, pale glass pages between them, frosted labels and mint measurements. */
+.look-micro .bg { background: radial-gradient(ellipse 80% 75% at 50% 45%, rgba(255,255,255,1), var(--bg) 60%, var(--bg2)) !important; }
+.look-micro .scene :is(img, video, .bd-media) { filter: contrast(1.06) saturate(1.12); }
+.look-micro :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: color-mix(in srgb, var(--card) 86%, transparent) !important; border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent) !important; border-radius: calc(14px * var(--s)) !important; box-shadow: 0 calc(8px * var(--s)) calc(24px * var(--s)) rgba(0,0,0,.10) !important; }
+.look-micro :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.02em; text-shadow: none !important; }
+.look-micro .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: color-mix(in srgb, var(--card) 90%, transparent); border-radius: calc(12px * var(--s)); box-shadow: 0 calc(6px * var(--s)) calc(20px * var(--s)) rgba(0,0,0,.3); padding: .1em .45em .14em; }
+.look-micro .bignum-val { color: var(--accent); } .look-micro .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-micro .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-micro .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-micro .bar-col .bar { background: color-mix(in srgb, var(--accent2) 70%, transparent); border: 0; border-radius: calc(8px * var(--s)) calc(8px * var(--s)) 0 0; } .look-micro .bar-col:last-child .bar { background: var(--accent); }
+.look-micro :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(5px * var(--s)) !important; }
+.look-micro .tag { border: 1px solid var(--muted) !important; border-radius: 99px !important; }
+.look-micro :is(.bignum-val, .cmp-val, .bar-val) { word-spacing: -.42em; }
+.look-micro .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, transparent 0 48vmin, var(--x1, #14171A) 50vmin); }
+.look-micro .look-art { --drawn: var(--x2, #F0C6D8) var(--x3, #D58FB0) var(--x4, #7A4FA3); }
+
+/* ---------- popup: Pop-up Book. Layers of cut coloured paper with white edges and soft shadows stand up from an open book; scenes turn like pages. */
+.look-popup .bg { background: linear-gradient(90deg, transparent 46%, color-mix(in srgb, var(--ink) 11%, transparent) 49.6%, color-mix(in srgb, var(--ink) 24%, transparent) 50%, color-mix(in srgb, var(--ink) 9%, transparent) 50.6%, transparent 55%), radial-gradient(ellipse 80% 80% at 50% 30%, rgba(255,255,255,1), var(--bg) 55%, var(--bg2)) !important; box-shadow: inset 0 0 0 calc(20px * var(--s)) var(--x1, #B5713C); }
+.look-popup .scene :is(img, video, .bd-media) { filter: saturate(1.18) contrast(1.02); }
+.look-popup :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(6px * var(--s)) solid rgba(255,255,255,1) !important; border-radius: calc(14px * var(--s)) !important; box-shadow: 0 calc(9px * var(--s)) calc(16px * var(--s)) rgba(0,0,0,.28) !important; }
+.look-popup :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.005em; text-shadow: none !important; }
+.look-popup .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); border-radius: calc(14px * var(--s)); box-shadow: 0 calc(8px * var(--s)) calc(16px * var(--s)) rgba(0,0,0,.35); padding: .1em .45em .14em; }
+.look-popup .bignum-val { color: var(--accent); } .look-popup .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-popup .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-popup .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-popup .bar-col .bar { background: var(--accent2); border: calc(5px * var(--s)) solid rgba(255,255,255,1); border-radius: calc(8px * var(--s)) calc(8px * var(--s)) 0 0; box-shadow: calc(6px * var(--s)) calc(4px * var(--s)) calc(10px * var(--s)) rgba(0,0,0,.3); } .look-popup .bar-col:last-child .bar { background: var(--accent); }
+.look-popup :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); border-radius: 99px; }
+.look-popup .tag { border: 1px solid var(--muted) !important; border-radius: 99px !important; }
+.look-popup .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 calc(18px * var(--s)) rgba(255,255,255,1), inset 0 0 calc(30px * var(--s)) calc(22px * var(--s)) rgba(0,0,0,.3); }
+.look-popup .look-art { --drawn: var(--x2, #F2B84B) var(--x3, #E9824F) var(--x4, #4FA08B) var(--x5, #2C6F63); }
+
+/* ---------- pixel: Pixel Adventure. Pictures become chunky pixel art; words are typed into framed blue text boxes over a bright pixel world. */
+.look-pixel .bg { background: linear-gradient(180deg, var(--bg) 0 34%, var(--x1, #93D3FA) 34% 58%, var(--bg2) 58%) !important; }
+.look-pixel .scene :is(img, video, .bd-media) { filter: url(#vt-pixel); }
+.look-pixel :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(8px * var(--s)) solid var(--x2, #FFFFFF) !important; outline: calc(8px * var(--s)) solid var(--x3, #0E1B52); border-radius: 0 !important; box-shadow: none !important; }
+.look-pixel :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; line-height: 1.06; text-shadow: none !important; }
+.look-pixel .bignum-val { color: var(--accent); } .look-pixel .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-pixel .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-pixel .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-pixel .bar-col .bar { background: var(--accent2); border: calc(8px * var(--s)) solid var(--x3, #0E1B52); border-radius: 0; } .look-pixel .bar-col:last-child .bar { background: var(--accent); }
+.look-pixel :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(8px * var(--s)) !important; }
+.look-pixel .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-pixel { font-synthesis: none; } .look-pixel :is(.title, .kw-text, .bignum-val, .bignum-label, .cap-inner, .chk-title) { letter-spacing: .03em; }
+.look-pixel .scene :is(.title, .kw-text, .bignum) { background: var(--card); padding: .16em .5em .2em; border: calc(8px * var(--s)) solid var(--x2, #FFFFFF); outline: calc(8px * var(--s)) solid var(--x3, #0E1B52); } .look-pixel .bignum-val { color: var(--accent); }
+.look-pixel.look-pixel .bar-val, .look-pixel .bar-label { color: var(--x3, #0E1B52); }
+.look-pixel .look-art { --drawn: var(--x4, #58B08A) var(--x5, #3C9A5F) var(--x6, #8A5A34) var(--x7, #1F7A48) var(--x8, #57C274) var(--x9, #A8693A) var(--x10, #8A5230); }
+
+/* ---------- teardown: Product Teardown. A stack of parts on graphite, hairline labels, small typed specs, and orange only for what is measured. */
+.look-teardown .bg { background: radial-gradient(ellipse 60% 55% at 50% 36%, var(--x1, #3D4046), var(--bg) 55%, var(--bg2)) !important; }
+.look-teardown .scene :is(img, video, .bd-media) { filter: contrast(1.06) brightness(.88) saturate(.9); }
+.look-teardown :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent) !important; border-radius: calc(8px * var(--s)) !important; box-shadow: 0 calc(16px * var(--s)) calc(30px * var(--s)) rgba(0,0,0,.4) !important; }
+.look-teardown :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.02em; text-shadow: none !important; }
+.look-teardown .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: color-mix(in srgb, var(--bg2) 88%, transparent); border-left: calc(3px * var(--s)) solid var(--accent); padding: .1em .45em .14em; }
+.look-teardown .bignum-val { color: var(--accent); } .look-teardown .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-teardown .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-teardown .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-teardown .bar-col .bar { background: linear-gradient(180deg, var(--x2, #8C9097), var(--x3, #55585E)); border: 0; border-radius: calc(4px * var(--s)) calc(4px * var(--s)) 0 0; } .look-teardown .bar-col:last-child .bar { background: var(--accent); }
+.look-teardown :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(3px * var(--s)) !important; }
+.look-teardown .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-teardown :is(.bignum-val, .cmp-val, .bar-val) { word-spacing: -.42em; }
+.look-teardown.a916 .look-art { scale: .7; transform-origin: 100% 100%; }
+.look-teardown .look-art { --drawn: var(--x2, #8C9097) var(--x4, #5E636B) var(--x5, #3B3F45) var(--x6, #2C2F34) var(--x7, #4E7F6D) var(--x8, #335548) var(--x9, #274338); }
+
+/* ---------- tele: Telestrator. Footage stops and a yellow marker draws on it; between plays, a dark board with chalk pitch lines shows the idea. */
+.look-tele .bg { background: radial-gradient(ellipse 75% 70% at 50% 45%, var(--x1, #1B2C24), var(--bg) 80%) !important; }
+.look-tele .scene :is(img, video, .bd-media) { filter: contrast(1.08) saturate(1.05) brightness(.84); }
+.look-tele :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-left: calc(9px * var(--s)) solid var(--accent) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-tele :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: .005em; line-height: 1; text-shadow: none !important; }
+.look-tele .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: color-mix(in srgb, var(--card) 92%, transparent); border-bottom: calc(9px * var(--s)) solid var(--accent); padding: .1em .45em .14em; }
+.look-tele .bignum-val { color: var(--accent); } .look-tele .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-tele .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-tele .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-tele .bar-col .bar { background: var(--accent2); border: 0; border-radius: 0; } .look-tele .bar-col:last-child .bar { background: var(--accent); }
+.look-tele :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(12px * var(--s)) !important; border-radius: 99px; rotate: -1.5deg; }
+.look-tele .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-tele .cmp-side.b { border-left-color: var(--accent2) !important; } .look-tele .cmp-side.b .cmp-val { color: var(--accent2) !important; } .look-tele .bignum-label { text-transform: uppercase; }
+
+/* ---------- evidence: Visual Investigation. Thin-framed evidence on black, typed notes that say what is known and what is not, and a time ruler with one red mark. */
+.look-evidence .bg { background: linear-gradient(180deg, var(--bg), var(--bg2)) !important; }
+.look-evidence .scene :is(img, video, .bd-media) { filter: saturate(.6) contrast(1.05) brightness(.86); }
+.look-evidence :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 1px solid var(--x1, #3A3F46) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-evidence :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.02em; text-shadow: none !important; }
+.look-evidence .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: color-mix(in srgb, var(--bg) 92%, transparent); border: 1px solid var(--x1, #3A3F46); padding: .1em .45em .14em; }
+.look-evidence .bignum-val { color: var(--accent); } .look-evidence .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-evidence .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-evidence .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-evidence .bar-col .bar { background: var(--x2, #5A6068); border: 0; border-radius: 0; } .look-evidence .bar-col:last-child .bar { background: var(--accent); }
+.look-evidence :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: 2px !important; }
+.look-evidence .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-evidence :is(.bignum-val, .cmp-val, .bar-val) { word-spacing: -.42em; }
+.look-evidence .bignum-label { font-family: var(--font-num); font-weight: 400; color: var(--muted); }
+.look-evidence .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: calc(28px * var(--s)); pointer-events: none; border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); }
+.look-evidence .look-art { --drawn: var(--x1, #3A3F46); }
+
+/* ---------- model: Projected City Model. White blocks in the dark take coloured light, one layer at a time: amber for the exception, cyan for the rest. */
+.look-model .bg { background: radial-gradient(ellipse 70% 46% at 50% 92%, var(--x1, #39424F), var(--bg) 75%) !important; }
+.look-model .scene :is(img, video, .bd-media) { filter: grayscale(.75) contrast(1.1) brightness(.82); }
+.look-model :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-top: calc(3px * var(--s)) solid var(--accent2) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-model :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: 0; line-height: 1.06; text-shadow: none !important; }
+.look-model .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: color-mix(in srgb, var(--bg) 84%, transparent); padding: .1em .45em .14em; }
+.look-model .bignum-val { color: var(--accent); } .look-model .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-model .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-model .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-model .bar-col .bar { background: linear-gradient(90deg, var(--x2, #EEF1F4) 55%, var(--x3, #B4BCC6) 55%); border: 0; border-radius: 0; } .look-model .bar-col:last-child .bar { background: linear-gradient(90deg, var(--accent) 55%, color-mix(in srgb, var(--accent) 68%, rgba(0,0,0,1)) 55%); }
+.look-model :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent2); height: calc(3px * var(--s)) !important; }
+.look-model .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-model .bignum-val { font-weight: 400; } .look-model .bignum-label { font-weight: 400; }
+.look-model .look-art { --drawn: var(--x2, #EEF1F4) var(--x3, #B4BCC6); }

@@ -1,74 +1,75 @@
 {
-  "name": "style-telestrator",
-  "label": "Sports Telestrator",
-  "color": {
-    "bg": "#FFD400",
-    "bg2": "#E1BC02",
-    "ink": "#080C0E",
-    "muted": "#6C5D08",
-    "accent": "#B22922",
-    "accent2": "#1E6779",
-    "card": "#EEC601",
-    "card_border": "#080C0E",
-    "caption_bg": "#EEC601",
-    "caption_ink": "#080C0E",
-    "highlight_bg": "#B22922",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#1E6779",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(8,12,14,0.08)"
+ "name": "style-telestrator",
+ "label": "Telestrator",
+ "color": {
+  "bg": "#0C1411",
+  "bg2": "#16231D",
+  "ink": "#F4F1E8",
+  "muted": "#A9B5AC",
+  "accent": "#FFD400",
+  "accent2": "#3FD8FF",
+  "card": "#080C0E",
+  "card_border": "#F4F1E8",
+  "caption_bg": "#080C0E",
+  "caption_ink": "#F4F1E8",
+  "highlight_bg": "transparent",
+  "highlight_ink": "#FFD400",
+  "tag_bg": "#080C0E",
+  "tag_ink": "#F4F1E8",
+  "arc": "rgba(244,241,232,0.03)"
+ },
+ "font": {
+  "headline": [
+   "Barlow Condensed",
+   "Anek Bangla"
+  ],
+  "body": [
+   "Barlow Condensed",
+   "Hind Siliguri"
+  ],
+  "numeral": [
+   "Barlow Condensed",
+   "Anek Bangla"
+  ],
+  "caption": [
+   "Barlow Condensed",
+   "Hind Siliguri"
+  ],
+  "headline_weight": 700
+ },
+ "shape": {
+  "radius": 0,
+  "stroke": 1,
+  "shadow": {
+   "x": 0,
+   "y": 0,
+   "color": "rgba(0,0,0,0)",
+   "blur": 0
   },
-  "font": {
-    "headline": [
-      "Barlow Condensed",
-      "Anek Bangla"
-    ],
-    "body": [
-      "Barlow Condensed",
-      "Hind Siliguri"
-    ],
-    "numeral": [
-      "Barlow Condensed",
-      "Anek Bangla"
-    ],
-    "caption": [
-      "Inter",
-      "Hind Siliguri"
-    ],
-    "headline_weight": 800
-  },
-  "shape": {
-    "radius": 18,
-    "stroke": 3,
-    "shadow": {
-      "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
-    },
-    "card_tilt": 0
-  },
-  "background": {
-    "kind": "gradient",
-    "grain": 0.12,
-    "arcs": false,
-    "pattern": 0.35,
-    "animated": true
-  },
-  "motion": {
-    "preset": "smooth"
-  },
-  "caption": {
-    "style": "box",
-    "reveal": "line",
-    "weight": 800,
-    "size": 60,
-    "words_per_line": 3,
-    "safe_bottom": {
-      "portrait": 380,
-      "landscape": 64
-    }
-  },
-  "style": "lemo:telestrator",
-  "picture": "line"
+  "card_tilt": 0
+ },
+ "background": {
+  "kind": "flat",
+  "grain": 0.06,
+  "arcs": false,
+  "pattern": 0.35,
+  "animated": false
+ },
+ "motion": {
+  "preset": "smooth"
+ },
+ "caption": {
+  "style": "box",
+  "reveal": "line",
+  "weight": 600,
+  "size": 42,
+  "words_per_line": 3,
+  "safe_bottom": {
+   "portrait": 380,
+   "landscape": 64
+  }
+ },
+ "style": "lemo:telestrator",
+ "picture": "line",
+ "look": "tele"
 }

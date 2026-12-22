@@ -1,0 +1,48 @@
+{
+ "id": "teardown",
+ "slug": "teardown",
+ "name": "Product Teardown",
+ "group": "Explainers",
+ "category": "Evidence Films",
+ "summary": "A product taken apart in the dark: layers floating one above the other, thin leader lines to small typed names, and one orange measurement.",
+ "uses": [
+  "Hardware launches",
+  "Product pages",
+  "Spec explainers"
+ ],
+ "how": "A stack of parts on graphite, hairline labels, small typed specs, and orange only for what is measured.",
+ "kind": "explainer",
+ "theme": "style-teardown",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Dark graphite with one soft light above.",
+  "Parts float in the order they are assembled.",
+  "Each part has a hairline, a name and one fact.",
+  "Orange is for measurements and the part we speak about."
+ ],
+ "motion": [
+  "Layers part along one axis, evenly.",
+  "Leader lines draw from the part to its name.",
+  "At the end everything closes again."
+ ],
+ "native_moves": [
+  "Lift the layers: a list appears in the order of assembly",
+  "Name the part: a line runs to a small typed label",
+  "Close it: the parts come back together"
+ ],
+ "type": [
+  "A monospace for names and specs; a tight grotesque for titles."
+ ],
+ "pitfalls": [
+  "Invented parts and specs.",
+  "Glowing circuit effects.",
+  "Text over a bright, busy part."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the teardown style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Point Cloud Survey style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "scan-bracket-sweep",
+   "letterspace-materialize"
+  ],
+  "keyword": [
+   "scan-bracket-sweep"
+  ],
+  "tag": [
+   "letterspace-materialize"
+  ],
+  "quote": [
+   "scan-bracket-sweep",
+   "letterspace-materialize"
+  ],
+  "question": [
+   "scan-bracket-sweep",
+   "letterspace-materialize"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "transition-hidden-cut",
+  "fx-soft-wipe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

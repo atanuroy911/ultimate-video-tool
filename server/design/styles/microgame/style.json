@@ -1,0 +1,48 @@
+{
+ "id": "microgame",
+ "slug": "microgame",
+ "name": "Party Microgames",
+ "group": "Retro & games",
+ "category": "Games",
+ "summary": "Tiny games, five seconds each: one shouted word over a spinning sunburst, fat outlined letters, loud colours, and a stamp when it is won or lost.",
+ "uses": [
+  "Game trailers",
+  "Onboarding",
+  "Social shorts"
+ ],
+ "how": "A sunburst stage, one command word at a time in fat outlined type, and quick rounds that end in a stamp.",
+ "kind": "reel",
+ "theme": "style-microgame",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "A deep violet stage with a sunburst behind everything.",
+  "One huge word tells you what to do.",
+  "Rounds are short and each has one joke.",
+  "Green means won, pink means lost."
+ ],
+ "motion": [
+  "Words slam in and bounce once.",
+  "Every round starts on a beat.",
+  "The pace gets faster towards the end."
+ ],
+ "native_moves": [
+  "The command: one verb fills the frame",
+  "Time is up: the round ends on a stamp",
+  "The score: a big number jumps up by one"
+ ],
+ "type": [
+  "A fat display face with a thick dark outline."
+ ],
+ "pitfalls": [
+  "Two commands at once.",
+  "Small print and long sentences.",
+  "Real games' characters and logos."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the microgame style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

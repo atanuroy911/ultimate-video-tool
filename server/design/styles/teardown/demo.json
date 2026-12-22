@@ -1,0 +1,31 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Five parts make this lamp.",
+  "The battery is only four millimetres thin."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Five parts, one lamp",
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "4 mm",
+     "label": "battery",
+     "at_word": "2.5"
+    }
+   ]
+  }
+ ]
+}

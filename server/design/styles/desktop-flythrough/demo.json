@@ -1,0 +1,34 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Write it, check it, send it.",
+  "Three steps and the work is done."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "From note to inbox",
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "checklist",
+     "items": [
+      "Write",
+      "Check",
+      "Send"
+     ],
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

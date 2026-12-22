@@ -1,0 +1,40 @@
+{
+ "about": "The moves the City Symphony style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "letterspace-materialize",
+   "fx-fade"
+  ],
+  "keyword": [
+   "fx-fade"
+  ],
+  "tag": [
+   "fx-fade"
+  ],
+  "quote": [
+   "letterspace-materialize",
+   "fx-fade"
+  ],
+  "question": [
+   "letterspace-materialize",
+   "fx-fade"
+  ],
+  "number": [
+   "fx-focus"
+  ],
+  "sticker": [
+   "fx-fade"
+  ],
+  "icon": [
+   "fx-fade"
+  ]
+ },
+ "transitions": [
+  "beat-cut-moves",
+  "fx-dissolve"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

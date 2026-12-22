@@ -1,0 +1,37 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Three bridges were on the table.",
+  "Only one could carry the train."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Three bridges, one river",
+     "at_word": "1.2"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "compare",
+     "left": {
+      "title": "Steel arch",
+      "value": "210 m"
+     },
+     "right": {
+      "title": "Stone",
+      "value": "90 m"
+     },
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

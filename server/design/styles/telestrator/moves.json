@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Telestrator style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-from-left",
+   "marker-underline-title"
+  ],
+  "keyword": [
+   "pencil-circle",
+   "highlight-sweep"
+  ],
+  "tag": [
+   "fx-from-left"
+  ],
+  "quote": [
+   "fx-from-left",
+   "marker-underline-title"
+  ],
+  "question": [
+   "fx-from-left",
+   "marker-underline-title"
+  ],
+  "number": [
+   "fx-stomp"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "beat-cut-moves",
+  "fx-whip-left"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

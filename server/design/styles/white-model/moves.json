@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Projected City Model style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-fade",
+   "letterspace-materialize"
+  ],
+  "keyword": [
+   "spotlight-sweep-moves",
+   "fx-fade"
+  ],
+  "tag": [
+   "fx-fade"
+  ],
+  "quote": [
+   "fx-fade",
+   "letterspace-materialize"
+  ],
+  "question": [
+   "fx-fade",
+   "letterspace-materialize"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "fx-fade"
+  ],
+  "icon": [
+   "fx-fade"
+  ]
+ },
+ "transitions": [
+  "fx-soft-wipe",
+  "fx-dissolve"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

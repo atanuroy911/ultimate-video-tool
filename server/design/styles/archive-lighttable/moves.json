@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Archive Light Table style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "letterspace-materialize",
+   "typewriter-moves"
+  ],
+  "keyword": [
+   "pencil-circle",
+   "letterspace-materialize"
+  ],
+  "tag": [
+   "typewriter-moves"
+  ],
+  "quote": [
+   "letterspace-materialize",
+   "typewriter-moves"
+  ],
+  "question": [
+   "letterspace-materialize",
+   "typewriter-moves"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "deck-deal-flyin"
+  ],
+  "icon": [
+   "deck-deal-flyin"
+  ]
+ },
+ "transitions": [
+  "transition-hidden-cut",
+  "fx-dissolve"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

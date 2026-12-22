@@ -2,6 +2,11 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-22 (the last film styles)
+
+- **Closed: the style descriptions adapted from CC BY-NC documents** (found 2026-12-05). All 66 are in our own words now; the adapted files are gone.
+- Known limits: Point Cloud Survey turns light and dark around, so a picture taken at night comes out mostly bright; the scenes behind the words do not move by themselves.
+
 ## 2026-12-22 (words behind a person)
 
 - **Fixed: words, pictures and graphics added over a plain talking-head stretch were missing from the exported film** when the fast export was used (most of the video is the speaker with nothing on it). Seen only in the film, not in the editor. Films exported before this need a new export.

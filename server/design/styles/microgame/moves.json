@@ -1,0 +1,47 @@
+{
+ "about": "The moves the Party Microgames style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "slam-entrance-moves",
+   "fx-stomp",
+   "fx-jelly"
+  ],
+  "keyword": [
+   "fx-jelly",
+   "fx-stomp"
+  ],
+  "tag": [
+   "fx-pop"
+  ],
+  "quote": [
+   "slam-entrance-moves",
+   "fx-stomp",
+   "fx-jelly"
+  ],
+  "question": [
+   "slam-entrance-moves",
+   "fx-stomp",
+   "fx-jelly"
+  ],
+  "number": [
+   "fx-stomp"
+  ],
+  "sticker": [
+   "fx-pop",
+   "fx-spin"
+  ],
+  "icon": [
+   "fx-pop",
+   "fx-spin"
+  ]
+ },
+ "transitions": [
+  "beat-cut-moves",
+  "fx-star",
+  "circle-match-iris"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Brick Toy style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-drop",
+   "fx-stomp"
+  ],
+  "keyword": [
+   "fx-drop"
+  ],
+  "tag": [
+   "fx-drop"
+  ],
+  "quote": [
+   "fx-drop",
+   "fx-stomp"
+  ],
+  "question": [
+   "fx-drop",
+   "fx-stomp"
+  ],
+  "number": [
+   "fx-stomp"
+  ],
+  "sticker": [
+   "fx-drop"
+  ],
+  "icon": [
+   "fx-drop"
+  ]
+ },
+ "transitions": [
+  "fx-stairs",
+  "beat-cut-moves"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

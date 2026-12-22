@@ -1,0 +1,48 @@
+{
+ "id": "lowpoly-island",
+ "slug": "lowpoly-island",
+ "name": "Low-poly Island",
+ "group": "3D & materials",
+ "category": "Materials & 3D",
+ "summary": "A small faceted island under a pastel sky: flat triangles of sea and sand, simple trees, rounded cards, and a slow, calm pace.",
+ "uses": [
+  "Game trailers",
+  "World building",
+  "Calm content"
+ ],
+ "how": "A folded-paper sea and island in soft pastels along the foot of the frame, with quiet white cards above.",
+ "kind": "explainer",
+ "theme": "style-lowpoly-island",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "The world is made of flat triangles; light is a change of colour from one face to the next.",
+  "Few colours, all soft: sand, sea, leaf, roof.",
+  "No outlines and no black.",
+  "Lots of sky for the words."
+ ],
+ "motion": [
+  "Everything drifts; nothing hits.",
+  "Things grow out of the ground a little past their size, then settle.",
+  "Scenes change on slow dissolves."
+ ],
+ "native_moves": [
+  "It grows: a thing rises out of the island as it is named",
+  "Day to dusk: the sky warms as the story turns",
+  "Pull back: the island seen whole, with the sea around it"
+ ],
+ "type": [
+  "A round, friendly sans."
+ ],
+ "pitfalls": [
+  "Outlines, black, or heavy shadow.",
+  "Detailed photographs next to the island.",
+  "Fast cuts."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the lowpoly island style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

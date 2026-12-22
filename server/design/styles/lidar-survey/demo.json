@@ -1,0 +1,39 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Under the forest there is a road.",
+  "It runs for eighteen kilometres."
+ ],
+ "pictures": {
+  "a": "mountains"
+ },
+ "poster": 1.9,
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Under the forest",
+     "at_word": "1.2"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "18 km",
+     "label": "of buried road",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

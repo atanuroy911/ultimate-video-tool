@@ -1,74 +1,75 @@
 {
-  "name": "style-archive-lighttable",
-  "label": "Archive Light Table",
-  "color": {
-    "bg": "#F7F9FB",
-    "bg2": "#DCDEE0",
-    "ink": "#15171A",
-    "muted": "#717375",
-    "accent": "#C64618",
-    "accent2": "#883519",
-    "card": "#E7E9EB",
-    "card_border": "#15171A",
-    "caption_bg": "#E7E9EB",
-    "caption_ink": "#15171A",
-    "highlight_bg": "#C64618",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#883519",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(21,23,26,0.08)"
+ "name": "style-archive-lighttable",
+ "label": "Archive Light Table",
+ "color": {
+  "bg": "#F4F7F9",
+  "bg2": "#D9DFE4",
+  "ink": "#15171A",
+  "muted": "#5C6166",
+  "accent": "#C64618",
+  "accent2": "#3E4A54",
+  "card": "#FFFFFF",
+  "card_border": "#15171A",
+  "caption_bg": "#15171A",
+  "caption_ink": "#F4F7F9",
+  "highlight_bg": "transparent",
+  "highlight_ink": "#FF9A66",
+  "tag_bg": "#FFFFFF",
+  "tag_ink": "#15171A",
+  "arc": "rgba(21,23,26,0.03)"
+ },
+ "font": {
+  "headline": [
+   "Inter Tight",
+   "Anek Bangla"
+  ],
+  "body": [
+   "Inter Tight",
+   "Hind Siliguri"
+  ],
+  "numeral": [
+   "IBM Plex Mono",
+   "Anek Bangla"
+  ],
+  "caption": [
+   "IBM Plex Mono",
+   "Hind Siliguri"
+  ],
+  "headline_weight": 700
+ },
+ "shape": {
+  "radius": 0,
+  "stroke": 1,
+  "shadow": {
+   "x": 0,
+   "y": 0,
+   "color": "rgba(0,0,0,0)",
+   "blur": 0
   },
-  "font": {
-    "headline": [
-      "IBM Plex Mono",
-      "Anek Bangla"
-    ],
-    "body": [
-      "IBM Plex Mono",
-      "Hind Siliguri"
-    ],
-    "numeral": [
-      "IBM Plex Mono",
-      "Anek Bangla"
-    ],
-    "caption": [
-      "Inter",
-      "Hind Siliguri"
-    ],
-    "headline_weight": 800
-  },
-  "shape": {
-    "radius": 4,
-    "stroke": 3,
-    "shadow": {
-      "x": 0,
-      "y": 8,
-      "color": "rgba(0,0,0,0.18)",
-      "blur": 24
-    },
-    "card_tilt": 0
-  },
-  "background": {
-    "kind": "dots",
-    "grain": 0.12,
-    "arcs": false,
-    "pattern": 0.35,
-    "animated": false
-  },
-  "motion": {
-    "preset": "smooth"
-  },
-  "caption": {
-    "style": "box",
-    "reveal": "line",
-    "weight": 800,
-    "size": 60,
-    "words_per_line": 3,
-    "safe_bottom": {
-      "portrait": 380,
-      "landscape": 64
-    }
-  },
-  "style": "lemo:archive-lighttable",
-  "picture": "emoji"
+  "card_tilt": 0
+ },
+ "background": {
+  "kind": "flat",
+  "grain": 0.03,
+  "arcs": false,
+  "pattern": 0.35,
+  "animated": false
+ },
+ "motion": {
+  "preset": "smooth"
+ },
+ "caption": {
+  "style": "box",
+  "reveal": "line",
+  "weight": 600,
+  "size": 42,
+  "words_per_line": 3,
+  "safe_bottom": {
+   "portrait": 380,
+   "landscape": 64
+  }
+ },
+ "style": "lemo:archive-lighttable",
+ "picture": "line",
+ "look": "lighttable"
 }

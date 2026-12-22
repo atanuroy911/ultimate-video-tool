@@ -21,7 +21,7 @@ const FAMILIES = [
   ...["ibm-plex-mono", "fredoka", "caveat", "barlow-condensed", "lilita-one", "jost", "inter-tight", "dm-mono", "cormorant-garamond",
       "architects-daughter", "titan-one", "quicksand", "playfair-display", "outfit", "old-standard-tt", "league-spartan", "league-gothic",
       "josefin-sans", "jetbrains-mono", "im-fell-english", "fraunces", "dela-gothic-one", "bricolage-grotesque", "big-shoulders-display",
-      "bagel-fat-one", "b612"].map((pkg) => ({ pkg, weights: [400, 700, 800], quiet: true })),
+      "bagel-fat-one", "b612", "jersey-10"].map((pkg) => ({ pkg, weights: [400, 700, 800], quiet: true })),
   // Ink Wash writes its titles and captions as inscriptions in a real italic (the browser's slanted roman is a poor stand-in)
   { pkg: "cormorant-garamond", weights: [400, 600, 700], italic: true, quiet: true },
 ];

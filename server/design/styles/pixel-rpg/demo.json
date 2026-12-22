@@ -1,0 +1,39 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "You found the old bridge.",
+  "Your courage goes up by ten."
+ ],
+ "pictures": {
+  "a": "meadow"
+ },
+ "poster": 1.9,
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "none"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "You found the old bridge",
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "+10",
+     "label": "courage",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

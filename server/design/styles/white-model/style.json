@@ -1,0 +1,48 @@
+{
+ "id": "white-model",
+ "slug": "white-model",
+ "name": "Projected City Model",
+ "group": "3D & materials",
+ "category": "Evidence Films",
+ "summary": "A white city model in a dark room with data projected on it: plain blocks lit in amber and cyan, large thin words, and one layer of light at a time.",
+ "uses": [
+  "Urban planning",
+  "Exhibitions",
+  "City data"
+ ],
+ "how": "White blocks in the dark take coloured light, one layer at a time: amber for the exception, cyan for the rest.",
+ "kind": "infographic",
+ "theme": "style-white-model",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "A plain white model on a dark plinth.",
+  "Colour is only light: it falls on the model and goes away.",
+  "One layer at a time, and each colour keeps its meaning.",
+  "Words stand in the dark above the city."
+ ],
+ "motion": [
+  "Light sweeps across the model from one side.",
+  "The view circles slowly.",
+  "One layer fades before the next arrives."
+ ],
+ "native_moves": [
+  "Light the few: only the buildings that matter turn amber",
+  "Turn the page of light: one layer goes out, the next comes on",
+  "Compare: two amounts in the two light colours"
+ ],
+ "type": [
+  "A thin, wide grotesque, like exhibition lettering."
+ ],
+ "pitfalls": [
+  "More than two light colours.",
+  "Realistic textures on the model.",
+  "Neon outlines and grids."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the white model style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

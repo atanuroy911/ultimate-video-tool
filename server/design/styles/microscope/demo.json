@@ -1,0 +1,39 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "This drop of water is not empty.",
+  "It holds five million living cells."
+ ],
+ "pictures": {
+  "a": "meadow"
+ },
+ "poster": 1.9,
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Not empty at all",
+     "at_word": "1.6"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "5 million",
+     "label": "cells in one drop",
+     "at_word": "2.3"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "id": "telestrator",
+ "slug": "telestrator",
+ "name": "Telestrator",
+ "group": "News & documentary",
+ "category": "Edit & Documentary",
+ "summary": "Analysis drawn on the match: a held frame, a fat yellow marker around the player, cyan for the other side, and a dark tactics board between plays.",
+ "uses": [
+  "Sports analysis",
+  "Match recaps",
+  "Coaching"
+ ],
+ "how": "Footage stops and a yellow marker draws on it; between plays, a dark board with chalk pitch lines shows the idea.",
+ "kind": "mixed",
+ "theme": "style-telestrator",
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "The footage is real; the drawing sits on top of it.",
+  "Yellow follows our side and the ball, cyan the other side.",
+  "Marks are thick, quick and slightly rough.",
+  "Between plays a dark board carries the plan."
+ ],
+ "motion": [
+  "The picture holds while the pen moves.",
+  "One mark per point; the last one stays.",
+  "Play runs on as soon as the point is made."
+ ],
+ "native_moves": [
+  "Circle: a yellow ring around the one to watch",
+  "Hold the frame: the play stops on the key moment",
+  "The board: the same moment as chalk lines on the dark board"
+ ],
+ "type": [
+  "Condensed bold capitals; small dark labels."
+ ],
+ "pitfalls": [
+  "More than three marks at once.",
+  "Covering the ball or a face.",
+  "Club badges and broadcast logos."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the telestrator style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

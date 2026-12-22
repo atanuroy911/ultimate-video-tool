@@ -728,6 +728,31 @@
       root.appendChild(svg);
       return;
     }
+    if (/^(brick|hd2d|pixel)$/.test(look)) {       // the picture in squares: one sample per square, spread over it (6, 14 or 9 pixels wide)
+      const n = look === "brick" ? 14 : look === "hd2d" ? 6 : 9, svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
+      const f = svgEl("filter", { id: "vt-" + look, "color-interpolation-filters": "sRGB", x: "0", y: "0", width: "1", height: "1" });
+      const add = (tag, attrs, kids) => { const e = svgEl(tag, attrs); (kids || []).forEach((k) => e.appendChild(k)); f.appendChild(e); };
+      const m = Math.floor(n / 2);
+      add("feGaussianBlur", { in: "SourceGraphic", stdDeviation: (n / 3.2).toFixed(1), result: "soft" });
+      add("feColorMatrix", { in: "soft", type: "saturate", values: look === "hd2d" ? "1.2" : "1.5", result: "src" });
+      add("feFlood", { x: m, y: m, width: 1, height: 1, "flood-color": "#000" });
+      add("feComposite", { width: n, height: n });
+      add("feTile", { result: "grid" });
+      add("feComposite", { in: "src", in2: "grid", operator: "in" });
+      add("feMorphology", { operator: "dilate", radius: m, result: "sq" });
+      const steps = look === "hd2d" ? "0 .12 .24 .36 .48 .6 .72 .84 1" : "0 .2 .4 .6 .8 1";
+      add("feComponentTransfer", { in: "sq", result: "px" }, ["R", "G", "B"].map((c) => svgEl("feFunc" + c, { type: "discrete", tableValues: steps })));
+      if (look === "brick") {                    // a round stud on every square: light on its upper left, shade on its lower right
+        const stud = "data:image/svg+xml;utf8," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14'><path d='M0 13.5H14M13.5 0V14' stroke='#000' stroke-opacity='.2'/><circle cx='7.6' cy='7.9' r='4.4' fill='#000' fill-opacity='.2'/><circle cx='6.8' cy='6.8' r='4.2' fill='#fff' fill-opacity='.17'/></svg>");
+        add("feImage", { href: stud, x: 0, y: 0, width: 14, height: 14, preserveAspectRatio: "none", result: "one" });
+        add("feTile", { in: "one", result: "studs" });
+        add("feMerge", {}, [svgEl("feMergeNode", { in: "px" }), svgEl("feMergeNode", { in: "studs" })]);
+      }
+      if (look === "hd2d") { add("feGaussianBlur", { in: "px", stdDeviation: "9", result: "gl" }); add("feBlend", { in: "gl", in2: "px", mode: "screen", result: "b" }); add("feComposite", { in: "b", in2: "px", operator: "arithmetic", k1: "0", k2: ".55", k3: ".45", k4: "0" }); }
+      svg.appendChild(f);
+      root.appendChild(svg);
+      return;
+    }
     if (look === "tilt") {                       // a miniature: toy-bright colour, sharp across the middle, blurred towards the top and the foot
       const svg = svgEl("svg", { width: 0, height: 0, "aria-hidden": "true", style: "position:absolute;width:0;height:0" });
       const f = svgEl("filter", { id: "vt-tilt", "color-interpolation-filters": "sRGB", x: "0", y: "0", width: "1", height: "1", primitiveUnits: "objectBoundingBox" });
@@ -865,6 +890,108 @@
     root.appendChild(svg);
   }
 
+  /* Scenes drawn from numbers for the looks whose world stands behind the words; the same numbers every time, so every render of a frame is the same. */
+  const seeded = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const poly = (pts, fill, more) => "<polygon points='" + pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") + "' style='fill:" + fill + (more || "") + "'/>";
+  const SCENE_ART = {
+    points() {                                   // a hillside of measured points: rows that get finer and paler with distance
+      let out = "";
+      for (let r = 0; r < 24; r++) {
+        const z = r / 23, step = 10 + 16 * z;
+        let d = "";
+        for (let x = -10; x < 1930; x += step) {
+          const u = (x - 960) / (0.35 + z), hill = 70 * Math.sin(u / 310 + 1.2) + 38 * Math.sin(u / 121 + z * 5) + 46 * Math.exp(-Math.pow((u - 330) / 120, 2) - Math.pow((z - 0.45) / 0.2, 2) * 2);
+          d += "M" + x.toFixed(1) + " " + (130 + 230 * z * z - hill * (0.35 + 0.65 * z)).toFixed(1) + "h.01";
+        }
+        out += "<path d='" + d + "' fill='none' stroke-linecap='round' stroke-width='" + (2 + 2.6 * z).toFixed(1) + "' opacity='" + (0.25 + 0.55 * z).toFixed(2) + "' style='stroke:" + (r % 5 === 2 ? "var(--ink)" : "var(--accent2)") + "'/>";
+      }
+      return out;
+    },
+    island() {                                   // a faceted sea with one island: every triangle is one flat colour
+      const rnd = seeded(41), sea = ["var(--x6, #8CCBD3)", "var(--x7, #79BFC9)", "var(--x8, #9DD6DB)"], W = 1920, cols = 16, rows = 4, y0 = 220, dy = 56;
+      const p = []; let out = "";
+      for (let r = 0; r <= rows; r++) { p.push([]); for (let c = 0; c <= cols; c++) p[r].push([c * W / cols + (r % 2 ? 40 : -20) + rnd() * 40 - 20, y0 + r * dy + (r ? rnd() * 26 - 13 : 0)]); p[r][0][0] = -30; p[r][cols][0] = W + 30; }
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const [a, b, d, e] = [p[r][c], p[r][c + 1], p[r + 1][c], p[r + 1][c + 1]]; out += poly([a, b, d], sea[Math.floor(rnd() * 3)]) + poly([b, e, d], sea[Math.floor(rnd() * 3)]); }
+      const S = "var(--x9, #F2DCAE)", S2 = "var(--x10, #DFC28B)", G1 = "var(--x11, #9CC57E)", G2 = "var(--x12, #7DAE66)", G3 = "var(--x13, #64965A)";
+      const sea0 = out; out = "";
+      out += poly([[610, 310], [760, 262], [1180, 256], [1330, 306], [1190, 352], [760, 360]], S) + poly([[610, 310], [760, 360], [1190, 352], [1330, 306], [1200, 384], [750, 392]], S2);
+      out += poly([[700, 300], [860, 206], [930, 304]], G1) + poly([[860, 206], [1010, 176], [930, 304]], G2) + poly([[1010, 176], [1130, 236], [930, 304]], G1) + poly([[1130, 236], [1230, 300], [930, 304]], G3);
+      [[790, 268, 1], [1080, 232, 1.25], [1150, 268, .9], [900, 232, .8]].forEach(([x, y, k]) => { out += poly([[x - 5 * k, y], [x + 5 * k, y], [x + 4 * k, y - 30 * k], [x - 4 * k, y - 30 * k]], "var(--x14, #8A6A4E)") + poly([[x - 32 * k, y - 22 * k], [x, y - 112 * k], [x + 3 * k, y - 16 * k]], G2) + poly([[x + 32 * k, y - 22 * k], [x, y - 112 * k], [x + 3 * k, y - 16 * k]], G3); });
+      out += poly([[960, 262], [1010, 274], [1010, 224], [960, 212]], "var(--x15, #FFF8EC)") + poly([[1010, 274], [1046, 258], [1046, 210], [1010, 224]], "var(--x16, #E7D9C4)") + poly([[952, 214], [1010, 228], [990, 176]], "var(--x5, #DC7F60)") + poly([[1010, 228], [1054, 210], [990, 176]], "var(--x4, #F0A184)");
+      return sea0 + "<g transform='translate(330 0)'>" + out + "</g>";
+    },
+    film() {                                     // a strip of negatives lying across the corner of the table
+      let s = "<g transform='rotate(-14 240 90)'><rect x='-60' y='34' width='540' height='128' rx='3' style='fill:var(--x3, #2B2F33)'/>";
+      for (let i = 0; i < 27; i++) s += "<rect x='" + (-54 + i * 20) + "' y='41' width='10' height='10' rx='2' style='fill:var(--bg)'/><rect x='" + (-54 + i * 20) + "' y='145' width='10' height='10' rx='2' style='fill:var(--bg)'/>";
+      for (let i = 0; i < 5; i++) { const x = -46 + i * 104; s += "<rect x='" + x + "' y='59' width='96' height='78' style='fill:var(--x4, #93A4AC)'/><path d='M" + x + " 137 V" + (112 - i % 3 * 9) + " L" + (x + 34) + " " + (92 + i % 2 * 14) + " L" + (x + 62) + " 116 L" + (x + 96) + " " + (100 - i % 2 * 12) + " V137Z' style='fill:var(--x5, #DCE4E8)'/><circle cx='" + (x + 68) + "' cy='80' r='8' style='fill:var(--x3, #2B2F33)'/>"; }
+      return s + "</g>";
+    },
+    town() {                                     // rooftops at night: three rows in fog, small lit windows in the nearest
+      const rnd = seeded(77); let out = "";
+      const row = (base, h0, h1, fill, lit) => { let x = -20; while (x < 1920) { const w = 8 * Math.round(9 + rnd() * 11), h = 8 * Math.round((h0 + rnd() * (h1 - h0)) / 8), y = base - h; out += "<rect x='" + x + "' y='" + y + "' width='" + w + "' height='" + (h + 200) + "' style='fill:" + fill + "'/>";
+        for (let k = 0; k * 16 < w; k++) out += "<rect x='" + (x + k * 8) + "' y='" + (y - 8 * (k + 1)) + "' width='" + Math.max(0, w - k * 16) + "' height='8' style='fill:" + fill + "'/>";
+        if (lit) for (let wy = y + 24; wy < base - 8; wy += 40) for (let wx = x + 16; wx < x + w - 20; wx += 32) if (rnd() < 0.42) out += "<rect x='" + (wx - 8) + "' y='" + (wy - 8) + "' width='32' height='32' opacity='.22' style='fill:var(--accent)'/><rect x='" + wx + "' y='" + wy + "' width='16' height='16' style='fill:" + (rnd() < 0.3 ? "var(--x6, #FFE9B0)" : "var(--accent)") + "'/>";
+        x += w + (rnd() < 0.25 ? 24 : 0); } };
+      row(260, 60, 150, "var(--x3, #37457C)"); row(320, 60, 150, "var(--x4, #26325F)", false); row(400, 80, 190, "var(--x5, #121A38)", true);
+      return "<g shape-rendering='crispEdges'>" + out + "</g>";
+    },
+    pixels() {                                   // hills, trees and grass out of squares of 16
+      const rnd = seeded(23), B = 16; let out = ""; const R = (x, y, w, h, f) => { out += "<rect x='" + x + "' y='" + y + "' width='" + w + "' height='" + h + "' style='fill:" + f + "'/>"; };
+      const hill = (amp, base, k, ph, f) => { for (let x = 0; x < 1920; x += B) { const y = B * Math.round((base - amp * Math.abs(Math.sin(x / k + ph))) / B); R(x, y, B, 400 - y, f); } };
+      hill(120, 200, 260, 0.6, "var(--x4, #58B08A)"); hill(80, 250, 170, 2, "var(--x5, #3C9A5F)");
+      [[200, 1], [420, 0], [1370, 1], [1580, 0], [1770, 1], [960, 0]].forEach(([x, big]) => { x = B * Math.round(x / B); const t = big ? 7 : 5, y = 272 - t * B; R(x + 2 * B, y + (t - 2) * B, B * 2, 3 * B, "var(--x6, #8A5A34)"); R(x, y, 6 * B, (t - 2) * B, "var(--x7, #1F7A48)"); R(x + B, y - B, 4 * B, B, "var(--x7, #1F7A48)"); R(x + B, y, 2 * B, B, "var(--x8, #57C274)"); });
+      R(0, 272, 1920, 16, "var(--x8, #57C274)"); R(0, 288, 1920, 120, "var(--x9, #A8693A)");
+      for (let i = 0; i < 70; i++) R(B * Math.floor(rnd() * 120), B * (19 + Math.floor(rnd() * 4)), B * (1 + Math.floor(rnd() * 2)), B, "var(--x10, #8A5230)");
+      for (let i = 0; i < 40; i++) R(B * Math.floor(rnd() * 120), 288, B, B, "var(--x8, #57C274)");
+      return "<g shape-rendering='crispEdges'>" + out + "</g>";
+    },
+    hills() {                                    // four sheets of cut paper, each with a white edge and a shadow on the one behind
+      const paths = [["M0 150 C220 60 420 70 640 140 S1060 40 1300 110 S1720 60 1920 130 V360 H0Z", "var(--x2, #F2B84B)"], ["M0 220 C260 130 460 190 700 200 S1180 120 1420 190 S1760 210 1920 170 V360 H0Z", "var(--x3, #E9824F)"], ["M0 270 C300 210 520 260 820 250 S1300 230 1560 262 S1800 250 1920 232 V360 H0Z", "var(--x4, #4FA08B)"], ["M0 322 C340 280 640 318 960 306 S1580 300 1920 316 V360 H0Z", "var(--x5, #2C6F63)"]];
+      const tree = (x, y, k) => "<g transform='translate(" + x + " " + y + ") scale(" + k + ")'><path d='M4 60 L-44 60 L-10 6 L-32 6 L4 -58 L40 6 L18 6 L52 60Z' transform='translate(4 7)' fill='rgba(74,44,23,.22)'/><path d='M4 60 L-44 60 L-10 6 L-32 6 L4 -58 L40 6 L18 6 L52 60Z' style='fill:var(--x5, #2C6F63);stroke:#FFFFFF' stroke-width='6' stroke-linejoin='round'/></g>";
+      return paths.map(([d, f], i) => (i === 2 ? tree(300, 206, .9) + tree(1640, 204, 1.1) + tree(1310, 216, .75) + tree(560, 222, .7) : "") + "<path d='" + d + "' transform='translate(0 -9)' fill='rgba(74,44,23,.2)'/><path d='" + d + "' style='fill:" + f + ";stroke:#FFFFFF' stroke-width='7'/>").join("");
+    },
+    bricks() {                                   // a loose wall of bricks along the edge of the table
+      const rnd = seeded(12), col = ["var(--accent)", "var(--accent2)", "var(--x1, #F5C400)", "var(--x3, #2F8F3E)", "var(--x2, #E9E4DA)"]; let out = "", last = -1;
+      const brick = (x, y, n, f) => { const w = n * 44; let s = ""; for (let i = 0; i < n; i++) s += "<rect x='" + (x + 8 + i * 44) + "' y='" + (y - 12) + "' width='28' height='14' rx='3' style='fill:" + f + "'/><rect x='" + (x + 8 + i * 44) + "' y='" + (y - 12) + "' width='28' height='5' rx='2.5' fill='rgba(255,255,255,.35)'/>"; return s + "<rect x='" + x + "' y='" + y + "' width='" + (w - 2) + "' height='50' rx='4' style='fill:" + f + "'/><rect x='" + x + "' y='" + y + "' width='" + (w - 2) + "' height='7' rx='3' fill='rgba(255,255,255,.3)'/><rect x='" + x + "' y='" + (y + 41) + "' width='" + (w - 2) + "' height='9' rx='3' fill='rgba(0,0,0,.22)'/>"; };
+      const pick = () => { let i; do { i = Math.floor(rnd() * col.length); } while (i === last); last = i; return col[i]; };
+      for (let x = -44; x < 1920;) { const n = 2 + 2 * Math.floor(rnd() * 2); if (rnd() < 0.42) out += brick(x, 48, n, pick()); x += n * 44; }
+      for (let x = 0; x < 1920;) { const n = 2 + 2 * Math.floor(rnd() * 2); out += brick(x, 100, n, pick()); x += n * 44; }
+      return out;
+    },
+    cells() { return cellArt(31, 420, 400, 1, 0); },
+    cells2() { return cellArt(58, 400, 380, 0, 1); },
+    layers() {                                   // a product taken apart: five plates over one another, each with a line to its mark
+      const plate = (y, a, b, c, h, extra) => poly([[40, y], [180, y - 62], [320, y], [180, y + 62]], a) + poly([[40, y], [180, y + 62], [180, y + 62 + h], [40, y + h]], b) + poly([[320, y], [180, y + 62], [180, y + 62 + h], [320, y + h]], c) + (extra || "");
+      const lead = (y) => "<path d='M326 " + y + " H400' style='stroke:var(--muted)' stroke-width='1.5'/><circle cx='404' cy='" + y + "' r='4' style='fill:var(--accent)'/>";
+      const A = "var(--x4, #5E636B)", B = "var(--x5, #3B3F45)", C = "var(--x6, #2C2F34)";
+      return "<path d='M180 60 V470' style='stroke:var(--muted)' stroke-width='1.5' stroke-dasharray='5 7'/>" +
+        plate(440, A, B, C, 26) + lead(446) + plate(352, "var(--x7, #4E7F6D)", "var(--x8, #335548)", "var(--x9, #274338)", 8, poly([[130, 350], [180, 328], [230, 350], [180, 372]], C)) + lead(352) + plate(270, "var(--accent)", "color-mix(in srgb, var(--accent) 70%, #000)", "color-mix(in srgb, var(--accent) 52%, #000)", 18) + lead(274) +
+        plate(186, A, B, C, 8, "<ellipse cx='180' cy='186' rx='56' ry='25' style='fill:var(--x6, #2C2F34)'/><ellipse cx='180' cy='182' rx='40' ry='18' style='fill:var(--x2, #8C9097)'/>") + lead(186) + "<g opacity='.8'>" + plate(100, "var(--x2, #8C9097)", A, B, 10) + "</g>" + lead(102);
+    },
+    ruler() {                                    // a clock along the foot of the frame, with one mark for now
+      let d = "", big = "";
+      for (let i = 0; i <= 96; i++) { const x = i * 20; if (i % 8) d += "M" + x + " 78V" + (i % 4 ? 90 : 96); else big += "M" + x + " 70V104"; }
+      return "<path d='M0 78H1920" + d + "' fill='none' style='stroke:var(--x1, #3A3F46)' stroke-width='1.5'/><path d='" + big + "' fill='none' style='stroke:var(--muted)' stroke-width='1.5'/><path d='M1120 40V110' style='stroke:var(--accent)' stroke-width='3'/><path d='M1108 40H1132L1120 56Z' style='fill:var(--accent)'/>";
+    },
+    blocks() {                                   // a white model of a city, seen from a corner; the light falls on some of the blocks
+      const rnd = seeded(9); let out = "";
+      const top = ["var(--x2, #EEF1F4)", "var(--accent)", "var(--accent2)"];
+      for (let r = 0; r < 7; r++) for (let c = 0; c < 21; c++) {
+        const x = c * 100 + (r % 2 ? 50 : 0) - 50, y = 150 + r * 38, h = 18 + Math.pow(rnd(), 2.4) * 120 * (0.6 + Math.exp(-Math.pow((x - 960) / 480, 2))), t = rnd(), k = t < 0.13 ? 1 : t < 0.34 ? 2 : 0, a = 38, b = 17, f = (p) => (k ? "color-mix(in srgb, " + top[k] + " " + p + "%, #0A0D12)" : "color-mix(in srgb, var(--x3, #B4BCC6) " + p + "%, #0A0D12)"), fade = 34 + r * 8;
+        out += poly([[x - a, y], [x, y + b], [x, y + b - h], [x - a, y - h]], f(fade * 0.72)) + poly([[x + a, y], [x, y + b], [x, y + b - h], [x + a, y - h]], f(fade * 0.42)) + poly([[x - a, y - h], [x, y - b - h], [x + a, y - h], [x, y + b - h]], k ? f(fade * 1.15) : "color-mix(in srgb, var(--x2, #EEF1F4) " + (fade * 1.05).toFixed(0) + "%, #0A0D12)");
+      }
+      return out;
+    },
+  };
+  function cellArt(seed, w, h, right, foot) {    // stained cells, thinning out towards the middle of the page
+    const rnd = seeded(seed); let out = "";
+    for (let i = 0; i < 26; i++) {
+      const u = Math.pow(rnd(), 1.6), v = Math.pow(rnd(), 1.6), x = right ? w - u * w : u * w, y = foot ? h - v * h : v * h, r = 26 + rnd() * 20, o = 0.75 * Math.max(0, 1 - Math.hypot(u, v) / 1.05), a = Math.round(rnd() * 180);
+      out += "<g opacity='" + o.toFixed(2) + "' transform='translate(" + x.toFixed(0) + " " + y.toFixed(0) + ") rotate(" + a + ")'><ellipse rx='" + r.toFixed(0) + "' ry='" + (r * 0.8).toFixed(0) + "' style='fill:var(--x2, #F0C6D8);stroke:var(--x3, #D58FB0)' stroke-width='2.5'/><ellipse cx='" + (r * 0.12).toFixed(0) + "' rx='" + (r * 0.36).toFixed(0) + "' ry='" + (r * 0.32).toFixed(0) + "' style='fill:var(--x4, #7A4FA3)'/></g>";
+    }
+    return out;
+  }
+
   /* Drawn decorations that belong to a look; their strokes and fills are theme colours, so recolouring the theme recolours them. */
   const LOOK_ART = {
     oneline: { fit: "foot", box: "0 0 1600 260", keep: "none",
@@ -874,13 +1001,38 @@
         "<polygon points='1400,120 1470,230 1330,230' style='fill:var(--x2, #FFD23F);stroke:var(--ink)' stroke-width='6'/><circle cx='190' cy='760' r='58' fill='none' style='stroke:var(--x1, #5B3B8C)' stroke-width='12'/>" +
         "<g style='fill:var(--ink)'><circle cx='1180' cy='90' r='7'/><circle cx='1215' cy='90' r='7'/><circle cx='1250' cy='90' r='7'/><circle cx='1180' cy='125' r='7'/><circle cx='1215' cy='125' r='7'/><circle cx='1250' cy='125' r='7'/></g>" +
         "<rect x='330' y='790' width='120' height='34' style='fill:var(--accent);stroke:var(--ink)' stroke-width='6' transform='rotate(-14 390 807)'/>" },
+    // the last eighteen
+    lighttable: [{ at: "tl", w: 560, h: 250, svg: SCENE_ART.film },
+      { at: "br", w: 380, h: 340, svg: "<g transform='rotate(38 200 170)'><rect x='300' y='150' width='190' height='40' rx='14' style='fill:var(--x3, #2B2F33)'/><circle cx='200' cy='170' r='112' fill='rgba(255,255,255,.55)' style='stroke:var(--x3, #2B2F33)' stroke-width='20'/><circle cx='200' cy='170' r='99' fill='none' style='stroke:var(--x2, #8C959C)' stroke-width='4'/><path d='M130 130 A82 82 0 0 1 200 88' fill='none' stroke='#FFFFFF' stroke-width='10' stroke-linecap='round'/></g>" }],
+    board: [{ at: "bl", w: 520, h: 190, svg: "<g style='stroke:var(--accent2);fill:none' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'><path d='M84 58 V128 M452 58 V128 M92 94 C200 90 340 97 444 93 M112 82 L90 94 L112 106 M424 81 L446 93 L424 105'/></g>" },
+      { at: "tr", w: 300, h: 170, svg: "<g><circle cx='170' cy='86' r='19' style='fill:var(--x3, #2A2D30)'/><circle cx='165' cy='80' r='9' style='fill:var(--x2, #6E7479)'/><circle cx='232' cy='86' r='19' style='fill:var(--accent)'/><circle cx='227' cy='80' r='8' fill='rgba(255,255,255,.4)'/></g>" }],
+    physical: [{ at: "floor", w: 1920, h: 150, svg: "<rect x='0' y='40' width='1920' height='110' style='fill:var(--x7, #B98A56)'/><rect x='0' y='40' width='1920' height='20' style='fill:var(--x8, #D9B07C)'/><g style='stroke:var(--x9, #9A6F40)' stroke-width='2' fill='none' opacity='.55'><path d='M0 82 C400 70 700 96 1100 82 S1700 74 1920 88'/><path d='M0 108 C300 118 800 98 1200 112 S1700 116 1920 104'/><path d='M0 132 C500 126 900 142 1920 130'/></g>" }],
+    desk: [{ at: "tl", w: 560, h: 300, svg: "<path d='M-10 250 C 120 250 130 90 260 96 S 420 190 540 60' fill='none' style='stroke:var(--accent)' stroke-width='7' stroke-dasharray='20 14' stroke-linecap='round'/><circle cx='260' cy='96' r='15' style='fill:var(--card);stroke:var(--accent)' stroke-width='7'/>" },
+      { at: "br", w: 360, h: 330, svg: "<g transform='rotate(-38 200 200)'><rect x='70' y='178' width='230' height='30' rx='3' style='fill:var(--x3, #F2B632)'/><rect x='70' y='188' width='230' height='10' style='fill:var(--x4, #D99A1C)'/><polygon points='300,178 346,193 300,208' style='fill:var(--x5, #F3DFC0)'/><polygon points='333,189 346,193 333,197' style='fill:var(--ink)'/><rect x='48' y='178' width='24' height='30' style='fill:var(--x6, #C9CED3)'/><rect x='26' y='178' width='24' height='30' rx='8' style='fill:var(--x7, #E58B8B)'/></g>" }],
+    lidar: [{ at: "floor", w: 1920, h: 360, svg: SCENE_ART.points }],
+    lowpoly: [{ at: "floor", w: 1920, h: 420, svg: SCENE_ART.island }],
+    brick: [{ at: "floor", w: 1920, h: 150, svg: SCENE_ART.bricks }],
+    hd2d: [{ at: "floor", w: 1920, h: 380, svg: SCENE_ART.town }],
+    micro: [{ at: "tr", w: 420, h: 400, svg: SCENE_ART.cells },
+      { at: "bl", w: 400, h: 380, svg: SCENE_ART.cells2 }],
+    popup: [{ at: "floor", w: 1920, h: 360, svg: SCENE_ART.hills }],
+    pixel: [{ at: "floor", w: 1920, h: 360, svg: SCENE_ART.pixels }],
+    teardown: [{ at: "br", w: 430, h: 520, svg: SCENE_ART.layers }],
+    tele: [{ at: "full", w: 1600, h: 900, svg: "<g fill='none' style='stroke:var(--ink)' stroke-width='4' opacity='.2'><rect x='70' y='60' width='1460' height='780'/><path d='M800 60 V840'/><circle cx='800' cy='450' r='120'/><rect x='70' y='240' width='220' height='420'/><rect x='1310' y='240' width='220' height='420'/><path d='M290 370 a100 100 0 0 1 0 160 M1310 370 a100 100 0 0 0 0 160'/></g><g opacity='.75'><path d='M250 730 C 380 640 420 760 540 690' fill='none' style='stroke:var(--accent)' stroke-width='9' stroke-linecap='round'/><path d='M508 676 L544 688 L526 722' fill='none' style='stroke:var(--accent)' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/><circle cx='226' cy='744' r='20' style='fill:var(--accent)'/><g fill='none' style='stroke:var(--accent2)' stroke-width='7'><circle cx='1240' cy='190' r='22'/><circle cx='1370' cy='160' r='22'/></g></g>" }],
+    evidence: [{ at: "floor", w: 1920, h: 110, svg: SCENE_ART.ruler }],
+    model: [{ at: "floor", w: 1920, h: 380, svg: SCENE_ART.blocks }],
   };
   function addLookArt(bg, look) {
-    const a = LOOK_ART[look];
-    if (!a) return;
-    const svg = svgEl("svg", { viewBox: a.box, preserveAspectRatio: a.keep, class: "look-art " + a.fit, "aria-hidden": "true" });
-    svg.innerHTML = a.svg;
-    bg.appendChild(svg);
+    const list = LOOK_ART[look];
+    if (!list) return;
+    (Array.isArray(list) ? list : [list]).forEach((a) => {
+      const full = a.at === "full", floor = a.at === "floor";
+      const svg = svgEl("svg", a.at ? { viewBox: "0 0 " + a.w + " " + a.h, preserveAspectRatio: floor ? "xMidYMax slice" : full ? "xMidYMid slice" : "none", class: "look-art " + (full ? "full" : "at " + a.at), "aria-hidden": "true" }
+        : { viewBox: a.box, preserveAspectRatio: a.keep, class: "look-art " + a.fit, "aria-hidden": "true" });
+      if (a.at && !full) { svg.style.height = "calc(" + a.h + "px * var(--s))"; if (!floor) svg.style.width = "calc(" + a.w + "px * var(--s))"; }
+      svg.innerHTML = typeof a.svg === "function" ? a.svg() : a.svg;
+      bg.appendChild(svg);
+    });
   }
 
   /* Returns the animatable layers: [{el, kind}] (see animateBackground). */

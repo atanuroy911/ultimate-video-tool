@@ -1,0 +1,50 @@
+{
+ "id": "lidar-survey",
+ "slug": "lidar-survey",
+ "name": "Point Cloud Survey",
+ "group": "3D & materials",
+ "category": "Evidence Films",
+ "summary": "A place seen as measured points: pictures break into pale dots over near-black, the ground is a field of points, and amber marks what was found.",
+ "uses": [
+  "Heritage",
+  "Environment",
+  "Site surveys"
+ ],
+ "how": "Pictures turn into fine green-white points on black, over a dotted terrain; hairlines and one amber reading.",
+ "kind": "mixed",
+ "theme": "style-lidar-survey",
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Near-black with a cold tint; no sky.",
+  "Everything seen is made of points, pale where the surface is near.",
+  "Lines are single hairlines, drawn only to measure.",
+  "Amber is kept for what was found."
+ ],
+ "motion": [
+  "Points come up as if a beam passed over them.",
+  "The view glides low and slow over the ground.",
+  "Measured lines draw from end to end, then their number appears."
+ ],
+ "native_moves": [
+  "The scan: a picture arrives as points",
+  "Find it: one amber outline on the hidden shape",
+  "Measure it: a hairline and its length"
+ ],
+ "type": [
+  "A narrow grotesque for titles; a monospace for readings."
+ ],
+ "pitfalls": [
+  "Rainbow height colours.",
+  "Glowing grids and holograms.",
+  "Claiming a scan where there was none: the points are a way of drawing."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the lidar survey style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

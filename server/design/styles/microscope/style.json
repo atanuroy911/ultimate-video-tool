@@ -1,0 +1,50 @@
+{
+ "id": "microscope",
+ "slug": "microscope",
+ "name": "Microscope",
+ "group": "Explainers",
+ "category": "Evidence Films",
+ "summary": "The view down a microscope: pictures in a round bright field, stained cells on pale glass, frosted labels and one mint reading.",
+ "uses": [
+  "Biomedicine",
+  "Materials science",
+  "Skincare science"
+ ],
+ "how": "Round microscope pictures against a dark ring, pale glass pages between them, frosted labels and mint measurements.",
+ "kind": "mixed",
+ "theme": "style-microscope",
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Pictures sit in a round field with a dark edge.",
+  "Between pictures the page is pale glass with faint stained cells.",
+  "Labels sit on frosted glass so the stain stays visible.",
+  "Mint is only for what was measured or counted."
+ ],
+ "motion": [
+  "Each scene goes one step closer.",
+  "Focus comes in from a blur.",
+  "Counted things light up one after another."
+ ],
+ "native_moves": [
+  "Step closer: the next scene is smaller, and says by how much",
+  "Focus: a picture sharpens as it is named",
+  "Count: a number climbs beside the field"
+ ],
+ "type": [
+  "A clean grotesque; a monospace for sizes."
+ ],
+ "pitfalls": [
+  "Glowing science-fiction cells.",
+  "Recolouring a real stain.",
+  "A scale bar with no known scale."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the microscope style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

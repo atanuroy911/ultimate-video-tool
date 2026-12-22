@@ -1,0 +1,48 @@
+{
+ "id": "paper-popup",
+ "slug": "paper-popup",
+ "name": "Pop-up Book",
+ "group": "Hand-made",
+ "category": "Materials & 3D",
+ "summary": "A pop-up book on a warm table: layered paper hills with white cut edges, cards that fold up from the page, and a page turn between scenes.",
+ "uses": [
+  "Children's books",
+  "Game trailers",
+  "Story films"
+ ],
+ "how": "Layers of cut coloured paper with white edges and soft shadows stand up from an open book; scenes turn like pages.",
+ "kind": "story",
+ "theme": "style-paper-popup",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Everything is cut paper with a thin white edge.",
+  "Depth comes from layers and their shadows.",
+  "One colour family per spread, so a new page is a new mood.",
+  "The fold of the book runs through the middle."
+ ],
+ "motion": [
+  "Things stand up from the page as if on a hinge.",
+  "Paper overshoots a little, then rests.",
+  "Scenes change by turning the page."
+ ],
+ "native_moves": [
+  "Stand up: a card folds up from the page",
+  "Turn the page: the next scene arrives on a new page",
+  "Pull the tab: one thing slides out as it is named"
+ ],
+ "type": [
+  "A round storybook face in dark brown."
+ ],
+ "pitfalls": [
+  "Glossy plastic, neon, or black.",
+  "Photographs without a paper edge.",
+  "Things floating with no layer to stand on."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the paper popup style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

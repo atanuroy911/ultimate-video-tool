@@ -1,0 +1,50 @@
+{
+ "id": "archive-lighttable",
+ "slug": "archive-lighttable",
+ "name": "Archive Light Table",
+ "group": "News & documentary",
+ "category": "Evidence Films",
+ "summary": "Old photographs and papers on a glowing light table: cool white light from below, a strip of film, a loupe, and typed catalogue labels with one orange mark.",
+ "uses": [
+  "Brand history",
+  "Archive stories",
+  "Museums"
+ ],
+ "how": "A lit white table with a metal rim, real archive pictures as prints on it, typed labels, and one orange reading.",
+ "kind": "mixed",
+ "theme": "style-archive-lighttable",
+ "needs": [
+  "footage"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "The ground is light itself: a cool white table with a metal rim, brighter in the middle.",
+  "Pictures are real archive items at their true shape, with their damage left in.",
+  "Labels are typed: a number, a date, a source.",
+  "One orange mark points at the detail that matters."
+ ],
+ "motion": [
+  "The view moves slowly, as if leaning over the table.",
+  "Prints are laid down flat, one after the other.",
+  "A label is typed only when its object is in view."
+ ],
+ "native_moves": [
+  "Look closer: move in on one detail of a picture and name it",
+  "Lay it down: a print lands on the table and settles",
+  "Catalogue label: a typed number and date beside the object"
+ ],
+ "type": [
+  "A monospace for labels and numbers; a quiet grotesque for sentences."
+ ],
+ "pitfalls": [
+  "Sepia, film scratches or fake ageing on top of a real scan.",
+  "Drawn or generated pictures shown as archive.",
+  "Orange used for decoration."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the archive lighttable style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

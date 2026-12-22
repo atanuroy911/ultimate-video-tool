@@ -1,0 +1,40 @@
+{
+ "about": "The moves the Microscope style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-focus",
+   "letterspace-materialize"
+  ],
+  "keyword": [
+   "fx-focus"
+  ],
+  "tag": [
+   "fx-focus"
+  ],
+  "quote": [
+   "fx-focus",
+   "letterspace-materialize"
+  ],
+  "question": [
+   "fx-focus",
+   "letterspace-materialize"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "fx-focus"
+  ],
+  "icon": [
+   "fx-focus"
+  ]
+ },
+ "transitions": [
+  "circle-match-iris",
+  "fx-cross-zoom"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

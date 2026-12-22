@@ -1657,3 +1657,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - **The marked lines in another order:** `[R1]`, `[R2]` in the script; lines without a number follow as spoken. Sound, words, picture and the page's preview keep that order.
 - **Codex:** a refused model or service error now arrives as an error with Try again (`CAPABILITIES`, `turnFailure` in `acp-codex.js`).
 - Checked: new tests (among them the drawn page measured in its pixels, for a video and for a picture), a real face with the real model looked at, `e2e/behind.mjs` and `e2e/marked_short.mjs` in the running editor (the second as far as the clip being played; the clip itself was made), `e2e/desktop-agent.mjs` 7/7 with the real Codex. **Not run:** a real talking head, a whole exported film with words behind somebody.
+
+## 2026-12-22: the last eighteen film styles
+
+- All 74 styles are ready. New: Archive Light Table, Brick Toy, Briefing Board, City Symphony, Launch Countdown, Physical Data, Desk Flythrough, Lantern-lit Pixel World, Point Cloud Survey, Low-poly Island, Party Microgames, Microscope, Pop-up Book, Pixel Adventure, Product Teardown, Telestrator, Visual Investigation, Projected City Model.
+- A look may now have several drawn pieces (`LOOK_ART` in vt.js: corners, floor, full) and scenes made from numbers (`SCENE_ART`: terrain points, island, rooftops, paper hills, bricks, cells, parts, city blocks). Their colours are the look's own colours, so Themes can change them.
+- Pictures: `vt-brick`, `vt-pixel`, `vt-hd2d` filters draw them in squares; Point Cloud uses a mask of dots.
+- A new face, Jersey 10 (OFL), for the two pixel styles; Pixelify Sans was tried first, its bold letters were poorly formed.
+- Checked: every style looked at in 16:9 and 9:16 (two frames each), the style, look-colour, preview and director tests. **Not run:** a whole video in any of them; the films for the gallery are rendered on GitHub.

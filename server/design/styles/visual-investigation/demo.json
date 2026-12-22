@@ -1,0 +1,38 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Two cameras saw the same truck.",
+  "The clocks were four minutes apart."
+ ],
+ "pictures": {
+  "a": "road_lights"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "none"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Two cameras, one truck",
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "4 min",
+     "label": "between the clocks",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

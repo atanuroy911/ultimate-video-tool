@@ -1,0 +1,31 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The island had one spring of water.",
+  "Four hundred people shared it."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "One spring of water",
+     "at_word": "1.4"
+    }
+   ]
+  },
+  {
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "400",
+     "label": "people shared it",
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

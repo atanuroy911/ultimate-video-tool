@@ -1,0 +1,30 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Once a small bear found a map.",
+  "It led to the highest hill."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "The bear and the map",
+     "at_word": "1.3"
+    }
+   ]
+  },
+  {
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "To the highest hill",
+     "at_word": "2.3"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "about": "The moves the Pixel Adventure style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "typewriter-moves"
+  ],
+  "keyword": [
+   "typewriter-moves"
+  ],
+  "tag": [
+   "typewriter-moves"
+  ],
+  "quote": [
+   "typewriter-moves"
+  ],
+  "question": [
+   "typewriter-moves"
+  ],
+  "number": [
+   "type-rhythm-sync"
+  ],
+  "sticker": [
+   "fx-pop"
+  ],
+  "icon": [
+   "fx-pop"
+  ]
+ },
+ "transitions": [
+  "mosaic-reframe",
+  "fx-blinds-flat"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

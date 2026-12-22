@@ -262,3 +262,41 @@ def test_text_the_colour_of_the_box_behind_it_is_measured():
 
     m = (paths.RENDERER / "scripts" / "measure-frame.mjs").read_text(encoding="utf-8")
     assert "cannot be seen" in m and "e.node.querySelectorAll(\"*\")" in m, "a sibling block behind the text counts, not only parents"
+
+
+LAST = {"archive-lighttable": "lighttable", "briefing-board": "board", "city-symphony": "city", "countdown": "count", "data-physical": "physical",
+        "desktop-flythrough": "desk", "lidar-survey": "lidar", "lowpoly-island": "lowpoly", "microgame": "party", "brick-toy": "brick", "hd-2d": "hd2d",
+        "microscope": "micro", "paper-popup": "popup", "pixel-rpg": "pixel", "teardown": "teardown", "telestrator": "tele",
+        "visual-investigation": "evidence", "white-model": "model"}
+
+
+def test_every_film_style_is_finished():
+    """The last eighteen (2026-12-22): nothing is read from an adapted file any more, and every style can be chosen."""
+    assert json.loads((styles._dir() / "index.json").read_text(encoding="utf-8")) == []
+    assert [f.name for f in styles._dir().glob("*.json")] == ["index.json"]
+    assert len(styles.index()) == 66 and all(s["ready"] for s in styles.catalog()["styles"])
+    css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
+    for slug, look in LAST.items():
+        t = Theme.model_validate(json.loads((ROOT / f"server/design/themes/style-{slug}/theme.json").read_text(encoding="utf-8")))
+        assert t.look == look and f".look-{look} .bg " in css, slug
+        assert styles.moves(slug) and "## Avoid" in styles.bible(slug) and (styles._dir() / slug / "demo.json").is_file(), slug
+
+
+def test_a_looks_own_colours_are_numbered_without_a_gap():
+    """vt.js draws a scene with var(--x5, ...): a colour the stylesheet does not name could not be changed in Themes."""
+    from vt import look_colours
+    js = (RUNTIME / "vt.js").read_text(encoding="utf-8")
+    for slug, look in LAST.items():
+        assert "" not in look_colours.defaults(look)["extra"], look
+    art = js[js.index("const SCENE_ART"):js.index("function addLookArt")]
+    known = {c for v in look_colours.table().values() for c in v.get("extra", [])}
+    assert set(re.findall(r"var\(--x\d+, (#[0-9A-F]{6})\)", art)) <= known
+
+
+def test_the_pixel_styles_have_a_real_pixel_face():
+    mjs = (ROOT / "server/renderer/scripts/build-fonts.mjs").read_text(encoding="utf-8")
+    pkg = json.loads((ROOT / "server/renderer/package.json").read_text(encoding="utf-8"))
+    assert '"jersey-10"' in mjs and "@fontsource/jersey-10" in pkg["dependencies"]
+    for slug in ("pixel-rpg", "hd-2d"):
+        t = json.loads((ROOT / f"server/design/themes/style-{slug}/theme.json").read_text(encoding="utf-8"))
+        assert t["font"]["headline"][0] == "Jersey 10" and t["font"]["headline_weight"] == 400      # one weight: a bold would be smeared

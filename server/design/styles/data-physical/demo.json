@@ -1,0 +1,46 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Solar made twelve units in the spring.",
+  "By autumn it made forty."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Power from one roof",
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "bar_chart",
+     "bars": [
+      {
+       "label": "Spring",
+       "value": 12,
+       "display": "12"
+      },
+      {
+       "label": "Summer",
+       "value": 31,
+       "display": "31"
+      },
+      {
+       "label": "Autumn",
+       "value": 40,
+       "display": "40"
+      }
+     ],
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Product Teardown style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "letterspace-materialize",
+   "fx-rise"
+  ],
+  "keyword": [
+   "draw-svg-trace",
+   "letterspace-materialize"
+  ],
+  "tag": [
+   "typewriter-moves"
+  ],
+  "quote": [
+   "letterspace-materialize",
+   "fx-rise"
+  ],
+  "question": [
+   "letterspace-materialize",
+   "fx-rise"
+  ],
+  "number": [
+   "countdown-arc-scatter"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "line-carry-transition",
+  "fx-dissolve"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

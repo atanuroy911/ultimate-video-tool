@@ -1,0 +1,48 @@
+{
+ "id": "brick-toy",
+ "slug": "brick-toy",
+ "name": "Brick Toy",
+ "group": "3D & materials",
+ "category": "Materials & 3D",
+ "summary": "A world of toy bricks on a wooden table: cards with studs along the top, charts stacked brick by brick, and pictures rebuilt as a brick mosaic.",
+ "uses": [
+  "Toys & kids",
+  "Product builds",
+  "Space"
+ ],
+ "how": "Bright plastic bricks on a warm table; cards carry studs, bars are stacks of bricks, pictures become mosaics.",
+ "kind": "explainer",
+ "theme": "style-brick-toy",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Bricks are bright, few in colour, and always whole.",
+  "The table under them is plain warm wood.",
+  "Pictures are rebuilt from small round studs.",
+  "Amounts are stacks you can count."
+ ],
+ "motion": [
+  "Things click into place with a short drop.",
+  "Stacks grow from the bottom.",
+  "Movement is a little stepped, as in stop motion."
+ ],
+ "native_moves": [
+  "Stack it: a value builds up brick by brick",
+  "Mosaic: a picture made of studs",
+  "Click: a card drops the last few pixels and stops dead"
+ ],
+ "type": [
+  "A round, heavy sans in white or black."
+ ],
+ "pitfalls": [
+  "Brand names and logos of real toys.",
+  "Half bricks and pale colours.",
+  "Smooth, floating motion."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the brick toy style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

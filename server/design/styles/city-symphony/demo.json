@@ -1,0 +1,43 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "At six the first trains fill.",
+  "By nine two million people have crossed the river."
+ ],
+ "pictures": {
+  "a": "neon_city",
+  "b": "road_lights"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "pan"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Six in the morning",
+     "at_word": "1.2"
+    }
+   ]
+  },
+  {
+   "backdrop": {
+    "media": "b",
+    "motion": "kenburns"
+   },
+   "layout": "lower",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "2 million",
+     "label": "across the river by nine",
+     "at_word": "2.3"
+    }
+   ]
+  }
+ ]
+}

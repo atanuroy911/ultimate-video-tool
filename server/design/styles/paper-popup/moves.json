@@ -1,0 +1,42 @@
+{
+ "about": "The moves the Pop-up Book style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-tilt-3d",
+   "paper-title-card"
+  ],
+  "keyword": [
+   "fx-tilt-3d"
+  ],
+  "tag": [
+   "fx-pop"
+  ],
+  "quote": [
+   "fx-tilt-3d",
+   "paper-title-card"
+  ],
+  "question": [
+   "fx-tilt-3d",
+   "paper-title-card"
+  ],
+  "number": [
+   "fx-tilt-3d"
+  ],
+  "sticker": [
+   "fx-swing",
+   "fx-pop"
+  ],
+  "icon": [
+   "fx-swing",
+   "fx-pop"
+  ]
+ },
+ "transitions": [
+  "page-turn-transitions",
+  "fx-flip-up"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

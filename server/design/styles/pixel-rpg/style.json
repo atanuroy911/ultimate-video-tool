@@ -1,0 +1,48 @@
+{
+ "id": "pixel-rpg",
+ "slug": "pixel-rpg",
+ "name": "Pixel Adventure",
+ "group": "Retro & games",
+ "category": "Games",
+ "summary": "A 16-bit adventure: pictures in chunky pixels and few colours, blue text boxes with a white frame, words typed out, and a pixel meadow.",
+ "uses": [
+  "Game trailers",
+  "Recaps",
+  "Nostalgia"
+ ],
+ "how": "Pictures become chunky pixel art; words are typed into framed blue text boxes over a bright pixel world.",
+ "kind": "story",
+ "theme": "style-pixel-rpg",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Pixels are big, square and all one size.",
+  "Few colours, bright and clean.",
+  "People speak in a blue box with a white frame.",
+  "The world is a flat stage of sky, hill and grass."
+ ],
+ "motion": [
+  "Words type out letter by letter.",
+  "Things move in steps, not in curves.",
+  "Scenes change like rooms in a game."
+ ],
+ "native_moves": [
+  "Text box: a line typed into the frame",
+  "New place: the name of the place over the pixel world",
+  "Level up: a number jumps, one step at a time"
+ ],
+ "type": [
+  "One pixel face for everything; short lines."
+ ],
+ "pitfalls": [
+  "Characters, sounds or maps from real games.",
+  "Two pixel sizes in one frame.",
+  "Soft shadows and blur."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the pixel rpg style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

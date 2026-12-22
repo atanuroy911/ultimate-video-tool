@@ -1,74 +1,75 @@
 {
-  "name": "style-city-symphony",
-  "label": "Time-lapse Symphony",
-  "color": {
-    "bg": "#EDE8DF",
-    "bg2": "#D1CCC4",
-    "ink": "#000000",
-    "muted": "#6B6864",
-    "accent": "#9D5622",
-    "accent2": "#6A6660",
-    "card": "#DCD8CF",
-    "card_border": "#000000",
-    "caption_bg": "#DCD8CF",
-    "caption_ink": "#000000",
-    "highlight_bg": "#9D5622",
-    "highlight_ink": "#FFFFFF",
-    "tag_bg": "#6A6660",
-    "tag_ink": "#FFFFFF",
-    "arc": "rgba(0,0,0,0.08)"
+ "name": "style-city-symphony",
+ "label": "City Symphony",
+ "color": {
+  "bg": "#0D0C0B",
+  "bg2": "#1B1917",
+  "ink": "#EDE8DF",
+  "muted": "#B0AAA0",
+  "accent": "#E08638",
+  "accent2": "#EDE8DF",
+  "card": "#1B1917",
+  "card_border": "#EDE8DF",
+  "caption_bg": "#0D0C0B",
+  "caption_ink": "#EDE8DF",
+  "highlight_bg": "transparent",
+  "highlight_ink": "#E08638",
+  "tag_bg": "#1B1917",
+  "tag_ink": "#EDE8DF",
+  "arc": "rgba(237,232,223,0.03)"
+ },
+ "font": {
+  "headline": [
+   "Inter Tight",
+   "Anek Bangla"
+  ],
+  "body": [
+   "Inter Tight",
+   "Hind Siliguri"
+  ],
+  "numeral": [
+   "Inter Tight",
+   "Anek Bangla"
+  ],
+  "caption": [
+   "Inter Tight",
+   "Hind Siliguri"
+  ],
+  "headline_weight": 400
+ },
+ "shape": {
+  "radius": 0,
+  "stroke": 1,
+  "shadow": {
+   "x": 0,
+   "y": 0,
+   "color": "rgba(0,0,0,0)",
+   "blur": 0
   },
-  "font": {
-    "headline": [
-      "Inter",
-      "Anek Bangla"
-    ],
-    "body": [
-      "Inter",
-      "Hind Siliguri"
-    ],
-    "numeral": [
-      "Inter",
-      "Anek Bangla"
-    ],
-    "caption": [
-      "Inter",
-      "Hind Siliguri"
-    ],
-    "headline_weight": 800
-  },
-  "shape": {
-    "radius": 18,
-    "stroke": 3,
-    "shadow": {
-      "x": 6,
-      "y": 6,
-      "color": "#000000",
-      "blur": 0
-    },
-    "card_tilt": 0
-  },
-  "background": {
-    "kind": "paper",
-    "grain": 0.25,
-    "arcs": false,
-    "pattern": 0.35,
-    "animated": false
-  },
-  "motion": {
-    "preset": "smooth"
-  },
-  "caption": {
-    "style": "box",
-    "reveal": "line",
-    "weight": 800,
-    "size": 60,
-    "words_per_line": 3,
-    "safe_bottom": {
-      "portrait": 380,
-      "landscape": 64
-    }
-  },
-  "style": "lemo:city-symphony",
-  "picture": "emoji"
+  "card_tilt": 0
+ },
+ "background": {
+  "kind": "flat",
+  "grain": 0.06,
+  "arcs": false,
+  "pattern": 0.35,
+  "animated": false
+ },
+ "motion": {
+  "preset": "smooth"
+ },
+ "caption": {
+  "style": "box",
+  "reveal": "line",
+  "weight": 600,
+  "size": 42,
+  "words_per_line": 3,
+  "safe_bottom": {
+   "portrait": 380,
+   "landscape": 64
+  }
+ },
+ "style": "lemo:city-symphony",
+ "picture": "line",
+ "look": "city"
 }

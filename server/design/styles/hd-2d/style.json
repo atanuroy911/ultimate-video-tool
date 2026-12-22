@@ -1,0 +1,48 @@
+{
+ "id": "hd-2d",
+ "slug": "hd-2d",
+ "name": "Lantern-lit Pixel World",
+ "group": "Retro & games",
+ "category": "Games",
+ "summary": "A pixel town at night with modern light: tiny amber windows in blue fog, pictures in crisp pixels with a soft glow, and gold-edged story panels.",
+ "uses": [
+  "Game trailers",
+  "Fantasy",
+  "Story films"
+ ],
+ "how": "Pixel pictures under deep blue fog and warm lamp glow, with dark, gold-framed text panels.",
+ "kind": "story",
+ "theme": "style-hd-2d",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "Two temperatures: cold blue air, warm small lights.",
+  "Pictures are crisp pixels; the light on them is soft.",
+  "Story panels are dark glass with a thin gold frame.",
+  "The brightest thing in the frame is a lamp."
+ ],
+ "motion": [
+  "The view slides sideways, like a stage set.",
+  "Panels open from the middle.",
+  "Fog and light change slowly between places."
+ ],
+ "native_moves": [
+  "A window lights: one warm light comes on as the person is named",
+  "Place name: a gold panel names where we are",
+  "Across the town: a slow pan along the rooftops"
+ ],
+ "type": [
+  "A pixel face for names and titles; keep lines short."
+ ],
+ "pitfalls": [
+  "Characters or places from real games.",
+  "Neon and pure black.",
+  "Long sentences in pixel type."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the hd 2d style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

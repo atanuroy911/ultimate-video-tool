@@ -1,0 +1,31 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Half the city was built after nineteen ninety.",
+  "These blocks are older than all of it."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "A city in two halves",
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "1 in 2",
+     "label": "built after 1990",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

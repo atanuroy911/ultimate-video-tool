@@ -1,0 +1,51 @@
+{
+ "id": "city-symphony",
+ "slug": "city-symphony",
+ "name": "City Symphony",
+ "group": "News & documentary",
+ "category": "Edit & Documentary",
+ "summary": "A day in a city cut to music: strong pictures in a wide black frame, very few words in warm white, and one lamp-orange line under the number that counts.",
+ "uses": [
+  "City films",
+  "Music montages",
+  "Openers"
+ ],
+ "how": "Real city footage in a wide black frame, cut on the beat, with spare thin type and one orange accent.",
+ "kind": "mixed",
+ "theme": "style-city-symphony",
+ "needs": [
+  "footage",
+  "music"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "The pictures carry the film: crowds, wheels, windows, light.",
+  "Black bars hold every shot in the same wide frame.",
+  "Words are few, thin and warm white; most shots have none.",
+  "One orange, the colour of a street lamp, marks the hour or the count."
+ ],
+ "motion": [
+  "Cuts land on the beat; long shots land on long notes.",
+  "Shapes match across a cut: a wheel to a clock, a crowd to a flock.",
+  "Type fades up and holds still."
+ ],
+ "native_moves": [
+  "Matching shapes: two shots with the same shape, cut on the beat",
+  "The hour: a time of day in one corner",
+  "The count: one big number over a crowd"
+ ],
+ "type": [
+  "A light, wide-set grotesque."
+ ],
+ "pitfalls": [
+  "A caption on every shot.",
+  "Zooms and spins that fight the footage.",
+  "Stock clichés cut without a reason."
+ ],
+ "source": "Video Tool's own words (2026-12). Inspired by the city symphony style in lemo-opuscar (CC BY-NC 4.0, LemoLab); no text copied."
+}

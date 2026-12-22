@@ -1,0 +1,38 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "The negative sat in a drawer for ninety years.",
+  "Nobody had read the date on it."
+ ],
+ "pictures": {
+  "a": "factory"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Ninety years in a drawer",
+     "at_word": "1.6"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "1934",
+     "label": "written on the edge",
+     "at_word": "2.6"
+    }
+   ]
+  }
+ ]
+}

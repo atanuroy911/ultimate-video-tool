@@ -43,13 +43,7 @@ def style_frames_it(comp_dir: Path, data: dict) -> bool:
 def runs(data: dict) -> list[tuple[str, float, float]]:
     """[(kind, start, end)] covering 0..duration; kind is 'plain' or 'designed'."""
     dur = float(data["duration"])
-    spans = []
-    for layer in data.get("layers") or []:
-        for c in layer.get("clips", []) if isinstance(layer, dict) else []:
-            try:
-                spans.append((float(c["start"]), float(c["start"]) + float(c.get("dur") or c.get("duration") or 0)))
-            except (KeyError, TypeError, ValueError):
-                continue
+    spans = [(float(c["start"]), float(c["end"])) for c in data.get("layers") or []]              # as composer.layers_for_composition writes them
     out: list[list] = []
     for sc in sorted(data.get("scenes", []), key=lambda s: float(s["start"])):
         kind = "plain" if _plain(sc, spans) else "designed"
@@ -307,9 +301,7 @@ def _prune(html: str, t0: float, t1: float, margin: float = 1.0, windows: Option
     d["scenes"] = [sc for sc in d.get("scenes", []) if near(sc["start"], sc["end"])]
     d["captions"] = [c for c in d.get("captions", []) if near(c["start"], c["end"])]
     d["cues"] = []                                                       # sounds are mixed later, not drawn
-    for layer in d.get("layers") or []:
-        if isinstance(layer, dict) and isinstance(layer.get("clips"), list):
-            layer["clips"] = [c for c in layer["clips"] if near(c.get("start", 0), float(c.get("start", 0)) + float(c.get("dur") or c.get("duration") or 0))]
+    d["layers"] = [c for c in d.get("layers") or [] if near(c["start"], c["end"])]
     return html[:a] + key + json.dumps(d, ensure_ascii=False) + ";" + html[b:]
 
 

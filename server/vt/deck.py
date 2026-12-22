@@ -32,7 +32,7 @@ WIDTH = 1920
 LEAD = 0.25                                   # a slide is there a moment before it is talked about
 MATCHED = 0.4                                 # share of a slide's words that must have been heard
 CUE = re.compile(r"\[\s*(?:slide|board)\s*0*(\d+)[^\]\n]*\]", re.I)
-TAG = re.compile(r"\[\s*(?:(?:slide|board)\s*\d+[^\]\n]*|R)\s*\]", re.I)       # what is written for the editor and never said
+TAG = re.compile(r"\[\s*(?:(?:slide|board)\s*\d+[^\]\n]*|R\s*\d*)\s*\]", re.I)       # what is written for the editor and never said
 
 
 class DeckError(Exception):
@@ -218,7 +218,7 @@ def attach(project, path: Path) -> list:
 
 # ---------------------------------------------------------------------------------------------------------------------------- when each slide comes on
 def spoken(text: str) -> str:
-    """A script without its marks for the editor ([Slide 3], [Board 05], [R]): what is said and captioned."""
+    """A script without its marks for the editor ([Slide 3], [Board 05], [R], [R2]): what is said and captioned."""
     return re.sub(r"[ \t]{2,}", " ", TAG.sub(" ", text or "")).strip() if TAG.search(text or "") else text
 
 

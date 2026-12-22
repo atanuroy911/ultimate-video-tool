@@ -23,19 +23,30 @@ def test_runs_join_plain_scenes_and_draw_short_plain_gaps_with_their_neighbours(
 
 
 def test_a_layer_over_a_plain_scene_makes_it_designed():
-    data = {"duration": 10.0, "scenes": [_scene(1, 0, 10)], "layers": [{"clips": [{"start": 2.0, "dur": 3.0}]}]}
+    data = {"duration": 10.0, "scenes": [_scene(1, 0, 10)], "layers": [{"id": "c1", "type": "text", "start": 2.0, "dur": 3.0, "end": 5.0}]}
     assert F.runs(data) == [("designed", 0.0, 10.0)]
 
 
 def test_a_drawn_stretch_keeps_only_what_is_near_it():
     d = {"scenes": [_scene(1, 0, 5), _scene(2, 5, 10), _scene(3, 50, 60)], "captions": [{"start": 1, "end": 2}, {"start": 5, "end": 6}, {"start": 55, "end": 56}],
-         "cues": [{"at": 1}], "layers": [{"clips": [{"start": 6, "dur": 1}, {"start": 40, "dur": 1}]}]}
+         "cues": [{"at": 1}], "layers": [{"start": 6, "dur": 1, "end": 7}, {"start": 40, "dur": 1, "end": 41}]}
     html = "<html><script>window.__VT__ = " + json.dumps(d) + ";</script></html>"
     out = F._prune(html, 4.0, 9.0)
     got = json.loads(out.split("window.__VT__ = ")[1].split(";</script>")[0])
     assert got["captions"] == [{"start": 5, "end": 6}]
     assert [s["id"] for s in got["scenes"]] == ["s1", "s2"]
-    assert got["cues"] == [] and len(got["layers"][0]["clips"]) == 1
+    assert got["cues"] == [] and got["layers"] == [{"start": 6, "dur": 1, "end": 7}]
+
+
+def test_the_layers_the_composer_writes_are_seen(tmp_path, monkeypatch):
+    """Until 2026-12-22 the fast render looked for layers in a shape the composer never wrote, so words put over a plain talking head were not in the exported film."""
+    from vt import layers as L
+    from vt.compose.composer import layers_for_composition
+
+    monkeypatch.setattr(L, "load", lambda p: {"tracks": [{"id": "t", "kind": "visual"}], "clips": [{"id": "c", "track": "t", "type": "text", "text": "Hi", "start": 2, "dur": 3}]})
+    monkeypatch.setattr(L, "media_kinds", lambda p: {})
+    data = {"duration": 20.0, "scenes": [_scene(1, 0, 10), _scene(2, 10, 20)], "layers": layers_for_composition(None, 20.0)}
+    assert F.runs(data) == [("designed", 0.0, 10.0), ("plain", 10.0, 20.0)]
 
 
 def test_ass_captions_are_shifted_to_the_stretch_and_coloured_by_the_theme():

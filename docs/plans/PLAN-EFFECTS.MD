@@ -44,4 +44,4 @@ Write it in `vt-fx.js` or `vt-graphics.js` (contracts at the top of `vt-fx.js`),
 
 ## Not in it yet
 
-- Text behind a person: the person has to be cut out of the footage first.
+- Nothing planned. (Text behind a person was built 2026-12-22: **Behind the person** in a layer's Position tab, `vt/person_front.py`.)

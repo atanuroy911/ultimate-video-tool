@@ -176,6 +176,8 @@ def validate(doc: Any, duration: float, media: dict[str, str]) -> tuple[dict, li
             out["h"] = None if c.get("h") in (None, "") else round(_num(c.get("h"), 1.0, 0.02, 3.0), 4)
             out["opacity"] = round(_num(c.get("opacity"), 1.0, 0.0, 1.0), 3)
             out["anim"] = c.get("anim") if c.get("anim") in ANIMS else "none"                  # a motion over the clip's time: see ANIMS
+            if c.get("behind") and not (ctype == "graphic" and FX.presets()[out["preset"]].get("effect")):      # behind the person in the scene's picture (vt/person_front.py)
+                out["behind"] = True
             out["fit"] = c.get("fit") if c.get("fit") in ("cover", "contain") else "cover"
         if ctype == "audio" or (ctype == "media" and media.get(c.get("media")) == "video"):
             out["volume"] = round(_num(c.get("volume"), 0.0 if ctype == "media" else 1.0, 0.0, 4.0), 3)      # a video's own sound is off unless asked for

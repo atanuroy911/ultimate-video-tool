@@ -40,6 +40,7 @@ export default function ShortsExtractor() {
   const [statusMsg, setStatusMsg] = useState<string>("");
   const [shortsData, setShortsData] = useState<ShortsData | null>(null);
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
+  const pieceRef = useRef(0);        // which piece of a joined moment is playing
   const [playingIndex, setPlayingIndex] = useState<number | null>(null);
   const [slicingIndex, setSlicingIndex] = useState<number | null>(null);
   const [batchSlicing, setBatchSlicing] = useState<boolean>(false);
@@ -206,6 +207,7 @@ export default function ShortsExtractor() {
     if (focusedIndex !== idx) setFocusedIndex(idx);
     const media = mediaRef.current;
     if (!media) { setStatusMsg("Preview is still preparing. Try again shortly."); return; }
+    pieceRef.current = 0;
     media.currentTime = highlight.start_time;
     setPlayingIndex(idx);
     media.play().catch(() => {
@@ -294,9 +296,16 @@ export default function ShortsExtractor() {
   const showSource=!picks.length||changingSource;
   const seconds=(h:Highlight)=>Math.round(h.play?h.play.reduce((n,[a,b])=>n+b-a,0):h.end_time-h.start_time);
   const stopAtEnd=(e:React.SyntheticEvent<HTMLMediaElement>)=>{
-    const t=e.currentTarget.currentTime,next=current?.play&&playingIndex===focusedIndex&&!current.play.some(([a,b])=>t>=a-.05&&t<b)&&current.play.find(([a])=>a>t);
-    if(next){e.currentTarget.currentTime=next[0];return;}
-    if(playingIndex===focusedIndex&&current&&e.currentTarget.currentTime>=current.end_time){e.currentTarget.pause();setPlayingIndex(null);}
+    const t=e.currentTarget.currentTime,play=current?.play;
+    if(play&&playingIndex===focusedIndex&&!e.currentTarget.seeking){                       // the pieces can be in another order than they were said
+      const [a,b]=play[pieceRef.current]??play[0];
+      if(t>=a-.05&&t<b)return;
+      const other=t>=b&&t<b+.6?-1:play.findIndex(([c,d])=>t>=c&&t<d);                       // just past the end of a piece: go on; anywhere else: the person moved
+      if(other>=0){pieceRef.current=other;return;}
+      if(pieceRef.current+1<play.length){pieceRef.current++;e.currentTarget.currentTime=play[pieceRef.current][0];return;}
+      e.currentTarget.pause();setPlayingIndex(null);return;
+    }
+    if(!play&&playingIndex===focusedIndex&&current&&e.currentTarget.currentTime>=current.end_time){e.currentTarget.pause();setPlayingIndex(null);}
   };
   const startPreview=(e:React.SyntheticEvent<HTMLMediaElement>)=>{
     if(current&&(e.currentTarget.currentTime<current.start_time||e.currentTarget.currentTime>=current.end_time))e.currentTarget.currentTime=current.start_time;

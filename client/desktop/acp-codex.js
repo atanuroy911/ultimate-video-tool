@@ -67,4 +67,14 @@ function toolName(call) {
 }
 const startupFailed = (call) => call?.status === "failed" && call?.title === `mcp__${SERVER}__startup`;
 
-module.exports = { SERVER, otherServers, configText, writeConfig, environment, models, pickModel, toolName, startupFailed };
+/** Asks the adapter to report a failed turn as data. Without it a refused model or a service error arrives as an ordinary reply. */
+const CAPABILITIES = { jetbrains: { air: { version: 1, capabilities: ["sessionFailure"] } } };
+/** Why this turn failed ("" when it did not), in words acp-agents' failure() can sort: the category decides limit and sign-in, whatever the text says. */
+function turnFailure(result) {
+  const f = result?._meta?.jetbrains?.air?.sessionFailure;
+  if (!f || f.severity !== "error") return "";
+  const sort = f.category === "limit" && !(f.actions || []).includes("new_session") ? "usage limit reached: " : f.category === "access" ? "not logged in: " : "";
+  return `${sort}${f.title || "failed"}`;
+}
+
+module.exports = { CAPABILITIES, turnFailure, SERVER, otherServers, configText, writeConfig, environment, models, pickModel, toolName, startupFailed };

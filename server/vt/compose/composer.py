@@ -936,7 +936,7 @@ def reel_caption_preset(project) -> str:
     return CAPTION_FOR_KIND.get(kind, "pop")
 
 
-def compose_project(project, aspect: Optional[str] = None, duration: Optional[float] = None, captions: bool = True) -> Path:
+def compose_project(project, aspect: Optional[str] = None, duration: Optional[float] = None, captions: bool = True, front=None) -> Path:
     """Compose a project for one aspect. Returns the path to index.html."""
     from ..project import load_theme
 
@@ -982,6 +982,12 @@ def compose_project(project, aspect: Optional[str] = None, duration: Optional[fl
     if not captions:
         data["captions_enabled"] = False
     data["layers"] = layers_for_composition(project, duration, data["format"]["width"] / data["format"]["height"])
+    from .. import person_front as PF
+
+    missing = PF.attach(project, data)
+    if missing and front:                                        # an export: the words only go behind somebody once that somebody is cut out
+        PF.make(project, data, missing, front)
+        PF.attach(project, data)
     from . import motion as MO
 
     from .. import styles as ST

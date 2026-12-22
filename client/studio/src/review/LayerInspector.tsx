@@ -162,6 +162,9 @@ export default function LayerInspector({ project, layers, clip, media, total, on
         <Panel title="Position & size">
           <TransformControls value={clip} defaultY={.5} bounds={{start:clip.start,end:clip.start+clip.dur}} patch={patch=>commitNow({...patch,...(patch.keyframes?{anim:"none"}:{})})}/>
           <Num label="Width" value={clip.w ?? 1} min={0.05} max={2} step={0.01} layers={layers} onSet={(v) => set({ w: v })} fmt={pct} />
+          {!wholePicture && <div className="field"><Check2 checked={!!clip.behind} onChange={(on) => commitNow({ behind: on || undefined })}>Behind the person</Check2>
+            {clip.behind && layers.behind[clip.id] && layers.behind[clip.id] !== "ready" && <span className="small muted" role="status">{layers.behind[clip.id] === "waiting" ? "Finding the person in the picture. It moves behind them when that is done." : "Nobody was found in the picture here."}</span>}
+          </div>}
           {clip.type === "media" && (
             <label className="field"><span>Height</span>
               <span className="row" style={{ gap: 8 }}>

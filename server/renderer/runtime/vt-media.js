@@ -103,6 +103,17 @@
     });
   }
 
+  /* where a scene keeps the layers that go behind its person: over the picture, under the person and the scene's own elements */
+  X.behindSheet = (sceneEl) => {
+    let s = Array.from(sceneEl.children).find((n) => n.classList.contains("behind-layer"));
+    if (!s) {
+      s = h("div", "behind-layer");
+      const bd = Array.from(sceneEl.children).find((n) => n.classList.contains("bd"));
+      if (bd) bd.after(s); else sceneEl.insertBefore(s, sceneEl.firstChild);
+    }
+    return s;
+  };
+
   /* ---------- scene backdrop ---------- */
   X.backdrop = (sceneEl, sc, tl, D) => {
     const b = sc.backdrop;
@@ -130,12 +141,34 @@
     scrim.style.setProperty("--sc", s.ink === "dark" ? "255,255,255" : "0,0,0");   // a dark scrim sits under light text and vice versa
     bd.appendChild(scrim);
     sceneEl.insertBefore(bd, sceneEl.firstChild);
+    /* The person of this picture once more, in front of the layers that go behind them (vt/person_front.py). Same crop, same moves as the picture itself.
+       The shade of the picture then lies over both, or the person would be brighter than the room. */
+    const front = b.front && mediaNode(D, b.front.media, "bd-media");
+    const nodes = [mn.node], sheets = [bd];
+    if (front) {
+      const behind = X.behindSheet(sceneEl), fd = h("div", "bd bd-front"), over = h("div", "bd bd-front");
+      front.node.style.objectPosition = mn.node.style.objectPosition;
+      fd.style.transform = bd.style.transform; fd.style.transformOrigin = bd.style.transformOrigin;
+      const shown = h("div", "bd-view"); shown.appendChild(front.node); fd.appendChild(shown);
+      over.appendChild(scrim);
+      behind.after(fd, over);
+      nodes.push(front.node); sheets.push(fd, over);
+      tl.set(shown, { visibility: "hidden" }, 0);
+      tl.set(shown, { visibility: "visible" }, b.front.start);
+      tl.set(shown, { visibility: "hidden" }, b.front.end);
+      if (front.m.kind === "video") {
+        front.node.setAttribute("data-start", String(b.front.start));
+        front.node.setAttribute("data-duration", String(Math.max(0.1, b.front.end - b.front.start)));
+        front.node.setAttribute("data-media-start", String(b.front.in));
+        X.registerVideo(front.node, b.front.start, b.front.end, b.front.in, false);
+      }
+    }
     const later = typeof b.from === "number" && b.from > sc.start;
     sceneEl.classList.add("has-backdrop");
     if (!later && !s.own) sceneEl.classList.add("ink-" + (s.ink || "light"));   // a card that leaves before its picture arrives keeps its own ink (white on paper is unreadable)
     if (later) {                                                    // a card said its line: the picture comes back under it (composer _hand_cards_back)
-      tl.set(bd, { opacity: 0 }, sc.start);
-      tl.to(bd, { opacity: 1, duration: 0.45, ease: "power1.out" }, b.from);
+      tl.set(sheets, { opacity: 0 }, sc.start);
+      tl.to(sheets, { opacity: 1, duration: 0.45, ease: "power1.out" }, b.from);
     }
     if (mn.m.kind === "video") {
       mn.node.setAttribute("data-start", String(sc.start));
@@ -147,7 +180,7 @@
     let move = protectedSource || mn.m.kind === "video" && b.motion === "kenburns" ? "none" : b.motion;
     if (move === "kenburns" && D.theme && D.theme.motion && D.theme.motion.preset === "smooth")
       move = (D.scenes || []).indexOf(sc) % 2 ? "drift-out" : "drift-in";
-    cameraMove(tl, mn.node, sc.start, sc.end, move, fx, fy);
+    nodes.forEach((n) => cameraMove(tl, n, sc.start, sc.end, move, fx, fy));
     if (follow) followAction(tl, sceneEl, bd, view, mn.m, sc, b.offset || 0, D, follow);
     if (!protectedSource && mn.m.kind === "video" && mn.m.shots && mn.m.shots.length && b.offset != null) {
       const fw = D.format.width, fh = D.format.height, vw = Math.min(1, (fw / fh) / ((mn.m.w || 16) / (mn.m.h || 9)));
@@ -157,11 +190,11 @@
         if (s[2] < 0 || s[1] <= b.offset || s[0] >= b.offset + dur) return;
         const at = sc.start + Math.max(0, s[0] - b.offset);
         const pos = (hx) => Math.round(aim(hx) * 100) + "% " + Math.round(fy * 100) + "%";
-        tl.set(mn.node, { objectPosition: pos(s[2]) }, at);
+        tl.set(nodes, { objectPosition: pos(s[2]) }, at);
         const hxEnd = s.length > 4 && s[4] >= 0 ? s[4] : s[2];
         if (Math.abs(hxEnd - s[2]) > 0.005) {                                           // a steady pan inside the shot (L1-optimal path, vt/camerapath.py)
           const until = sc.start + Math.min(dur, s[1] - b.offset);
-          if (until - at > 0.2) tl.to(mn.node, { objectPosition: pos(hxEnd), duration: until - at, ease: "none" }, at);
+          if (until - at > 0.2) tl.to(nodes, { objectPosition: pos(hxEnd), duration: until - at, ease: "none" }, at);
         }
       });
     }

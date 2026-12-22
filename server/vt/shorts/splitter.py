@@ -57,15 +57,27 @@ def _join(ffmpeg: str, parent: Project, child: Project, parts: list[tuple[float,
     if not want_video or not is_video(parent) or not video_info(parent.input_audio):
         return False
     src = in_source(parts, [tuple(k) for k in parent.cuts().keep])
+    long_side = "scale='if(gt(iw,ih),min(1920,iw),-2)':'if(gt(iw,ih),-2,min(1920,ih))'"
+    files = ["-i", str(parent.input_audio)]
+    if src != sorted(src):
+        # another order than it was said: each piece is opened by itself, and gets the number of frames that keeps the end of every piece on the sound
+        files, chain, at, frame = [], "", 0.0, 0
+        for i, (a, b) in enumerate(src):
+            files += ["-ss", f"{a:.3f}", "-t", f"{b - a + 0.1:.3f}", "-i", str(parent.input_audio)]
+            at += b - a
+            n, frame = round(at * 30) - frame, round(at * 30)
+            chain += f"[{i}:v]setpts=PTS-STARTPTS,fps=30,{long_side},setsar=1,tpad=stop_mode=clone:stop_duration=1,trim=end_frame={max(1, n)},setpts=PTS-STARTPTS[s{i}];"
+        chain += "".join(f"[s{i}]" for i in range(len(src))) + f"concat=n={len(src)}:v=1:a=0[v]"
+    else:
+        chain = ""
     # one clock for the whole picture: each frame moves back by what was left out before it, so rounding to frames never adds up against the sound
     gone = [f"{src[0][0]:.3f}"] + [f"{b[0] - a[1]:.3f}*gte(T,{b[0]:.3f})" for a, b in zip(src, src[1:])]
-    chain = (f"select='{'+'.join(f'gte(t,{a:.3f})*lt(t,{b:.3f})' for a, b in src)}',setpts='PTS-({'+'.join(gone)})/TB'")
-    long_side = "scale='if(gt(iw,ih),min(1920,iw),-2)':'if(gt(iw,ih),-2,min(1920,ih))'"
+    chain = chain or (f"[0:v]select='{'+'.join(f'gte(t,{a:.3f})*lt(t,{b:.3f})' for a, b in src)}',setpts='PTS-({'+'.join(gone)})/TB',{long_side}[v]")
     codecs = [["h264_nvenc", *gpu.nvenc_device(), "-preset", "p4", "-cq", "22"]] if gpu.has_nvenc() else []
     for codec in [*codecs, ["libx264", "-preset", "fast", "-crf", "22"]]:
         try:
-            run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(parent.input_audio), "-i", str(child.dir / "input.wav"),
-                 "-filter_complex", f"[0:v]{chain},{long_side}[v]", "-map", "[v]", "-map", "1:a", "-fps_mode", "cfr", "-c:v", *codec, "-pix_fmt", "yuv420p",
+            run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", *files, "-i", str(child.dir / "input.wav"),
+                 "-filter_complex", chain, "-map", "[v]", "-map", f"{files.count('-i')}:a", "-fps_mode", "cfr", "-c:v", *codec, "-pix_fmt", "yuv420p",
                  "-c:a", "aac", "-b:a", "192k", "-t", f"{sum(b - a for a, b in parts):.3f}", str(child.dir / "input.mp4")])
             return True
         except Exception:                                 # noqa: BLE001 - the graphics card's encoder can be busy or missing; the processor always works
@@ -108,6 +120,7 @@ def slice_short_project(
     parts = [(float(a), float(b)) for a, b in highlight.get("parts") or [] if float(b) > float(a) >= 0]        # several pieces joined: the lines marked [R]
     if parts:
         duration = sum(b - a for a, b in parts)
+        start_time, end_time = min(start_time, end_time), max(start_time, end_time)        # the first piece can be a later one in the recording
 
     title = f"{parent_meta.title[:60]} (short)" if parts else str(highlight.get("title") or f"Short {index}: {parent_meta.title[:30]}")
     title_slug = slugify(title)[:25] or f"short-{index}"

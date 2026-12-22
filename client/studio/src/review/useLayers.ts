@@ -4,13 +4,14 @@ import { toast, useChanged } from "../store";
 import type { LDoc } from "../types";
 
 const EMPTY: LDoc = { v: 1, tracks: [], clips: [] };
-interface View { doc: LDoc; duration: number; can_undo: boolean; can_redo: boolean }
+interface View { doc: LDoc; duration: number; can_undo: boolean; can_redo: boolean; behind?: Record<string, "ready" | "waiting" | "nobody"> }
 
 /** Keep edits local and save in order. A response may only replace the draft it was sent for. */
 export function useLayers(id: string, onEdit?: () => void) {
   const [doc, setDoc] = useState<LDoc>(EMPTY);
   const [info, setInfo] = useState({ duration: 0, canUndo: false, canRedo: false });
   const [saving, setSaving] = useState(false);
+  const [behind, setBehind] = useState<NonNullable<View["behind"]>>({});          // for each layer that goes behind a person: is that person cut out yet
   const docRef = useRef(doc);
   const saved = useRef(JSON.stringify(EMPTY));            // the last document the server confirmed
   const pending = useRef<LDoc | null>(null);
@@ -23,6 +24,7 @@ export function useLayers(id: string, onEdit?: () => void) {
     saved.current = JSON.stringify(v.doc);
     setDoc(v.doc);
     setInfo({ duration: v.duration, canUndo: v.can_undo, canRedo: v.can_redo });
+    setBehind(v.behind ?? {});
   }, []);
 
   const load = useCallback(async () => {
@@ -115,6 +117,6 @@ export function useLayers(id: string, onEdit?: () => void) {
     } catch(e:any) {toast(e.message,"err");return false;}
     finally {running.current=false;setSaving(false);if(pending.current) void flush();}
   };
-  return { doc, saveNow, setLocal, commit, hold, undo: () => step("undo"), redo: () => step("redo"), duration: info.duration, canUndo: !saving && info.canUndo, canRedo: !saving && info.canRedo, saving };
+  return { doc, behind, saveNow, setLocal, commit, hold, undo: () => step("undo"), redo: () => step("redo"), duration: info.duration, canUndo: !saving && info.canUndo, canRedo: !saving && info.canRedo, saving };
 }
 export type Layers = ReturnType<typeof useLayers>;

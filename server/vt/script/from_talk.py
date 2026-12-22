@@ -72,7 +72,7 @@ def rewrite(talk: str, *, length: str = "long", language: Optional[str] = None, 
         return (["the script is too short"] if len(words.split()) < 40 else []) + [f"this clip sentence is not in the script word for word: {c[:80]}" for c in d.get("clip", []) if " ".join(c.split()) not in words]
 
     out = complete_json(prompt, schema, system=SYSTEM, provider=provider, retries=1, max_tokens=6000, timeout=240, temperature=0.5, check=problems)
-    script = re.sub(r"\n{3,}", "\n\n", re.sub(r"\[\s*R\s*\]\s*", "", out["script"]).replace("\r", "").strip())
+    script = re.sub(r"\n{3,}", "\n\n", re.sub(r"\[\s*R\s*\d*\s*\]\s*", "", out["script"]).replace("\r", "").strip())
     script = mark(script, out.get("clip", []) if marks else [])
     return {"title": out["title"].strip()[:100], "script": script, "left_out": [x.strip() for x in out["left_out"] if x.strip()][:5],
             "check": sorted(numbers(script) - numbers(talk), key=lambda n: script.translate(_DIGITS).replace(",", "").find(n))}

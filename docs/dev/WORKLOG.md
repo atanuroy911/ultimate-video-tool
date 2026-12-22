@@ -1648,3 +1648,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - **Fixed, older:** an assistant was never told why one of our tools refused (ISSUES).
 - Checked: `test-acp-agents.js` (Codex's recorded messages, a command that calls itself one of our tools still asks), `test_mcp_reasons` (fails without the fix), the other MCP tests, `e2e/assistant-agent.mjs` (40 checks), and `e2e/desktop-agent.mjs` in the real app with the real Codex and the real Claude Code (7 checks each); a scene title changed by Codex; a conversation reopened. `desktop-agent.mjs` itself was out of date (the assistant starts closed) and is repaired.
   **Not run:** the packaged app (this build is the first with the adapter inside), Codex's own usage limit and a signed-out Codex, the full suite here (GitHub runs it).
+
+## 2026-12-22: words behind a person, the order of a short clip, Codex's errors
+
+- **Behind the person** (`vt/person_front.py`): a switch in a layer's Position tab, `behind: true` for assistants. The person of the scene's picture or video is cut out (IS-Net) and drawn once more in front: room, words, person, then the scene's own elements. A video's cut-out is a transparent WebM in the project's `media/front/`, made in the background for the seconds that need it and used again when the layer moves a little. An export waits for it. Without a graphics card every third frame is looked at.
+- `X.backdrop` moves the picture and its cut-out together (crop, camera moves, shots); the shade under captions then lies over both. A layer over several scenes is drawn in each.
+- **Fixed, older: a layer over a plain talking head was missing from the exported film.** The fast export read the layers in a shape the composer never wrote, and its test used that shape too (`runs`, `_prune` in `vt/render/fast.py`).
+- **The marked lines in another order:** `[R1]`, `[R2]` in the script; lines without a number follow as spoken. Sound, words, picture and the page's preview keep that order.
+- **Codex:** a refused model or service error now arrives as an error with Try again (`CAPABILITIES`, `turnFailure` in `acp-codex.js`).
+- Checked: new tests (among them the drawn page measured in its pixels, for a video and for a picture), a real face with the real model looked at, `e2e/behind.mjs` and `e2e/marked_short.mjs` in the running editor (the second as far as the clip being played; the clip itself was made), `e2e/desktop-agent.mjs` 7/7 with the real Codex. **Not run:** a real talking head, a whole exported film with words behind somebody.

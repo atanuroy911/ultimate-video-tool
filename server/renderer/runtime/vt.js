@@ -1068,6 +1068,7 @@
     const flowInfo = [];
     const freeVisuals = [];
     const freeActors = [];
+    const sceneEls = window.VTX.sceneEls = [];                 // [{sc, el, stage}], for layers that go behind the person in a scene (vt-layers.js)
     D.scenes.forEach((sc, si) => {
       const el = h("div", "scene");
       el.setAttribute("data-scene", sc.src || sc.id);          // a page of a scene answers to the scene the editor knows
@@ -1085,6 +1086,7 @@
       }
       el.appendChild(stage);
       scenesLayer.appendChild(el);
+      sceneEls.push({ sc, el, stage });
       if (sc.archetype === "reel") el.classList.add("arch-reel");          // the reel look: one design for every scene (labels match the captions)
       if (sc.backdrop && window.VTX.backdrop) window.VTX.backdrop(el, sc, tl, D);
       if (sc.story && window.VTX.story) window.VTX.story(el, sc, tl, D);          // Cartoon 2: the story engine draws the whole frame (vt-story.js)

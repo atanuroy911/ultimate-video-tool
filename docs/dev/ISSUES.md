@@ -2,11 +2,16 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-22 (words behind a person)
+
+- **Fixed: words, pictures and graphics added over a plain talking-head stretch were missing from the exported film** when the fast export was used (most of the video is the speaker with nothing on it). Seen only in the film, not in the editor. Films exported before this need a new export.
+- Open, small: the cut-out waits its turn behind other jobs, so it can take minutes while a clip or an export is being made.
+
 ## 2026-12-22 (Codex in the Assistant)
 
 - **Fixed: an assistant was never told why a tool refused.** The tools library (mcp 2.3) replaces the words of every exception but its own with
   "Error executing tool x". Codex left out `at_word`, learned nothing and gave up; Claude had the same. `tool()` in `vt/mcp/server.py` passes the reason on.
-- Open, small: a Codex refusal that arrives as plain text (a model the account lost, some service errors) shows as a reply, not as an error with **Try again**.
+- **Fixed 2026-12-22 (typed failures switched on):** a Codex refusal that arrives as plain text (a model the account lost, some service errors) showed as a reply, not as an error with **Try again**.
 
 ## 2026-12-13 (uninstall)
 

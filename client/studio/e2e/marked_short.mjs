@@ -18,8 +18,8 @@ try {
     await page.getByRole("button", { name: "Play moment" }).click();
     await page.waitForFunction(() => document.querySelector(".shorts-player video, .shorts-player audio").currentTime > 0);
     await media.evaluate((m, t) => { m.currentTime = t; }, play[0][1] - 0.2);
-    await page.waitForFunction((t) => document.querySelector(".shorts-player video, .shorts-player audio").currentTime >= t - 0.06, play[1][0], { timeout: 4000 })
-      .catch(() => { throw new Error("What lies between two marked lines was played"); });
+    await page.waitForFunction(([a, b]) => { const t = document.querySelector(".shorts-player video, .shorts-player audio").currentTime; return t >= a - 0.06 && t < b; }, play[1], { timeout: 4000 })
+      .catch(() => { throw new Error("After the first marked line came something else than the second"); });
   }
   await page.getByRole("button", { name: "Edit this clip" }).click();
   await page.waitForURL((u) => /\/p\/.+/.test(u.pathname) && !u.pathname.endsWith("/shorts"), { timeout: 100000 });

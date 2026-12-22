@@ -73,6 +73,7 @@ class Session {
     this.sessionId = "";
     this.caps = {};
     this.steps = new Map();              // step id -> its name: a later update may come without one
+    this.kinds = new Map();              // step id -> what it does: Codex's question about a step may leave that out
   }
 
   emit(event) { try { this.o.emit(this.id, event); } catch { /* the window is gone */ } }
@@ -96,7 +97,7 @@ class Session {
     const acp = await loadSdk();
     const stream = acp.ndJsonStream(Writable.toWeb(proc.stdin), Readable.toWeb(proc.stdout));
     this.conn = new acp.ClientSideConnection(() => this.handler(), stream);
-    const init = await this.conn.initialize({ protocolVersion: acp.PROTOCOL_VERSION, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
+    const init = await this.conn.initialize({ protocolVersion: acp.PROTOCOL_VERSION, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false, ...(isCodex ? { _meta: codex.CAPABILITIES } : {}) },
                                               clientInfo: { name: "ultimate-video-tool", version: o.version || "0" } });
     this.caps = init.agentCapabilities || {};
     const mcpServers = isCodex ? [] : [{ name: OWN_SERVER, command: process.execPath, args: [o.bridge], env: [
@@ -137,6 +138,7 @@ class Session {
       const name = toolName(u), id = String(u.toolCallId || "");
       const title = name || !this.steps.has(id) ? (u.title && !/^mcp(__|\.)/.test(u.title) && /\s/.test(String(u.title).trim()) ? String(u.title).slice(0, 200) : humanTitle(name)) : this.steps.get(id);
       this.steps.set(id, title);
+      if (u.kind) this.kinds.set(id, u.kind);
       this.emit({ type: "step", id, title, tool: name || undefined,
                   status: u.status || (u.sessionUpdate === "tool_call" ? "in_progress" : "pending") });
     } else if (u.sessionUpdate === "plan") this.emit({ type: "plan", entries: (u.entries || []).map((e) => ({ text: String(e.content || "").slice(0, 200), status: e.status })) });
@@ -145,8 +147,8 @@ class Session {
   async permission(p) {
     // Codex runs our own tools without asking (acp-codex.js), so every question it does ask goes to the person. Its name for a command is the command itself,
     // so nothing is allowed by name there; and its "always" choices are never taken: they can be written into the person's own Codex settings.
-    const isCodex = this.kind === "codex", tool = !!p._meta?.is_mcp_tool_approval;
-    const name = isCodex ? `codex:${tool ? "tool" : p.toolCall?.kind || "other"}` : toolName(p.toolCall);
+    const isCodex = this.kind === "codex", tool = !!p._meta?.is_mcp_tool_approval, kind = p.toolCall?.kind || this.kinds.get(String(p.toolCall?.toolCallId || ""));
+    const name = isCodex ? `codex:${tool ? "tool" : kind || "other"}` : toolName(p.toolCall);
     const pick = (...kinds) => { for (const k of kinds) { const o = (p.options || []).find((x) => x.kind === k); if (o) return { outcome: { outcome: "selected", optionId: o.optionId } }; } return { outcome: { outcome: "cancelled" } }; };
     if ((!isCodex && isOwnTool(name)) || this.always.has(name)) return pick("allow_once", ...(isCodex ? [] : ["allow_always"]));
     const requestId = crypto.randomBytes(8).toString("hex");
@@ -154,7 +156,7 @@ class Session {
     const answer = await new Promise((resolve) => {
       const timer = setTimeout(() => { this.pending.delete(requestId); resolve("deny"); }, this.o.permissionTimeout || PERMISSION_TIMEOUT_MS);
       this.pending.set(requestId, (choice) => { clearTimeout(timer); this.pending.delete(requestId); resolve(choice); });
-      this.emit({ type: "permission", requestId, tool: name, what: (!tool && WHAT[p.toolCall?.kind]) || "use a tool", title: String(p.toolCall?.title || name).slice(0, 300), detail });
+      this.emit({ type: "permission", requestId, tool: name, what: (!tool && WHAT[kind]) || "use a tool", title: String(p.toolCall?.title || name).slice(0, 300), detail });
     });
     if (answer === "chat") { this.always.add(name); return isCodex ? pick("allow_once") : pick("allow_always", "allow_once"); }
     return answer === "once" ? pick("allow_once") : pick("reject_once", "reject_always");
@@ -172,7 +174,7 @@ class Session {
     if (this.caps.promptCapabilities?.image) for (const im of images || []) prompt.push({ type: "image", mimeType: im.mime, data: im.data });
     this.title = this.title || text.slice(0, 60);
     this.running = this.conn.prompt({ sessionId: this.sessionId, prompt })
-      .then((r) => this.emit({ type: "done", stopReason: r.stopReason }))
+      .then((r) => { const why = this.kind === "codex" && codex.turnFailure(r); if (why) throw new Error(why); this.emit({ type: "done", stopReason: r.stopReason }); })
       .catch((e) => { const f = failure(e, this.who); this.o.log?.(`${this.who}: ${f.raw} | ${this.stderr.slice(-5).join(" / ")}`); this.emit({ type: "error", kind: f.kind, message: f.message }); })
       .finally(() => { this.running = null; for (const [, resolve] of this.pending) resolve("deny"); });
     return { ok: true };

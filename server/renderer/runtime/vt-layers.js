@@ -65,6 +65,18 @@
     layer.className = "layers-layer";
     root.appendChild(layer);
     (D.layers || []).forEach((c) => {
+      if (!c.behind) return draw(layer, c);
+      // behind the person: drawn in every scene it is shown over, so it also comes and goes with the scene's picture. The editor's hand takes the one it is seen in longest.
+      const over = (s) => Math.min(c.end, s.sc.end) - Math.max(c.start, s.sc.start);
+      const on = (X.sceneEls || []).filter((s) => over(s) > 0.001).sort((a, b) => over(b) - over(a));
+      if (!on.length || !X.behindSheet) return draw(layer, c);
+      on.forEach((s, i) => {
+        const sheet = X.behindSheet(s.el), had = sheet.children.length;
+        draw(sheet, i ? { ...c, id: c.id + "~" + i } : c);
+        if (i) Array.from(sheet.children).slice(had).forEach((n) => [n, ...n.querySelectorAll("[data-layer]")].forEach((x) => x.removeAttribute("data-layer")));
+      });
+    });
+    function draw(layer, c) {
       if (c.type === "graphic") return graphic(tl, layer, stage, c, W, H);
       const box = document.createElement("div");
       box.className = "lyr lyr-" + c.type;
@@ -129,6 +141,6 @@
         slide_up: [{ y: dy }, { y: 0 }], slide_down: [{ y: -dy }, { y: 0 }] }[c.anim];
       if (A) tl.fromTo(inner, A[0], Object.assign({ duration: span, ease: "none" }, A[1]), c.start);
       else if (c.anim === "pulse") tl.fromTo(inner, { scale: 1 }, { scale: 1.08, duration: Math.min(0.6, span / 2), yoyo: true, repeat: Math.max(1, Math.floor(span / 1.2)) * 2 - 1, ease: "sine.inOut" }, c.start);
-    });
+    }
   };
 })();

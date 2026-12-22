@@ -1125,7 +1125,7 @@ def export(project: Project, aspect: Optional[str] = None, *, quality: str = "lo
     aspect = aspect or meta.aspect
     fmt = FORMATS[aspect]
     progress("compose", 0.0, "composing")
-    index = compose_project(project, aspect, captions=captions)
+    index = compose_project(project, aspect, captions=captions, front=lambda f, m: progress("compose", f, m))
     comp_dir = index.parent
     data = read_json(comp_dir / "data.json")
     stamp = time.strftime("%Y%m%d-%H%M%S")

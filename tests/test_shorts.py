@@ -217,3 +217,40 @@ def test_nothing_marked_or_not_said(tmp_path, monkeypatch):
     assert pick(p) is None
     attach(p, SCRIPT + "\n[R] Nobody ever read these particular words aloud")
     assert len(pick(p)["parts"]) == 2
+
+
+def test_numbered_marks_choose_the_order(tmp_path, monkeypatch):
+    """[R1] opens the clip although it was said last; sound, words and picture follow the same order."""
+    import subprocess
+
+    from vt.aroll import video_info
+    from vt.deck import spoken
+    from vt.shorts.marked import pick
+    from vt.stages.script_align import attach
+    from vt.util import find_tool
+
+    p = _long_take(tmp_path, monkeypatch, video=True)
+    attach(p, SCRIPT.replace("[R] The", "[R2] The").replace("[R]\n", "[R1]\n"))
+    assert "[R" not in spoken("[R2] Hello") and spoken("[R2] Hello") == "Hello"
+    mine = pick(p)
+    assert mine["parts"][0][0] > mine["parts"][1][0] and "numbered" in mine["virality_reason"]
+    child = slice_short_project(p.id, mine, run_pipeline=False, aroll="auto")
+    words = read_json(child.raw_transcript_path)["words"]
+    assert " ".join(w["text"] for w in words) == "It was trained on one laptop The model learned without any lebels"
+    assert all(a["end"] <= b["start"] + 1e-6 for a, b in zip(words, words[1:]))
+    total = sum(b - a for a, b in mine["parts"])
+    assert abs(video_info(child.dir / "input.mp4")["duration"] - total) < 0.09
+
+    def frame(path, t):
+        return subprocess.run([find_tool("ffmpeg"), "-v", "error", "-ss", f"{t:.3f}", "-i", str(path), "-frames:v", "1", "-vf", "scale=160:90", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+
+    import numpy as np
+
+    def far(a, b):
+        return float(np.abs(np.frombuffer(a, np.uint8).astype(int) - np.frombuffer(b, np.uint8).astype(int)).mean())
+
+    pos = 0.0
+    for a, b in mine["play"]:                                                  # the middle of every piece shows the picture that was there when it was said
+        now = frame(child.dir / "input.mp4", pos + (b - a) / 2)
+        assert far(now, frame(p.input_audio, (a + b) / 2)) < 6 < far(now, frame(p.input_audio, (a + b) / 2 - 1.5))
+        pos += b - a

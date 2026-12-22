@@ -145,7 +145,7 @@ The owner presents research (ICCIT 2026 paper). Workflow used in `Atanu Roy - So
 - Strip the cue lines (`[Board 05]`, `[R]`) to a plain `script.txt` for forced alignment. **Built 2026-12-22** with the slides (section 7).
 - **Built 2026-12-22**: `vt/shorts/marked.py`. The lines marked `[R]` (the mark at the start of the line, or alone on the line above) are the first moment on Make short clips, without AI: found in the edited recording, joined in spoken order, sound and picture on one clock, as an editable 9:16 video. `tests/test_shorts.py`, `e2e/marked_short.mjs`.
 - **Built 2026-12-22**: rewriting a talk (`vt/script/from_talk.py`, "Start from a talk" on New video, `vt from-talk`).
-- Not built: putting the marked lines in another order than they were said.
+- **Built 2026-12-22**: another order than they were said, with `[R1]`, `[R2]`; lines without a number follow as spoken.
 
 ## 4. Gotchas found while building the prototype
 - ffmpeg 9 renamed `-filter_complex_script` to `-/filter_complex <file>`.

@@ -188,6 +188,15 @@ assert.equal(humanTitle("SomeNewTool"), "Some new tool");
     await wait(() => events.find((e) => e.type === "done"), "Codex's turn");
     assert.equal(records().find((r) => r.method === "disguised").outcome.optionId, "allow_once", "never Codex's own always");
     assert.equal(records().find((r) => r.method === "edit").outcome.optionId, "cancel");
+    for (const [text, kind, message] of [["refused", "other", "Codex stopped before it finished. Try again."], ["refused quota", "limit", "Codex's usage limit is reached. Try again when it resets."]]) {
+      events.length = 0;
+      agents.send(cx.conversationId, text, [], []);
+      const e = await wait(() => events.find((x) => x.type === "error"), "a refusal as an error");
+      assert.deepEqual([e.kind, e.message], [kind, message]);
+      assert.ok(!events.some((x) => x.type === "text" || x.type === "done"));
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    assert.deepEqual(records().filter((r) => r.method === "initialize").pop().capabilities._meta.jetbrains.air.capabilities, ["sessionFailure"]);
     assert.throws(() => agents.status("bash"), /Claude Code or Codex/);
 
     // closing everything ends the agent processes

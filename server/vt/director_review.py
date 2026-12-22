@@ -628,12 +628,7 @@ def server_review(p: Project, progress: Callable[[float, str], None] = lambda f,
     """Agent mode for Claude Code on the server's own computer (PLAN-AGENTIC phase E): the same review task as on the person's computer, its
     own loop over the same tools. The server starts it with one MCP connection, a stdio Video Tool limited to this project; no other tool,
     no files. A usage limit pauses; nobody else finishes the review."""
-    import os
-    import subprocess
-    import sys
-    import tempfile
-
-    from .ai.providers import CREATE_NO_WINDOW, ClaudeCLIProvider, _cli_env, find_claude, login_status
+    from .direction.server_agent import run_claude
 
     report = read_json(p.dir / REPORT, None)
     if report and report.get("scenes_hash") == file_hash(p.scenes_path):
@@ -643,36 +638,7 @@ def server_review(p: Project, progress: Callable[[float, str], None] = lambda f,
     progress(0.05, "Claude is checking the cut")
     if timeout is None:                                                         # about a minute a scene in the first real run (44 scenes): two, with room to look again
         timeout = max(1800.0, 120.0 * len(sf.scenes))
-    exe, st = find_claude(), login_status()
-    if not exe or not st["logged_in"]:
-        return _agent_report(p, "claude-server", {"ok": False, "reason": st.get("reason") or "Claude Code is not available."})
-    env = {"VT_MCP_PROJECT": p.id, "PYTHONIOENCODING": "utf-8"}
-    for k in ("VT_DATA", "VT_PROJECTS"):
-        if os.environ.get(k):
-            env[k] = os.environ[k]
-    env.setdefault("VT_PROJECTS", str(p.dir.parent))
-    tmp = Path(tempfile.mkdtemp(prefix="vt_review_"))
-    try:
-        cfg = tmp / "mcp.json"
-        cfg.write_text(json.dumps({"mcpServers": {"vt": {"type": "stdio", "command": sys.executable, "args": ["-m", "vt.mcp.server"], "env": env}}}), encoding="utf-8")
-        args = [exe, "-p", "--output-format", "json", "--no-session-persistence", "--tools", "", "--disable-slash-commands", "--strict-mcp-config",
-                "--mcp-config", str(cfg), "--allowedTools", ",".join(f"mcp__vt__{t}" for t in SERVER_TOOLS), "--model", ClaudeCLIProvider().model()]
-        prompt = client_review_prompt(p.id, [s.id for s in sf.scenes])
-        try:
-            r = (run or subprocess.run)(args, input=prompt, capture_output=True, text=True, encoding="utf-8", timeout=timeout, cwd=str(tmp), env=_cli_env(),
-                                        creationflags=CREATE_NO_WINDOW)
-            d = json.loads(r.stdout or "{}")
-            text = str(d.get("result") or d.get("subtype") or "")
-            result = {"ok": not d.get("is_error") and bool(d), "reason": text[:240] or (r.stderr or "")[:240]}
-            if d.get("is_error") and _is_limit(Exception(text)):
-                result["error_kind"] = "limit"
-        except subprocess.TimeoutExpired:
-            result = {"ok": False, "timeout": True, "reason": f"Claude did not finish the review within {int(timeout)} s."}
-        except (OSError, ValueError) as e:
-            result = {"ok": False, "reason": f"Claude Code could not run the review ({type(e).__name__}: {str(e)[:120]})."}
-    finally:
-        import shutil
-        shutil.rmtree(tmp, ignore_errors=True)
+    result = run_claude(p, client_review_prompt(p.id, [s.id for s in sf.scenes]), SERVER_TOOLS, timeout, run=run, doing="the review")
     return _agent_report(p, "claude-server", result)
 
 

@@ -1665,3 +1665,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Pictures: `vt-brick`, `vt-pixel`, `vt-hd2d` filters draw them in squares; Point Cloud uses a mask of dots.
 - A new face, Jersey 10 (OFL), for the two pixel styles; Pixelify Sans was tried first, its bold letters were poorly formed.
 - Checked: every style looked at in 16:9 and 9:16 (two frames each), the style, look-colour, preview and director tests. **Not run:** a whole video in any of them; the films for the gallery are rendered on GitHub.
+
+## 2026-12-22: Claude plans as an agent on the server too
+
+- `vt/direction/server_agent.py`: `run_claude` (one session: one tool connection held to this project, no files, no other tool) now serves both planning and the review of the cut. `stage_plan` uses it when the director is Claude on this computer; if no valid plan comes back, the same Claude answers once, as before.
+- `VT_DIRECTOR_AGENT=0` switches it off; a session's own tools run with it off, so a session never starts another.
+- Checked: one real session with Claude Sonnet on the sample (6 turns, 51 s, 5 scenes; it corrected its first script after the check), and the director tests. **Not run:** a long script, and the whole way to a film.

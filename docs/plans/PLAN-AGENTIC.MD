@@ -118,6 +118,11 @@ Each phase ends with tests, a commit and a push to `workbench`, and the WORKLOG 
 server's computer reviews in agent mode too (`server_review`: the review task, one stdio MCP connection held to the project by
 `VT_MCP_PROJECT`, no built-in tool). Planning on the person's computer already goes through tools (the helper's planning task); what is
 left is the build steps on the server through `run_agent`.
+**Done 2026-12-22, another way than planned:** Claude Code on the server plans as an agent too (`vt/direction/server_agent.py`), with its
+own loop over our tools: it reads the task, submits a script, reads the notes, checks it (`craft.check`) and submits a better one. First real
+run (17.6 s sample, Sonnet): 6 turns, 51 s. If the session does not finish, the same Claude answers once, as before. The steps between
+the plan and the review (pictures, sounds, film) stay in the fixed pipeline: they ask for no decision. `run_agent` stays a tested building
+block for an AI that has no loop of its own; the pipeline does not use it. Reels and cartoon stories keep their own planners.
 - `run_agent` becomes the path for agent-mode directors on the server (Claude on this PC): plan, then build with modules, then review, in
   one loop with checkpoints.
 - The fixed pipeline stays as the L0 recipe and as the fallback, step by step.

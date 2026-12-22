@@ -8,7 +8,7 @@ right is the owner's judgement and is listed separately below.
 | [One app, one installer](PLAN-SETUP.MD) | Done, with everything in one folder on Windows | The owner's first real install |
 | [Uninstall leaves nothing](PLAN-UNINSTALL.MD) | Done | The owner's first real uninstall |
 | [Every video style](PLAN-STYLES.MD) | All 74 styles finished (8 kinds and 66 film styles), one gallery, the director chooses and says why | New kinds (S9) |
-| [Agentic video tool](PLAN-AGENTIC.MD) | Review loop, guided mode, scene tools, agent mode on the person's computer, delivery check, traces: done | Building a whole video on the server as an agent (E); the bench (G) and the style films judged with it (I) need real AI runs |
+| [Agentic video tool](PLAN-AGENTIC.MD) | Review loop, guided mode, scene tools, agent mode on the person's computer, delivery check, traces, planning on the server as an agent: done | The bench (G) and the style films judged with it (I) need real AI runs |
 | [Director fixes its own cut](PLAN-SELF-FIX.MD) | Done; now phase A of the agentic plan | — |
 | [Voice direction](PLAN-VOICE-DIRECTION.MD) | Notes, sounds, one narrator, voice cast from the script, one sentence said again with a delivery: done | Listening to whether direction helps (VD-5); a Chinese script end to end (VD-6) |
 | [Scene tools](PLAN-SCENE-TOOLS.MD) | Parts S1–S4 and G1–G4 done, with reference pictures | Real pictures and clips, also ones that follow a reference, need a picture engine to be seen |
@@ -19,7 +19,7 @@ right is the owner's judgement and is listed separately below.
 | [OpenMotion-style editing](PLAN-OPENMOTION.MD) | Replaced by the one editor | — |
 | [Everyday editor](PLAN-EDITOR-UI.MD), [responsive editor](PLAN-RESPONSIVE-EDITOR.MD), [client UX](PLAN-CLIENT-UX.MD) | Done or replaced by the one editor | — |
 | [Client and server](PLAN-CLIENT-SERVER.MD), [packaging](PLAN-PACKAGING.MD), [engines and setup](PLAN-ENGINES-AND-SETUP.MD) | Done; the one-app installer replaced the two separate ones on a single computer | Signed installers (needs a paid certificate) |
-| [Everything is a module](PLAN-DIRECTOR-MODULES.MD) | Registry, executor, recipes, tools over MCP: done | Its last part is phase E of the agentic plan |
+| [Everything is a module](PLAN-DIRECTOR-MODULES.MD) | Registry, executor, recipes, tools over MCP, Claude planning with them: done | Nothing |
 | [Who directs](PLAN-DIRECTOR-CHOICE.MD) | Done | — |
 | [Audio-first direction](PLAN-AUDIO-FIRST-DIRECTOR.MD), [reel director](PLAN-REEL-DIRECTOR.MD) | Working versions in the product | Tuning against human cuts |
 | [Local AI on 6 GB](PLAN-LOCAL-AI-6GB.MD) | Done | — |

@@ -821,9 +821,18 @@ class Pipeline:
         try:
             how, actual = "plan", chosen
             if scripted and not outside:
-                provider = self._director_provider(chosen)
+                provider, written = self._director_provider(chosen), None
+                if chosen == "claude-server":                      # it plans with its own loop over our tools (PLAN-AGENTIC E); if that does not finish, the same Claude answers once, as before
+                    from .direction import server_agent
+
+                    written, session = server_agent.plan(p, sf, lambda f, m: self._say("plan", 0.3 + 0.6 * f, m))
+                    if written is not None:
+                        sf, how = written, "ai (agent)"
+                    elif server_agent.enabled():
+                        log.info("agent planning of %s did not finish: %s", p.id, session.get("reason"))
                 with (AIP.use_provider(provider) if provider is not None else nullcontext()):
-                    sf, how = script_service.direct(p, sf, lambda f, m: self._say("plan", 0.3 + 0.65 * f, m), want_ai=True)
+                    if written is None:
+                        sf, how = script_service.direct(p, sf, lambda f, m: self._say("plan", 0.3 + 0.65 * f, m), want_ai=True)
                 ai_directed = not how.startswith("rules") and how != "plan"
                 if not ai_directed:
                     actual = "rules"

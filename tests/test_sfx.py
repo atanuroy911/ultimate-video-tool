@@ -91,3 +91,49 @@ def test_old_boolean_sfx_option_still_switches_everything_off():
     assert mux.sfx_level(Options(sfx=False)) == "off"
     assert mux.sfx_level(Options(sfx=True, sfx_level="rich")) == "rich"
     assert mux.sfx_level(Options()) == "normal"
+
+
+def test_the_app_ships_a_sound_for_every_role_the_video_asks_for():
+    lib = sfxlib.Library()
+    assert len(lib.seed) >= 60 and len({c.id for c in lib.seed}) == len(lib.seed)
+    for c in lib.seed:
+        assert c.role in sfxlib.ROLES and c.duration >= 0.12 and c.name and c.group and (sfxlib.paths.ASSETS / "sfx" / "seed" / "lib" / c.file).is_file(), c.id
+    assert {c.role for c in lib.seed} >= sfxlib.AUTO_ROLES
+    x, sr = sf.read(str(lib.path(lib.get("boom"))), always_2d=True)
+    assert sr == 44100 and 0.3 < abs(x).max() <= 1.0
+
+
+def test_a_persons_own_library_wins_and_the_apps_sounds_fill_the_rest(tmp_path, monkeypatch):
+    import shutil
+
+    shutil.copytree(sfxlib.paths.ASSETS / "sfx" / "seed", tmp_path / "sfx" / "seed")
+    make_lib(tmp_path / "sfx")
+    monkeypatch.setattr(sfxlib.paths, "ASSETS", tmp_path)
+    lib = sfxlib.Library()
+    assert {c.id for c in lib.clips["whoosh"]} == {f"whoosh-{i}" for i in range(4)}
+    assert lib.pick("riser", random.Random(1)).id in {c.id for c in lib.seed}
+    assert {"whoosh-1", "whoosh-fast"} <= {c.id for c in lib.listed()}
+
+
+def test_a_build_up_ends_on_what_it_builds_up_to(tmp_path):
+    out = mux.build_sfx_track([{"t": 3.6, "role": "riser", "tier": 1}], 8.0, tmp_path / "r.wav", "normal", seed="p")
+    x, sr = sf.read(str(out), always_2d=True)
+    loud = np.flatnonzero(abs(x).max(axis=1) > abs(x).max() * .02)
+    assert 4.6 < loud[-1] / sr <= 5.02
+
+
+def test_a_named_cut_brings_its_own_sound_or_none():
+    def cut(**kw):
+        return build_cues([{"start": 0, "transition_in": "cut", "elements": []}, {"start": 3, "transition_in": "slide_up", "elements": [], **kw}])
+    assert [c["role"] for c in cut()] == ["whoosh"]
+    assert [c["role"] for c in cut(transition_effect="fx-glitch")] == ["glitch"]
+    assert cut(transition_effect="fx-dissolve") == []
+
+
+def test_every_effect_names_a_sound_the_app_has():
+    from vt import effects as FX
+
+    ids, c = {x.id for x in sfxlib.Library().seed}, FX.catalogue()
+    assert {t["sound"] for t in c["transitions"]} - {""} <= sfxlib.AUTO_ROLES
+    assert {g["sound"] for g in (*c["graphics"], *c["effects"]) if "sound" in g} <= ids
+    assert all(t["sounds"] and {s[0] for s in t["sounds"]} <= ids for t in c["templates"])

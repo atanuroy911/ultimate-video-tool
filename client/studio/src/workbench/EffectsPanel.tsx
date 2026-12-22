@@ -5,9 +5,9 @@ import * as Ops from "../review/layerOps";
 import type { Layers } from "../review/useLayers";
 import type { Review } from "../review/useReview";
 import { toast } from "../store";
-import type { LClip, Scene } from "../types";
-import { Seg, Spinner } from "../ui";
-import { graphicWith, loadRuntime, stack, templateClips, textWith, useEffects, type Demo, type FxItem, type FxKind, type FxTemplate } from "./effects";
+import type { LClip, MediaItem, Scene } from "../types";
+import { Check2, Seg, Spinner } from "../ui";
+import { bringSounds, graphicWith, loadRuntime, soundsAt, stack, templateClips, textWith, useEffects, type SoundAt, type Demo, type FxItem, type FxKind, type FxTemplate } from "./effects";
 import { useSelection } from "./selection";
 
 type Part = "templates" | "looks" | "motion" | "transitions" | "graphics" | "effects";
@@ -67,7 +67,9 @@ function Groups<T extends FxItem | FxTemplate>({ kind, items, query, current, no
   </>;
 }
 
-export default function EffectsPanel({ r, layers, query, scene, idx, selectLayer, show, playhead }: {
+const WITH_SOUND = "vt.effects.sound";
+export default function EffectsPanel({ r, layers, query, scene, idx, selectLayer, show, playhead, onSounds }: {
+  /** sounds were added to the video: read them again */ onSounds: (m: MediaItem[]) => void;
   /** play a stretch of the video once and put the playhead back, so what was just added is seen moving */ show: (from: number, to: number) => void;
   /** where the person left the playhead, also while something just added is being shown */ playhead: () => number;
   r: Review; layers: Layers; query: string; scene: Scene | null; idx: number; selectLayer: (id: string | null) => void }) {
@@ -75,16 +77,24 @@ export default function EffectsPanel({ r, layers, query, scene, idx, selectLayer
   const [part, setPart] = useState<Part>("templates");
   const ready = useMemo(() => (fx ? fx.templates.map((t) => ({ ...t, layers: templateClips(t, 0.1, fx) })) : []), [fx]);
   const [when, setWhen] = useState<When>("entrances");
+  const [loud, setLoud] = useState(() => { try { return localStorage.getItem(WITH_SOUND) !== "off"; } catch { return true; } });
+  const keepLoud = (on: boolean) => { setLoud(on); try { localStorage.setItem(WITH_SOUND, on ? "on" : "off"); } catch { /* not kept */ } };
   const { selLayer, selEl } = useSelection();
+  const layersNow = useRef(layers); layersNow.current = layers;                     // a sound may take a moment to arrive: the video may have changed meanwhile
   const clip = selLayer ? layers.doc.clips.find((c) => c.id === selLayer) ?? null : null;
   if (error) return <p className="banner err">{error}</p>;
   if (!fx) return <Spinner />;
   const total = r.timing.duration || 0;
+  const own = (g: FxItem): SoundAt[] => (g.sound ? [{ id: g.sound, at: playhead(), dur: g.dur && Math.max(g.dur, 2.2) }] : []);
   const locked = clip && layers.doc.tracks.find((t) => t.id === clip.track)?.locked;
-  const add = (fresh: Omit<LClip, "track">[], pick = fresh.length - 1) => {
-    const made = stack(layers.doc, fresh, total);
+  const add = async (fresh: Omit<LClip, "track">[], sounds: SoundAt[] = []) => {
+    const pick = fresh.length - 1;
+    let items: MediaItem[] = [];
+    if (loud && sounds.length) try { items = await bringSounds(r.project.data!.id, sounds.map((s) => s.id)); onSounds(items); } catch (e: any) { toast(`Added without its sound: ${e.message}`, "err"); }
+    const made = stack(layersNow.current.doc, fresh, total);
     if (!made.ids.length) { toast("The video has no length yet. Add a voice or a script first.", "err"); return; }
-    layers.commit(made.doc);
+    const moved = made.doc.clips.find((c) => c.id === made.ids[0])!.start - fresh.find((c) => c.id === made.ids[0])!.start;          // near the end everything starts a little earlier, its sounds too
+    layersNow.current.commit(soundsAt(made.doc, sounds.map((s) => ({ ...s, at: s.at + moved })), items, total).doc);
     selectLayer(made.ids[Math.min(pick, made.ids.length - 1)]);
     const put = made.doc.clips.filter((c) => made.ids.includes(c.id));
     show(Math.min(...put.map((c) => c.start)), Math.max(...put.map((c) => c.start + c.dur)));
@@ -125,7 +135,8 @@ export default function EffectsPanel({ r, layers, query, scene, idx, selectLayer
       <div className="fx-parts"><Seg<Part> label="Kind of effect" wrap value={part} onChange={setPart} options={PARTS} /></div>
       {part === "motion" && <Seg<When> label="When it moves" value={when} onChange={setWhen} options={[{ value: "entrances", label: "In" }, { value: "loop", label: "All along" }, { value: "exit", label: "Out" }]} />}
       <p className="small muted fx-hint" role="status">{hint}</p>
-      {part === "templates" && <Groups kind="templates" items={ready} query={query} onPick={(t: FxTemplate) => add(templateClips(t, playhead(), fx))} />}
+      {(part === "templates" || part === "graphics" || part === "effects") && <Check2 checked={loud} onChange={keepLoud}>With its sound</Check2>}
+      {part === "templates" && <Groups kind="templates" items={ready} query={query} onPick={(t: FxTemplate) => { const at = playhead(); add(templateClips(t, at, fx), (t.sounds ?? []).map(([id, s, dur]) => ({ id, at: at + s, dur }))); }} />}
       {part === "looks" && <Groups kind="looks" items={fx.looks} query={query} current={clip?.look} none={clip?.look ? () => change({ look: undefined }) : undefined} onPick={pickLook} />}
       {part === "motion" && <Groups key={when} kind={when} items={fx[when]} query={query} current={motionNow} none={movable && motionNow ? () => change({ [FIELD[when]]: undefined }) : undefined} onPick={pickMotion} />}
       {part === "transitions" && <>
@@ -136,8 +147,8 @@ export default function EffectsPanel({ r, layers, query, scene, idx, selectLayer
         </div>
         <Groups kind="transitions" items={fx.transitions} query={query} current={cut} onPick={pickCut} />
       </>}
-      {part === "graphics" && <Groups kind="graphics" items={fx.graphics} query={query} onPick={(g) => add([graphicWith(playhead(), g)])} />}
-      {part === "effects" && <Groups kind="effects" items={fx.effects} query={query} onPick={(g) => add([graphicWith(playhead(), g)])} />}
+      {part === "graphics" && <Groups kind="graphics" items={fx.graphics} query={query} onPick={(g) => add([graphicWith(playhead(), g)], own(g))} />}
+      {part === "effects" && <Groups kind="effects" items={fx.effects} query={query} onPick={(g) => add([graphicWith(playhead(), g)], own(g))} />}
     </div>
   );
 }

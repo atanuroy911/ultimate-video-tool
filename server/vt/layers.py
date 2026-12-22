@@ -39,6 +39,22 @@ def _num(v: Any, default: float, lo: float, hi: float) -> float:
     return min(hi, max(lo, f))
 
 
+def bring_sounds(project, doc: Any) -> Any:
+    """An audio clip may name a sound of the library by `sound` instead of a file of the project; it is brought into the project here."""
+    from .director.media import MediaError, library_sound
+
+    clips = doc.get("clips") if isinstance(doc, dict) else None
+    for c in clips if isinstance(clips, list) else []:
+        if isinstance(c, dict) and c.get("type") == "audio" and c.get("sound") and not c.get("media"):
+            try:
+                m = library_sound(project, str(c["sound"]))
+            except MediaError:
+                continue                                              # validate() says that its media is not in the project
+            c["media"] = m.id
+            c.setdefault("dur", m.duration)
+    return doc
+
+
 def validate(doc: Any, duration: float, media: dict[str, str]) -> tuple[dict, list[str]]:
     """Clean the document and list what is wrong. `media` maps media id -> kind ("image" | "video" | "gif" | "audio").
     Returns (clean document, errors). Errors mean the document must not be saved; the clean copy is only for showing what was understood."""

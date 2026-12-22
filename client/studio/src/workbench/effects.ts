@@ -1,15 +1,16 @@
 // The effects library in the editor (docs/plans/PLAN-EFFECTS.MD): the list the server keeps (vt/effects.py), and the video's own drawing code,
 // loaded once so a tile shows exactly what the video will show. Placing and applying are pure edits of the layers document.
 import { useEffect, useState } from "react";
-import { get } from "../api";
+import { get, post } from "../api";
 import * as Ops from "../review/layerOps";
-import type { LClip, LDoc } from "../types";
+import type { LClip, LDoc, MediaItem } from "../types";
 
 export interface FxItem {
   id: string; name: string; group: string; color?: string; color2?: string; ink?: string; font?: string; text?: string; dur?: number; w?: number; x?: number; y?: number; full?: boolean; peak?: number;
+  /** the library sound that belongs to it (for a cut: the kind of sound, played by the video itself) */ sound?: string;
 }
 export interface FxClip { type: "text" | "graphic"; at: number; dur: number; text?: string; preset?: string; y?: number; x?: number; w?: number; size?: number; look?: string; color?: string; color2?: string; enter?: string; loop?: string; exit?: string }
-export interface FxTemplate { id: string; name: string; group: string; clips: FxClip[] }
+export interface FxTemplate { id: string; name: string; group: string; clips: FxClip[]; /** sound, when, and for how long when not all of it */ sounds?: [string, number, number?][] }
 export interface Effects {
   looks: FxItem[]; entrances: FxItem[]; loop: FxItem[]; exit: FxItem[]; transitions: FxItem[]; graphics: FxItem[]; effects: FxItem[]; templates: FxTemplate[];
   fonts: string[]; scripts: string[]; styles: string[];
@@ -88,6 +89,32 @@ export function stack(d: LDoc, fresh: Fresh[], total: number): { doc: LDoc; ids:
     if (k < 0) { doc = Ops.addTrack(doc, "visual").doc; k = 0; }
     doc = { ...doc, clips: [...doc.clips, { ...c, start, dur, track: doc.tracks[k].id } as LClip] };
     above = k; ids.push(c.id);
+  }
+  return { doc, ids };
+}
+
+/* ---------------------------------------------------------------- sounds */
+export interface LibrarySound { id: string; name: string; group: string; duration: number }
+/** A sound to put on the timeline: which, at what second, and for how long when not all of it. */
+export interface SoundAt { id: string; at: number; dur?: number }
+const LOUD = 0.45;                                                                    // the library's sounds are recorded near full scale: under a voice they start here
+
+/** Bring library sounds into the video, once each. */
+export const bringSounds = (pid: string, ids: string[]) => post<MediaItem[]>(`/api/projects/${pid}/sounds/library`, { ids: [...new Set(ids)] });
+
+/** Put sounds exactly where asked, on the first sound track with room; a track is made when none has. */
+export function soundsAt(d: LDoc, list: SoundAt[], items: MediaItem[], total: number): { doc: LDoc; ids: string[] } {
+  let doc = d;
+  const ids: string[] = [], byId = new Map(items.map((m) => [m.source.replace(/^library:/, ""), m]));
+  for (const s of list) {
+    const m = byId.get(s.id), start = Ops.round(Math.max(0, s.at));
+    const dur = m ? Ops.round(Math.min(s.dur ?? m.duration, m.duration, total - start)) : 0;
+    if (!m || dur < Ops.MIN) continue;
+    const room = (t: string) => Ops.clipsOn(doc, t).every((o) => start >= Ops.endOf(o) - 1e-6 || start + dur <= o.start + 1e-6);
+    let track = doc.tracks.find((t) => t.kind === "audio" && !t.locked && !t.muted && room(t.id));
+    if (!track) { const made = Ops.addTrack(doc, "audio"); doc = made.doc; track = made.track; }
+    const clip = { ...Ops.newFromMedia(m, start).clip, dur, volume: LOUD, ...(dur < m.duration - 0.05 ? { fade_out: 0.15 } : {}), track: track.id } as LClip;
+    doc = { ...doc, clips: [...doc.clips, clip] }; ids.push(clip.id);
   }
   return { doc, ids };
 }

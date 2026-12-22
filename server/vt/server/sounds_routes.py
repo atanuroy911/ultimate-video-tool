@@ -8,6 +8,8 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 
 from .core import changed, jobs, media_view, proj
 
@@ -40,6 +42,43 @@ def analyze_sound_events(pid: str, force: bool = False) -> dict:
         changed(pid)
         return {"events": len(doc["events"])}
     return jobs.submit("sounds", pid, "Listen for sounds", work, when_busy="reuse").public()
+
+
+@router.get("/api/sounds")
+def sound_library() -> list[dict]:
+    """The sounds a person can put on the timeline: the app's own, and those of their own indexed folder."""
+    from ..sfxlib import Library
+
+    return [{"id": c.id, "name": c.name or Path(c.source or c.file).stem.replace("_", " "), "group": c.group or "Your sounds", "duration": c.duration} for c in Library().listed()]
+
+
+@router.get("/api/sounds/{sid}")
+def sound_file(sid: str) -> FileResponse:
+    from ..sfxlib import Library
+
+    lib = Library()
+    clip = lib.get(sid)
+    if not clip or not lib.path(clip).is_file():
+        raise HTTPException(404, "There is no such sound.")
+    return FileResponse(lib.path(clip), headers={"Cache-Control": "max-age=86400"})
+
+
+class BringSounds(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=12)
+
+
+@router.post("/api/projects/{pid}/sounds/library")
+def bring_sounds(pid: str, body: BringSounds) -> list[dict]:
+    """Library sounds as sounds of this video, in the order asked for."""
+    from ..director import media as M
+
+    p = proj(pid)
+    try:
+        items = [M.library_sound(p, s) for s in body.ids]
+    except M.MediaError as e:
+        raise HTTPException(404, str(e))
+    changed(p.id)
+    return [media_view(p, m) for m in items]
 
 
 @router.get("/api/projects/{pid}/sounds")

@@ -5,6 +5,9 @@ Every cue has a tier so one composition serves every density setting:
 """
 from __future__ import annotations
 
+from . import effects
+
+RISER_LEAD = 1.4   # a build-up is cued this long before what it leads to
 STAGGER = 0.12   # seconds between items of a multi-item element (icons, list rows, equation parts, bars)
 
 # element type -> (role of the first/only sound, tier, role of each following item or None, items key or count field)
@@ -69,7 +72,8 @@ def build_cues(scenes: list[dict]) -> list[dict]:
     cues: list[dict] = []
     for i, sc in enumerate(scenes):
         if i > 0:
-            for role, tier in TRANSITION_CUES.get(sc["transition_in"], []):
+            named = effects.sound_roles().get(sc.get("transition_effect") or "")          # a cut picked by name brings its own sound, or none
+            for role, tier in TRANSITION_CUES.get(sc["transition_in"], []) if named is None else [(named, 1)] if named else []:
                 cues.append({"t": sc["start"], "role": role, "tier": tier})
         for c in sc.get("sfx") or []:                                   # sounds written into the Video Script
             cues.append({"t": c["t"], "role": SFX_ROLE.get(c["id"], "pop"), "tier": 1})
@@ -83,7 +87,7 @@ def build_cues(scenes: list[dict]) -> list[dict]:
                 continue
             t = el["at"]
             if spec.get("riser") and t > 1.6:
-                cues.append({"t": round(t - 1.4, 3), "role": "riser", "tier": 3})
+                cues.append({"t": round(t - RISER_LEAD, 3), "role": "riser", "tier": 3})
             cues.append({"t": t, "role": spec["role"], "tier": spec["tier"]})
             for role, dt in spec.get("extra", []):
                 cues.append({"t": round(t + dt, 3), "role": role, "tier": 3})

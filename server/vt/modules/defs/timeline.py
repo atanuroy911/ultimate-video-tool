@@ -230,7 +230,7 @@ def layers(ws: Workspace, inputs: LayersIn) -> LayersOut:
         if duration is None:
             beats = project.beats().beats
             duration = max((beat.end for beat in beats), default=0.1)
-        document, errors = layer_api.validate(inputs.document, duration, layer_api.media_kinds(project))
+        document, errors = layer_api.validate(layer_api.bring_sounds(project, inputs.document), duration, layer_api.media_kinds(project))
         if not errors:
             layer_api.save(project, document)
     elif inputs.operation in ("undo", "redo"):

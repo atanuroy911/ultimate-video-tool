@@ -20,7 +20,7 @@ def _ids(letter, source):
 def test_everything_listed_is_drawn_and_everything_drawn_is_listed():
     fx, g, css = _js("vt-fx.js"), _js("vt-graphics.js"), _js("vt-fx.css")
     drawn = {"looks": set(re.findall(r"\.lk-([a-z0-9-]+)", css)) - {"fill"}, "entrances": _ids("T", fx), "loop": _ids("L", fx), "exit": _ids("E", fx),
-             "transitions": _ids("R", fx), "graphics": _ids("G", g) | set(re.findall(r"X\.fx\.graphic\[\"([a-z-]+)\"\] =", _js("vt-map.js"))), "effects": _ids("F", g)}
+             "transitions": _ids("R", fx), "graphics": _ids("G", g) | set(re.findall(r"X\.fx\.graphic\[\"([a-z-]+)\"\] =", _js("vt-map.js"))) | set(re.findall(r'add\("([a-z0-9-]+)"', _js("vt-title3d.js"))), "effects": _ids("F", g)}
     for kind, ids in drawn.items():
         assert ids == FX.ids(kind), (kind, ids ^ FX.ids(kind))
         listed = [x["id"] for x in FX.catalogue()[kind]]
@@ -99,7 +99,7 @@ def test_the_editor_gets_the_list_and_the_typefaces():
 def test_a_director_finds_the_library_and_a_scene_may_name_its_cuts():
     from vt.visual_motion import catalogue, recipe
 
-    assert set(FX.kit()) == {"looks", "loop", "exit", "graphics", "effects", "templates"}
+    assert set(FX.kit()) == {"looks", "loop", "exit", "graphics", "effects", "templates", "sounds"}
     assert recipe("fx-heart", "transitions") == "fx-heart" and recipe("fx-pop", "entrances") == "fx-pop"
     for kind, items in catalogue().items():
         assert len({r["id"] for r in items}) == len(items), kind

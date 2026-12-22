@@ -86,6 +86,7 @@ export function useLayers(id: string, onEdit?: () => void) {
   }, [flush]);
 
   const step = useCallback(async (what: "undo" | "redo") => {
+    for (let i = 0; i < 160 && running.current; i++) await new Promise((ok) => setTimeout(ok, 50));      // pressed while the last change is still being saved: it waits for that
     if (running.current || live.current) return false;
     running.current = true;
     setSaving(true);

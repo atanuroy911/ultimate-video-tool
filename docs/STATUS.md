@@ -30,20 +30,20 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | animals recognised (distinct emoji) | 34 |
 | shotcraft cards mapped | 124 |
 | motion recipes in vt-motion.js | text entrances (T): 38, transitions (R): 19, scene moves (S): 15, total: 72 |
-| effects library (design/effects.json) | looks: 45, entrances: 25, loop: 19, exit: 16, transitions: 38, graphics: 59, effects: 30, templates: 20 |
+| effects library (design/effects.json) | looks: 45, entrances: 25, loop: 19, exit: 16, transitions: 38, graphics: 67, effects: 30, templates: 23 |
 | themes (design/themes) | built in: dark-neon, minimal, paper, style-archive-lighttable, style-art-deco, style-ascii-crt, style-backrooms, style-blueprint, style-brick-toy, style-briefing-board, style-caption-news, style-cel-anime-80s, style-chalkboard, style-circuit-board, style-city-symphony, style-countdown, style-crayon-book, style-dark-keynote, style-data-physical, style-dataviz, style-desktop-flythrough, style-engraving, style-game-show, style-glass-product, style-halftone-dossier, style-hd-2d, style-hologram-hud, style-impasto, style-ink-wash, style-iso-infographic, style-isometric-picture-book, style-kino-montage, style-lidar-survey, style-living-screencast, style-lowpoly-island, style-memphis-diorama, style-microgame, style-microscope, style-midcentury-toon, style-news-package, style-newsreel, style-one-line, style-paper-lantern, style-paper-popup, style-papercut-red, style-pictogram-motion, style-pixel-rpg, style-printed-long-take, style-risograph, style-rubber-hose, style-satellite-briefing, style-scifi-toon, style-shadow-puppet, style-silent-film, style-silkscreen-poster, style-spy-titles, style-stained-glass, style-swiss-motion, style-teardown, style-telestrator, style-tilt-shift, style-transit-map, style-ukiyoe, style-urban-sketch, style-visual-investigation, style-watercolor, style-white-model, style-whiteboard, style-woodcut, auto-generated for projects: 64 |
 | use-case profiles | 5 |
 | music tracks (assets/music) | 10 |
-| sfx files (assets/sfx) | 4 |
+| sfx files (assets/sfx) | 73 |
 | cartoon characters / scenes (assets/cartoon) | 4, 4 |
 | ComfyUI workflow assets | breeze_clone.json, breeze_design.json, breeze_direction.json, klein_t2i.json, ltx23_i2v.json, omnivoice_clone.json, omnivoice_design.json, qwen21_t2i.json, wan22_5b_i2v.json, wan22_i2v.json, zimage_t2i.json |
 | MCP tools / prompts | 52, 4 |
-| REST API | api routes: 306, methods: 310 |
+| REST API | api routes: 309, methods: 313 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 307, lines: 56134 |
-| renderer runtime (js+css) lines | 6369 |
-| studio source | files: 378, lines: 47334, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
-| browser suites (studio/e2e, not helpers) | 101 |
+| python source | files: 307, lines: 56252 |
+| renderer runtime (js+css) lines | 6590 |
+| studio source | files: 379, lines: 47449, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| browser suites (studio/e2e, not helpers) | 102 |
 | pytest files | 225 |
 <!-- facts:end -->
 

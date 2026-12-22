@@ -1556,3 +1556,17 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   stopped, because it held an old handle of the player.
 - Checked: test_story_series, effects, layers, channels, schema, director, api, script, scene_direction, golden sheets in three shapes (the `b` sheets grew by the map);
   the photos window and the editor in the running app; `e2e/effects.mjs`. **Not run:** the full suite, an export with a map, a real episode, video location tags on a real clip.
+
+## 2026-12-22: 3D titles in any script, and the app's own sounds (creator kit CK5)
+
+- 3D titles: `vt-title3d.js`. The browser writes the words on a canvas, so conjuncts and vowel signs are right by construction; marching squares gives the outline,
+  smoothed but with real corners kept; each letter (each word where letters join) becomes a solid with a rounded edge. Light is a painted room, so metals have something
+  to reflect. three.js is loaded only when a video has such a title; the open editor fetches it when one is put on. Everything is worked out from the time alone.
+- About 0.1 to 0.3 s a frame without a graphics card. If 3D drawing is not possible at all, the words are drawn flat in the same colour.
+- Sounds: 69 made from code (`scripts/build_sfx_seed.py`, from the owner's `sfx_make.py`), in the same shape as a library built from a folder. `Library()` uses the
+  person's own clips first and the app's for every role they lack. Before this, an install without a library played four sounds for everything.
+- A build-up now ends on its moment however long the picked clip is (before, a 4 s riser was still rising after the reveal).
+- An audio layer may name a library sound by `sound`; the editor and the directors use the same way in (`layers.bring_sounds`).
+- Fixed on the way: undo pressed while the last layer change was still being saved did nothing; it now waits for the save.
+- Checked: sfx, layers, effects, three, route table, registry, tool specs, MCP sizes, composer, packaging, golden sheets (9:16), tsc, build, `e2e/sound_library.mjs`;
+  an export of the reference video with two 3D titles and a sound, looked at frame by frame. **Not run:** the full suite; listening (sounds were measured, not heard).

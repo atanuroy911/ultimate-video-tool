@@ -13,7 +13,7 @@ const TABS: { value: LibTab; label: string }[] = [
   { value: "elements", label: "Elements" }, { value: "effects", label: "Effects" }, { value: "sounds", label: "Sounds" },
 ];
 /** the tabs whose list the search field filters */
-const SEARCHABLE: Record<LibTab, string | null> = { scenes: "Search scenes", script: null, media: "Search media", elements: "Search elements", effects: "Search effects", sounds: null };
+const SEARCHABLE: Record<LibTab, string | null> = { scenes: "Search scenes", script: null, media: "Search media", elements: "Search elements", effects: "Search effects", sounds: "Search sounds" };
 
 /** The tab last used in this project (kept in the browser; a private window just starts on Scenes). */
 export function useLibraryTab(projectId: string, first?: LibTab | null): [LibTab, (t: LibTab) => void] {

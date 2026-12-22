@@ -224,7 +224,7 @@ def main() -> None:
         print("music", spec["id"], round(len(x) / SR, 1), "s")
     (MUSIC / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
     (ROOT / "server" / "assets" / "LICENSES.md").write_text(
-        "# Bundled audio\n\nAll files in `assets/sfx` and `assets/music` are synthesised by `scripts/make_assets.py` "
+        "# Bundled audio\n\nAll files in `assets/sfx` and `assets/music` are synthesised by `scripts/make_assets.py` and `scripts/build_sfx_seed.py` "
         "(numpy, no samples) and released under CC0 1.0. They are simple loops intended as quiet beds under speech.\n"
         "Add your own tracks to `assets/music/user/` (not distributed).\n", encoding="utf-8")
 

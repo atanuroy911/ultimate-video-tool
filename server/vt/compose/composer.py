@@ -846,6 +846,7 @@ _HTML = """<!doctype html>
 <script src="runtime/vt-fx.js"></script>
 <script src="runtime/vt-graphics.js"></script>
 <script src="runtime/vt-map.js"></script>
+<script src="runtime/vt-title3d.js"></script>
 <script src="runtime/vt-keyframes.js"></script>
 <script src="runtime/vt-world.js"></script>
 <script src="runtime/vt-story.js"></script>
@@ -859,10 +860,10 @@ window.__timelines = window.__timelines || {}; window.__timelines["root"] = wind
 
 
 def _uses_3d(node) -> bool:
-    """A 3D set behind a cartoon (`world: "3d"`, runtime/vt-world.js) is the only user of three.js: ~2 MB of code that the preview and
-    the render otherwise parse for nothing (PLAN-RUST.MD R5: the editor's preview frame was ~70 MB)."""
+    """A 3D set behind a cartoon (`world: "3d"`, runtime/vt-world.js) and the 3D titles (runtime/vt-title3d.js) are the only users of three.js:
+    ~2 MB of code that the preview and the render otherwise parse for nothing (PLAN-RUST.MD R5: the editor's preview frame was ~70 MB)."""
     if isinstance(node, dict):
-        return node.get("world") == "3d" or any(_uses_3d(v) for v in node.values())
+        return node.get("world") == "3d" or str(node.get("preset") or "").startswith("title-3d-") or any(_uses_3d(v) for v in node.values())
     if isinstance(node, list):
         return any(_uses_3d(v) for v in node)
     return False
@@ -872,7 +873,7 @@ def write_composition(out_dir: Path, data: dict, theme: Theme, title: str = "Vid
     out_dir.mkdir(parents=True, exist_ok=True)
     rt = out_dir / "runtime"
     rt.mkdir(exist_ok=True)
-    for name in ("vt.js", "vt.css", "vt-info.js", "vt-info.css", "vt-cartoon.js", "vt-media.js", "vt-media.css", "vt-looks.css", "vt-layers.js", "vt-layers.css", "vt-diagrams.js", "vt-diagrams.css", "vt-stick.js", "vt-stick.css", "vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-map.js", "vt-fx.css", "vt-keyframes.js", "vt-world.js", "vt-story.js"):
+    for name in ("vt.js", "vt.css", "vt-info.js", "vt-info.css", "vt-cartoon.js", "vt-media.js", "vt-media.css", "vt-looks.css", "vt-layers.js", "vt-layers.css", "vt-diagrams.js", "vt-diagrams.css", "vt-stick.js", "vt-stick.css", "vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-map.js", "vt-title3d.js", "vt-fx.css", "vt-keyframes.js", "vt-world.js", "vt-story.js"):
         _sync(paths.RUNTIME / name, rt / name)
     three = paths.RENDERER / "node_modules" / "three"
     for name in ("three.module.js", "three.core.js"):

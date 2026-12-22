@@ -235,6 +235,21 @@ def add_sound(project, src: Path, *, caption: str = "", source: str = "upload", 
     return item
 
 
+def library_sound(project, sound_id: str) -> MediaItem:
+    """A sound of the app's library (or the person's own) as a sound of this project. Asked for twice, it is brought once."""
+    from ..sfxlib import Library
+
+    mark = f"library:{sound_id}"
+    have = next((m for m in project.meta().sounds if m.source == mark and (project.dir / m.file).is_file()), None)
+    if have:
+        return have
+    lib = Library()
+    clip = lib.get(sound_id)
+    if clip is None:
+        raise MediaError(f"there is no sound called {sound_id!r} in the library")
+    return add_sound(project, lib.path(clip), caption=clip.name or Path(clip.file).stem, source=mark)
+
+
 def remove_sound(project, media_id: str) -> bool:
     meta = project.meta()
     keep = [m for m in meta.sounds if m.id != media_id]

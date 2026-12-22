@@ -88,8 +88,8 @@ function ReviewEditor() {
     layers.commit(made.doc);
     selectLayer(made.clip.id);
   };
-  const tabAsked = new URLSearchParams(location.search).get("tab");              // ?tab=words|script|media|effects opens the Library there
-  const [tab, setTab] = useLibraryTab(id, tabAsked === "words" || tabAsked === "script" ? "script" : tabAsked === "media" || tabAsked === "effects" ? tabAsked : null);
+  const tabAsked = new URLSearchParams(location.search).get("tab");              // ?tab=words|script|media|effects|sounds opens the Library there
+  const [tab, setTab] = useLibraryTab(id, tabAsked === "words" || tabAsked === "script" ? "script" : tabAsked === "media" || tabAsked === "effects" || tabAsked === "sounds" ? tabAsked : null);
   const [scriptView, setScriptView] = useState<ScriptView>(tabAsked === "words" ? "captions" : "lines");
   const [libQuery, setLibQuery] = useState("");
   const [directorRunning, setDirectorRunning] = useState(false);
@@ -228,7 +228,8 @@ function ReviewEditor() {
             query={libQuery} onQuery={setLibQuery} onAddMedia={() => set.bin(true)} onAddText={addText} onAddElement={() => setTab("elements")} onClose={() => setLibrary(false)}>
             <LibraryContent r={r} tab={tab} scriptView={scriptView} setScriptView={setScriptView} query={libQuery} time={time} playing={playing} seek={seek} pickScene={pickScene}
               editingId={editingId} setEditingId={setEditingId} cat={cat} scene={scene} idx={idx} inspector={inspector} media={mediaList.data ?? []}
-              onAddToTimeline={addToTimeline} onOpenBin={() => set.bin(true)} onApplied={progress} onShowInspector={showInspector} layers={layers} selectLayer={selectLayer} show={show} playhead={() => showing.current?.back ?? timeStore.t} />
+              onAddToTimeline={addToTimeline} onOpenBin={() => set.bin(true)} onApplied={progress} onShowInspector={showInspector} layers={layers} selectLayer={selectLayer} show={show} playhead={() => showing.current?.back ?? timeStore.t}
+              onSounds={(m) => soundList.setData((had) => [...(had ?? []).filter((x) => !m.some((y) => y.id === x.id)), ...m])} />
           </LibraryPane>),
           viewer: (<ViewerPane r={r} scene={scene} player={player} dur={dur} layers={layers} mediaMap={mediaMap} safe={safe} pickScene={pickScene}
             onTime={setTime} onPlaying={setPlaying} onShowInspector={showInspector} />),

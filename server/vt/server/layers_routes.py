@@ -42,7 +42,7 @@ def put_layers(pid: str, body: LayersBody) -> dict:
     view = _layers_view(p)
     if not view["duration"]:
         raise HTTPException(409, "process the audio first")
-    clean, errors = L.validate(body.doc, view["duration"], L.media_kinds(p))
+    clean, errors = L.validate(L.bring_sounds(p, body.doc), view["duration"], L.media_kinds(p))
     if errors:
         raise HTTPException(422, {"errors": errors[:12]})
     with _LAYER_LOCKS.setdefault(pid, threading.Lock()):

@@ -17,6 +17,11 @@ The Library pane has an **Effects** tab with six parts. Every tile is a small mo
 
 After a click the editor plays that stretch once and puts the playhead back. Words, colours, typeface, place, size and timing are changed in the Inspector.
 
+**3D titles** (2026-12-22): eight solid-letter titles under Graphics, in any script, with colours of your own.
+
+**Sounds** (2026-12-22): a graphic, picture effect or ready-made moment brings the sound that belongs to it (`sound` / `sounds` in the list) as an ordinary clip on a
+sound track; "With its sound" turns that off. A named cut makes its own kind of sound in the export. The Sounds tab lists all 69 to hear and add.
+
 ## Rules it is built on
 
 - **One list.** `server/design/effects.json` names everything (id, name, group, starting words, colours, size, length). `vt/effects.py` reads it for the
@@ -37,6 +42,5 @@ Write it in `vt-fx.js` or `vt-graphics.js` (contracts at the top of `vt-fx.js`),
 
 ## Not in it yet
 
-- Sounds that belong to an effect (a whoosh on a cut, a pop on a sticker): comes with the sound seed of the creator kit (CK5).
 - Saving your own combination as a ready-made one, and favourites.
 - Text behind a person: the person has to be cut out of the footage first.

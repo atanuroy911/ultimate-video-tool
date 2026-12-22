@@ -14,7 +14,7 @@ from . import paths
 from .util import read_json
 
 KINDS = ("looks", "entrances", "loop", "exit", "transitions", "graphics", "effects", "templates")
-RUNTIME = ("vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-map.js", "vt-layers.js", "vt-fx.css", "vt-layers.css")   # what a live tile in the editor needs, in this order
+RUNTIME = ("vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-map.js", "vt-title3d.js", "vt-layers.js", "vt-fx.css", "vt-layers.css")   # what a live tile in the editor needs, in this order
 
 
 @lru_cache(maxsize=1)
@@ -34,6 +34,12 @@ def presets() -> dict[str, dict]:
     return {**{g["id"]: {**g, "effect": False} for g in c["graphics"]}, **{e["id"]: {**e, "effect": True, "full": True} for e in c["effects"]}}
 
 
+@lru_cache(maxsize=1)
+def sound_roles() -> dict[str, str]:
+    """The kind of sound (vt/sfxlib.py ROLES) each named cut makes; an empty one is a silent cut."""
+    return {t["id"]: t["sound"] for t in catalogue()["transitions"]}
+
+
 def fonts() -> tuple[str, ...]:
     return tuple(catalogue()["fonts"])
 
@@ -46,12 +52,20 @@ def entrances() -> frozenset[str]:
 
 def kit() -> dict[str, list[dict]]:
     """The short list a director reads: what a layer may carry, by id, with its name and group."""
-    return {k: [{"id": x["id"], "name": x["name"], "group": x["group"]} for x in catalogue()[k]] for k in ("looks", "loop", "exit", "graphics", "effects", "templates")}
+    return {k: [{"id": x["id"], "name": x["name"], "group": x["group"], **({"sound": x["sound"]} if x.get("sound") else {})} for x in catalogue()[k]] for k in ("looks", "loop", "exit", "graphics", "effects", "templates")} | {"sounds": sounds()}
+
+
+def sounds() -> list[dict]:
+    from .sfxlib import Library
+
+    return [{"id": c.id, "name": c.name, "group": c.group, "duration": c.duration} for c in Library().seed]
 
 
 def runtime_file(name: str) -> Path | None:
     if name == "gsap.min.js":
         return paths.RENDERER / "node_modules" / "gsap" / "dist" / "gsap.min.js"
+    if name in ("three.module.js", "three.core.js"):                 # vt-title3d.js asks for them itself, when a 3D title is first shown
+        return paths.RENDERER / "node_modules" / "three" / "build" / name
     return paths.RUNTIME / name if name in RUNTIME else None
 
 

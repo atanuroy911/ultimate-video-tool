@@ -190,3 +190,21 @@ def test_the_page_animates_a_layer_with_a_motion(ref, tmp_path):
     assert data["layers"][0]["anim"] == "slide_left"
     js = (index.parent / "runtime" / "vt-layers.js").read_text(encoding="utf-8")
     assert "slide_left" in js and "zoom_in" in js and "pulse" in js
+
+
+def test_a_library_sound_is_brought_into_the_video_once_by_the_editor_and_by_a_director(client, ref):
+    names = {s["id"]: s for s in client.get("/api/sounds").json()}
+    assert names["boom"]["name"] == "Boom" and client.get("/api/sounds/boom").headers["content-type"].startswith("audio/")
+    assert client.get("/api/sounds/nope").status_code == 404
+    pid = ref.id
+    a = client.post(f"/api/projects/{pid}/sounds/library", json={"ids": ["boom", "coin"]}).json()
+    assert [m["source"] for m in a] == ["library:boom", "library:coin"] and a[0]["kind"] == "audio"
+    assert client.post(f"/api/projects/{pid}/sounds/library", json={"ids": ["boom"]}).json()[0]["id"] == a[0]["id"]
+    assert client.post(f"/api/projects/{pid}/sounds/library", json={"ids": ["nope"]}).status_code == 404
+    doc = {"tracks": [{"id": "s", "kind": "audio"}], "clips": [{"id": "c1", "track": "s", "type": "audio", "sound": "ding", "start": 1.0, "volume": 0.5}]}
+    got = client.put(f"/api/projects/{pid}/layers", json={"doc": doc})
+    assert got.status_code == 200, got.text
+    clip = got.json()["doc"]["clips"][0]
+    assert 1.4 < clip["dur"] < 1.8 and L.audio_clips(ref)[0]["volume"] == 0.5
+    doc["clips"][0]["sound"] = "nope"
+    assert client.put(f"/api/projects/{pid}/layers", json={"doc": doc}).status_code == 422

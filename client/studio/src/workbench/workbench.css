@@ -186,3 +186,13 @@
 .fx-tile.on .fx-tile-pic { box-shadow: 0 0 0 2px var(--accent); }
 .fx-tile:focus-visible { outline: none; }
 .fx-tile:focus-visible .fx-tile-pic { box-shadow: var(--focus-ring); }
+/* the Sounds tab: one quiet row per sound, the name plays it */
+.snd-list ul { list-style: none; margin: 0; padding: 0; }
+.snd-row { display: flex; align-items: center; gap: var(--sp-1); border-radius: var(--r-md); }
+.snd-row:hover, .snd-row:focus-within { background: var(--bg-hover); }
+.snd-hear { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-2); padding: 6px var(--sp-2); border: 0; background: transparent; color: var(--text); font-size: var(--fs-13); text-align: left; cursor: pointer; border-radius: var(--r-md); }
+.snd-hear svg { flex: none; color: var(--text-muted); }
+.snd-hear[aria-pressed="true"] svg { color: var(--accent); }
+.snd-hear:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.snd-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.snd-len { color: var(--text-muted); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }

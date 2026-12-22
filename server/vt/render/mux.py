@@ -40,6 +40,7 @@ def build_sfx_track(cues: list[dict], duration: float, out: Path, level: str = "
     """
     import random
 
+    from ..cues import RISER_LEAD
     from ..sfxlib import ROLES, Library
 
     tier = LEVEL_TIER.get(level, 2)
@@ -75,8 +76,12 @@ def build_sfx_track(cues: list[dict], duration: float, out: Path, level: str = "
                 gain_db -= 1.0
         if snd is None or len(snd) == 0:
             continue
-        i = int(max(0.0, c["t"]) * sr)
-        if i >= total:
+        at = c["t"]
+        if role == "riser":                                # a build-up ends on what it builds up to, however long the picked one is
+            at += RISER_LEAD - len(snd) / sr
+            snd = snd[int(max(0.0, -at) * sr):]
+        i = int(max(0.0, at) * sr)
+        if i >= total or not len(snd):
             continue
         seg = snd[: total - i]
         buf[i: i + len(seg)] += seg * (10 ** (gain_db / 20))

@@ -102,7 +102,7 @@ class MotionKitOut(BaseModel):
     point_schema: dict[str, Any] = Field(description="Validated keyframe contract shared by scene elements and additional visual tracks")
     workflow: list[str] = Field(description="How to apply motion through the same tools used by the editor")
     templates: list[dict[str,Any]] = Field(default_factory=list, description="Ready-to-use editable component starters, identical to the editor's Elements library")
-    library: dict[str, list[dict[str, Any]]] = Field(default_factory=dict, description="The effects library, as in the editor's Effects tab: text looks, loops and exits for a layer, motion graphics, whole-picture effects and templates")
+    library: dict[str, list[dict[str, Any]]] = Field(default_factory=dict, description="The effects library, as in the editor's Effects tab: text looks, loops and exits for a layer, motion graphics, whole-picture effects, templates and sounds")
 
 
 @module(id="style.motion_kit",version=1,summary="Discover editable HyperFrames motion recipes and visual keyframes.",
@@ -121,6 +121,7 @@ def motion_kit(ws: Workspace, inputs: StoryKitIn) -> MotionKitOut:
         "Use timeline.edit_scene with operation edit_element, scene_id, index and patch containing entrance and/or keyframes. Each motion point has video time, x, y, scale, rotation, opacity and ease. Points must be ordered and unique.",
         "For added text and media, use timeline.layers with the same keyframes on the clip. Preserve other tracks and fields.",
         "A text clip in timeline.layers may carry look (library.looks), enter (recipes.entrances), loop and exit; a picture clip enter, loop and exit. A clip of type graphic with preset from library.graphics draws a motion graphic (text lines split by a newline, style color/color2/ink); a preset from library.effects changes the whole picture for the clip's time. They are for the moment that earns them: a reveal, a number, a joke, a change of chapter. One loud thing at a time, and most of the video without any.",
+        "A sound of its own: a clip of type audio on an audio track in timeline.layers, with sound set to an id from library.sounds. A graphic or effect names the sound that belongs to it (its sound field). Scene changes and elements already make their own quiet sounds, so add one only where the moment is about the sound: a joke, a reveal, a wrong answer.",
         "Use timeline.edit_scene patch for transition_effect and camera_move on a scene. Select valid ids from recipes, auto or none.",
         "Render snapshots before, during and after motion; check readability and exact cuts. The editor, live preview and export share these controls."])
 

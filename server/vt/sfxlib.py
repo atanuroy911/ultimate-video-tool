@@ -1,7 +1,8 @@
 """Sound-effect library: classification of raw files into roles, and role-based picking at mix time.
 
 The raw collection (a user-supplied SFX folder) is indexed once by scripts/build_sfx_library.py into assets/sfx/library.json
-plus a curated, normalised subset of short clips. At mix time the video asks for a *role* ("whoosh", "pop", "impact"...)
+plus a curated, normalised subset of short clips. The app also ships its own sounds, made from code by scripts/build_sfx_seed.py
+(assets/sfx/seed): they fill every role the person's own library does not have, and they are the Sounds list of the editor. At mix time the video asks for a *role* ("whoosh", "pop", "impact"...)
 and gets a varied pick from that role, never the same clip twice in a row.
 """
 from __future__ import annotations
@@ -130,18 +131,40 @@ class Clip:
     centroid: float
     source: str
     tags: list[str] = field(default_factory=list)
+    name: str = ""             # as the editor's Sounds list shows it
+    group: str = ""
+    root: str = ""             # the library folder it is in
+
+
+def _read(root: Path) -> list[Clip]:
+    try:
+        rows = json.loads((root / "library.json").read_text(encoding="utf-8")).get("clips", [])
+    except (OSError, ValueError):
+        return []
+    return [Clip(**{**{k: c[k] for k in Clip.__dataclass_fields__ if k in c}, "root": str(root)}) for c in rows]
 
 
 class Library:
-    """Role-based picker over the curated clips. Falls back to the built-in synthesised sounds when no library is built."""
+    """Role-based picker over the curated clips: the person's own library first, the app's own sounds for every role it does not have."""
 
     def __init__(self, root: Optional[Path] = None):
         self.root = root or (paths.ASSETS / "sfx")
         self.clips: dict[str, list[Clip]] = {}
-        idx = self.root / "library.json"
-        if idx.exists():
-            for c in json.loads(idx.read_text(encoding="utf-8")).get("clips", []):
-                self.clips.setdefault(c["role"], []).append(Clip(**{k: c[k] for k in Clip.__dataclass_fields__ if k in c}))
+        for c in _read(self.root):
+            self.clips.setdefault(c.role, []).append(c)
+        self.seed = _read(paths.ASSETS / "sfx" / "seed") if root is None else []
+        own = set(self.clips)
+        for c in self.seed:
+            if c.role not in own:
+                self.clips.setdefault(c.role, []).append(c)
+
+    def listed(self) -> list[Clip]:
+        """Everything a person can put on the timeline: the app's own sounds, then their own (nothing that is switched off)."""
+        seeds = {c.id for c in self.seed}
+        return [*self.seed, *(c for role, v in self.clips.items() if role not in DISABLED_ROLES for c in v if c.id not in seeds)]
+
+    def get(self, sound_id: str) -> Optional[Clip]:
+        return next((c for c in self.listed() if c.id == sound_id), None)
 
     @property
     def available(self) -> bool:
@@ -161,4 +184,4 @@ class Library:
         return rng.choice(fresh)
 
     def path(self, clip: Clip) -> Path:
-        return self.root / "lib" / clip.file
+        return Path(clip.root or self.root) / "lib" / clip.file

@@ -1626,3 +1626,7 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Existing screen recordings get the closer view after their picture is prepared again (the `aroll` stage).
 - Checked: new tests (follow, framing by colour, placed elements on the real page; the last fail without the fix), render goldens, director authority, aroll; a made-up 17 s screen recording exported fast and in full (the same picture) and in Living Screencast, looked at.
   The inspector switch works in the running app (`e2e/follow.mjs`). **Not run:** a real screen recording, a real talking head through the fast export.
+
+## 2026-12-22: favourites in Effects
+
+- A star on every tile of the library; starred ones come first in their part. Kept on this computer (`vt.effects.favourites`), not on the server. Checked with `e2e/favourites.mjs`.

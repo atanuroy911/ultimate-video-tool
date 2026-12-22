@@ -32,7 +32,7 @@ export default function VideoInspector({ r, p, useCases, onRedirect, onRepace }:
           <div className="row"><strong className="grow">{tile.name}</strong><button className="btn sm" onClick={() => setRestyle(true)}>Change style…</button></div>
           {p.style_choice?.slug && p.theme === `style-${p.style_choice.slug}` && <span className="small muted">The director chose it: {p.style_choice.why}</span>}
         </div>
-        {!tile.theme && <label className="field"><span>Colours</span>
+        {!tile.theme && <label className="field"><span>Colour set</span>
           <select value={p.theme} onChange={(e) => r.patchProject({ theme: e.target.value })}>
             {(themes || []).filter((t) => t.name === p.theme || !/^(auto|style)-/.test(t.name)).map((t) => <option key={t.name} value={t.name}>{t.name.startsWith("auto-") ? "Designed for this video" : t.label || t.name}</option>)}
           </select>

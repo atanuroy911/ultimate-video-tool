@@ -30,6 +30,18 @@ export function useEffects(): { data: Effects | null; error: string | null } {
   return s;
 }
 
+/* ---------------------------------------------------------------- favourites: starred on this computer, first in their part of the tab */
+const STARS = "vt.effects.favourites";
+const readStars = (): string[] => { try { const v = JSON.parse(localStorage.getItem(STARS) ?? "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } };
+let stars = readStars();
+const starListeners = new Set<() => void>();
+export const useStars = () => useSyncExternalStore((l) => { starListeners.add(l); return () => { starListeners.delete(l); }; }, () => stars);
+export function toggleStar(key: string) {
+  stars = stars.includes(key) ? stars.filter((x) => x !== key) : [...stars, key];
+  try { localStorage.setItem(STARS, JSON.stringify(stars)); } catch { /* kept until the page closes */ }
+  starListeners.forEach((l) => l());
+}
+
 /* ---------------------------------------------------------------- the person's own */
 /** Layers saved as one effect: kept on the server, there in every video. Their times count from the first of them. */
 export interface OwnEffect { id: string; name: string; group: string; clips: Omit<LClip, "id" | "track">[]; sounds: [string, number, number][] }

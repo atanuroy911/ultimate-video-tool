@@ -1,6 +1,6 @@
 // The Effects tab of the Library (docs/plans/PLAN-EFFECTS.MD): every text look, animation, transition, motion graphic and picture effect as a small
 // moving picture drawn by the video's own code. One click puts it in the video: on what is selected when it fits, else at the playhead.
-import { X as Cross } from "lucide-react";
+import { Star, X as Cross } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as Ops from "../review/layerOps";
 import type { Layers } from "../review/useLayers";
@@ -8,7 +8,7 @@ import type { Review } from "../review/useReview";
 import { toast } from "../store";
 import type { LClip, MediaItem, Scene } from "../types";
 import { Check2, Modal, Seg, Spinner } from "../ui";
-import { bringSounds, graphicWith, loadRuntime, ownClips, removeOwn, soundsAt, stack, templateClips, textWith, useEffects, useOwnEffects, type OwnEffect, type SoundAt, type Demo, type FxItem, type FxKind, type FxTemplate } from "./effects";
+import { bringSounds, graphicWith, loadRuntime, ownClips, removeOwn, soundsAt, stack, templateClips, textWith, toggleStar, useEffects, useStars, useOwnEffects, type OwnEffect, type SoundAt, type Demo, type FxItem, type FxKind, type FxTemplate } from "./effects";
 import { useSelection } from "./selection";
 
 type Part = "templates" | "looks" | "motion" | "transitions" | "graphics" | "effects";
@@ -21,7 +21,7 @@ const FIELD = { entrances: "enter", loop: "loop", exit: "exit" } as const;
 
 const W = 124, H = 72;
 /** One preset, still until the pointer or the keyboard is on it. Drawn only while it is on screen. */
-function Tile({ kind, item, on, disabled, onPick, onRemove }: { onRemove?: () => void; kind: FxKind | "templates"; item: { id: string; name: string }; on?: boolean; disabled?: boolean; onPick: () => void }) {
+function Tile({ kind, item, on, disabled, onPick, onRemove, starred, onStar }: { onRemove?: () => void; starred?: boolean; onStar?: () => void; kind: FxKind | "templates"; item: { id: string; name: string }; on?: boolean; disabled?: boolean; onPick: () => void }) {
   const host = useRef<HTMLSpanElement>(null), demo = useRef<Demo | null>(null), hot = useRef(false);
   useEffect(() => {
     const el = host.current;
@@ -49,6 +49,7 @@ function Tile({ kind, item, on, disabled, onPick, onRemove }: { onRemove?: () =>
         <span className="fx-tile-pic" ref={host} aria-hidden />
         <span className="fx-tile-name">{item.name}</span>
       </button>
+      {onStar && <button type="button" className={`fx-tile-x fx-tile-star ${starred ? "on" : ""}`} aria-pressed={starred} aria-label={`${item.name}: favourite`} title={starred ? "Remove from favourites" : "Add to favourites"} onClick={onStar}><Star size={12} fill={starred ? "currentColor" : "none"} /></button>}
       {onRemove && <button type="button" className="fx-tile-x" aria-label={`Remove ${item.name} from your effects`} title="Remove from your effects" onClick={onRemove}><Cross size={12} /></button>}
     </li>
   );
@@ -58,12 +59,15 @@ function Groups<T extends FxItem | FxTemplate>({ kind, items, query, current, no
   const q = query.trim().toLowerCase();
   const shown = q ? items.filter((t) => `${t.name} ${t.group} ${t.id}`.toLowerCase().includes(q)) : items;
   const groups = useMemo(() => { const m = new Map<string, T[]>(); shown.forEach((t) => m.set(t.group, [...(m.get(t.group) ?? []), t])); return [...m]; }, [shown]);
+  const stars = useStars(), liked = shown.filter((t) => stars.includes(`${kind}:${t.id}`));
+  const tile = (t: T) => <Tile key={t.id} kind={kind} item={t} on={current === t.id} onPick={() => onPick(t)} starred={stars.includes(`${kind}:${t.id}`)} onStar={() => toggleStar(`${kind}:${t.id}`)} />;
   if (!shown.length) return <p className="small muted" role="status">Nothing matches “{query}”.</p>;
   return <>
     {none && current && <button type="button" className="btn sm" onClick={none}>Take it off</button>}
+    {liked.length > 0 && <section className="fx-group"><h3>Favourites</h3><ul className="fx-grid">{liked.map(tile)}</ul></section>}
     {groups.map(([g, list]) => (
       <section key={g} className="fx-group"><h3>{g}</h3>
-        <ul className="fx-grid">{list.map((t) => <Tile key={t.id} kind={kind} item={t} on={current === t.id} onPick={() => onPick(t)} />)}</ul>
+        <ul className="fx-grid">{list.map(tile)}</ul>
       </section>
     ))}
   </>;

@@ -40,7 +40,8 @@ sound track; "With its sound" turns that off. A named cut makes its own kind of 
 Write it in `vt-fx.js` or `vt-graphics.js` (contracts at the top of `vt-fx.js`), or a `.lk-<id>` class in `vt-fx.css`; add its line to `effects.json`; look at it with
 `node e2e/effects_sheet.mjs <folder with the runtime files> [kind]`. `node e2e/effects.mjs` clicks through the tab in a running editor.
 
+**Your own** (2026-12-22): select a layer, Save to Effects, and it stands under Yours with what was shown at the same time. The star on a tile puts it under Favourites, first in its part.
+
 ## Not in it yet
 
-- Favourites. (Saving your own combination is built, 2026-12-22: select the pieces, Save to Effects; it appears under Yours.)
 - Text behind a person: the person has to be cut out of the footage first.

@@ -1,0 +1,76 @@
+/* Text looks of the effects library (docs/plans/PLAN-EFFECTS.MD): one class on a layer's text, .lk-<id>. --c1 is the text's colour, --c2 its second colour.
+   Everything is in em, so a look keeps its shape at any size. Names and default colours: design/effects.json. */
+.lk { text-shadow: none; }
+.lyr-text.lk { line-height: 1.18; paint-order: stroke fill; }
+.lyr-text.lk:not(.plate) { overflow: visible; }
+
+/* numbers and running letters are drawn from an attribute, so a seek lands on the right one (vt-fx.js) */
+.fx-n::after { content: attr(data-n); font-variant-numeric: tabular-nums; }
+.fx-dec { position: relative; }
+.fx-dec[data-g]:not([data-g=""]) { -webkit-text-fill-color: transparent; text-shadow: none; -webkit-text-stroke-color: transparent; }
+.fx-dec[data-g]:not([data-g=""])::after { content: attr(data-g); position: absolute; inset: 0; text-align: center; -webkit-text-fill-color: currentColor; }
+
+.lyr-fx { display: block; width: 100%; height: 100%; }
+.lyr-text-fx { display: inline-block; max-width: 100%; }
+.lyr-graphic { font-family: var(--font-head, sans-serif); }
+.gfx { position: relative; width: 20em; line-height: 1.25; }
+.gfx.full { width: 100%; height: 100%; }
+
+/* ---- outlines and shadows */
+.lk-outline { text-shadow: 0.075em 0 0 var(--c2), 0.070em 0.026em 0 var(--c2), 0.057em 0.048em 0 var(--c2), 0.038em 0.065em 0 var(--c2), 0.013em 0.074em 0 var(--c2), -0.013em 0.074em 0 var(--c2), -0.037em 0.065em 0 var(--c2), -0.057em 0.048em 0 var(--c2), -0.070em 0.026em 0 var(--c2), -0.075em 0 0 var(--c2), -0.070em -0.026em 0 var(--c2), -0.057em -0.048em 0 var(--c2), -0.038em -0.065em 0 var(--c2), -0.013em -0.074em 0 var(--c2), 0.013em -0.074em 0 var(--c2), 0.037em -0.065em 0 var(--c2), 0.057em -0.048em 0 var(--c2), 0.070em -0.026em 0 var(--c2); }
+.lk-double-outline { text-shadow: 0.065em 0 0 var(--c2), 0.060em 0.025em 0 var(--c2), 0.046em 0.046em 0 var(--c2), 0.025em 0.060em 0 var(--c2), 0 0.065em 0 var(--c2), -0.025em 0.060em 0 var(--c2), -0.046em 0.046em 0 var(--c2), -0.060em 0.025em 0 var(--c2), -0.065em 0 0 var(--c2), -0.060em -0.025em 0 var(--c2), -0.046em -0.046em 0 var(--c2), -0.025em -0.060em 0 var(--c2),  0 -0.065em 0 var(--c2), 0.025em -0.060em 0 var(--c2), 0.046em -0.046em 0 var(--c2), 0.060em -0.025em 0 var(--c2); filter: drop-shadow(0.028em 0.000em 0 #fff) drop-shadow(-0.028em 0.000em 0 #fff) drop-shadow(0.000em 0.028em 0 #fff) drop-shadow(0.000em -0.028em 0 #fff) drop-shadow(0.016em 0.016em 0 #fff) drop-shadow(-0.016em -0.016em 0 #fff) drop-shadow(0.016em -0.016em 0 #fff) drop-shadow(-0.016em 0.016em 0 #fff); }
+.lk-sticker { filter: drop-shadow(0.061em 0.000em 0 #fff) drop-shadow(-0.061em 0.000em 0 #fff) drop-shadow(0.000em 0.061em 0 #fff) drop-shadow(0.000em -0.061em 0 #fff) drop-shadow(0.035em 0.035em 0 #fff) drop-shadow(-0.035em -0.035em 0 #fff) drop-shadow(0.035em -0.035em 0 #fff) drop-shadow(-0.035em 0.035em 0 #fff) drop-shadow(0 .06em .05em rgb(0 0 0 / .45)); }
+.lk-hollow { font-family: "Fredoka", var(--font-head); -webkit-text-fill-color: transparent; -webkit-text-stroke: .045em var(--c1); paint-order: normal; }
+.lk-hollow-echo { -webkit-text-fill-color: var(--c1); text-shadow: none; filter: drop-shadow(.09em .09em 0 var(--c2)); -webkit-text-stroke: .02em #000; }
+.lk-hard-shadow { text-shadow: .07em .07em 0 var(--c2); }
+.lk-soft-shadow { text-shadow: 0 .08em .28em rgb(0 0 0 / .75), 0 .02em .06em rgb(0 0 0 / .6); }
+.lk-long-shadow { text-shadow: .02em .02em 0 var(--c2), .04em .04em 0 var(--c2), .06em .06em 0 var(--c2), .08em .08em 0 var(--c2), .1em .1em 0 var(--c2), .12em .12em 0 var(--c2), .14em .14em 0 var(--c2), .16em .16em 0 var(--c2), .18em .18em 0 var(--c2), .2em .2em 0 var(--c2), .22em .22em 0 var(--c2), .24em .24em 0 var(--c2); }
+.lk-block-3d { text-shadow: 0 .015em 0 var(--c2), 0 .03em 0 var(--c2), 0 .045em 0 var(--c2), 0 .06em 0 var(--c2), 0 .075em 0 var(--c2), 0 .09em 0 var(--c2), 0 .105em 0 var(--c2), 0 .12em 0 var(--c2), 0 .16em .1em rgb(0 0 0 / .5); }
+.lk-retro-3d { text-shadow: .03em .03em 0 #fff, .06em .06em 0 var(--c2), .08em .08em 0 var(--c2), .1em .1em 0 var(--c2), .12em .12em 0 var(--c2), .14em .14em 0 var(--c2); }
+.lk-triple { text-shadow: .05em .05em 0 var(--c2), .1em .1em 0 #ffd400, .15em .15em 0 #111; }
+.lk-comic { font-family: "Bagel Fat One", var(--font-head); text-shadow: 0.070em 0 0 #111, 0.066em 0.024em 0 #111, 0.054em 0.045em 0 #111, 0.035em 0.061em 0 #111, 0.012em 0.069em 0 #111, -0.012em 0.069em 0 #111, -0.035em 0.061em 0 #111, -0.054em 0.045em 0 #111, -0.066em 0.024em 0 #111, -0.070em 0 0 #111, -0.066em -0.024em 0 #111, -0.054em -0.045em 0 #111, -0.035em -0.061em 0 #111, -0.012em -0.069em 0 #111, 0.012em -0.069em 0 #111, 0.035em -0.061em 0 #111, 0.054em -0.045em 0 #111, 0.066em -0.024em 0 #111; filter: drop-shadow(.06em .07em 0 var(--c2)); transform: skewX(-5deg); }
+
+/* ---- light */
+.lk-neon { -webkit-text-fill-color: #fff; text-shadow: 0 0 .04em #fff, 0 0 .1em var(--c1), 0 0 .22em var(--c1), 0 0 .45em var(--c1), 0 0 .8em var(--c1); }
+.lk-neon-tube { font-family: "Fredoka", var(--font-head); -webkit-text-fill-color: transparent; -webkit-text-stroke: .035em #fff; paint-order: normal; filter: drop-shadow(0 0 .04em var(--c1)) drop-shadow(0 0 .12em var(--c1)) drop-shadow(0 0 .3em var(--c1)); }
+.lk-glow { text-shadow: 0 0 .15em var(--c2), 0 0 .4em var(--c2); }
+.lk-ghost { opacity: .85; text-shadow: 0 0 .12em var(--c1), .16em -.05em .12em rgb(255 255 255 / .28), -.16em .05em .12em rgb(255 255 255 / .28); }
+
+/* ---- filled with a picture or a gradient. The fill sits on the letters themselves once an animation has split the text. */
+.lk-fill, .lk-fill .mw, .lk-fill .mc { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; background-image: var(--fill); background-size: 100% 100%; }
+.lk-fill:has(.mw), .lk-fill .mw:has(.mc), .lk-fill .mc:has(.mw) { background-image: none; }          /* letters split again by a second animation: only the innermost are filled */
+.lk-gradient { --fill: linear-gradient(180deg, var(--c1) 15%, var(--c2) 90%); }
+.lk-sunset { --fill: linear-gradient(180deg, #ffe66d 10%, #ff6b35 50%, #c9184a 90%); filter: drop-shadow(0 .05em .08em rgb(0 0 0 / .45)); }
+.lk-rainbow { --fill: linear-gradient(180deg, #ff4d4d 8%, #ffb02e 26%, #ffe94d 42%, #4ddc6c 60%, #3f9bff 78%, #a259ff 95%); filter: drop-shadow(0 .04em 0 rgb(255 255 255 / .9)) drop-shadow(0 .06em .08em rgb(0 0 0 / .4)); }
+.lk-gold { --fill: linear-gradient(180deg, #fff6c2 12%, #f6c945 38%, #a86a08 52%, #ffe27a 60%, #c98a12 92%); filter: drop-shadow(0 .025em 0 #6b3f00) drop-shadow(0 .07em .08em rgb(0 0 0 / .55)); }
+.lk-chrome { --fill: linear-gradient(180deg, #f8fbff 10%, #9fb6cf 44%, #26364a 52%, #7f97b2 58%, #f4f9ff 92%); filter: drop-shadow(0 .02em 0 #fff) drop-shadow(0 .06em .08em rgb(0 0 0 / .6)); }
+.lk-fire { --fill: linear-gradient(0deg, #ff2a00 12%, #ff8a00 45%, #ffe45c 78%, #fffbe0 95%); filter: drop-shadow(0 -.03em .06em #ff7a00) drop-shadow(0 -.08em .16em #ff3c00); }
+.lk-ice { --fill: linear-gradient(180deg, #ffffff 15%, #bdeaff 45%, #4aa8e8 90%); filter: drop-shadow(0 0 .02em #0b4f86) drop-shadow(0 .03em .12em #6fd0ff); }
+.lk-candy { --fill: repeating-linear-gradient(45deg, var(--c1) 0 .14em, #fff .14em .28em); filter: drop-shadow(.02em .02em 0 var(--c2)) drop-shadow(-.02em -.02em 0 var(--c2)) drop-shadow(0 .06em .06em rgb(0 0 0 / .4)); }
+.lk-split { --fill: linear-gradient(178deg, var(--c1) 0 52%, var(--c2) 52% 100%); filter: drop-shadow(0 .05em .06em rgb(0 0 0 / .4)); }
+.lk-dots { filter: drop-shadow(.05em .05em 0 #111); }
+.lk-dots, .lk-dots .mw, .lk-dots .mc { background-image: radial-gradient(circle at 50% 50%, var(--c2) 0 32%, transparent 36%), linear-gradient(var(--c1), var(--c1)); background-size: .12em .12em, 100% 100%; }
+.lk-dots:has(.mw), .lk-dots .mw:has(.mc), .lk-dots .mc:has(.mw) { background-image: none; }
+
+/* ---- on something */
+.lk-tape { background: var(--c2); padding: .12em .5em; transform: rotate(-2deg); clip-path: polygon(0 8%, 2% 0, 98% 0, 100% 10%, 98.5% 30%, 100% 52%, 98.5% 74%, 100% 100%, 2% 100%, 0 90%, 1.5% 70%, 0 48%, 1.5% 26%); }
+.lk-marker { background: linear-gradient(100deg, transparent 1%, var(--c2) 2.5% 97%, transparent 99%); padding: .02em .35em; border-radius: .5em .2em .6em .15em; }
+.lk-underline { background: linear-gradient(var(--c2), var(--c2)) 0 92% / 100% .16em no-repeat; padding-bottom: .1em; text-shadow: 0 .03em .12em rgb(0 0 0 / .35); }
+.lk-bubble { background: var(--c2); padding: .3em .7em; border-radius: 1em; box-shadow: 0 .1em 0 rgb(0 0 0 / .25); }
+.lk-pill { background: linear-gradient(90deg, var(--c2), color-mix(in srgb, var(--c2) 55%, #fff)); padding: .22em .8em; border-radius: 9em; }
+.lk-glass { background: rgb(255 255 255 / .18); -webkit-backdrop-filter: saturate(1.5) brightness(1.15); backdrop-filter: saturate(1.5) brightness(1.15); border: .03em solid rgb(255 255 255 / .5); padding: .3em .65em; border-radius: .45em; }
+.lk-frame { border: .07em solid var(--c2); padding: .2em .5em; text-shadow: 0 .03em .12em rgb(0 0 0 / .35); }
+.lk-stamp { border: .08em solid var(--c1); outline: .025em solid var(--c1); outline-offset: .05em; padding: .12em .4em; border-radius: .12em; transform: rotate(-6deg); letter-spacing: .06em; opacity: .92; }
+.lk-news { background: linear-gradient(90deg, var(--c2) 0 .28em, #fff .28em); color: #111 !important; -webkit-text-fill-color: var(--c1); padding: .2em .5em .2em .65em; }
+
+/* ---- characters */
+.lk-glitch { text-shadow: .045em 0 0 #ff2a6d, -.045em 0 0 #05d9e8; }
+.lk-vhs { font-family: "JetBrains Mono", var(--font-head); text-shadow: .05em 0 0 rgb(255 0 90 / .8), -.05em 0 0 rgb(0 220 255 / .8), 0 0 .2em rgb(255 255 255 / .5); letter-spacing: .04em; }
+.lk-terminal { font-family: "JetBrains Mono", var(--font-head); background: #06130a; padding: .3em .6em; border-radius: .2em; text-shadow: 0 0 .25em var(--c1); }
+.lk-chalk { font-family: "Architects Daughter", var(--font-head); font-weight: 400 !important; opacity: .94; text-shadow: .012em .012em 0 rgb(255 255 255 / .55), -.015em .01em .02em rgb(255 255 255 / .35); }
+.lk-handwritten { font-family: "Caveat", var(--font-head); text-shadow: 0 .04em .12em rgb(0 0 0 / .4); }
+.lk-elegant { font-family: "Playfair Display", var(--font-head); font-style: italic; font-weight: 500 !important; text-shadow: 0 .03em .2em rgb(0 0 0 / .45); }
+.lk-poster { font-family: "League Gothic", var(--font-head); font-weight: 400 !important; text-transform: uppercase; line-height: .95; text-shadow: 0 .03em .12em rgb(0 0 0 / .4); }
+.lk-big-yellow { font-family: "Dela Gothic One", var(--font-head); text-shadow: 0.080em 0 0 #000, 0.076em 0.025em 0 #000, 0.065em 0.047em 0 #000, 0.047em 0.065em 0 #000, 0.025em 0.076em 0 #000, 0 0.080em 0 #000, -0.025em 0.076em 0 #000, -0.047em 0.065em 0 #000, -0.065em 0.047em 0 #000, -0.076em 0.025em 0 #000, -0.080em 0 0 #000, -0.076em -0.025em 0 #000, -0.065em -0.047em 0 #000, -0.047em -0.065em 0 #000, -0.025em -0.076em 0 #000,  0 -0.080em 0 #000, 0.025em -0.076em 0 #000, 0.047em -0.065em 0 #000, 0.065em -0.047em 0 #000, 0.076em -0.025em 0 #000; filter: drop-shadow(0 .07em 0 #000); }
+.lk-puffy { font-family: "Titan One", var(--font-head); text-shadow: 0.065em 0 0 var(--c2), 0.060em 0.025em 0 var(--c2), 0.046em 0.046em 0 var(--c2), 0.025em 0.060em 0 var(--c2), 0 0.065em 0 var(--c2), -0.025em 0.060em 0 var(--c2), -0.046em 0.046em 0 var(--c2), -0.060em 0.025em 0 var(--c2), -0.065em 0 0 var(--c2), -0.060em -0.025em 0 var(--c2), -0.046em -0.046em 0 var(--c2), -0.025em -0.060em 0 var(--c2),  0 -0.065em 0 var(--c2), 0.025em -0.060em 0 var(--c2), 0.046em -0.046em 0 var(--c2), 0.060em -0.025em 0 var(--c2); filter: drop-shadow(0 .06em 0 rgb(0 0 0 / .3)); }
+.lk-spaced { letter-spacing: .32em; padding-left: .32em; font-weight: 500 !important; text-shadow: 0 .03em .2em rgb(0 0 0 / .5); }

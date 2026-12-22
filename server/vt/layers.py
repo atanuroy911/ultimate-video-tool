@@ -10,11 +10,12 @@ import math
 import re
 from typing import Any, Optional
 
+from . import effects as FX
 from .util import read_json, write_json
 
 MAX_TRACKS = 24
 MAX_CLIPS = 600
-VISUAL_TYPES = ("text", "media")
+VISUAL_TYPES = ("text", "media", "graphic")                    # graphic: a motion graphic or a picture effect of the effects library (vt/effects.py)
 EMPTY: dict[str, Any] = {"v": 1, "tracks": [], "clips": []}
 _ID = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
 MIN_DUR = 0.1
@@ -79,7 +80,7 @@ def validate(doc: Any, duration: float, media: dict[str, str]) -> tuple[dict, li
             errors.append(f"clip {cid}: it is on a track that does not exist")
             continue
         ctype = c.get("type")
-        if ctype not in ("text", "media", "audio"):
+        if ctype not in (*VISUAL_TYPES, "audio"):
             errors.append(f"clip {cid}: unknown type {ctype!r}")
             continue
         if (ctype == "audio") != (kinds[tid] == "audio"):
@@ -115,7 +116,28 @@ def validate(doc: Any, duration: float, media: dict[str, str]) -> tuple[dict, li
             out["text"] = text[:400]
             out["style"] = {"size": round(_num(st.get("size"), 0.06, 0.015, 0.4), 3), "color": _color(st.get("color"), "#ffffff"),
                             "bg": _color(st.get("bg"), "") or None, "weight": int(_num(st.get("weight"), 800, 300, 900)), "align": st.get("align") if st.get("align") in ("left", "center", "right") else "center"}
-        if ctype in ("text", "media"):
+            if _color(st.get("color2"), ""):
+                out["style"]["color2"] = st["color2"]
+            if st.get("font") in FX.fonts():
+                out["style"]["font"] = st["font"]
+            if c.get("look") in FX.ids("looks"):
+                out["look"] = c["look"]
+        if ctype == "graphic":
+            preset = FX.presets().get(str(c.get("preset") or ""))
+            if preset is None:
+                errors.append(f"clip {cid}: there is no motion graphic or effect called {c.get('preset')!r}")
+                continue
+            st = c.get("style") if isinstance(c.get("style"), dict) else {}
+            out["preset"] = preset["id"]
+            out["text"] = str(c["text"] if c.get("text") is not None else preset.get("text", "")).strip("\n")[:400]
+            out["style"] = {k: _color(st.get(k), preset.get(k, d)) for k, d in (("color", "#ff5a36"), ("color2", "#ffd400"), ("ink", "#ffffff"))}
+        if ctype in VISUAL_TYPES:
+            for key, known in (("enter", FX.entrances()), ("loop", FX.ids("loop")), ("exit", FX.ids("exit"))):
+                if c.get(key) in known:
+                    out[key] = c[key]
+            if "exit" in out and c.get("exit_dur") is not None:
+                out["exit_dur"] = round(_num(c["exit_dur"], 0.5, 0.1, 5.0), 2)
+        if ctype in VISUAL_TYPES:
             from .schema import Transform
 
             for key, default, lo, hi in (("scale", 1, .05, 5), ("rotation", 0, -360, 360)):
@@ -134,7 +156,7 @@ def validate(doc: Any, duration: float, media: dict[str, str]) -> tuple[dict, li
                     errors.append(f"clip {cid}: {exc}")
             out["x"] = round(_num(c.get("x"), 0.5, -0.5, 1.5), 4)            # the centre of the clip, as a fraction of the frame
             out["y"] = round(_num(c.get("y"), 0.5, -0.5, 1.5), 4)
-            out["w"] = round(_num(c.get("w"), 0.6 if ctype == "text" else 1.0, 0.02, 3.0), 4)
+            out["w"] = round(_num(c.get("w"), {"text": 0.6, "graphic": FX.presets()[out["preset"]].get("w", 1.0) if ctype == "graphic" else 1.0}.get(ctype, 1.0), 0.02, 3.0), 4)
             out["h"] = None if c.get("h") in (None, "") else round(_num(c.get("h"), 1.0, 0.02, 3.0), 4)
             out["opacity"] = round(_num(c.get("opacity"), 1.0, 0.0, 1.0), 3)
             out["anim"] = c.get("anim") if c.get("anim") in ANIMS else "none"                  # a motion over the clip's time: see ANIMS
@@ -205,7 +227,7 @@ def audio_clips(project, doc: Optional[dict] = None) -> list[dict]:
         if not t or not m or t.get("muted") or (t.get("hidden") and c["type"] != "audio"):
             continue
         vol = c.get("volume", 0.0)
-        if vol <= 0 or c["type"] == "text":
+        if vol <= 0 or c["type"] in ("text", "graphic"):
             continue
         p = project.dir / (m.audio_file if m.kind in ("video", "gif") else m.file)
         if (m.kind == "audio" or m.audio_file) and p.is_file():

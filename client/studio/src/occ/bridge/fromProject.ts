@@ -39,6 +39,8 @@ export interface ProjectView {
   thumbs?: Record<string, string>;
   /** our element type → its name in the editor */
   elementName?: (type: string) => string;
+  /** a graphic's or picture effect's name in the Effects tab */
+  effectName?: (preset: string) => string | undefined;
   /** sounds found in the voice (laughter, applause...): shown on a locked track (W11.1, ported from the classic Sounds lane) */
   sounds?: { label: string; emoji?: string; start: number; end: number }[];
   /** the cuts in the voice, where they were (output time): a locked track; double-click one to bring it back (W11.1, the classic cut marks) */
@@ -84,6 +86,7 @@ function mediaKind(m: MediaItem | undefined): TimelineItem['kind'] {
 
 export function fromProject(v: ProjectView): ProjectDoc {
   const { fps } = v;
+  const graphicName = (id?: string) => `✦ ${(id && v.effectName?.(id)) || 'Effect'}`;
   const items: TimelineItem[] = [];
   const tracks: Record<TrackId, TrackFlags> = {};
   const order: TrackId[] = [];
@@ -112,11 +115,11 @@ export function fromProject(v: ProjectView): ProjectDoc {
     if (m) asset(m);
     items.push({
       id: `layer:${c.id}`, track: `L_${c.track}`, startFrame: f(c.start, fps), durationInFrames: Math.max(1, f(c.dur, fps)),
-      name: c.type === 'text' ? (c.text || 'Text') : m?.caption || m?.file || 'Sound',
-      kind: c.type === 'text' ? 'text' : c.type === 'audio' ? 'audio' : mediaKind(m),
+      name: c.type === 'text' ? (c.text || 'Text') : c.type === 'graphic' ? graphicName(c.preset) : m?.caption || m?.file || 'Sound',
+      kind: c.type === 'text' || c.type === 'graphic' ? 'text' : c.type === 'audio' ? 'audio' : mediaKind(m),
       src: m?.url, sourceAssetId: m?.id, volume: c.volume, srcInFrame: c.in ? f(c.in, fps) : undefined,
       fadeInFrames: c.fade_in ? f(c.fade_in, fps) : undefined, fadeOutFrames: c.fade_out ? f(c.fade_out, fps) : undefined,
-      props: c.type === 'text' ? { text: c.text ?? '' } : undefined,
+      props: c.type === 'text' || c.type === 'graphic' ? { text: c.type === 'text' ? c.text ?? '' : graphicName(c.preset), vt: c } : undefined,      // vt: the whole clip, so a copy pasted on the timeline keeps its look and motion
       transform: c.type === 'audio' ? undefined : { x: c.x, y: c.y, scale: c.scale, rotation: c.rotation, opacity: c.opacity },
     });
   }

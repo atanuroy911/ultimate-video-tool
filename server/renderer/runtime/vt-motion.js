@@ -156,6 +156,7 @@
   S["rhythm-interrupt-moves"] = (tl, el, sc) => { const f = overlay(el, { inset: "0", background: "var(--ink)", zIndex: "45" }); tl.fromTo(f, { opacity: 1 }, { opacity: 0, duration: 0.08 }, sc.start); };
   X.motion.scene = S;
 
+  X.motionKit = { words, chars, rnd };                                     // vt-fx.js (the effects library) builds on the same text splitting
   /* one entry point for vt.js */
   X.motionEnter = (name, tl, w, at, seed) => { const f = T[name]; if (!f) return false; f(tl, w, at, { seed: seed || "vt" }); return true; };
   X.motionTrans = (name, tl, el, prev, t, W, H, k, seed) => { const f = R[name]; return f ? f(tl, el, prev, t, W, H, k || 0, seed || "vt") : null; };

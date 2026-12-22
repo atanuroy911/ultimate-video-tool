@@ -106,8 +106,8 @@
 .wb-library-tabs, .wb-library-sub { padding: var(--sp-2) var(--sp-2) var(--sp-1); flex: 0 0 auto; }
 .wb-library-tabs .seg, .wb-library-sub .seg { width: 100%; }
 .wb-library-tabs .seg button, .wb-library-sub .seg button { font-size: var(--fs-12); padding: 0 2px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.wb-library-tabs { padding-left: 6px; padding-right: 6px; }
-.wb-library-tabs .seg button { font-size: var(--fs-11); font-weight: 500; padding: 0; }
+.wb-library-tabs { padding-left: 2px; padding-right: 2px; }
+.wb-library-tabs .seg button { font-size: var(--fs-11); font-weight: 500; padding: 0; letter-spacing: -.02em; text-overflow: clip; }
 .wb-library .panel-head { display: none; }
 
 /* scenes as compact rows: a small picture, "1 · 0:00–0:02", the first words, one kind chip */
@@ -172,3 +172,17 @@
 /* inside the Inspector pane the scene's parts sit flush under the header: the pane already pads and names it */
 .wb-inspector-body > .inspector { padding: 0; gap: 0; }
 .wb-inspector-body > .inspector > .wb-sec:first-child { border-top: 0; }
+
+/* The Effects tab (EffectsPanel.tsx): small moving pictures, two to a row */
+.fx-panel { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) var(--sp-2) var(--sp-4); }
+.fx-panel .seg button { font-size: var(--fs-12); }
+.fx-hint { margin: 0; }
+.fx-group h3 { margin: var(--sp-2) 0 var(--sp-1); font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); }
+.fx-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, 124px); justify-content: space-between; gap: var(--sp-2) 0; }
+.fx-tile { display: flex; flex-direction: column; gap: 4px; width: 124px; padding: 0; border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; border-radius: var(--r-md); }
+.fx-tile-pic { position: relative; display: block; width: 124px; height: 72px; border-radius: var(--r-md); overflow: hidden; background: #3a4152; color: #fff; font-size: var(--fs-11); isolation: isolate; contain: strict; --font-head: "Inter", "Anek Bangla", sans-serif; --ink: #111827; --accent2: #ffd400; }
+.fx-tile-name { font-size: var(--fs-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-tile:hover .fx-tile-pic { box-shadow: 0 0 0 2px var(--border-strong); }
+.fx-tile.on .fx-tile-pic { box-shadow: 0 0 0 2px var(--accent); }
+.fx-tile:focus-visible { outline: none; }
+.fx-tile:focus-visible .fx-tile-pic { box-shadow: var(--focus-ring); }

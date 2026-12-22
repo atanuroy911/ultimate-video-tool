@@ -8,6 +8,7 @@ import MotionEditor from "./MotionEditor";
 import { useState } from "react";
 import { repositionMotion } from "./motionMath";
 import TransformControls from "./TransformControls";
+import { useEffects, type FxItem } from "../workbench/effects";
 
 /** A range input that shows the change at once and saves when it is let go. */
 function Num({ label, value, min, max, step, unit, layers, onSet, fmt }: { label: string; value: number; min: number; max: number; step: number; unit?: string; layers: Layers; onSet: (v: number) => void; fmt?: (v: number) => string }) {
@@ -19,14 +20,28 @@ function Num({ label, value, min, max, step, unit, layers, onSet, fmt }: { label
   );
 }
 
+/** A choice out of the effects library, in its groups. */
+function Pick({ label, value, items, none, onPick }: { label: string; value?: string; items: FxItem[]; none: string; onPick: (id: string | undefined) => void }) {
+  const groups = [...new Set(items.map((i) => i.group))];
+  return <label className="field"><span>{label}</span>
+    <select value={value ?? ""} aria-label={label} onChange={(e) => onPick(e.target.value || undefined)}>
+      <option value="">{none}</option>
+      {groups.map((g) => <optgroup key={g} label={g}>{items.filter((i) => i.group === g).map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</optgroup>)}
+    </select></label>;
+}
+
 /** The inspector for a clip on an extra track: what it says or shows, where, how big, how long it fades, how loud. */
 export default function LayerInspector({ layers, clip, media, total, onSelect, seek, time }: { layers: Layers; clip: LClip; media: Map<string, MediaItem>; total: number; onSelect: (id: string | null) => void; seek: (t: number) => void; time: number }) {
   const m = clip.media ? media.get(clip.media) : undefined;
   const set = (patch: Partial<LClip>) => layers.setLocal(Ops.patchClip(layers.doc, clip.id, repositionMotion(clip,patch)));
   const commitNow = (patch: Partial<LClip>) => layers.commit(Ops.patchClip(layers.doc, clip.id, repositionMotion(clip,patch)));
   const visual = clip.type !== "audio";
+  const { data: fx } = useEffects();
+  const preset = clip.type === "graphic" ? [...(fx?.graphics ?? []), ...(fx?.effects ?? [])].find((g) => g.id === clip.preset) : undefined;
+  const wholePicture = !!fx?.effects.some((e) => e.id === clip.preset);            // an effect on the whole picture has no place, words or colours of its own
+  const colour = (key: "color" | "color2" | "ink", label: string) => <label className="field"><span>{label}</span><input type="color" value={clip.style?.[key] ?? "#ffffff"} aria-label={label} onChange={(e) => set({ style: { [key]: e.target.value } as any })} onBlur={() => layers.commit()} /></label>;
   const [section,setSection]=useState("content");
-  const active=visual?section:(section==="timing"?"timing":"content");
+  const active=visual&&!wholePicture?section:(section==="timing"?"timing":"content");
   const pct = (v: number) => `${Math.round(v * 100)}%`;
   const canSplit = time > clip.start + Ops.MIN && time < clip.start + clip.dur - Ops.MIN;
   const track = layers.doc.tracks.find((t) => t.id === clip.track);
@@ -35,12 +50,12 @@ export default function LayerInspector({ layers, clip, media, total, onSelect, s
   return (
     <div>
       <div style={{ padding: "12px 14px 4px" }}>
-        <h2>{clip.type === "text" ? "Text layer" : clip.type === "audio" ? "Sound layer" : "Picture / video layer"}</h2>
+        <h2>{clip.type === "text" ? "Text layer" : clip.type === "graphic" ? preset?.name ?? "Graphic" : clip.type === "audio" ? "Sound layer" : "Picture / video layer"}</h2>
         <span className="small muted">{track?.name} · {clip.start.toFixed(2)}–{(clip.start + clip.dur).toFixed(2)} s{m ? ` · ${m.caption || m.id}` : ""}</span>
       </div>
       {track?.locked && <p className="banner">This track is locked. Unlock it from its timeline menu to edit.</p>}
       <div className="inspector-section-tabs" role="tablist" aria-label="Layer controls">
-        {(visual?[['content','Content'],['position','Position'],['motion','Motion'],['timing','Timing']]:[['content','Sound'],['timing','Timing']]).map(([id,label])=><button key={id} role="tab" aria-selected={active===id} className={`btn sm ${active===id?'primary':'ghost'}`} onClick={()=>setSection(id)}>{label}</button>)}
+        {(wholePicture?[['content','Effect'],['timing','Timing']]:visual?[['content','Content'],['position','Position'],['motion','Motion'],['timing','Timing']]:[['content','Sound'],['timing','Timing']]).map(([id,label])=><button key={id} role="tab" aria-selected={active===id} className={`btn sm ${active===id?'primary':'ghost'}`} onClick={()=>setSection(id)}>{label}</button>)}
       </div>
       <fieldset disabled={track?.locked} style={{border:0,padding:0,margin:0,minWidth:0}}>
       {active==="timing"&&<Panel title="Timing & trimming">
@@ -73,9 +88,14 @@ export default function LayerInspector({ layers, clip, media, total, onSelect, s
           <label className="field"><span>What it says</span>
             <textarea rows={3} className="bn" value={clip.text ?? ""} aria-label="Text of the layer" onChange={(e) => set({ text: e.target.value })} onBlur={(e) => e.target.value.trim() ? layers.commit() : layers.commit(Ops.patchClip(layers.doc, clip.id, { text: "Your text" }))} />
           </label>
+          {fx && <div className="row" style={{ gap: 12 }}>
+            <Pick label="Look" value={clip.look} items={fx.looks} none="Plain" onPick={(look) => { const l = fx.looks.find((x) => x.id === look); commitNow({ look, ...(l ? { style: { color: l.color ?? clip.style!.color, color2: l.color2, bg: null } as any } : {}) }); }} />
+            <label className="field"><span>Typeface</span><select value={clip.style?.font ?? ""} aria-label="Typeface" onChange={(e) => commitNow({ style: { font: e.target.value || undefined } as any })}><option value="">{clip.look ? "The look's own" : "The video's own"}</option>{fx.fonts.map((f) => <option key={f}>{f}</option>)}</select></label>
+          </div>}
           <Num label="Size" value={clip.style?.size ?? 0.06} min={0.02} max={0.2} step={0.005} layers={layers} onSet={(v) => set({ style: { size: v } as any })} fmt={(v) => `${Math.round(v * 100)}`} />
           <div className="row" style={{ gap: 12 }}>
             <label className="field"><span>Colour</span><input type="color" value={clip.style?.color ?? "#ffffff"} aria-label="Text colour" onChange={(e) => set({ style: { color: e.target.value } as any })} onBlur={() => layers.commit()} /></label>
+            {clip.style?.color2 && colour("color2", "Second colour")}
             <label className="field"><span>Plate</span>
               <span className="row" style={{ gap: 6 }}>
                 <input type="checkbox" checked={!!clip.style?.bg} aria-label="Plate behind the text" onChange={(e) => commitNow({ style: { bg: e.target.checked ? "#111111" : null } as any })} />
@@ -89,8 +109,27 @@ export default function LayerInspector({ layers, clip, media, total, onSelect, s
         </Panel>
       )}
 
+      {active==="content" && clip.type === "graphic" && preset && (
+        <Panel title={wholePicture ? "Effect on the whole picture" : "Graphic"}>
+          {preset.text !== undefined && <label className="field"><span>{preset.text.includes("\n") ? "What it says, line by line" : "What it says"}</span>
+            <textarea rows={Math.max(2, preset.text.split("\n").length)} className="bn" value={clip.text ?? ""} aria-label="Words in the graphic" onChange={(e) => set({ text: e.target.value })} onBlur={() => layers.commit()} /></label>}
+          <div className="row" style={{ gap: 12 }}>
+            {preset.color && colour("color", "Colour")}{preset.color2 && colour("color2", "Second colour")}{preset.ink && colour("ink", "Lettering")}
+          </div>
+          {wholePicture && <span className="small muted">It lasts as long as its clip. Drag the clip's edges on the timeline to change that.</span>}
+        </Panel>
+      )}
+
+      {visual && active==="motion" && fx && !wholePicture && (
+        <Panel title="Ready-made motion">
+          <Pick label="Comes in" value={clip.enter} items={fx.entrances} none="No motion" onPick={(enter) => commitNow({ enter, ...(enter ? { fade_in: 0 } : {}) })} />
+          <Pick label="All along" value={clip.loop} items={fx.loop} none="Still" onPick={(loop) => commitNow({ loop })} />
+          <Pick label="Goes out" value={clip.exit} items={fx.exit} none="No motion" onPick={(exit) => commitNow({ exit, ...(exit ? { fade_out: 0 } : {}) })} />
+          {clip.exit && <Num label="Going out takes" value={clip.exit_dur ?? 0.5} min={0.1} max={Math.max(0.2, Math.min(5, clip.dur / 2))} step={0.05} unit=" s" layers={layers} onSet={(v) => set({ exit_dur: v })} />}
+        </Panel>
+      )}
       {visual && active==="motion" && (
-        <Panel title="Animate"><MotionEditor value={clip} start={clip.start} end={clip.start+clip.dur} seek={seek} onChange={keyframes=>commitNow({keyframes,anim:"none"})}/></Panel>
+        <Panel title="By hand"><MotionEditor value={clip} start={clip.start} end={clip.start+clip.dur} seek={seek} onChange={keyframes=>commitNow({keyframes,anim:"none"})}/></Panel>
       )}
       {visual && active==="position" && (
         <Panel title="Position & size">

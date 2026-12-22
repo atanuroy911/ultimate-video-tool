@@ -132,6 +132,17 @@ Use it to seed the SFX library roles when the user has no SFX folder. Note: kenn
 The owner's rule: the folder must work when moved to another PC. Video Tool already keeps everything in one folder on Windows; keep the new models
 (MMS aligner, IS-Net, YuNet if used) and Blender (portable zip, ~1 GB) under the models/engines folders, never in user profile caches.
 
+### C11. Talk or paper → social video (learned 2026-12-18)
+The owner presents research (ICCIT 2026 paper). Workflow used in `Atanu Roy - Social/Long Form/2026-12-18 ICCIT Underwater-JEPA/`:
+- Input: the deck + talk script. Rewrite for social, not for the room: no greeting; hook = the surprising result or the constraint
+  ("trained on one laptop, no labels"); open a loop with the most counter-intuitive finding and pay it off near the end; keep one honest-limits beat.
+- Two recordings, not one: a native-language long version (YouTube + Facebook, Reel lines tagged [R] inside it, plus 1–2 extra Reel-only lines)
+  and a short English version for LinkedIn. The [R] tags let the editor build the Reel from the long take without a third recording.
+- Replace the white academic slides with branded "boards": one animated card per idea, real paper figures/GIFs inside a white card, numbers
+  animated as bars. Render per language from one dictionary (`boards.py`), plus a PDF of the last frames.
+- Outputs per recording: 16:9 long, 9:16 Reel/Short, 4:5 LinkedIn with burned captions and an SRT (LinkedIn takes SRT uploads, 15 min max).
+- Strip the cue lines (`[Board 05]`, `[R]`) to a plain `script.txt` for forced alignment.
+
 ## 4. Gotchas found while building the prototype
 - ffmpeg 9 renamed `-filter_complex_script` to `-/filter_complex <file>`.
 - ffmpeg `crop` sets w/h once; a zoom that changes per cut needs one trim+crop+scale per stretch, then concat (or `zoompan`).
@@ -152,3 +163,9 @@ The owner's rule: the folder must work when moved to another PC. Video Tool alre
 | CK6 | Analytics loop (C8) | After posting, the app shows the retention curve against the last 10 videos and proposes a house rule |
 
 Only the owner can: record, choose titles and thumbnails, connect the accounts, judge whether a finished video is good.
+
+## 6. Learning (2026-12-18): publish routing per account
+A creator's accounts each have one box, and the export step should know them. Real case: curated page + YouTube get only edited, useful pieces; the personal Facebook profile gets everything (shares, thoughts, memes) and syncs to Instagram; LinkedIn gets English professional cuts; a separate "school" channel gets full tutorials. Idea for the kit: a `routing.json` (account → allowed content types, language, aspect ratio) so every finished piece comes with a ready list "post this file here, with this text", and the tool refuses to put a piece in a box it doesn't belong to.
+
+## 7. Learning (2026-12-19): deck + voice-over → video
+Fast path for a talk recorded as audio only: one paragraph per slide in the script; whisper word times + difflib alignment of script words gives slide starts (first word − 0.25 s) and captions from the script text (no ASR typos). PowerPoint COM `CreateVideo` on a timed copy keeps GIF animation; remove transitions and set AdvanceTime per slide. PowerPoint adds ~16 ms per slide, so rescale the video (setpts) to the audio length. Pauses over 0.7 s shortened to ~0.45 s saved 24 s on 15 min.

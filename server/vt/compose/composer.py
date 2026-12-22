@@ -794,7 +794,9 @@ _FONT_BLOCK = re.compile(r"/\*[^*]*\*/\s*@font-face\s*\{[^}]*\}", re.S)
 
 
 def _copy_fonts(dest: Path, theme: Theme, all_fonts: bool = False) -> None:
-    families = set()
+    from .. import effects as FX
+
+    families = set(FX.fonts())                                  # a text look may be put on at any moment, and the open preview does not load fonts again
     for lst in (theme.font.headline, theme.font.body, theme.font.numeral or [], theme.font.caption or []):
         families.update(lst)
     css_src = (paths.FONTS / "fonts.css").read_text(encoding="utf-8")
@@ -823,6 +825,7 @@ _HTML = """<!doctype html>
 <link rel="stylesheet" href="runtime/vt-media.css">
 <link rel="stylesheet" href="runtime/vt-looks.css">
 <link rel="stylesheet" href="runtime/vt-layers.css">
+<link rel="stylesheet" href="runtime/vt-fx.css">
 <link rel="stylesheet" href="runtime/vt-diagrams.css">
 <link rel="stylesheet" href="runtime/vt-stick.css">
 </head>
@@ -838,6 +841,8 @@ _HTML = """<!doctype html>
 <script src="runtime/vt-layers.js"></script>
 <script src="runtime/vt-diagrams.js"></script>
 <script src="runtime/vt-motion.js"></script>
+<script src="runtime/vt-fx.js"></script>
+<script src="runtime/vt-graphics.js"></script>
 <script src="runtime/vt-keyframes.js"></script>
 <script src="runtime/vt-world.js"></script>
 <script src="runtime/vt-story.js"></script>
@@ -864,7 +869,7 @@ def write_composition(out_dir: Path, data: dict, theme: Theme, title: str = "Vid
     out_dir.mkdir(parents=True, exist_ok=True)
     rt = out_dir / "runtime"
     rt.mkdir(exist_ok=True)
-    for name in ("vt.js", "vt.css", "vt-info.js", "vt-info.css", "vt-cartoon.js", "vt-media.js", "vt-media.css", "vt-looks.css", "vt-layers.js", "vt-layers.css", "vt-diagrams.js", "vt-diagrams.css", "vt-stick.js", "vt-stick.css", "vt-motion.js", "vt-keyframes.js", "vt-world.js", "vt-story.js"):
+    for name in ("vt.js", "vt.css", "vt-info.js", "vt-info.css", "vt-cartoon.js", "vt-media.js", "vt-media.css", "vt-looks.css", "vt-layers.js", "vt-layers.css", "vt-diagrams.js", "vt-diagrams.css", "vt-stick.js", "vt-stick.css", "vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-fx.css", "vt-keyframes.js", "vt-world.js", "vt-story.js"):
         _sync(paths.RUNTIME / name, rt / name)
     three = paths.RENDERER / "node_modules" / "three"
     for name in ("three.module.js", "three.core.js"):

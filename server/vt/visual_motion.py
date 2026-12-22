@@ -8,6 +8,7 @@ import re
 @lru_cache(maxsize=1)
 def catalogue():
     from . import paths
+    from .effects import catalogue as library          # the effects library adds its entrances and transitions, already named (design/effects.json)
     source=(paths.RUNTIME/'vt-motion.js').read_text(encoding='utf-8')
     names={'typewriter-moves':'Typewriter','type-rhythm-sync':'Word by word','marker-underline-title':'Draw an underline',
            'card-flip-reveal':'Flip a card','draw-svg-trace':'Draw the outline','paper-title-card':'Paper drop',
@@ -16,6 +17,7 @@ def catalogue():
            'chunk-slam':'Slam in','highlight-sweep':'Yellow highlight','streak-slide':'Slide in with speed lines',
            'pencil-write':'Pencil writing','pencil-circle':'Pencil circle','brush-write':'Brush writing','ink-bloom':'Ink bloom'}
     return {kind:[{'id':name,'name':names.get(name,name.replace('-',' ').removesuffix(' moves').capitalize())} for name in re.findall(rf'\b{letter}\["([a-z0-9-]+)"\]\s*=',source)]
+                 + [{'id':x['id'],'name':x['name'],'group':x['group']} for x in library().get(kind,[])]
             for kind,letter in [('entrances','T'),('transitions','R'),('cameras','S')]}
 
 

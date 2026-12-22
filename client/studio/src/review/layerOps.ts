@@ -125,8 +125,8 @@ export function trim(d: LDoc, id: string, side: "start" | "end", t: number, tota
 export function split(d: LDoc, id: string, t: number): { doc: LDoc; ids: [string, string] } | null {
   const c = d.clips.find((x) => x.id === id);
   if (!c || trackOf(d, c.track)?.locked || !Number.isFinite(t) || t <= c.start + MIN || t >= endOf(c) - MIN) return null;
-  const a: LClip = { ...c, dur: round(t - c.start), fade_in: Math.min(c.fade_in, (t - c.start) / 2), fade_out: 0 };
-  const b: LClip = { ...c, id: uid("c"), start: round(t), dur: round(endOf(c) - t), fade_in: 0, fade_out: Math.min(c.fade_out, (endOf(c) - t) / 2), ...(c.type !== "text" ? { in: round((c.in ?? 0) + (t - c.start)) } : {}) };
+  const a: LClip = { ...c, dur: round(t - c.start), fade_in: Math.min(c.fade_in, (t - c.start) / 2), fade_out: 0, ...(c.exit ? { exit: undefined } : {}) };
+  const b: LClip = { ...c, id: uid("c"), start: round(t), dur: round(endOf(c) - t), fade_in: 0, ...(c.enter ? { enter: undefined } : {}), fade_out: Math.min(c.fade_out, (endOf(c) - t) / 2), ...(c.type !== "text" ? { in: round((c.in ?? 0) + (t - c.start)) } : {}) };
   return { doc: { ...d, clips: d.clips.flatMap((x) => (x.id === id ? [a, b] : [x])) }, ids: [a.id, b.id] };
 }
 

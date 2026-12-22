@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { del, patch, post, put } from "../api";
 import { useFetch, useProject } from "../hooks";
 import { jobsStore, onChangeDetail, toast, useChanged, useStore } from "../store";
-import type { Beat, PlanRequest, Plan, ScenesResponse, TranscriptData, Word } from "../types";
+import type { Scene, Beat, PlanRequest, Plan, ScenesResponse, TranscriptData, Word } from "../types";
 
 type ThumbsResp = { hash: string | null; scenes: Record<string, string> };
 
@@ -138,6 +138,8 @@ export function useReview(id: string) {
   const splitAt = (sid: string, t: number) => run(() => post(`/api/projects/${id}/scenes/${sid}/split-at`, {t}));
   const patchElement = (sid: string, index: number, body: Record<string, any>) => run(() => patch(`/api/projects/${id}/scenes/${sid}/elements/${index}`, body));
   const patchScene = (sid: string, body: Record<string, any>) => run(() => patch(`/api/projects/${id}/scenes/${sid}`, body));
+  /** the same change to many scenes, as one step of undo */
+  const patchScenes = (change: (s: Scene, i: number) => Scene) => run(() => { const p = planRef.current!; return put(`/api/projects/${id}/scenes`, { ...p, scenes: p.scenes.map(change) }); });
   const splitScene = (sid: string, atBeat: string) => run(() => post(`/api/projects/${id}/scenes/${sid}/split`, { at_beat: atBeat }));
   const mergeNext = (sid: string) => run(() => post(`/api/projects/${id}/scenes/${sid}/merge-next`));
   const removeScene = (sid: string) => run(() => del(`/api/projects/${id}/scenes/${sid}`));
@@ -331,7 +333,7 @@ export function useReview(id: string) {
     beginDirectorChange, finishDirectorChange,
     directorHistory: order.at(-1) === "director" ? "undo" as const : ofut.at(-1) === "director" ? "redo" as const : null,
     toggleDirectorChange: () => order.at(-1) === "director" ? undo() : ofut.at(-1) === "director" ? redo() : Promise.resolve(),
-    moveEdge, splitAt, patchElement, patchScene, splitScene, mergeNext, removeScene, moveBoundary, replanRules, replanAuto, editWord, addGlossary,
+    moveEdge, splitAt, patchElement, patchScene, patchScenes, splitScene, mergeNext, removeScene, moveBoundary, replanRules, replanAuto, editWord, addGlossary,
     applyAlt, askClaude, dropRequest, patchProject, patchAction, addAction, patchCast,
   };
 }

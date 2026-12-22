@@ -312,9 +312,11 @@ export interface LTrack { id: string; name: string; kind: "visual" | "audio"; hi
 export interface LClip {
   scale?: number; rotation?: number; transform?: import("./review/transformMath").Transform | null;
   keyframes?: MotionPoint[];
-  id: string; track: string; type: "text" | "media" | "audio"; start: number; dur: number; fade_in: number; fade_out: number;
+  id: string; track: string; type: "text" | "media" | "audio" | "graphic"; start: number; dur: number; fade_in: number; fade_out: number;
   media?: string; in?: number; text?: string; anim?: string; x?: number; y?: number; w?: number; h?: number | null; opacity?: number; fit?: "cover" | "contain"; volume?: number;
-  style?: { size: number; color: string; bg: string | null; weight: number; align: "left" | "center" | "right" };
+  /** the effects library (vt/effects.py): a graphic's or picture effect's id, a text's look, and how the clip comes in, moves and goes */
+  preset?: string; look?: string; enter?: string; loop?: string; exit?: string; exit_dur?: number;
+  style?: { size: number; color: string; color2?: string; ink?: string; font?: string; bg: string | null; weight: number; align: "left" | "center" | "right" };
 }
 export interface LDoc { v: 1; tracks: LTrack[]; clips: LClip[] }
 export interface MotionPoint {time:number;x:number;y:number;scale:number;rotation:number;opacity:number;stretch_x?:number;stretch_y?:number;skew_x?:number;skew_y?:number;tilt_x?:number;tilt_y?:number;blur?:number;curve?:number;ease:"linear"|"smooth"|"in"|"out"|"hold"|GsapEase}

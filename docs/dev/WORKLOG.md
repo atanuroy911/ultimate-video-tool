@@ -1530,3 +1530,15 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Checked: `tests/test_script_align.py` (11), using a hand-made emission in place of the model; models, setup, retakes, words, MCP, CLI,
   pipeline, golden render and channel tests; tsc. **Not run:** the real MMS model on a real Bangla talking head (1.26 GB, not downloaded on
   this PC); the 138/139-word result in the plan is from the earlier trial.
+
+## 2026-12-22: the effects library (PLAN-EFFECTS.MD)
+
+- Built: 45 text looks, 25 ways in, 19 loops, 16 ways out, 38 cuts, 57 motion graphics, 30 picture effects, 19 ready-made moments, and an Effects tab in the
+  Library with moving tiles. One click applies to the selection when it fits, else adds at the playhead; the editor then plays that stretch once.
+- Layers: new clip type `graphic`; `look`, `enter`, `loop`, `exit`, `exit_dur`, `style.color2`, `style.font`. Copies pasted on the timeline now keep their look and motion
+  (before, a pasted text lost its style).
+- Found by eye on the contact sheets and fixed: shadows of looks overridden by a more specific rule; strokes that never drew; particles on a line because the old
+  random function is not random between neighbours; star and heart cuts that stayed shut; blur that mirrored the picture's edges when scaled down; letter outlines
+  with spikes (now rings of shadows); graphics whose default place was under the captions.
+- Also fixed: the "Listen for sounds" button took a third of the timeline's height.
+- Decision: 16 typefaces (about 2 MB) are now copied into every composition, so a look can be put on without reloading the preview.

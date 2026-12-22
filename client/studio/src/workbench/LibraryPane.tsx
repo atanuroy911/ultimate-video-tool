@@ -1,5 +1,5 @@
 // The Library pane (docs/plans/PLAN-WORKBENCH.MD W8.3; what moved here: docs/dev/editor-map.md): a search field and a ＋ menu, one row of
-// tabs (Scenes · Script · Media · Elements · Sounds), and under it the existing panel of the tab chosen. The page gives the panels; this only frames them.
+// tabs (Scenes · Script · Media · Elements · Effects · Sounds), and under it the existing panel of the tab chosen. The page gives the panels; this only frames them.
 import { useEffect, useState, type ReactNode } from "react";
 import { Plus, Search, X } from "lucide-react";
 import { MenuItem, Popover } from "../ds";
@@ -7,13 +7,13 @@ import { Seg } from "../ui";
 import type { MediaItem } from "../types";
 import { fmtTime } from "../api";
 
-export type LibTab = "scenes" | "script" | "media" | "elements" | "sounds";
+export type LibTab = "scenes" | "script" | "media" | "elements" | "effects" | "sounds";
 const TABS: { value: LibTab; label: string }[] = [
   { value: "scenes", label: "Scenes" }, { value: "script", label: "Script" }, { value: "media", label: "Media" },
-  { value: "elements", label: "Elements" }, { value: "sounds", label: "Sounds" },
+  { value: "elements", label: "Elements" }, { value: "effects", label: "Effects" }, { value: "sounds", label: "Sounds" },
 ];
 /** the tabs whose list the search field filters */
-const SEARCHABLE: Record<LibTab, string | null> = { scenes: "Search scenes", script: null, media: "Search media", elements: "Search elements", sounds: null };
+const SEARCHABLE: Record<LibTab, string | null> = { scenes: "Search scenes", script: null, media: "Search media", elements: "Search elements", effects: "Search effects", sounds: null };
 
 /** The tab last used in this project (kept in the browser; a private window just starts on Scenes). */
 export function useLibraryTab(projectId: string, first?: LibTab | null): [LibTab, (t: LibTab) => void] {

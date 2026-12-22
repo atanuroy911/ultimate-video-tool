@@ -48,6 +48,8 @@ def measure() -> dict[str, object]:
     motion = (ROOT / "server/renderer/runtime/vt-motion.js").read_text(encoding="utf-8")
     reg = {name: len(set(re.findall(rf'^\s*{name}\["([\w-]+)"\]\s*=', motion, re.M))) for name in ("T", "R", "S")}
     facts["motion recipes in vt-motion.js"] = {"text entrances (T)": reg["T"], "transitions (R)": reg["R"], "scene moves (S)": reg["S"], "total": sum(reg.values())}
+    fx = json.loads((ROOT / "server/design/effects.json").read_text(encoding="utf-8"))
+    facts["effects library (design/effects.json)"] = {k: len(v) for k, v in fx.items() if isinstance(v, list) and k != "fonts"}
     themes = [p.name for p in (ROOT / "server/design/themes").iterdir() if p.is_dir()]
     facts["themes (design/themes)"] = {"built in": sorted(n for n in themes if not n.startswith("auto-")), "auto-generated for projects": len([n for n in themes if n.startswith("auto-")])}
     facts["use-case profiles"] = len(list((ROOT / "server/design/profiles").glob("*.json")))

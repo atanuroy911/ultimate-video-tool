@@ -39,8 +39,9 @@ function layersFrom(before: LDoc, after: TimelineState, fps: number): LDoc {
   for (const it of byTrack(after, (t) => t.startsWith('L_'))) {
     const track = it.track.slice(2);
     const prev = it.id.startsWith('layer:') ? old.get(it.id.slice(6)) : undefined;
-    const type: LClip['type'] = prev?.type ?? (it.kind === 'text' ? 'text' : it.kind === 'audio' ? 'audio' : 'media');
-    const base: LClip = prev ? { ...prev } : { id: uid(), track, type, start: 0, dur: 1, fade_in: 0, fade_out: 0, media: it.sourceAssetId, text: (it.props?.text as string) ?? undefined };
+    const copied = (it.props as { vt?: LClip } | undefined)?.vt;                       // a pasted or duplicated text or graphic brings its whole clip
+    const type: LClip['type'] = prev?.type ?? copied?.type ?? (it.kind === 'text' ? 'text' : it.kind === 'audio' ? 'audio' : 'media');
+    const base: LClip = prev ? { ...prev } : copied ? { ...copied, id: uid() } : { id: uid(), track, type, start: 0, dur: 1, fade_in: 0, fade_out: 0, media: it.sourceAssetId, text: (it.props?.text as string) ?? undefined };
     const tr = it.transform ?? {};
     clips.push({
       ...base,
@@ -53,6 +54,7 @@ function layersFrom(before: LDoc, after: TimelineState, fps: number): LDoc {
       fade_out: it.fadeOutFrames != null ? sec(it.fadeOutFrames, fps) : base.fade_out,
       volume: it.volume ?? base.volume,
       ...(type === 'text' ? { text: (it.props?.text as string) ?? base.text } : {}),
+      ...(copied && !prev && base.keyframes ? { keyframes: base.keyframes.map((p) => ({ ...p, time: Math.round((p.time + sec(it.startFrame, fps) - copied.start) * 1000) / 1000 })) } : {}),
       ...(type !== 'audio' ? { x: tr.x ?? base.x, y: tr.y ?? base.y, scale: tr.scale ?? base.scale, rotation: tr.rotation ?? base.rotation, opacity: tr.opacity ?? base.opacity } : {}),
     });
   }

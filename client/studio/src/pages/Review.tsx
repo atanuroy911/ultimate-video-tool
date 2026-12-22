@@ -88,8 +88,8 @@ function ReviewEditor() {
     layers.commit(made.doc);
     selectLayer(made.clip.id);
   };
-  const tabAsked = new URLSearchParams(location.search).get("tab");              // ?tab=words|script|media opens the Library there
-  const [tab, setTab] = useLibraryTab(id, tabAsked === "words" || tabAsked === "script" ? "script" : tabAsked === "media" ? "media" : null);
+  const tabAsked = new URLSearchParams(location.search).get("tab");              // ?tab=words|script|media|effects opens the Library there
+  const [tab, setTab] = useLibraryTab(id, tabAsked === "words" || tabAsked === "script" ? "script" : tabAsked === "media" || tabAsked === "effects" ? tabAsked : null);
   const [scriptView, setScriptView] = useState<ScriptView>(tabAsked === "words" ? "captions" : "lines");
   const [libQuery, setLibQuery] = useState("");
   const [directorRunning, setDirectorRunning] = useState(false);
@@ -148,6 +148,29 @@ function ReviewEditor() {
     if (clipId) setInspector(true);
   }, [setInspector]);
 
+  /** Play a stretch once and put the playhead back (an effect just added is seen moving). A touch of the transport or the timeline ends it. */
+  const showing = useRef<{ back: number; timer: number } | null>(null);
+  const show = useCallback((from: number, to: number) => {
+    const was = showing.current, pl = player.current;
+    if (!pl || (!was && pl.isPlaying())) return;                      // the person is watching: leave it running
+    if (was) { window.clearInterval(was.timer); window.clearTimeout(was.timer); if (pl.isPlaying()) pl.toggle(); }
+    const me = { back: was?.back ?? timeStore.t, timer: 0 }, end = Math.min(to, from + 5);
+    showing.current = me;
+    me.timer = window.setTimeout(() => {                               // after the picture has taken the change
+      pl.seek(from); pl.toggle();
+      let begun = 0;
+      me.timer = window.setInterval(() => {
+        const t = timeStore.t, on = pl.isPlaying();
+        if (!on && begun++ < 80) return;                                // the sound needs a moment to start (up to 5 s on a busy computer)
+        if (on) begun = 80;
+        if (on && t >= from - 0.3 && t < end) return;
+        window.clearInterval(me.timer); showing.current = null;
+        if (on && t >= end && t < end + 1) { pl.toggle(); pl.seek(me.back); }
+      }, 60);
+    }, 700);
+  }, []);
+  useEffect(() => () => { window.clearInterval(showing.current?.timer); window.clearTimeout(showing.current?.timer); }, []);
+
   useEditorKeys({ directorRunning, exportNow });
   const sceneIndexById = useMemo(() => Object.fromEntries(scenes.map((s, i) => [s.id, i])), [scenes]);
   const { set } = dialogs;
@@ -205,7 +228,7 @@ function ReviewEditor() {
             query={libQuery} onQuery={setLibQuery} onAddMedia={() => set.bin(true)} onAddText={addText} onAddElement={() => setTab("elements")} onClose={() => setLibrary(false)}>
             <LibraryContent r={r} tab={tab} scriptView={scriptView} setScriptView={setScriptView} query={libQuery} time={time} playing={playing} seek={seek} pickScene={pickScene}
               editingId={editingId} setEditingId={setEditingId} cat={cat} scene={scene} idx={idx} inspector={inspector} media={mediaList.data ?? []}
-              onAddToTimeline={addToTimeline} onOpenBin={() => set.bin(true)} onApplied={progress} onShowInspector={showInspector} />
+              onAddToTimeline={addToTimeline} onOpenBin={() => set.bin(true)} onApplied={progress} onShowInspector={showInspector} layers={layers} selectLayer={selectLayer} show={show} playhead={() => showing.current?.back ?? timeStore.t} />
           </LibraryPane>),
           viewer: (<ViewerPane r={r} scene={scene} player={player} dur={dur} layers={layers} mediaMap={mediaMap} safe={safe} pickScene={pickScene}
             onTime={setTime} onPlaying={setPlaying} onShowInspector={showInspector} />),

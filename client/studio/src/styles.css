@@ -1060,7 +1060,8 @@ select option, select optgroup { background-color: var(--panel); }
 
 /* the switch between the classic timeline and the ported OpenChatCut one (src/occ) */
 .ed-timeline.occ-switchable { display: flex; flex-direction: column; }
-.ed-timeline.occ-switchable > :not(.occ-switch) { flex: 1; min-height: 0; }
+.ed-timeline.occ-switchable > :not(.occ-switch, .occ-listen) { flex: 1; min-height: 0; }
+.ed-timeline.occ-switchable > .occ-listen { flex: 0 0 auto; align-self: flex-end; margin: 4px 8px 0; }
 .occ-switch { --n: 2; align-self: flex-start; margin: 4px 8px; flex: none; }
 .occ-switch button.on { background: var(--panel); box-shadow: 0 1px 3px rgb(0 0 0 / .14); }
 

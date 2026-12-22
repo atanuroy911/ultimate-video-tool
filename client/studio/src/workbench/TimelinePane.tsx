@@ -9,6 +9,7 @@ import { toast, useChanged } from "../store";
 import { Spinner } from "../ui";
 import type { PlayerHandle } from "../review/Preview";
 import type { Layers } from "../review/useLayers";
+import { useEffects } from "./effects";
 import type { Review } from "../review/useReview";
 import type { MediaItem, SoundEvents } from "../types";
 import type { SaveOp } from "../occ/bridge/toProject";
@@ -26,6 +27,7 @@ export default function TimelinePane({ r, layers, mediaMap, dur, player, playing
 }) {
   const p = r.project.data!;
   const id = p.id;
+  const { data: fx } = useEffects();
   const soundEvents = useFetch<SoundEvents>(`/api/projects/${id}/sound-events`);
   useChanged(id, () => soundEvents.refetch());
   const [listening, setListening] = useState(false);
@@ -97,7 +99,7 @@ export default function TimelinePane({ r, layers, mediaMap, dur, player, playing
         <button type="button" className="btn sm ghost occ-listen" onClick={listen} disabled={listening} title="Find laughter, applause, music and other sounds in the voice">
           {listening ? "Listening…" : "Listen for sounds"}</button>)}
       <Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening the timeline…</div>}>
-        <OccTimeline player={player} playing={playing} revision={`${r.rev}-${r.audioRev}-${JSON.stringify(layers.doc).length}-${soundEvents.data?.events.length ?? 0}`}
+        <OccTimeline player={player} playing={playing} revision={`${r.rev}-${r.audioRev}-${JSON.stringify(layers.doc).length}-${soundEvents.data?.events.length ?? 0}-${fx ? 1 : 0}`}
           onSave={save} onUndo={() => void r.undo()} onRedo={() => void r.redo()}
           disabled={directorRunning}
           highlightScenes={changedScenes}
@@ -106,7 +108,7 @@ export default function TimelinePane({ r, layers, mediaMap, dur, player, playing
           onWordAt={(t) => { const w = r.words.find((x) => !x.cut && x.start <= t + 0.05 && t <= x.end + 0.15); if (w) { selection.setSelectedWord(w.id); selection.setSel(null); selection.setSelLayer(null); onShowInspector(); } }}
           view={{ projectId: id, fps: 30, ...(p.canvas ?? CANVAS[p.aspect] ?? CANVAS["9:16"]), duration: dur, plan: r.plan!, timing: r.timing.scenes,
             elementTimes: r.sc.data?.elements, words: r.words, keep: r.audio?.keep ?? [], audioUrl,
-            layers: layers.doc, media: Object.fromEntries(mediaMap), sounds: soundEvents.data?.events ?? [], cuts: r.audio?.cuts ?? [], elementName: (t) => ELEMENT_NAME[t] ?? t.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) }} />
+            layers: layers.doc, media: Object.fromEntries(mediaMap), sounds: soundEvents.data?.events ?? [], cuts: r.audio?.cuts ?? [], effectName: (x) => [...(fx?.graphics ?? []), ...(fx?.effects ?? [])].find((g) => g.id === x)?.name, elementName: (t) => ELEMENT_NAME[t] ?? t.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) }} />
       </Suspense>
       {directorRunning && <div className="occ-director-timeline-block" role="status" aria-live="polite" data-testid="director-timeline-block">
         <div className="occ-director-timeline-block-card"><Sparkles size={19} aria-hidden="true" />

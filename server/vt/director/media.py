@@ -355,7 +355,7 @@ def composition_media(project) -> dict:
         p = project.dir / m.file
         if not p.exists():
             continue
-        out[m.id] = {"src": f"media/{p.name}", "kind": "video" if m.kind in ("video", "gif") else "image", "fx": m.fx, "fy": m.fy, "w": m.width, "h": m.height, "role": m.role, "faces": m.faces, "textBand": m.text_band, "shots": m.shots, **({"whole": True} if m.source == "slides" else {}),
+        out[m.id] = {"src": f"media/{p.name}", "kind": "video" if m.kind in ("video", "gif") else "image", "fx": m.fx, "fy": m.fy, "w": m.width, "h": m.height, "role": m.role, "faces": m.faces, "textBand": m.text_band, "shots": m.shots, "follow": m.follow, **({"whole": True} if m.source == "slides" else {}),
                      "trim": 0, "loop": m.role != "a_roll" and (m.kind == "gif" or (m.kind == "video" and m.duration and m.duration < 12)), "_abs": str(p)}
     return out
 

@@ -40,11 +40,11 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | MCP tools / prompts | 52, 4 |
 | REST API | api routes: 323, methods: 327 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 313, lines: 57810 |
-| renderer runtime (js+css) lines | 6595 |
-| studio source | files: 383, lines: 47836, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
-| browser suites (studio/e2e, not helpers) | 108 |
-| pytest files | 229 |
+| python source | files: 314, lines: 58009 |
+| renderer runtime (js+css) lines | 6665 |
+| studio source | files: 383, lines: 47861, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| browser suites (studio/e2e, not helpers) | 109 |
+| pytest files | 231 |
 <!-- facts:end -->
 
 ## Known gaps (honest list)

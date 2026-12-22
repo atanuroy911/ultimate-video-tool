@@ -58,7 +58,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   three moments of bare paper (s8 opened on the caption alone for 3 s). The director was told and answered twice: once with a valid earlier
   word, once with `arrive`, a cartoon character's field, which a compare card refuses. The empty-opening fact now names the scene's first
   word ("set its at_word to w99, Stop").
-- **Open: a placed element and the automatic layout do not know about each other.** Same film, s7: the director placed the big number by
+- **Fixed 2026-12-22 (`clearPlaced` in vt.js: the automatic group moves into the room beside a placed element it collides with): a placed element and the automatic layout did not know about each other.** Same film, s7: the director placed the big number by
   hand on a frame where the icon had not arrived yet; the stack then centred the icon right under it. The guard reports it to the
   director ("element 0 covers 79% of element 1"), but the one revision was already used. Glass Product round 4 has the same in its last scene (a "no" icon on
   the "Same phone" title, both formats); otherwise it reads premium and calm (frosted cards, chrome type, the frosted wipe).
@@ -91,7 +91,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   42 s and the 0% card on the woman's head at 8 s (the review measures face cover, so the director let it pass; watch round 3); "Two things
   wear it out" in yellow on the sky is hard to read; the last bubble "Same phone!" overlaps the closing line.
 
-- **Open: a landscape screen recording in a portrait video is too small to read** (Living Screencast, 9:16: the whole 16:9 window is a strip
+- **Fixed 2026-12-22 (`vt/follow.py`: the view moves in to twice the size and follows the action; "Whole screen" in the inspector switches it off): a landscape screen recording in a portrait video was too small to read** (Living Screencast, 9:16: the whole 16:9 window is a strip
   across the middle). An editor would crop to where the action is and follow it (the cursor, the part of the screen that changes). Needs a
   follow-the-action crop for protected recordings; the protection keeps the whole screen today.
 - **Minor: speech recognition doubled a word and dropped two** on the Kokoro battery narration ("how much it It matters", "A cell" missing),

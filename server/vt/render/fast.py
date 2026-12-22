@@ -31,6 +31,15 @@ def _plain(sc: dict, layer_spans: list[tuple[float, float]]) -> bool:
     return not any(a < e and b > s for a, b in layer_spans)
 
 
+def style_frames_it(comp_dir: Path, data: dict) -> bool:
+    """Whether the video's style draws the recording its own way (a window, a sheet with torn edges, a print): then the renderer has to draw it."""
+    import re
+
+    look = (data.get("theme") or {}).get("look")
+    sheet = comp_dir / "runtime" / "vt-looks.css"
+    return bool(look and sheet.exists() and re.search(rf"\.look-{re.escape(look)}(?![\w-])[^{{}}]*\.bd(-media)?(?![\w-])[^{{}}]*{{", sheet.read_text(encoding="utf-8")))
+
+
 def runs(data: dict) -> list[tuple[str, float, float]]:
     """[(kind, start, end)] covering 0..duration; kind is 'plain' or 'designed'."""
     dur = float(data["duration"])
@@ -172,15 +181,88 @@ def _encoder(gpu: bool) -> list[str]:
     return ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p"]
 
 
+def _smooth(at: float, dur: float) -> str:
+    """0 before `at`, 1 after `at + dur`, GSAP's power2.inOut between them, as an ffmpeg expression."""
+    p = f"clip((t-({at:.3f}))/{max(0.01, dur):.3f},0,1)"
+    return f"if(lt({p},0.5),4*pow({p},3),1-pow(2-2*{p},3)/2)"
+
+
+def _views(data: dict, W: int, H: int, t0: float) -> list[tuple[float, float, float, float]]:
+    """A protected screen recording: [(glide start, glide length, size, shift)], times from t0. Size 1 is the whole screen in the frame, shift is
+    in frame widths. The same moves as followAction in vt-media.js."""
+    m = data["media"]["aroll"]
+    sw, sh = float(m.get("w") or 16), float(m.get("h") or 9)
+    zoom = min(2.0, H / (W * sh / sw))
+    follow = (m.get("follow") or []) if (data.get("screen_recording") or {}).get("follow") else []
+    if not follow or zoom < 1.25:
+        return [(0.0, 0.0, 1.0, 0.0)]
+    half = 0.5 / zoom
+    out = []
+    for a, b, c in follow:
+        glide = min(0.7, b - a)
+        out.append((a - 0.35 - t0, glide, 1.0, 0.0) if c < 0 else (a - 0.35 - t0, glide, zoom, (0.5 - min(1 - half, max(half, c))) * zoom))
+    return out
+
+
+def _aims(data: dict, W: int, H: int, t0: float, t1: float) -> list[tuple[float, float, float, float, float]]:
+    """The speaker's picture filled to the frame: [(from, to, x, x at the end, y)] as shares of what is cut off (CSS object-position), times from
+    t0. Each scene has its own framing, and the crop follows the face from shot to shot: the same choice as X.backdrop in vt-media.js."""
+    m = (data.get("media") or {}).get("aroll") or {}
+    share = min(1.0, (W / H) / (float(m.get("w") or 16) / float(m.get("h") or 9)))
+    aim = lambda hx: 0.5 if share >= 0.999 else min(1.0, max(0.0, (hx - share / 2) / (1 - share)))     # noqa: E731
+    out = []
+    for sc in sorted(data.get("scenes") or [], key=lambda s: float(s["start"])):
+        s, e, bd = float(sc["start"]), float(sc["end"]), sc.get("backdrop") or {}
+        if e <= t0 or s >= t1 or bd.get("media") != "aroll":
+            continue
+        pick = lambda k: float(bd[k] if bd.get(k) is not None else m[k] if m.get(k) is not None else 0.5)       # noqa: E731
+        x, y, off = pick("fx"), pick("fy"), bd.get("offset")
+        parts = [[s, e, x, x, y]]
+        for shot in (m.get("shots") or []) if off is not None else []:
+            if shot[2] < 0 or shot[1] <= off or shot[0] >= off + e - s:
+                continue
+            at, until = s + max(0.0, shot[0] - off), s + min(e - s, shot[1] - off)
+            end = shot[4] if len(shot) > 4 and shot[4] >= 0 else shot[2]
+            parts[-1][1] = at
+            parts += [[at, until, aim(shot[2]), aim(end), y], [until, e, aim(end), aim(end), y]]
+        out += [(a - t0, b - t0, x0, x1, yy) for a, b, x0, x1, yy in parts if b - a > 0.001 and b > t0 and a < t1]
+    return out
+
+
+def framing(data: dict, t0: float, t1: float) -> str:
+    """The ffmpeg filters that place the recording in the frame as the editor shows it; the picture's own time already starts at 0."""
+    fmt = data["format"]
+    W, H, fps = int(fmt["width"]), int(fmt["height"]), int(fmt.get("fps", 30))
+    m = (data.get("media") or {}).get("aroll") or {}
+    if data.get("screen_recording"):                                     # the whole screen, or closer where something happens
+        views = _views({**data, "media": {"aroll": m}}, W, H, t0)
+        follow = lambda i: "+".join([f"{views[0][i]:.5f}"] + [f"({b[i] - a[i]:.5f})*({_smooth(b[0], b[1])})" for a, b in zip(views, views[1:]) if b[i] != a[i]])     # noqa: E731
+        sw, sh = float(m.get("w") or 16), float(m.get("h") or 9)
+        fit = min(W / sw, H / sh)
+        w, h = sw * fit, sh * fit
+        if len(views) == 1:
+            return f"scale={round(w / 2) * 2}:{round(h / 2) * 2},pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:0x111111,setsar=1"
+        size = follow(2)
+        return (f"scale=w='2*round({w / 2:.3f}*({size}))':h='2*round({h / 2:.3f}*({size}))':eval=frame,setsar=1[pic];"
+                f"color=0x111111:s={W}x{H}:r={fps}:d={t1 - t0:.3f}[sheet];[sheet][pic]overlay=x='(W-w)/2+W*({follow(3)})':y='(H-h)/2':eval=frame:shortest=1")
+    aims = _aims(data, W, H, t0, t1)
+    where = lambda i: "+".join([f"gte(t,{a[0]:.3f})*lt(t,{a[1]:.3f})*" + (f"({a[2]:.4f}+({a[3] - a[2]:.4f})*(t-({a[0]:.3f}))/{a[1] - a[0]:.3f})" if i == 2 else f"{a[4]:.4f}")     # noqa: E731
+                                for a in aims]) or "0.5"
+    chain = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:x='(iw-ow)*({where(2)})':y='(ih-oh)*({where(4)})',setsar=1"
+    if m.get("textBand"):                                                # subtitles burned into the picture are pushed out below the frame
+        k = min(1.4, 1 / max(0.5, float(m["textBand"])))
+        chain += f",scale={round(W * k / 2) * 2}:{round(H * k / 2) * 2},crop={W}:{H}:(iw-ow)/2:0"
+    return chain
+
+
 def plain_piece(aroll: Path, comp_dir: Path, data: dict, t0: float, t1: float, out: Path, *, gpu: bool = True, track: Optional[Path] = None) -> Path:
-    """The A-roll from t0 to t1 (it is already cut to the edited voice: video time = media time), filled to the frame, with each scene's soft band
+    """The A-roll from t0 to t1 (it is already cut to the edited voice: video time = media time), placed in the frame as the editor shows it, with each scene's soft band
     under the captions (fading in at the scene's start, as the full render draws it) and the captions burned in."""
     fmt = data["format"]
     W, H, fps = int(fmt["width"]), int(fmt["height"]), int(fmt.get("fps", 30))
     dur = t1 - t0
     esc = lambda p: str(p).replace("\\", "/").replace(":", "\\:")         # noqa: E731 — ffmpeg filter paths
-    base = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,fps={fps},"
-            f"tpad=stop_mode=clone:stop_duration={dur:.3f},trim=duration={dur:.3f},setpts=PTS-STARTPTS")
+    base = f"fps={fps},tpad=stop_mode=clone:stop_duration={dur:.3f},trim=duration={dur:.3f},setpts=PTS-STARTPTS,{framing(data, t0, t1)}"
     inputs = ["-ss", f"{t0:.3f}", "-t", f"{dur + 0.5:.3f}", "-i", str(aroll)]
     chain, cur, n = [f"[0:v]{base}[v0]"], "v0", 1
     for k, (a, b, p) in enumerate(_scrims(data, t0, t1, out.parent, out.stem)):
@@ -302,6 +384,8 @@ def render_silent_fast(project, comp_dir: Path, data: dict, out: Path, *, fps: i
     """The whole silent video by runs, or None when this video is not mostly plain A-roll (the caller then renders it the usual way)."""
     aroll = project.dir / "media" / "aroll.mp4"
     if not aroll.exists():
+        return None
+    if style_frames_it(comp_dir, data):
         return None
     rs = runs(data)
     if plain_share(rs) < MIN_SHARE:

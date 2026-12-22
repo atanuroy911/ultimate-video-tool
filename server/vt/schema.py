@@ -998,6 +998,7 @@ class Theme(BaseModel):
 
 class Options(BaseModel):
     recording_edit: Literal["auto", "subtitles", "screen"] = "auto"  # preserve a tutorial; captions/graphics use a separate band
+    follow_action: bool = True        # a wide screen recording in a tall video: the view moves closer to where things happen (vt/follow.py); off shows the whole screen all the time
     director: str = Field(default="best", max_length=80, description="Who directs this video: best, local, claude-server, or claude@<device>.")
     voice_direction: Literal["off", "auto"] = "auto"   # auto: the director adds delivery notes and sounds (sigh, laugh) for voices that can follow them (vt/voice_direction.py)
     look: Literal["classic", "reel", "story"] = "classic"   # story: Cartoon 2, the story engine (vt/story/)     # reel: one picture drawn for each stretch of speech, in one style (vt/reel/)
@@ -1050,6 +1051,7 @@ class MediaItem(BaseModel):
     faces: list[list[float]] = Field(default_factory=list)      # detected faces as [x, y, w, h] fractions of the picture, biggest first
     text_band: Optional[float] = None           # a video with subtitles burned into the picture: where (0-1 from the top) that text starts (vt/aroll.py)
     shots: list[list[float]] = Field(default_factory=list)   # camera shots of a video: [t0, t1, head x, head y, head x at the end] (0-1, -1 when no face): the crop jumps at each cut and pans steadily inside a shot (vt/camerapath.py)
+    follow: list[list[float]] = Field(default_factory=list)  # a wide screen recording in a tall video: [t0, t1, centre 0-1 or -1 for the whole screen] (vt/follow.py)
     source: str = "upload"                      # upload | pexels | pixabay | openverse
     credit: str = ""
     licence: str = ""

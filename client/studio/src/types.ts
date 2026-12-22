@@ -3,6 +3,7 @@ export type VideoStyle = "auto" | "explainer" | "infographic" | "stick" | "carto
 
 export interface Options {
   recording_edit?: "auto" | "subtitles" | "screen";
+  follow_action?: boolean;
   remove_fillers: boolean;
   asr_model: string;
   music: string | null;

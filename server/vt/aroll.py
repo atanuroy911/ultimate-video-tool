@@ -8,12 +8,15 @@ picture is cropped to a tall one.
 """
 from __future__ import annotations
 
+import logging
 import subprocess
 from pathlib import Path
 from typing import Optional
 
 from .schema import Backdrop, MediaItem, Scrim
 from .util import CREATE_NO_WINDOW, find_tool, read_json
+
+log = logging.getLogger(__name__)
 
 WEAK = {"keyword", "title", "sticker", "icon", "icon_row", "tag"}      # a word or a small picture: the speaker says it better than a graphic does
 MAX_LONG_SIDE = 1920
@@ -196,6 +199,17 @@ def shot_track(video: Path, duration: float) -> list[list[float]]:
     return shots
 
 
+def follow_moves(video: Path, width: int, height: int, duration: float) -> list[list[float]]:
+    """Where to look in a screen recording (vt/follow.py). Without it the recording is shown whole, as before."""
+    from . import follow
+
+    try:
+        return follow.of(video, width, height, duration)
+    except Exception as e:  # noqa: BLE001 — a closer look is an extra, the recording itself is ready
+        log.warning("could not find where the action is in %s: %s", video.name, e)
+        return []
+
+
 def build(project, progress=None, force: bool = False) -> Optional[MediaItem]:
     """Cut the speaker's picture with the project's cuts and put it in the media bin as the A-roll. Returns the item, or None when the input has no picture."""
     from .director.media import detect_faces, face_focus, media_dir, probe, subject_position
@@ -210,7 +224,7 @@ def build(project, progress=None, force: bool = False) -> Optional[MediaItem]:
     cuts = project.cuts()
     if cuts is None or not cuts.keep:
         return None
-    h = file_hash(src, project.cuts_path, extra=f"aroll-v3|{MAX_LONG_SIDE}|{project.meta().options.recording_edit}")
+    h = file_hash(src, project.cuts_path, extra=f"aroll-v3|{MAX_LONG_SIDE}|{project.meta().options.recording_edit}" + ("|follow-1" if project.meta().options.recording_edit != "auto" else ""))
     meta = project.meta()
     have = next((m for m in meta.media if m.id == "aroll"), None)
     if have and not force and project.stage_done("aroll", h) and (project.dir / have.file).exists():
@@ -223,7 +237,7 @@ def build(project, progress=None, force: bool = False) -> Optional[MediaItem]:
         # Retain the original recording, including its frame rate and tiny text.
         out=out.with_suffix(src.suffix.lower());shutil.copyfile(src,out)
         item=MediaItem(id='aroll',file=str(out.relative_to(project.dir)).replace('\\','/'),kind='video',role='a_roll',caption='Original screen recording',
-            width=info['width'],height=info['height'],duration=info['duration'],source='a-roll')
+            width=info['width'],height=info['height'],duration=info['duration'],source='a-roll',follow=follow_moves(out,info['width'],info['height'],info['duration']))
         meta.media=[m for m in meta.media if m.id!='aroll']+[item];project.save_meta(meta)
         project.mark_stage('aroll',h,seconds=item.duration,faces=0)
         return item
@@ -250,7 +264,8 @@ def build(project, progress=None, force: bool = False) -> Optional[MediaItem]:
         shots = shot_track(out, info["duration"])
     got = probe(out)
     item = MediaItem(id="aroll", file="media/aroll.mp4", kind="video", role="a_roll", caption="A-roll (the speaker)", width=got["width"], height=got["height"],
-                     duration=round(got["duration"], 2), fx=fx, fy=fy, faces=faces, source="a-roll", text_band=band, shots=shots)
+                     duration=round(got["duration"], 2), fx=fx, fy=fy, faces=faces, source="a-roll", text_band=band, shots=shots,
+                     follow=follow_moves(out, got["width"], got["height"], got["duration"]) if project.meta().options.recording_edit != "auto" else [])
     meta = project.meta()
     meta.media = [m for m in meta.media if m.id != "aroll"] + [item]
     project.save_meta(meta)

@@ -1617,3 +1617,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - The title in a Bangla run dropped a condition ("more than inspectors", true only at normal speed); the brief now asks for a title that is true read alone.
 - Checked: test_from_talk, test_effects, route table, modules, tsc, build, raw colours, contrast; in the running app `own_effects`, `slides_new`, `new_flow`, and `talk` with Claude Sonnet; the Bangla rewrite from the command line.
   **Not run:** a real recording read from the prompter, a saved effect in an exported film, the full suite here (GitHub runs it).
+
+## 2026-12-22: screen recordings that can be read in a tall video, exports framed like the editor, placed elements get room
+
+- `vt/follow.py`: where the picture changes is measured twice a second; one search over the whole recording picks whole screen or a view twice the size. It opens on the whole screen, and a corner that always moves (a webcam) hardly counts. Stored as `follow` on the recording; `followAction` in `vt-media.js` plays it; option `follow_action`.
+- **Fixed, older:** the fast export (`vt/render/fast.py`) cropped every plain recording stretch to its middle. A protected screen recording lost its sides, a wide talk in a tall video ignored the speaker's face, burned-in subtitles stayed in. `framing()` now makes the editor's choices in ffmpeg. A style that draws its own frame round the recording (Living Screencast and others) goes to the full renderer, which is slower for long recordings.
+- `clearPlaced` in `vt.js`: only on a real collision, never in a scene the person edited, and never moves what was placed.
+- Existing screen recordings get the closer view after their picture is prepared again (the `aroll` stage).
+- Checked: new tests (follow, framing by colour, placed elements on the real page; the last fail without the fix), render goldens, director authority, aroll; a made-up 17 s screen recording exported fast and in full (the same picture) and in Living Screencast, looked at.
+  The inspector switch works in the running app (`e2e/follow.mjs`). **Not run:** a real screen recording, a real talking head through the fast export.

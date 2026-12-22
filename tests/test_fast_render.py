@@ -123,3 +123,64 @@ def test_words_appearing_one_by_one_are_drawn_on_the_cut_stretches_too(tmp_path)
     assert len(got) >= 3, f"one picture per word, not per line: {len(got)}"
     ink = lambda p: int((np.abs(np.asarray(Image.open(p).convert("RGB")).astype(int) - [0, 255, 0]).sum(axis=2) > 60).sum())     # pixels that are not the green
     assert ink(got[0][2]) < ink(got[-1][2]), "the first picture shows fewer words than the last"
+
+
+def _stripes(ff, path, seconds=4):
+    """A wide picture of four upright bands, left to right: red, green, blue, white."""
+    import subprocess
+
+    subprocess.run([ff, "-y", "-v", "error", *sum((["-f", "lavfi", "-i", f"color=c={c}:s=160x360:r=30:d={seconds}"] for c in ("red", "0x00ff00", "blue", "white")), []),
+                    "-filter_complex", "[0][1][2][3]hstack=4", "-pix_fmt", "yuv444p", str(path)], check=True)
+
+
+def _colour(ff, video, t, x, y, tmp_path):
+    import subprocess
+
+    from PIL import Image
+
+    f = tmp_path / "px.png"
+    subprocess.run([ff, "-y", "-v", "error", "-ss", str(t), "-i", str(video), "-frames:v", "1", str(f)], check=True)
+    r, g, b = Image.open(f).convert("RGB").getpixel((x, y))
+    names = {(1, 0, 0): "red", (0, 1, 0): "green", (0, 0, 1): "blue", (1, 1, 1): "white", (0, 0, 0): "dark"}
+    return names.get((int(r > 128), int(g > 128), int(b > 128)), (r, g, b))
+
+
+def test_the_cut_stretches_are_framed_like_the_editor(tmp_path):
+    """A wide recording in a tall video: a talk is cropped on the face, shot by shot (it used to take the middle); a screen recording is shown
+    whole, or closer where something happens (it used to be cropped to its middle too)."""
+    from vt.render import fast as F
+    from vt.util import find_tool
+
+    try:
+        ff = find_tool("ffmpeg")
+    except Exception as e:                                                  # noqa: BLE001
+        pytest.skip(f"no ffmpeg: {e}")
+    aroll = tmp_path / "aroll.mp4"
+    _stripes(ff, aroll)
+    (tmp_path / "fonts").mkdir()
+    W, H = 180, 320
+    base = {"format": {"width": W, "height": H, "fps": 30}, "theme": {}, "captions": [], "scenes": [{"start": 0, "end": 4, "backdrop": {"media": "aroll", "offset": 0}}]}
+    see = lambda out, t, x, y: _colour(ff, out, t, x, y, tmp_path)         # noqa: E731
+
+    talk = {**base, "media": {"aroll": {"w": 640, "h": 360, "fx": 0.5, "fy": 0.4, "shots": [[0, 2, 0.1, 0.4, 0.1], [2, 4, 0.9, 0.4, 0.9]]}}}
+    out = F.plain_piece(aroll, tmp_path, talk, 0, 4, tmp_path / "talk.mp4", gpu=False)
+    assert see(out, 1, 40, 160) == "red" and see(out, 3, 140, 160) == "white"
+
+    media = {"aroll": {"w": 640, "h": 360, "follow": [[0, 1.5, -1], [1.5, 4, 0.75]]}}
+    whole = F.plain_piece(aroll, tmp_path, {**base, "media": media, "screen_recording": {"follow": False}}, 0, 4, tmp_path / "whole.mp4", gpu=False)
+    assert [see(whole, 3, x, 160) for x in (20, 70, 110, 160)] == ["red", "green", "blue", "white"] and see(whole, 3, 90, 60) == "dark"
+    near = F.plain_piece(aroll, tmp_path, {**base, "media": media, "screen_recording": {"follow": True}}, 0, 4, tmp_path / "near.mp4", gpu=False)
+    assert see(near, 0.5, 20, 160) == "red" and see(near, 0.5, 90, 80) == "dark"
+    assert see(near, 3, 45, 80) == "blue" and see(near, 3, 135, 80) == "white"
+    later = F.plain_piece(aroll, tmp_path, {**base, "media": media, "screen_recording": {"follow": True}}, 2.5, 4, tmp_path / "later.mp4", gpu=False)
+    assert see(later, 0.1, 45, 80) == "blue", "a stretch that starts after a move is already there"
+
+
+def test_a_style_that_frames_the_recording_is_drawn_by_the_renderer(tmp_path):
+    from vt import paths
+    from vt.render import fast as F
+
+    (tmp_path / "runtime").mkdir()
+    (tmp_path / "runtime" / "vt-looks.css").write_bytes((paths.RENDERER / "runtime" / "vt-looks.css").read_bytes())
+    assert F.style_frames_it(tmp_path, {"theme": {"look": "screen"}}) and F.style_frames_it(tmp_path, {"theme": {"look": "silent"}})
+    assert not F.style_frames_it(tmp_path, {"theme": {"look": ""}}) and not F.style_frames_it(tmp_path, {"theme": {}})

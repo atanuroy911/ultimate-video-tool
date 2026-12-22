@@ -73,7 +73,7 @@ const tint = (hue: number) => ({ "--h": hue } as React.CSSProperties);
 function plan(c: OptionsCtx): string[] {
   const who = c.directors.find((d) => d.id === c.director)?.label ?? "The best available director";
   const lines: string[] = [];
-  if (c.hasPicture && c.recordingEdit === "subtitles") lines.push("Your picture and pauses stay exactly as recorded. No director plans scenes; captions are added.");
+  if (c.hasPicture && c.recordingEdit === "subtitles") lines.push("Your picture and pauses stay as recorded. No director plans scenes; captions are added. In a tall video the view moves closer to where things happen.");
   else if (c.hasPicture && c.recordingEdit === "screen") lines.push(`Your picture stays whole. ${who} adds titles and callouts on top.`);
   else if (c.hasPicture && c.recordingEdit === "auto") lines.push(`A screen recording is kept as recorded (no director). A person talking to the camera is edited normally by ${who}.`);
   else lines.push(`${who} plans every scene. If it is unavailable the next one in your fallback order is used, and the video says which one did.`);

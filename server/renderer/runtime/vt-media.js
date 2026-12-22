@@ -79,6 +79,30 @@
     else tl.fromTo(el, { scale: 1.02, xPercent: 0, yPercent: 0, transformOrigin: toward }, { scale: 1.14, xPercent: 0, yPercent: 0, duration: span, ease: "none" }, t0);
   }
 
+  /* a wide screen recording in a tall video: the whole screen, or twice its size where something happens (vt/follow.py chose the moments) */
+  const GLIDE = 0.7;
+  function followAction(tl, sceneEl, bd, view, m, sc, offset, D, follow) {
+    bd.classList.add("bd-follow");
+    const w = bd.clientWidth || D.format.width, src = (m.h || 9) / (m.w || 16);
+    // the Living Screencast look draws the recording as a window with a title bar: in a tall video that window grows with the closer view
+    const BAR = 38, grows = D.theme && D.theme.look === "screen" && D.format.height > D.format.width * 1.5;
+    const ht = grows ? Math.min(w * src * 2, D.format.height * 0.64) : bd.clientHeight || D.format.height;
+    const zoom = Math.min(2, ht / (w * src));      // twice the size, never past the top and bottom of its frame
+    if (zoom < 1.25) return;                                             // the recording already fills this frame
+    const half = 0.5 / zoom;
+    const pose = (c) => c < 0 ? { scale: 1, xPercent: 0 } : { scale: zoom, xPercent: (0.5 - Math.min(1 - half, Math.max(half, c))) * 100 * zoom };
+    const seen = follow.filter((f) => f[1] > offset && f[0] < offset + sc.end - sc.start);
+    const box = (c) => { const tall = w * src * (c < 0 ? 1 : zoom) + BAR; return { height: tall, top: (D.format.height * 0.86 - tall) / 2, aspectRatio: "auto" }; };
+    const glide = (el, from, to, f) => tl.fromTo(el, from, { ...to, duration: Math.min(GLIDE, f[1] - f[0]), ease: "power2.inOut", immediateRender: false },
+      Math.max(sc.start, sc.start + f[0] - offset - GLIDE / 2));
+    let last = null;
+    seen.forEach((f) => {
+      if (last === null) { tl.set(view, pose(f[2]), sc.start); if (grows) tl.set(bd, box(f[2]), sc.start); }
+      else { glide(view, pose(last), pose(f[2]), f); if (grows) glide(bd, box(last), box(f[2]), f); }
+      last = f[2];
+    });
+  }
+
   /* ---------- scene backdrop ---------- */
   X.backdrop = (sceneEl, sc, tl, D) => {
     const b = sc.backdrop;
@@ -91,7 +115,10 @@
     if(protectedSource){mn.node.style.objectFit='contain';}
     if (D.theme && D.theme.caption && D.theme.caption.style === "paper" && mn.m.kind !== "video")
       bd.classList.add("bd-paperfit");                   // a painting sits on the sheet: it fades into the paper below, where the caption lives (never over the subject)
-    bd.appendChild(mn.node);
+    const follow = protectedSource && D.screen_recording.follow && mn.m.follow && mn.m.follow.length ? mn.m.follow : null;
+    let view = null;
+    if (follow) { view = h("div", "bd-view"); view.appendChild(mn.node); bd.appendChild(view); }
+    else bd.appendChild(mn.node);
     if (mn.m.textBand && !protectedSource) {     // tutorials must retain even text near an edge
       bd.style.transformOrigin = "50% 0%";        // the crop already centres the head: zoom about the middle, from the top
       bd.style.transform = "scale(" + Math.min(1.4, 1 / Math.max(0.5, mn.m.textBand)).toFixed(3) + ")";
@@ -121,6 +148,7 @@
     if (move === "kenburns" && D.theme && D.theme.motion && D.theme.motion.preset === "smooth")
       move = (D.scenes || []).indexOf(sc) % 2 ? "drift-out" : "drift-in";
     cameraMove(tl, mn.node, sc.start, sc.end, move, fx, fy);
+    if (follow) followAction(tl, sceneEl, bd, view, mn.m, sc, b.offset || 0, D, follow);
     if (!protectedSource && mn.m.kind === "video" && mn.m.shots && mn.m.shots.length && b.offset != null) {
       const fw = D.format.width, fh = D.format.height, vw = Math.min(1, (fw / fh) / ((mn.m.w || 16) / (mn.m.h || 9)));
       const aim = (hx) => (vw >= 0.999 ? 0.5 : Math.min(1, Math.max(0, (hx - vw / 2) / (1 - vw))));

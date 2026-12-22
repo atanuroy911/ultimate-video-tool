@@ -172,6 +172,9 @@
 .look-screen .scene.has-backdrop .bd-media { top: 38px; height: calc(100% - 38px); }
 .look-screen.a169 .scene.has-backdrop .bd { inset: auto; left: 50%; top: 3.5%; height: 82%; aspect-ratio: 1920 / 1118; translate: -50% 0; }   /* the band below is the captions' own: they never sit on the screen's text */
 .look-screen.a916 .scene.has-backdrop .bd { inset: auto 2%; top: 30%; aspect-ratio: 1920 / 1118; height: auto; }
+.look-screen .scene.has-backdrop .bd.bd-follow { background: var(--bg2); }
+.look-screen .scene.has-backdrop .bd-follow .bd-view { top: 38px; }
+.look-screen .scene.has-backdrop .bd-follow .bd-media { top: 0; height: 100%; }
 .look-screen .cap .cap-inner { background: color-mix(in srgb, var(--card) 62%, transparent) !important; backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border: 1px solid rgba(255, 255, 255, .16) !important; border-radius: 999px !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .3) !important; }
 .look-screen .cap .w { color: var(--x1, #FFFFFF); }

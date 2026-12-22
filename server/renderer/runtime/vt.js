@@ -1195,7 +1195,8 @@
       window.VTX.stick(host,{...sc,start,end,stick:{...sc.stick,t0:start,t1:end}},tl,D);
       tl.set(host,{opacity:1},start);tl.set(host,{opacity:0},end);
     });
-    freeVisuals.forEach(({e, sc, i}) => {
+    freeVisuals.forEach((free) => {
+      const {e, sc, i} = free;
       const build = C[e.type]; if(!build) return;
       const host = h("div", "scene vt-free-visual");
       host.setAttribute("data-scene", sc.src || sc.id);
@@ -1221,6 +1222,7 @@
         position.style.top=((e.y ?? .5)*100)+"%";
       }
       wrap.appendChild(inst.el); shape.appendChild(wrap); position.appendChild(shape); host.appendChild(position); root.appendChild(host);
+      if(!inst.backdrop) Object.assign(free,{host,wrap});
       const at=Math.max(0,e.at), end=Math.min(D.duration,e.until ?? D.duration);
       gsap.set(host,{visibility:"hidden"});
       tl.set(host,{visibility:"visible"},at);
@@ -1392,8 +1394,44 @@
       });
     }
 
+    /* ---------- placed and automatic together ----------
+       An element placed by the director stands on its own layer, so the automatic layout did not know about it and centred the others right under it. When a placed element
+       covers one of them, the automatic group moves to the largest room beside it: above, below, left or right. What is placed never moves, a scene without such a collision
+       keeps its layout, and a scene the person edited is left alone. */
+    function clearPlaced() {
+      const keep = tl.time();
+      let moved = false;
+      flowInfo.forEach(({ stage, jobs, sc }) => {
+        const own = jobs.filter((j) => !j.inst.backdrop && j.w.isConnected);
+        const placed = freeVisuals.filter((f) => f.sc === sc && f.host && f.e._placed);
+        if (sc.edited || !own.length || !placed.length) return;
+        const scene = stage.closest(".scene");
+        tl.time(Math.max(sc.start, sc.end - 0.05));
+        const boxes = own.map((j) => ({ ...boxOf(j.w, scene), at: j.e.at, until: j.e.until ?? sc.end }));
+        const hits = placed.map((f) => {
+          const end = Math.min(sc.end, f.e.until ?? sc.end);
+          tl.time(Math.max(f.e.at, end - 0.05));                                  // where it stands once it has arrived
+          return { ...boxOf(f.wrap, scene), at: f.e.at, until: end };
+        }).filter((p) => p.w && p.h && boxes.some((b) => {
+          const over = Math.max(0, Math.min(b.x + b.w, p.x + p.w) - Math.max(b.x, p.x)) * Math.max(0, Math.min(b.y + b.h, p.y + p.h) - Math.max(b.y, p.y));
+          return p.at < b.until && p.until > b.at && over > 0.05 * Math.max(1, Math.min(b.w * b.h, p.w * p.h));
+        }));
+        if (!hits.length) return;
+        const r = boxOf(stage, scene), gap = 0.02 * H;
+        const x0 = Math.min(...hits.map((p) => p.x)) - gap, x1 = Math.max(...hits.map((p) => p.x + p.w)) + gap, y0 = Math.min(...hits.map((p) => p.y)) - gap, y1 = Math.max(...hits.map((p) => p.y + p.h)) + gap;
+        const rooms = [{ x: r.x, y: r.y, w: r.w, h: y0 - r.y }, { x: r.x, y: y1, w: r.w, h: r.y + r.h - y1 }, { x: r.x, y: r.y, w: x0 - r.x, h: r.h }, { x: x1, y: r.y, w: r.x + r.w - x1, h: r.h }]
+          .map((q) => ({ x: q.x, y: q.y, w: Math.min(q.w, r.w), h: Math.min(q.h, r.h) })).filter((q) => q.w > 0.3 * W && q.h > 0.12 * H);
+        if (!rooms.length) return;                                                // no room worth using: the facts tell the director
+        const best = rooms.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a));
+        Object.assign(stage.style, { left: Math.round(best.x) + "px", top: Math.round(best.y) + "px", width: Math.round(best.w) + "px", height: Math.round(best.h) + "px", right: "auto", bottom: "auto" });
+        moved = true;
+      });
+      tl.time(keep);
+      if (moved) { runFit(); shrinkStages(); }
+    }
+
     let flowed = false;
-    const finish = () => { runFit(); shrinkStages(); if (!flowed) { flowed = true; const cur = tl.time(); tl.time(0); flowStages(); tl.time(cur); } guardLayout(scenesLayer, W, H, tl, D); (window.VTX.lateLooks || []).forEach((f) => f()); };
+    const finish = () => { runFit(); shrinkStages(); if (!flowed) clearPlaced(); if (!flowed) { flowed = true; const cur = tl.time(); tl.time(0); flowStages(); tl.time(cur); } guardLayout(scenesLayer, W, H, tl, D); (window.VTX.lateLooks || []).forEach((f) => f()); };
     runFit();
     shrinkStages();
     if (document.fonts && document.fonts.status === "loaded") finish();

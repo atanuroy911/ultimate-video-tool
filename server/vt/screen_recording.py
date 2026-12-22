@@ -14,7 +14,9 @@ def canvas(meta, aspect=None):
 def layout(data,meta):
     """Keep the source intact; captions retain the normal project appearance."""
     fmt=canvas(meta,data['format']['aspect']);data['format']={k:v for k,v in fmt.items() if k!='tag'}
-    data['screen_recording']={'graphics':meta.options.recording_edit=='screen'}
+    data['screen_recording']={'graphics':meta.options.recording_edit=='screen','follow':meta.options.follow_action}
+    # the close view is taller than the strip it replaces: words go above it
+    close=meta.options.follow_action and fmt['height']>fmt['width'] and any(m.follow for m in meta.media)
     for scene in data['scenes']:
         scene['moves']=[];scene['tx']='cut';scene['transition_in']='cut';scene['transition_effect']='none';scene['camera_move']='none'
         if scene.get('backdrop'):
@@ -24,7 +26,7 @@ def layout(data,meta):
         scene['stage']=[.05,.08,.9,.65]
         for element in scene['elements']:
             if not element.get('edited'):
-                element.update(free=True,x=.5,y=.2,scale=.4)
+                element.update(free=True,x=.5,y=.11 if close else .2,scale=.4)
     if not (meta.options.recording_edit=='screen' and meta.options.sfx):data['cues']=[]      # sound effects only where the person chose them and there are graphics to sound
 
 

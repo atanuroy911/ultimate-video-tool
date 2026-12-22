@@ -3,6 +3,7 @@
 /* ---------- scene backdrop + ink ---------- */
 .scene .bd { position: absolute; inset: 0; overflow: hidden; background: #111; }
 .bd-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.bd-view { position: absolute; inset: 0; will-change: transform; }
 .bd-scrim { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
 .bd-shadow, .bd-none { background: none; }
 .bd-gradient.bd-edge-bottom { background: linear-gradient(to top, rgba(var(--sc), var(--a)) 0%, rgba(var(--sc), calc(var(--a) * .85)) 38%, rgba(var(--sc), 0) 78%); }

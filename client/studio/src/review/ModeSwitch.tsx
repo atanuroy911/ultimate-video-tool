@@ -1,6 +1,6 @@
-import { FileText, Mic, UserSquare } from "lucide-react";
+import { FileText, Mic, MonitorPlay, UserSquare } from "lucide-react";
 import { useState } from "react";
-import { post } from "../api";
+import { patch, post } from "../api";
 import { Segmented } from "../ds";
 import { toast } from "../store";
 import type { Review } from "./useReview";
@@ -18,6 +18,30 @@ export default function ModeSwitch({ r }: { r: Review }) {
       <span className="chip mode-chip" title={isScript ? "Made from a script read by an AI voice" : "Made from a voice recording: every picture is generated"}>
         {isScript ? <FileText size={12} /> : <Mic size={12} />} {isScript ? "Script" : "Voice only"}
       </span>
+    );
+  }
+  if (project.options?.recording_edit && project.options.recording_edit !== "auto") {
+    // a protected screen recording: only a wide screen in a taller video has a closer view to choose
+    if (project.aspect === "16:9" || !(project.media ?? []).some((m: any) => m.follow?.length)) return <span className="chip mode-chip"><MonitorPlay size={12} /> Screen recording</span>;
+    const setFollow = async (on: boolean) => {
+      if (switching) return;
+      setSwitching(true);
+      try {
+        await patch(`/api/projects/${project.id}`, { options: { follow_action: on } });
+        r.reloadAll();
+      } catch (e: any) {
+        toast(e.message, "err");
+      } finally {
+        setSwitching(false);
+      }
+    };
+    return (
+      <Segmented<"follow" | "whole">
+        label="Screen"
+        value={project.options.follow_action === false ? "whole" : "follow"}
+        onChange={(value) => setFollow(value === "follow")}
+        options={[{ value: "follow", label: "Follow the action" }, { value: "whole", label: "Whole screen" }]}
+      />
     );
   }
   const speakerShown = (r.plan?.scenes ?? []).some((scene) => scene.backdrop?.media === "aroll");

@@ -70,3 +70,7 @@
  .share-film { height: 190px; } .workflow-tabs { gap: 4px; } .workflow-tabs button { padding: 10px; } .publish-task { flex-wrap: wrap; } .publish-task > .row { width: 100%; justify-content: flex-end; }
 }
 @media (max-width: 400px) { .platform-choice { padding: 10px; gap: 6px; } .platform-choice strong { font-size: 12px; } .post-submit { flex-wrap: wrap; } .share-preview-row { grid-template-columns: 1fr; } .share-film { height: 240px; } }
+.takes fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.takes legend { padding: 0; margin-bottom: 8px; font-weight: 600; font-size: 13px; }
+.account-card .link { justify-self: start; padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
+.account-card .link:hover { text-decoration: underline; }

@@ -38,13 +38,13 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | cartoon characters / scenes (assets/cartoon) | 4, 4 |
 | ComfyUI workflow assets | breeze_clone.json, breeze_design.json, breeze_direction.json, klein_t2i.json, ltx23_i2v.json, omnivoice_clone.json, omnivoice_design.json, qwen21_t2i.json, wan22_5b_i2v.json, wan22_i2v.json, zimage_t2i.json |
 | MCP tools / prompts | 52, 4 |
-| REST API | api routes: 316, methods: 320 |
+| REST API | api routes: 318, methods: 322 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 309, lines: 56921 |
+| python source | files: 310, lines: 57048 |
 | renderer runtime (js+css) lines | 6590 |
-| studio source | files: 381, lines: 47656, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
-| browser suites (studio/e2e, not helpers) | 103 |
-| pytest files | 226 |
+| studio source | files: 382, lines: 47706, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| browser suites (studio/e2e, not helpers) | 104 |
+| pytest files | 227 |
 <!-- facts:end -->
 
 ## Known gaps (honest list)

@@ -11,7 +11,7 @@ import httpx
 
 from .. import analytics
 from ..project import Project
-from ..social import core
+from ..social import core, routing
 
 router = APIRouter(prefix="/api", tags=["social"])
 
@@ -44,11 +44,34 @@ class DispatchInput(BaseModel):
     hashtags: list[str] = Field(default_factory=list)
     scheduled_for: str | None = None
     platform_overrides: dict[str, dict] = Field(default_factory=dict)
+    anyway: bool = Field(default=False, description="the person has read why an account does not take this video and posts it there all the same")
 
 
 @router.get("/social/accounts")
 def accounts():
-    return core.accounts()
+    known = routing.rules()
+    return [{**a, "takes": known[a["id"]].model_dump() if a["id"] in known else None} for a in core.accounts()]
+
+
+@router.put("/social/accounts/{account_id}/takes")
+def account_takes(account_id: str, body: routing.Takes):
+    """What this account takes; an empty rule takes everything."""
+    if not core.one("SELECT id FROM account WHERE id=? AND active=1", (account_id,)):
+        raise HTTPException(404, "Account not found")
+    routing.save(account_id, body)
+    return {"ok": True}
+
+
+@router.get("/projects/{pid}/social/fit")
+def fits(pid: str, video: str = ""):
+    """Which accounts this video does not belong to, and why."""
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", pid) or pid in (".", "..") or not Project(pid).exists():
+        raise HTTPException(404, "Project not found")
+    project = Project(pid)
+    f = (project.exports_dir / video) if video else None
+    if f and f.resolve().parent != project.exports_dir.resolve():
+        raise HTTPException(400, "Choose an exported MP4 from this project")
+    return routing.fit(project, f)
 
 
 @router.post("/social/accounts/connect/{platform}")
@@ -161,6 +184,11 @@ def dispatch(pid: str, body: DispatchInput):
     if video is None or video.resolve().parent != project.exports_dir.resolve() or video.suffix.lower() != ".mp4" or not video.is_file():
         raise HTTPException(400, "Choose an exported MP4 from this project")
     if not body.title.strip(): raise HTTPException(400, "Post title is required")
+    if not body.anyway:
+        fit = routing.fit(project, video)
+        wrong = [f"{a['name']}: {'; '.join(fit[a['id']]['reasons'])}." for a in members if fit.get(a["id"], {}).get("reasons")]
+        if wrong:
+            raise HTTPException(409, "This video does not belong on every account you chose. " + " ".join(wrong))
     batch_id = core.new_id("batch")
     with core.connect() as db:
         db.execute("INSERT INTO batch(id,project_id,group_id,group_name,title,description,tags) VALUES(?,?,?,?,?,?,?)", (batch_id, pid, group["id"] if group else None, group["name"] if group else ", ".join(a["name"] for a in members), body.title.strip(), body.description, json.dumps(body.hashtags)))

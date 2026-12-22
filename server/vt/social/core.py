@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS account (id TEXT PRIMARY KEY, platform TEXT NOT NULL,
     active INTEGER DEFAULT 1, created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS grp (id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT DEFAULT '', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS member (group_id TEXT NOT NULL REFERENCES grp(id) ON DELETE CASCADE, account_id TEXT NOT NULL, PRIMARY KEY (group_id, account_id));
+CREATE TABLE IF NOT EXISTS takes (account_id TEXT PRIMARY KEY, rule TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS batch (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, group_id TEXT, group_name TEXT, title TEXT, description TEXT, tags TEXT DEFAULT '[]',
     status TEXT DEFAULT 'running', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS task (id TEXT PRIMARY KEY, batch_id TEXT REFERENCES batch(id), project_id TEXT, video_path TEXT, account_id TEXT, platform TEXT, account_name TEXT,

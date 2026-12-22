@@ -1583,3 +1583,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   intro (test_audio_edit). Fixed: colours use the tokens; an opening the recogniser missed is kept only if its loudness moves like speech (`audio.sounds_spoken`, 12 dB).
 - Checked: test_results, social, channels, modules, route table, script_align, audio_edit, packaging; tsc, build, `e2e/results.mjs`; the page in light, dark and narrow.
   **Not run:** a real YouTube account; the full suite here (GitHub runs it).
+
+## 2026-12-22: what each account takes (creator kit, section 6)
+
+- A rule per account in its own table (`takes`), so old databases need no change. The exported file is measured (shape, length); language and channel come from the project.
+- One wrong account refuses the whole post, before anything is queued, so a post never goes out half.
+- Checked: test_account_rules, social, route table, tsc, `e2e/account_rules.mjs`; the three screens looked at. **Not run:** a real account.

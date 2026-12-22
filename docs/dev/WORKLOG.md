@@ -1678,3 +1678,5 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - New styles, our own: Worked Proof, Kinetic Type, Product Demo, Lyric Video, Map Story. Product Demo and Lyric Video need the person's screenshots or song, so a director never picks them alone.
 - Lyric Video: the recording is the song; scene changes move to its beat (`beatsync.apply(cuts=True)`, up to 0.3 s), the singer's picture stays in time.
 - Checked: every new style in 16:9 and 9:16 (two frames each); the page and the Python check give the same values for twelve functions; tests in `test_lesson.py`, `test_styles_made.py`. **Not run:** a whole film in any of them, and a real song.
+
+- 2026-12-23: the moving previews of the last 23 styles are in the gallery (rendered on GitHub, two frames of each looked at). Release 0.6.19 passed the full tests.

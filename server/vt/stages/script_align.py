@@ -45,7 +45,9 @@ def script_of(p) -> str:
 
 def script_words(text: str) -> list[str]:
     """The words as they will be shown: split on spaces, punctuation stays with its word. A dash or a bullet alone is not a word."""
-    return [w for w in text.split() if any(unicodedata.category(c)[0] in "LN" for c in w)]
+    from ..deck import spoken
+
+    return [w for w in spoken(text).split() if any(unicodedata.category(c)[0] in "LN" for c in w)]
 
 
 def _roman(words: list[str]) -> list[str]:

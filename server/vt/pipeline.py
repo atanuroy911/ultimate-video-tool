@@ -178,6 +178,9 @@ class Pipeline:
 
         p = self.p
         spec = read_json(p.script_path) or {}
+        from .deck import spoken
+
+        said = spoken(spec.get("text", ""))                            # [Slide 3] and [R] are for the editor, not for the voice
         meta = p.meta()
         directing = meta.options.voice_direction
         engine, voice = spec.get("engine", "edge"), spec.get("voice", "bn-BD-NabanitaNeural")
@@ -195,9 +198,9 @@ class Pipeline:
 
             if can_direct:
                 self._say("voice", 0.01, "Directing the delivery")
-                plain = [VD.strip(s["text"]) for s in tts.split_script(spec.get("text", ""))]
+                plain = [VD.strip(s["text"]) for s in tts.split_script(said)]
                 notes = VD.suggest(plain, language, events=tuple(VD.DIALECTS[tts.dialect_for(engine, voice, language, True)]["events"]))
-        res = tts.synthesize(spec.get("text", ""), p.input_audio, engine=engine, voice=voice, rate=float(spec.get("rate", 1.0)), direction=directing != "off", notes=notes,
+        res = tts.synthesize(said, p.input_audio, engine=engine, voice=voice, rate=float(spec.get("rate", 1.0)), direction=directing != "off", notes=notes,
                              language=meta.language, progress=lambda s, f, m: self._say("voice", f, m))
         spec.update({"duration": res["duration"], "sentences": res["sentences"], "steadiness": res.get("steadiness")})
         write_json(p.script_path, spec)
@@ -699,6 +702,19 @@ class Pipeline:
                 "at": now_iso(), "planner": existing.planner,
                 "message": "The sentences changed so much that your previous scene plan no longer fits. A fresh automatic draft was made; "
                            "your previous plan is saved as scenes.invalid.json."})
+        if meta.options.look not in ("reel", "story") and (p.dir / "deck.json").exists():     # the person's slides, each when it is talked about (vt/deck.py)
+            from . import deck
+
+            meta = self._resolve_auto_theme(p.meta(), tr, None)
+            sf = deck.plan(p, tr, beats, meta.theme)
+            errs = validate_scenes(sf, tr, beats, icons) if sf else []
+            if sf and not errs:
+                for stale_file in ("ai_notice.json", "plan_notice.json"):
+                    (p.dir / stale_file).unlink(missing_ok=True)
+                p.save_scenes(sf)
+                write_json(p.dir / "plan_basis.json", self._word_basis())
+                p.mark_stage("plan", "slides", scenes=len(sf.scenes), usecase="slides")
+                return
         if meta.options.look == "reel":                              # one picture drawn for each stretch of speech (vt/reel/)
             from .direction import plan_doc as PD
             from .reel.plan import build_reel_plan

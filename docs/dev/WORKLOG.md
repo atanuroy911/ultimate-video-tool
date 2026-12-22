@@ -1589,3 +1589,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - A rule per account in its own table (`takes`), so old databases need no change. The exported file is measured (shape, length); language and channel come from the project.
 - One wrong account refuses the whole post, before anything is queued, so a post never goes out half.
 - Checked: test_account_rules, social, route table, tsc, `e2e/account_rules.mjs`; the three screens looked at. **Not run:** a real account.
+
+## 2026-12-22: slides with a voice-over (creator kit, section 7)
+
+- `vt/deck.py` makes one picture per slide (pypdfium2 for PDF; PowerPoint itself, read-only with macros off, or LibreOffice for a deck) and `deck.json` with the words of each.
+- When the script says where each slide starts, the plan is made without AI and says so (planner "manual"). When it does not, the slides are ordinary pictures for the director.
+- Slides were cut at the sides in tall videos (the picture frame is 4:3 and fills). A picture from a deck now gives the frame its own shape (`whole`, only sent when true).
+- `uv.lock`: only pypdfium2 was added, by hand. A plain `uv lock` also rewrites the torch and nvidia packages; `uv lock --check` passes.
+- Checked: test_deck, media tags, route table, runtime syntax, packaging, MCP, script_align, composer, golden sheets, tsc, build, `e2e/slides_new.mjs`; a real PowerPoint
+  file; a 17 s tall video exported and looked at. **Not run:** the LibreOffice way, a real recording with a real deck, the full suite here (GitHub runs it).

@@ -1,5 +1,5 @@
 import "../new-options.css";
-import { MessageSquareText, AudioLines, Bot, Check, ChevronRight, Cpu, Download, Ear, Eraser, Film, Gauge, Images, Languages, Laptop, MonitorPlay, Music, Palette, Play, Repeat, Server, Sparkles, Square, Subtitles, Target, Terminal, Timer, Upload, User, Users, Volume2, VolumeX, Wand2, X } from "lucide-react";
+import { MessageSquareText, AudioLines, Bot, Check, ChevronRight, Cpu, Download, Ear, Eraser, Film, Gauge, Images, Languages, Laptop, MonitorPlay, Music, Palette, Play, Presentation, Repeat, Server, Sparkles, Square, Subtitles, Target, Terminal, Timer, Upload, User, Users, Volume2, VolumeX, Wand2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 
 /* Every choice the New-video flow offers beyond the basics, as a tile on one overview and as its own page of big visual cards.
@@ -21,7 +21,7 @@ export interface OptionsCtx {
   targetLength: string; setTargetLength: (v: any) => void;
   soundEffects: string; setSoundEffects: (v: any) => void;
   glossary: string; setGlossary: (v: string) => void;
-  pictures: File[]; addPictures: () => void; removePicture: (i: number) => void;
+  hasScript: boolean; pictures: File[]; addPictures: () => void; removePicture: (i: number) => void;
   endCard: string; setEndCard: (v: string) => void;
   reviewScript: boolean; setReviewScript: (v: boolean) => void;
   voiceSummary: string;
@@ -33,6 +33,8 @@ export interface OptionsCtx {
   legacy: (id: "style" | "voice") => ReactNode;       // the style cards and the voice settings already exist as full pages
 }
 
+/** A slide deck among the pictures: it becomes one picture per slide (vt/deck.py). */
+export const isDeck = (f: File) => /\.(pdf|pptx?|ppsx)$/i.test(f.name);
 export const CAPTION_LABELS: Record<string, string> = { auto: "Automatic", pop: "Bold short lines", theme: "Match the theme", word: "One word at a time", keyword: "Emphasize key words", box: "Boxed", pill: "Rounded background", underline: "Underline" };
 const LANGUAGE_NAMES: Record<string, string> = { auto: "Automatic", bn: "বাংলা", en: "English" };
 const EDIT_NAMES: Record<string, string> = { auto: "Automatic edit", subtitles: "Keep my video, add subtitles", screen: "Screen recording with graphics" };
@@ -317,18 +319,19 @@ export function OptionPage({ id, c }: { id: OptionId; c: OptionsCtx }) {
     case "pictures":
       return (
         <div className="vpanel">
-          <button type="button" className="dropzone" onClick={c.addPictures}><Upload size={26} /><strong>{c.pictures.length ? "Add more pictures" : "Choose pictures"}</strong><span className="small muted">Photos, screenshots or logos from your computer</span></button>
+          <button type="button" className="dropzone" onClick={c.addPictures}><Upload size={26} /><strong>{c.pictures.length ? "Add more" : "Choose pictures or slides"}</strong><span className="small muted">Photos, screenshots, logos, or a whole deck as PDF or PowerPoint</span></button>
           {c.pictures.length > 0 && (
             <div className="thumbs">
               {c.pictures.map((f, i) => (
                 <figure key={i} className="thumb">
-                  {/\.(mp4|mov|webm|mkv)$/i.test(f.name) ? <span className="thumb-video"><Film size={22} /></span> : <img src={filesFor[i]} alt="" />}
+                  {/\.(mp4|mov|webm|mkv)$/i.test(f.name) ? <span className="thumb-video"><Film size={22} /></span> : isDeck(f) ? <span className="thumb-video"><Presentation size={22} /></span> : <img src={filesFor[i]} alt="" />}
                   <figcaption title={f.name}>{f.name}</figcaption>
                   <button type="button" className="thumb-x" aria-label={`Remove ${f.name}`} onClick={() => c.removePicture(i)}><X size={13} /></button>
                 </figure>
               ))}
             </div>
           )}
+          {c.pictures.some(isDeck) && <p className="small muted">{c.hasScript ? <>Each slide shows while you talk about it, if your script has one paragraph per slide with an empty line between, or <code>[Slide 3]</code> before its words. Otherwise the director places the slides.</> : <>The director places the slides by what is on them. To place them exactly, add the script you read, with one paragraph per slide.</>}</p>}
         </div>
       );
   }

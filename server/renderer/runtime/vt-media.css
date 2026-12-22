@@ -69,6 +69,7 @@
 .mf { display: flex; flex-direction: column; align-items: center; gap: calc(18px * var(--s)); width: 100%; }
 .mf-inner { position: relative; width: calc(880px * var(--s)); max-width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: #222; }
 .mf-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.mf-whole { width: calc(980px * var(--s)); }
 .mf-missing { background: repeating-linear-gradient(45deg, #ddd 0 14px, #eee 14px 28px); }
 .mf-plain .mf-inner { border: var(--stroke) solid var(--card-border); }
 .mf-rounded .mf-inner { border-radius: calc(var(--radius) * 1.2); border: var(--stroke) solid var(--card-border); box-shadow: var(--sh-x) var(--sh-y) var(--sh-blur, 0px) var(--sh-color); }

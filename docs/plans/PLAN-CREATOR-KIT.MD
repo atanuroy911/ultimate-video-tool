@@ -142,7 +142,8 @@ The owner presents research (ICCIT 2026 paper). Workflow used in `Atanu Roy - So
 - Replace the white academic slides with branded "boards": one animated card per idea, real paper figures/GIFs inside a white card, numbers
   animated as bars. Render per language from one dictionary (`boards.py`), plus a PDF of the last frames.
 - Outputs per recording: 16:9 long, 9:16 Reel/Short, 4:5 LinkedIn with burned captions and an SRT (LinkedIn takes SRT uploads, 15 min max).
-- Strip the cue lines (`[Board 05]`, `[R]`) to a plain `script.txt` for forced alignment.
+- Strip the cue lines (`[Board 05]`, `[R]`) to a plain `script.txt` for forced alignment. **Built 2026-12-22** with the slides (section 7).
+- Not built: rewriting a talk for social media, and several outputs from one recording by its `[R]` lines.
 
 ## 4. Gotchas found while building the prototype
 - ffmpeg 9 renamed `-filter_complex_script` to `-/filter_complex <file>`.
@@ -172,3 +173,5 @@ A creator's accounts each have one box, and the export step should know them. Re
 
 ## 7. Learning (2026-12-19): deck + voice-over → video
 Fast path for a talk recorded as audio only: one paragraph per slide in the script; whisper word times + difflib alignment of script words gives slide starts (first word − 0.25 s) and captions from the script text (no ASR typos). PowerPoint COM `CreateVideo` on a timed copy keeps GIF animation; remove transitions and set AdvanceTime per slide. PowerPoint adds ~16 ms per slide, so rescale the video (setpts) to the audio length. Pauses over 0.7 s shortened to ~0.45 s saved 24 s on 15 min.
+
+**Built 2026-12-22**: `vt/deck.py`. A deck (PDF, or PowerPoint through PowerPoint or LibreOffice on this PC) is added on New video with the pictures, by `vt new --slides` or MCP `create_project(slides_path=)`. With a script that names the slides (`[Slide 3]`, `[Board 05]`) or has one paragraph per slide, or with notes on every slide, each slide comes in 0.25 s before its first word; otherwise the director places the slides by what is on them. Cue marks and `[R]` are never spoken or captioned. A slide is always seen whole, also in a tall video. `tests/test_deck.py`, `e2e/slides_new.mjs`. Still pictures only: movement inside a PowerPoint slide (GIFs, animations) is not kept. Not run: the LibreOffice way, a real recording with a real deck.

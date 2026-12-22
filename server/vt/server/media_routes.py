@@ -44,6 +44,28 @@ async def upload_media(pid: str, file: UploadFile = File(...), caption: str = Fo
     return media_view(p, item)
 
 
+@router.post("/api/projects/{pid}/slides")
+async def upload_slides(pid: str, file: UploadFile = File(...)) -> dict:
+    """A deck (PDF or PowerPoint): one picture per slide, shown when it is talked about (vt/deck.py)."""
+    from .. import deck
+
+    p = proj(pid)
+    suffix = Path(file.filename or "").suffix.lower()
+    if suffix not in deck.EXT:
+        raise HTTPException(400, "Add the slides as a PDF or a PowerPoint file.")
+    tmp = Path(tempfile.mkdtemp()) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', Path(file.filename).stem) or 'slides'}{suffix}"
+    try:
+        with tmp.open("wb") as f:
+            shutil.copyfileobj(file.file, f)
+        items = await run_in_threadpool(deck.attach, p, tmp)
+    except deck.DeckError as e:
+        raise HTTPException(422, str(e))
+    finally:
+        shutil.rmtree(tmp.parent, ignore_errors=True)
+    changed(p.id)
+    return {"slides": [media_view(p, i) for i in items], "timed": bool(deck.sections(p))}
+
+
 class MediaPatch(BaseModel):
     caption: Optional[str] = None
     tags: Optional[list[str]] = None

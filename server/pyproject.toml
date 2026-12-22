@@ -19,6 +19,7 @@ dependencies = [
   "mcp>=2.3,<3",
   "keyring>=25",
   "pillow>=10",            # media bin, contrast engine, icons
+  "pypdfium2>=4.30,<6",    # the pages of a PDF as pictures: slides (vt/deck.py)
   "scipy>=1.11",           # resampling for the offline voice
   "yt-dlp>=2025.1.1",       # links (YouTube etc.): audio and subtitles
   "edge-tts>=6.1",         # online neural voices for typed scripts

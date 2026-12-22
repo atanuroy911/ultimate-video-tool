@@ -271,11 +271,12 @@ def list_projects() -> list[dict]:
 
 @tool
 def create_project(audio_path: str, title: str, language: str = "bn", aspect: str = "9:16", theme: str = "paper",
-                   pace: str = "normal", music: Optional[str] = None, remove_fillers: bool = True, srt_path: str = "", read_script: str = "") -> dict:
+                   pace: str = "normal", music: Optional[str] = None, remove_fillers: bool = True, srt_path: str = "", read_script: str = "", slides_path: str = "") -> dict:
     """Create a project from an audio or video file. audio_path is a path on the server computer, or 'upload:<id>' for a file sent with
     prepare_upload (when you run on another computer than the server). srt_path (same rules) is the recording's own .srt: its words and timing
     are used and speech recognition is skipped. read_script is the text the speaker read: the captions use its words, placed on the speech.
-    Then call run_pipeline."""
+    slides_path (same rules) is a PDF or PowerPoint deck: with one paragraph of read_script per slide, or [Slide 3] before a slide's words, each slide is
+    shown while it is talked about; otherwise the slides are pictures you place. Then call run_pipeline."""
     from ..server.uploads import resolve
 
     f = resolve(audio_path).expanduser()
@@ -283,6 +284,13 @@ def create_project(audio_path: str, title: str, language: str = "bn", aspect: st
         raise ValueError(f"file not found: {audio_path}. On another computer than the server, send it first: prepare_upload.")
     p = Project.create(title, f, language=language, aspect=aspect, theme=theme, pace=pace,
                        options={"music": music, "remove_fillers": remove_fillers})
+    if slides_path:
+        from .. import deck
+
+        pages = resolve(slides_path).expanduser()
+        if not pages.is_file():
+            raise ValueError(f"file not found: {slides_path}")
+        deck.attach(p, pages)
     if srt_path:
         from ..ingest import attach_subtitles
 

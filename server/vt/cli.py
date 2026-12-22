@@ -149,7 +149,8 @@ def new(title: str = typer.Argument(..., help="Video title"),
         model: str = typer.Option("bn-medium", "--asr", help="bn-medium | large-v3 | medium | small"),
         director: str = typer.Option("best", "--director", help="best | local | claude-server | claude@DEVICE"),
         srt: Optional[Path] = typer.Option(None, "--srt", exists=True, dir_okay=False, help="the recording's own .srt: its words and timing are used, no speech recognition"),
-        script: Optional[Path] = typer.Option(None, "--script", exists=True, dir_okay=False, help="the script that was read (text file): the captions use its words")) -> None:
+        script: Optional[Path] = typer.Option(None, "--script", exists=True, dir_okay=False, help="the script that was read (text file): the captions use its words"),
+        slides: Optional[Path] = typer.Option(None, "--slides", exists=True, dir_okay=False, help="a PDF or PowerPoint file: each slide is shown while it is talked about")) -> None:
     """Create a project from a recording."""
     opts = {"remove_fillers": fillers, "asr_model": model, "music": music, "director": director}
     proj = Project.create(title, audio, language=language, aspect=aspect, theme=theme, pace=pace, options=opts)
@@ -162,7 +163,20 @@ def new(title: str = typer.Argument(..., help="Video title"),
         from .stages.script_align import attach
 
         console.print(f"Script: {attach(proj, script.read_text(encoding='utf-8'))} words; the captions follow it")
+    _add_slides(proj, slides)
     console.print(f"[green]Created[/green] {proj.id}\nNext: vt run {proj.id}")
+
+
+def _add_slides(proj, slides: Optional[Path]) -> None:
+    if slides:
+        from . import deck
+
+        try:
+            n = len(deck.attach(proj, slides))
+        except deck.DeckError as e:
+            console.print(f"[red]{e}[/red]")
+            raise typer.Exit(1)
+        console.print(f"Slides: {n}; " + ("each comes on when it is talked about" if deck.sections(proj) else "the video's director places them"))
 
 
 @app.command("link")

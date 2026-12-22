@@ -169,6 +169,13 @@
 "upload_media"
 ],
 [
+"/api/projects/{pid}/slides",
+[
+"POST"
+],
+"upload_slides"
+],
+[
 "/api/projects/{pid}/media/{mid}",
 [
 "PATCH"

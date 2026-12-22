@@ -219,6 +219,7 @@ def voices() -> list[dict]:
 def create_from_script(body: ScriptBody) -> dict:
     """Typed script -> spoken voice -> the usual pipeline."""
     from .. import tts
+    from ..deck import spoken
 
     if body.aspect not in FORMATS:
         raise HTTPException(400, "aspect must be 9:16, 1:1 or 16:9")
@@ -237,7 +238,7 @@ def create_from_script(body: ScriptBody) -> dict:
         if not any(v["id"] == body.voice and v["lang"].startswith(body.language) for v in eng["voices"]):
             body.voice = next((v["id"] for v in eng["voices"] if v["lang"].startswith(body.language)), body.voice)
     try:
-        first = re.split(r"[.?!।\n]", body.script.strip(), maxsplit=1)[0].split()
+        first = re.split(r"[.?!।\n]", spoken(body.script).strip(), maxsplit=1)[0].split()
         p = Project.create_from_script(body.title.strip() or " ".join(first[:6]) or "Untitled", body.script, voice_engine=body.engine, voice=body.voice, rate=max(0.6, min(1.5, body.rate)),
                                        language=body.language, aspect=body.aspect, theme=body.theme, pace=body.pace,
                                        options=ProjectMeta(id="x", options=body.options).options.model_dump() if body.options else None)

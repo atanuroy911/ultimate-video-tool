@@ -24,7 +24,7 @@ import CatalogList from "../review/CatalogList";
 import ElementExample from "../review/ElementExample";
 import PictureChoices from "../components/PictureChoices";
 import StyleChoices, { tileFor, useStyleTiles } from "../components/StyleChoices";
-import { DirectorChoices, OptionPage, OptionsHub, optionDef, type OptionId, type OptionsCtx } from "./NewOptions";
+import { DirectorChoices, OptionPage, OptionsHub, isDeck, optionDef, type OptionId, type OptionsCtx } from "./NewOptions";
 
 /* ------------------------------------------------------------------ recorder */
 type RecState = "idle" | "recording" | "paused" | "recorded";
@@ -380,7 +380,7 @@ export default function NewPage() {
     for (const picture of pictures) {
       const form = new FormData();
       form.append("file", picture);
-      const res = await fetch(`/api/projects/${projectId}/media`, { method: "POST", body: form });
+      const res = await fetch(`/api/projects/${projectId}/${isDeck(picture) ? "slides" : "media"}`, { method: "POST", body: form });
       if (!res.ok) toast((await res.json().catch(() => ({}))).detail || `Could not add ${picture.name}`, "err", 6000);
     }
     await post(`/api/projects/${projectId}/run`, { from_stage: null, force: false });
@@ -519,7 +519,7 @@ export default function NewPage() {
     theme, setTheme, themes: (themes || []).filter((th) => !/^(auto|style)-/.test(th.name)) as any,
     musicTrack, setMusicTrack, music: (music || []) as any, previewingTrack, toggleTrackPreview, captions, setCaptions, pace, setPace,
     removeFillers, setRemoveFillers, removeRetakes, setRemoveRetakes, targetLength, setTargetLength, soundEffects, setSoundEffects, glossary, setGlossary,
-    pictures, addPictures: () => pictureInput.current?.click(), removePicture: (i) => setPictures((list) => list.filter((_, j) => j !== i)),
+    hasScript: source === "script" || !!readScript?.trim(), pictures, addPictures: () => pictureInput.current?.click(), removePicture: (i) => setPictures((list) => list.filter((_, j) => j !== i)),
     reviewScript, setReviewScript, endCard, setEndCard, voiceSummary: `${chosenEngine?.label ?? "Automatic"}${voice && voice !== "auto" ? ` · ${chosenEngine?.voices.find((v) => v.id === voice)?.label ?? voice}` : ""}`,
     usecase, setUsecase, usecases: usecases.data ?? [],
     speakers, setSpeakers, scriptPolicy, setScriptPolicy, subtitlesMode, setSubtitlesMode,
@@ -780,7 +780,11 @@ export default function NewPage() {
       className={`page-inner tf ${dragOver ? "over" : ""}`}
       onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
       onDragLeave={() => setDragOver(false)}
-      onDrop={(e) => { e.preventDefault(); setDragOver(false); takeFile(e.dataTransfer.files?.[0]); setStepIndex(0); }}
+      onDrop={(e) => { e.preventDefault(); setDragOver(false);
+        const decks = Array.from(e.dataTransfer.files ?? []).filter(isDeck), other = Array.from(e.dataTransfer.files ?? []).find((f) => !isDeck(f));
+        if (decks.length) { setPictures((list) => [...list, ...decks]); toast(other || file || recorder.blob || typedText ? "Slides added." : "Slides added. Now add your voice or a script.", "ok"); }
+        if (other) { takeFile(other); setStepIndex(0); }
+      }}
     >
       <div className="tf-progress" aria-hidden><i style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} /></div>
       <div className="tf-screen" key={step}>
@@ -810,7 +814,7 @@ export default function NewPage() {
 
       <audio ref={musicPreview} onEnded={() => setPreviewingTrack(null)} />
       <audio ref={sampleAudio} />
-      <input ref={pictureInput} type="file" multiple hidden accept="image/*,video/*,.gif" onChange={(e) => e.target.files && setPictures((list) => [...list, ...Array.from(e.target.files!)])} />
+      <input ref={pictureInput} type="file" multiple hidden accept="image/*,video/*,.gif,.pdf,.pptx,.ppsx,.ppt" onChange={(e) => e.target.files && setPictures((list) => [...list, ...Array.from(e.target.files!)])} />
     </div>
   );
 }

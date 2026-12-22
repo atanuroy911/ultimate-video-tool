@@ -148,6 +148,10 @@
     const mn = mediaNode(ctx.D, d.media, "mf-media");
     if (mn) inner.appendChild(mn.node);
     else inner.classList.add("mf-missing");
+    if (mn && mn.m.whole && mn.m.w && mn.m.h) {                    // a slide is read to its edges: the frame takes its shape, nothing is cut off
+      inner.classList.add("mf-whole");
+      inner.style.aspectRatio = mn.m.w + " / " + mn.m.h;
+    }
     wrap.appendChild(inner);
     let cap = null;
     if (d.caption) {

@@ -51,6 +51,8 @@ EXAMPLES: dict[str, dict] = {
     "hierarchy": {"type": "hierarchy", "root": "বিনিয়োগ", "branches": [{"text": "ঝুঁকিহীন", "children": ["সঞ্চয়পত্র"]}, {"text": "ঝুঁকিপূর্ণ", "children": ["শেয়ার", "ক্রিপ্টো"]}], "at_word": "w2"},
     "venn": {"type": "venn", "sets": ["গ্রস", "নেট"], "overlap": "আয়", "at_word": "w4"},
     "route_map": {"type": "route_map", "stops": ["ঢাকা", "কুনমিং"], "at_word": "w2"},
+    "formula": {"type": "formula", "lines": ["x^2 - 5x + 6 = 0", "(x - 2)(x - 3) = 0", "x = 2, x = 3"], "mark": "x", "boxed": True, "at_word": "w2"},
+    "graph": {"type": "graph", "curves": [{"f": "x^2 - 4x + 3"}], "x_min": -1, "x_max": 5, "at_x": 2, "show": "point", "at_word": "w2"},
     "funnel": {"type": "funnel", "stages": [{"label": "দর্শক", "value": "১০০০"}, {"label": "আগ্রহী", "value": "৩০০"}, {"label": "ক্রেতা", "value": "৫০"}], "at_word": "w2"},
     "pyramid": {"type": "pyramid", "levels": ["লক্ষ্য", "সঞ্চয়", "মৌলিক চাহিদা"], "at_word": "w3"},
     "matrix": {"type": "matrix", "x_label": "খরচ", "y_label": "লাভ", "quadrants": ["ভালো", "সেরা", "খারাপ", "ঝুঁকি"], "highlight": 1, "at_word": "w5"},
@@ -86,7 +88,7 @@ USE_WHEN: dict[str, str] = {
     "feature_grid": "2-4 product features or benefits, each with a small picture, a title and a line.",
     "cta": "The closing call to action: headline plus a button-like line.",
     "price_tag": "A price or offer, optionally with the old price crossed out.",
-    "device": "Show the user's screenshot or video inside a phone, laptop or browser, with callouts. Needs a media id.",
+    "device": "Show the user's screenshot or video inside a phone, laptop or browser, with callouts. Needs a media id. For a product demo from stills give clicks: a pointer goes to each place, the view comes closer, it clicks, and a click may open the next screenshot.",
     "speaker_card": "A named speaker's point in a discussion; the avatar moves while they talk.",
     "story": "Cartoon 2: a whole drawn scene from the story engine (a place, the shared cast, props, bubbles, numbers, effects), animated to the voice. Used by story videos (options.look = story); plan those with get_story_task / submit_story.",
     "cartoon": "Reusable animated story scenes: classic, ink or paper characters; 10 environments; still/push/pull/pan cameras; day/sunset/night lighting; image props and sign/chalk/paint/neon text. Use supplied facts and image.generate assets, then edit through the timeline. No new code per video.",
@@ -100,6 +102,8 @@ USE_WHEN: dict[str, str] = {
     "matrix": "A 2 x 2 grid with axis labels and four quadrants.",
     "pictogram": "A proportion said as 'x out of y' or '1 in 5': a grid of figures with some filled.",
     "route_map": "Where it happened: 1-8 real places in the order they were reached; the route travels between them. Only places the speaker names.",
+    "formula": "Real mathematics: an equation with letters, fractions, powers or roots, worked out line by line as it is explained. For everyday sums in words use equation. Check the working yourself: every line must follow from the one above.",
+    "graph": "How one quantity depends on another when there is a formula for it: y = x^2, a wave, growth. A dot can stop at one x and show its coordinates, the slope or the area. For measured numbers use line_chart.",
     "gauge": "A dial from 0 to 100: a score, a risk level or a rating.",
 }
 

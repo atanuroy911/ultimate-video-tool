@@ -2,6 +2,11 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-23 (new kinds of video)
+
+- **Fixed: with Pop captions in a film style the word being spoken vanished.** Those styles have no highlight box, and its colour, "transparent", was used for the word. It now takes the first of the style's colours that can be read on the dark plate.
+- Known limits: the lines of a formula arrive at an even pace while it is on screen, not on chosen words; the beat of a song is found as one steady tempo, so a song that speeds up drifts; the words of a song come from speech recognition, which is weaker on singing (paste the lyrics as the script that was read).
+
 ## 2026-12-22 (the last film styles)
 
 - **Closed: the style descriptions adapted from CC BY-NC documents** (found 2026-12-05). All 66 are in our own words now; the adapted files are gone.

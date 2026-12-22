@@ -1,0 +1,75 @@
+{
+ "name": "style-kinetic-type",
+ "label": "Kinetic Type",
+ "color": {
+  "bg": "#F7E733",
+  "bg2": "#F7E733",
+  "ink": "#121212",
+  "muted": "#45431C",
+  "accent": "#C5162B",
+  "accent2": "#121212",
+  "card": "#121212",
+  "card_border": "#121212",
+  "caption_bg": "#121212",
+  "caption_ink": "#F7E733",
+  "highlight_bg": "transparent",
+  "highlight_ink": "#FFFFFF",
+  "tag_bg": "#121212",
+  "tag_ink": "#121212",
+  "arc": "rgba(18,18,18,0.03)"
+ },
+ "font": {
+  "headline": [
+   "League Gothic",
+   "Anek Bangla"
+  ],
+  "body": [
+   "Inter Tight",
+   "Hind Siliguri"
+  ],
+  "numeral": [
+   "League Gothic",
+   "Anek Bangla"
+  ],
+  "caption": [
+   "Inter Tight",
+   "Hind Siliguri"
+  ],
+  "headline_weight": 400
+ },
+ "shape": {
+  "radius": 0,
+  "stroke": 1,
+  "shadow": {
+   "x": 0,
+   "y": 0,
+   "color": "rgba(0,0,0,0)",
+   "blur": 0
+  },
+  "card_tilt": 0
+ },
+ "background": {
+  "kind": "flat",
+  "grain": 0.06,
+  "arcs": false,
+  "pattern": 0.35,
+  "animated": false
+ },
+ "motion": {
+  "preset": "snappy"
+ },
+ "caption": {
+  "style": "box",
+  "reveal": "line",
+  "weight": 600,
+  "size": 44,
+  "words_per_line": 3,
+  "safe_bottom": {
+   "portrait": 380,
+   "landscape": 64
+  }
+ },
+ "style": "own:kinetic-type",
+ "picture": "line",
+ "look": "kinetic"
+}

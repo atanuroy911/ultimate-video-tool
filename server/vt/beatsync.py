@@ -20,6 +20,7 @@ import numpy as np
 from .util import read_json, write_json
 
 TOLERANCE = 0.12
+CUT_TOLERANCE = 0.3     # a song (vt/styles.py: cuts_on_beat_of the recording): the pictures change on the beat, a little before or after the line that is sung
 SR, HOP, WIN = 11025, 256, 1024
 LATENCY = (WIN / 2 + HOP) / SR       # an onset shows up in the flux of the frame whose window centre has just passed it
 
@@ -95,16 +96,37 @@ def beat_times(bpm: float, offset: float, duration: float) -> np.ndarray:
     return np.arange(offset % step, duration + step, step)
 
 
-def snap(t: float, beats: np.ndarray, lo: float, hi: float) -> float:
+def snap(t: float, beats: np.ndarray, lo: float, hi: float, tolerance: float = TOLERANCE) -> float:
     i = int(np.searchsorted(beats, t))
     best = min((beats[j] for j in (i - 1, i) if 0 <= j < len(beats)), key=lambda b: abs(b - t), default=t)
-    return round(float(best), 3) if abs(best - t) <= TOLERANCE and lo <= best <= hi else t
+    return round(float(best), 3) if abs(best - t) <= tolerance and lo <= best <= hi else t
 
 
-def apply(data: dict, bpm: float, offset: float) -> int:
-    """Move element appearances and sound cues of a composition (composer.build_data) onto the beat. Returns how many moved."""
-    beats = beat_times(bpm, offset, float(data.get("duration", 0)) + 1)
+def _move_cuts(scenes: list[dict], beats: np.ndarray, media: dict) -> int:
+    """The place where one scene becomes the next goes to the nearest beat. Drawn stories and hand-timed scenes keep theirs."""
     moved = 0
+    for a, b in zip(scenes, scenes[1:]):
+        old = float(b["start"])
+        if a.get("stick") or b.get("stick") or a.get("story") or b.get("story") or b.get("edited") or abs(float(a["end"]) - old) > 1e-3:
+            continue
+        new = snap(old, beats, float(a["start"]) + 0.5, float(b["end"]) - 0.5, CUT_TOLERANCE)
+        if new == old:
+            continue
+        a["end"] = b["start"] = new
+        for c in b.get("sfx", []):
+            if abs(float(c["t"]) - old) < 0.06:                      # the sound of the cut itself
+                c["t"] = new
+        bd = b.get("backdrop") or {}
+        if (media.get(bd.get("media")) or {}).get("role") == "a_roll":      # the speaker's picture stays on the speaker's voice
+            bd["offset"] = new
+        moved += 1
+    return moved
+
+
+def apply(data: dict, bpm: float, offset: float, cuts: bool = False) -> int:
+    """Move element appearances and sound cues of a composition (composer.build_data) onto the beat, and with `cuts` the scene changes too. Returns how many moved."""
+    beats = beat_times(bpm, offset, float(data.get("duration", 0)) + 1)
+    moved = _move_cuts(data.get("scenes", []), beats, data.get("media") or {}) if cuts else 0
     for i, sc in enumerate(data.get("scenes", [])):
         lo, hi = float(sc["start"]), max(float(sc["start"]), float(sc["end"]) - 0.3)
         for el in sc.get("elements", []):

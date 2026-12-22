@@ -1,0 +1,43 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Two numbers multiply to six and add to five.",
+  "So the curve crosses at two and at three."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "formula",
+     "lines": [
+      "x^2 - 5x + 6 = 0",
+      "(x - 2)(x - 3) = 0",
+      "x = 2, x = 3"
+     ],
+     "mark": "x",
+     "boxed": true,
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "graph",
+     "curves": [
+      {
+       "f": "x^2 - 5x + 6"
+      }
+     ],
+     "x_min": 0,
+     "x_max": 5,
+     "at_x": 3,
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

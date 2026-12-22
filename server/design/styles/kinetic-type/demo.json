@@ -1,0 +1,32 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Stop writing long titles.",
+  "Four words are plenty."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Stop writing",
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "4",
+     "label": "words",
+     "at_word": "2.1"
+    }
+   ]
+  }
+ ]
+}

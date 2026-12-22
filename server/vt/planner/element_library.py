@@ -3,7 +3,7 @@
 GROUPS = {
     "Text": "title keyword tag quote definition question cta",
     "Numbers & charts": "value_card big_number bar_chart ring line_chart stat_row price_tag pictogram gauge",
-    "Lists & diagrams": "list equation steps timeline checklist pros_cons compare feature_grid flow cycle hierarchy venn funnel pyramid matrix route_map",
+    "Lists & diagrams": "list equation steps timeline checklist pros_cons compare feature_grid flow cycle hierarchy venn funnel pyramid matrix route_map formula graph",
     "Pictures & characters": "icon icon_row sticker device speaker_card cartoon story media_frame",
     "Shapes": "shape arrow",
 }
@@ -47,6 +47,7 @@ STARTERS = {
     "matrix": {"x_label": "Horizontal", "y_label": "Vertical", "quadrants": ["A", "B", "C", "D"]},
     "pictogram": {"label": "Your proportion"}, "gauge": {"value": 0, "label": "Your measure", "low": "Low", "high": "High"},
     "route_map": {"stops": ["Dhaka", "Kunming"]},
+    "formula": {"lines": ["a^2 + b^2 = c^2", "c = sqrt(a^2 + b^2)"], "mark": "c"}, "graph": {"curves": [{"f": "x^2"}], "x_min": -3, "x_max": 3},
 }
 
 

@@ -1,0 +1,48 @@
+{
+ "id": "map-story",
+ "slug": "map-story",
+ "name": "Map Story",
+ "group": "News & documentary",
+ "category": "Evidence Films",
+ "summary": "A story told on the map: a printed atlas page fills the frame, the route draws itself from town to town, and each stop gets a date or one fact.",
+ "uses": [
+  "Journeys & travel",
+  "History",
+  "Trade & geography"
+ ],
+ "how": "Atlas-coloured maps that fill the frame, a red route that travels with the voice, and small printed labels.",
+ "kind": "explainer",
+ "theme": "style-map-story",
+ "needs": [],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "The map is the stage: it fills the frame and comes back after every detour.",
+  "Sea, land and names are quiet; only the route is red.",
+  "Places are real and in the order they were reached.",
+  "Between maps, one picture or one number from that place."
+ ],
+ "motion": [
+  "The route moves at the pace of the sentence, and stops at each name.",
+  "Start close on the first town and pull back to the whole way.",
+  "From a stop, cut to what happened there, then return to the map."
+ ],
+ "native_moves": [
+  "Set off: a route map with the places the speaker names, in order",
+  "At this stop: a date or a number from the place, on its own",
+  "The whole way: the complete route once more, near the end"
+ ],
+ "type": [
+  "A warm old-style serif for names and titles."
+ ],
+ "pitfalls": [
+  "A place the script does not name.",
+  "A plane or a ship drawn on the route when nobody said how they travelled.",
+  "More than eight stops on one map."
+ ],
+ "source": "Video Tool's own style (2026-12)."
+}

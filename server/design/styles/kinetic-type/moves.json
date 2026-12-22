@@ -1,0 +1,46 @@
+{
+ "about": "The moves the Kinetic Type style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "slam-entrance-moves",
+   "vertical-word-roll-blur-cycle",
+   "type-assembly-moves"
+  ],
+  "keyword": [
+   "fx-stretch",
+   "slam-entrance-moves",
+   "fx-stomp"
+  ],
+  "tag": [
+   "chunk-slam"
+  ],
+  "quote": [
+   "slam-entrance-moves",
+   "vertical-word-roll-blur-cycle",
+   "type-assembly-moves"
+  ],
+  "question": [
+   "slam-entrance-moves",
+   "vertical-word-roll-blur-cycle",
+   "type-assembly-moves"
+  ],
+  "number": [
+   "fx-stomp"
+  ],
+  "sticker": [
+   "fx-pop"
+  ],
+  "icon": [
+   "fx-pop"
+  ]
+ },
+ "transitions": [
+  "fx-push-up",
+  "beat-cut-moves",
+  "fx-push-left"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

@@ -7,7 +7,7 @@ right is the owner's judgement and is listed separately below.
 |---|---|---|
 | [One app, one installer](PLAN-SETUP.MD) | Done, with everything in one folder on Windows | The owner's first real install |
 | [Uninstall leaves nothing](PLAN-UNINSTALL.MD) | Done | The owner's first real uninstall |
-| [Every video style](PLAN-STYLES.MD) | All 74 styles finished (8 kinds and 66 film styles), one gallery, the director chooses and says why | New kinds (S9) |
+| [Every video style](PLAN-STYLES.MD) | All 79 styles finished (8 kinds and 71 film styles, five of them new kinds of video: maths, words alone, product demo, songs, maps), one gallery, the director chooses and says why | Whole films in the newest styles, judged by the owner |
 | [Agentic video tool](PLAN-AGENTIC.MD) | Review loop, guided mode, scene tools, agent mode on the person's computer, delivery check, traces, planning on the server as an agent: done | The bench (G) and the style films judged with it (I) need real AI runs |
 | [Director fixes its own cut](PLAN-SELF-FIX.MD) | Done; now phase A of the agentic plan | — |
 | [Voice direction](PLAN-VOICE-DIRECTION.MD) | Notes, sounds, one narrator, voice cast from the script, one sentence said again with a delivery: done | Listening to whether direction helps (VD-5); a Chinese script end to end (VD-6) |

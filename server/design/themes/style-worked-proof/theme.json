@@ -1,0 +1,75 @@
+{
+ "name": "style-worked-proof",
+ "label": "Worked Proof",
+ "color": {
+  "bg": "#0E1424",
+  "bg2": "#0A0E1A",
+  "ink": "#F1EEE4",
+  "muted": "#A9B0C2",
+  "accent": "#F6CF65",
+  "accent2": "#77BDEB",
+  "card": "#151D33",
+  "card_border": "#F1EEE4",
+  "caption_bg": "#0A0E1A",
+  "caption_ink": "#F1EEE4",
+  "highlight_bg": "transparent",
+  "highlight_ink": "#F6CF65",
+  "tag_bg": "#151D33",
+  "tag_ink": "#F1EEE4",
+  "arc": "rgba(241,238,228,0.03)"
+ },
+ "font": {
+  "headline": [
+   "Old Standard TT",
+   "Anek Bangla"
+  ],
+  "body": [
+   "Inter",
+   "Hind Siliguri"
+  ],
+  "numeral": [
+   "Old Standard TT",
+   "Anek Bangla"
+  ],
+  "caption": [
+   "Inter",
+   "Hind Siliguri"
+  ],
+  "headline_weight": 400
+ },
+ "shape": {
+  "radius": 0,
+  "stroke": 1,
+  "shadow": {
+   "x": 0,
+   "y": 0,
+   "color": "rgba(0,0,0,0)",
+   "blur": 0
+  },
+  "card_tilt": 0
+ },
+ "background": {
+  "kind": "flat",
+  "grain": 0.06,
+  "arcs": false,
+  "pattern": 0.35,
+  "animated": false
+ },
+ "motion": {
+  "preset": "smooth"
+ },
+ "caption": {
+  "style": "box",
+  "reveal": "line",
+  "weight": 600,
+  "size": 44,
+  "words_per_line": 3,
+  "safe_bottom": {
+   "portrait": 380,
+   "landscape": 64
+  }
+ },
+ "style": "own:worked-proof",
+ "picture": "line",
+ "look": "proof"
+}

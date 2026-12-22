@@ -70,6 +70,9 @@ EL = {
     "gauge": {"type": "gauge", "value": 72, "label": "Risk level", "low": "Low", "high": "High"},
     "media_polaroid": {"type": "media_frame", "media": "photo", "frame": "polaroid", "caption": "Our shop", "motion": "kenburns"},
     "media_tv": {"type": "media_frame", "media": "photo", "frame": "tv", "caption": "", "motion": "kenburns"},
+    "formula": {"type": "formula", "lines": ["ax^2 + bx + c = 0", "x = (-b +- sqrt(b^2 - 4ac)) / (2a)"], "mark": "x", "boxed": True, "note": "a, b, c are known numbers"},
+    "graph": {"type": "graph", "curves": [{"f": "x^2 - 4x + 3"}, {"f": "x - 1"}], "x_min": -1, "x_max": 5, "at_x": 3.5, "show": "slope"},
+    "clicks": {"type": "device", "kind": "browser", "media": "photo", "clicks": [{"x": 0.2, "y": 0.3}, {"x": 0.8, "y": 0.7, "zoom": 2}]},
     "route_map": {"type": "route_map", "stops": ["Dhaka", "Kunming", "Ganzhou"]},
 }
 

@@ -250,8 +250,18 @@
     if (d.kind === "phone") frame.appendChild(h("i", "dv-notch"));
     const screen = h("div", "dv-screen");
     const mn = d.media ? mediaNode(ctx.D, d.media, "dv-media") : null;
-    if (mn) screen.appendChild(mn.node);
-    else screen.appendChild(h("div", "dv-ph"));
+    const taps = d.clicks || [], view = taps.length ? h("div", "dv-view") : screen;      // clicks: the view moves over the screen and the pointer goes with it
+    if (view !== screen) screen.appendChild(view);
+    if (mn) view.appendChild(mn.node);
+    else view.appendChild(h("div", "dv-ph"));
+    const opened = taps.map((c) => { const n = c.media ? mediaNode(ctx.D, c.media, "dv-media") : null; if (n) view.appendChild(n.node); return n; });
+    let hand = null, wave = null;
+    if (taps.length) {
+      wave = h("i", "dv-wave");
+      hand = h("i", "dv-hand");
+      hand.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M4 2 L4 19 L8.6 15.2 L11.4 21.6 L14.4 20.3 L11.6 14 L17.6 13.6 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+      view.append(wave, hand);
+    }
     frame.appendChild(screen);
     wrap.appendChild(frame);
     if (d.kind === "laptop") wrap.appendChild(h("div", "dv-base"));
@@ -280,7 +290,25 @@
             mn.node.setAttribute("data-start", String(t));
             mn.node.setAttribute("data-duration", String(Math.max(0.1, end - t)));
             X.registerVideo(mn.node, t, end, (mn.m.trim || 0) + (d.offset || 0), mn.m.loop);
-          } else cameraMove(tl, mn.node, t + 0.3, end, "kenburns", mn.m.fx != null ? mn.m.fx : 0.5, mn.m.fy != null ? mn.m.fy : 0.5);
+          } else if (!taps.length) cameraMove(tl, mn.node, t + 0.3, end, "kenburns", mn.m.fx != null ? mn.m.fx : 0.5, mn.m.fy != null ? mn.m.fy : 0.5);
+        }
+        if (taps.length) {
+          const lead = t + 0.6, step = Math.max(0.9, Math.min(3, (end - lead - 0.4) / taps.length)), go = Math.min(0.8, step * 0.5);
+          const seen = (c) => { const z = c.zoom || 1.6, l = Math.min(1 - 1 / z, Math.max(0, c.x - 0.5 / z)), u = Math.min(1 - 1 / z, Math.max(0, c.y - 0.5 / z)); return { scale: z, xPercent: -l * z * 100, yPercent: -u * z * 100 }; };
+          let cam = { scale: 1, xPercent: 0, yPercent: 0 }, pos = { left: "62%", top: "88%" };
+          taps.forEach((c, i) => {
+            const a = lead + step * i, next = seen(c), to = { left: c.x * 100 + "%", top: c.y * 100 + "%" }, hit = a + go, first = i === 0;
+            tl.fromTo(view, { ...cam, transformOrigin: "0 0" }, { ...next, duration: go, ease: "power2.inOut", immediateRender: first }, a);
+            tl.fromTo(hand, { ...pos, scale: 1 / cam.scale }, { ...to, scale: 1 / next.scale, duration: go * 0.92, ease: "power2.inOut", immediateRender: first }, a);
+            tl.fromTo(hand.firstChild, { scale: 1 }, { scale: 0.78, duration: 0.09, yoyo: true, repeat: 1, ease: "power1.inOut", immediateRender: first }, hit);
+            tl.set(wave, { ...to }, hit);
+            tl.fromTo(wave, { scale: 0.2 / next.scale, opacity: 0.8 }, { scale: 1.6 / next.scale, opacity: 0, duration: 0.5, ease: "power2.out", immediateRender: false }, hit + 0.06);
+            if (opened[i] && opened[i].m.kind === "video") { opened[i].node.setAttribute("data-start", String(hit)); opened[i].node.setAttribute("data-duration", String(Math.max(0.1, end - hit))); X.registerVideo(opened[i].node, hit, end, opened[i].m.trim || 0, opened[i].m.loop); }
+            if (opened[i]) tl.fromTo(opened[i].node, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: "none" }, hit + 0.14);
+            cam = next; pos = to;
+          });
+          const last = lead + step * taps.length;
+          if (end - last > 0.7) { tl.to(view, { scale: 1, xPercent: 0, yPercent: 0, duration: 0.7, ease: "power2.inOut" }, last); tl.to(hand, { scale: 1, duration: 0.7, ease: "power2.inOut" }, last); }
         }
         calls.forEach((e, i) => tl.fromTo(e, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.4)" }, t + 0.7 + i * 0.5));
         if (cap) tl.fromTo(cap, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: M.dur }, t + 0.5);

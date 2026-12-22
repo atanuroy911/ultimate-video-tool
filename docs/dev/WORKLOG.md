@@ -1671,3 +1671,10 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - `vt/direction/server_agent.py`: `run_claude` (one session: one tool connection held to this project, no files, no other tool) now serves both planning and the review of the cut. `stage_plan` uses it when the director is Claude on this computer; if no valid plan comes back, the same Claude answers once, as before.
 - `VT_DIRECTOR_AGENT=0` switches it off; a session's own tools run with it off, so a session never starts another.
 - Checked: one real session with Claude Sonnet on the sample (6 turns, 51 s, 5 scenes; it corrected its first script after the check), and the director tests. **Not run:** a long script, and the whole way to a film.
+
+## 2026-12-23: five new kinds of video (PLAN-STYLES S9)
+
+- New parts any director or person can place: **Formula** (plain notation, up to five lines; a piece that stays travels down to the next line), **Graph** (1-3 functions, a dot with its coordinates, slope or area) and **clicks** on a Device: a pointer goes through screenshots, the view comes closer, and a click may open the next picture. `runtime/vt-lesson.js/.css`, `vt/mathtext.py` (checks the notation and says what is wrong).
+- New styles, our own: Worked Proof, Kinetic Type, Product Demo, Lyric Video, Map Story. Product Demo and Lyric Video need the person's screenshots or song, so a director never picks them alone.
+- Lyric Video: the recording is the song; scene changes move to its beat (`beatsync.apply(cuts=True)`, up to 0.3 s), the singer's picture stays in time.
+- Checked: every new style in 16:9 and 9:16 (two frames each); the page and the Python check give the same values for twelve functions; tests in `test_lesson.py`, `test_styles_made.py`. **Not run:** a whole film in any of them, and a real song.

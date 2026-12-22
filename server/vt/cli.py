@@ -545,7 +545,7 @@ def craft(action: str = typer.Argument("rules", help="rules or check"), project:
 
 @app.command()
 def styles(slug: str = typer.Argument("", help="a style to show in full"), use: str = typer.Option("", help="filter by what the video is for")) -> None:
-    """The 66 film styles (set a project's theme to style-<slug>)."""
+    """The 71 film styles (set a project's theme to style-<slug>)."""
     from . import styles as S
 
     if slug:

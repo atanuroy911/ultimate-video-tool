@@ -996,3 +996,74 @@
 .look-model .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
 .look-model .bignum-val { font-weight: 400; } .look-model .bignum-label { font-weight: 400; }
 .look-model .look-art { --drawn: var(--x2, #EEF1F4) var(--x3, #B4BCC6); }
+
+/* ---------- five new kinds: worked mathematics, words alone, a product shown from its screenshots, songs, journeys on a map */
+:is(.look-proof, .look-kinetic, .look-demo, .look-lyric, .look-atlas) :is(.scene, .cap-layer) { --sh-color: transparent; }
+:is(.look-proof, .look-kinetic, .look-demo, .look-lyric, .look-atlas) .tag { box-shadow: none !important; }
+:is(.look-proof, .look-kinetic, .look-demo, .look-lyric, .look-atlas) .cmp-side { padding-left: calc(38px * var(--s)); padding-right: calc(38px * var(--s)); }
+
+/* ---------- proof: Worked Proof. Formulas worked out line by line, graphs drawn from left to right, one yellow for the piece being followed. */
+.look-proof .bg { background: linear-gradient(color-mix(in srgb, var(--accent2) 7%, transparent) 1px, transparent 1px) 0 0 / 100% calc(120px * var(--s)), linear-gradient(90deg, color-mix(in srgb, var(--accent2) 7%, transparent) 1px, transparent 1px) 0 0 / calc(120px * var(--s)) 100%, radial-gradient(ellipse 80% 70% at 50% 42%, var(--x1, #18213A), var(--bg) 60%, var(--bg2)) !important; }
+.look-proof .scene :is(img, video, .bd-media) { filter: saturate(.75) brightness(.9); }
+.look-proof :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-left: calc(5px * var(--s)) solid var(--accent) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-proof :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: 0; line-height: 1.12; text-shadow: none !important; }
+.look-proof .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: color-mix(in srgb, var(--bg) 88%, transparent); padding: .1em .45em .14em; }
+.look-proof .bignum-val { color: var(--accent); } .look-proof .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-proof .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-proof .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-proof .bar-col .bar { background: var(--accent2); border: 0; border-radius: 0; } .look-proof .bar-col:last-child .bar { background: var(--accent); }
+.look-proof :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(4px * var(--s)) !important; }
+.look-proof .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-proof .mx, .look-proof .gr-name { font-weight: 400; } .look-proof .mx-box { border-width: calc(3px * var(--s)); border-radius: calc(10px * var(--s)); }
+
+/* ---------- kinetic: Kinetic Type. Huge condensed type on flat colour, timed to the voice; the ground turns over between scenes. */
+.look-kinetic .bg { background: var(--bg) !important; }
+.look-kinetic .scene :is(img, video, .bd-media) { filter: grayscale(1) contrast(1.25); }
+.look-kinetic :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: transparent !important; border: 0 !important; border-top: calc(12px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; box-shadow: none !important; }
+.look-kinetic :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; text-transform: uppercase; letter-spacing: -.012em; line-height: .88; text-shadow: none !important; }
+.look-kinetic .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--bg); padding: .1em .45em .14em; }
+.look-kinetic .bignum-val { color: var(--accent); } .look-kinetic .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-kinetic .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-kinetic .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-kinetic .bar-col .bar { background: var(--ink); border: 0; border-radius: 0; } .look-kinetic .bar-col:last-child .bar { background: var(--accent); }
+.look-kinetic :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(16px * var(--s)) !important; }
+.look-kinetic .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-kinetic .title { font-size: calc(290px * var(--s)); } .look-kinetic.a169 .title { font-size: calc(330px * var(--s)); } .look-kinetic .bignum-val { font-size: calc(520px * var(--s)); line-height: .86; } .look-kinetic .bignum-label { font-family: var(--font-head); font-weight: 400; text-transform: uppercase; font-size: calc(110px * var(--s)); line-height: .95; }
+.look-kinetic .scene:nth-child(even):not(.has-backdrop) { background: var(--x1, #121212); --ink: var(--x2, #F7E733); --accent: var(--x3, #FF6B55); --accent-text: var(--x3, #FF6B55); --muted: var(--x4, #CFC65A); --card: var(--x1, #121212); }
+
+/* ---------- demo: Product Demo. Your own screenshots in a window, a pointer that clicks through them, and short titles on soft colour. */
+.look-demo .bg { background: radial-gradient(ellipse 60% 60% at 12% 10%, var(--x1, #D7D4FF), transparent 70%), radial-gradient(ellipse 55% 60% at 92% 88%, var(--x2, #CFEFF2), transparent 70%), linear-gradient(160deg, var(--bg), var(--bg2)) !important; }
+.look-demo :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-radius: calc(26px * var(--s)) !important; box-shadow: 0 calc(10px * var(--s)) calc(40px * var(--s)) rgba(0,0,0,.12) !important; }
+.look-demo :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.025em; line-height: 1.04; text-shadow: none !important; }
+.look-demo .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); border-radius: calc(20px * var(--s)); padding: .1em .45em .14em; }
+.look-demo .bignum-val { color: var(--accent); } .look-demo .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-demo .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-demo .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-demo .bar-col .bar { background: color-mix(in srgb, var(--accent) 32%, var(--card)); border: 0; border-radius: calc(12px * var(--s)) calc(12px * var(--s)) 0 0; } .look-demo .bar-col:last-child .bar { background: var(--accent); }
+.look-demo :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(8px * var(--s)) !important; border-radius: 99px; }
+.look-demo .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-demo .dv-frame { border-width: calc(6px * var(--s)); border-color: var(--card); box-shadow: 0 calc(30px * var(--s)) calc(90px * var(--s)) rgba(0,0,0,.28); } .look-demo .dv-browser .dv-bar { background: var(--card); } .look-demo .dv-url { background: var(--bg2); } .look-demo.a169 .dv-browser .dv-frame { width: calc(1060px * var(--s)); } .look-demo .dv-phone .dv-frame { border-color: var(--ink); }
+
+/* ---------- lyric: Lyric Video. Your song is the recording: its beat sets the cuts, and its words are the picture. */
+.look-lyric .bg { background: radial-gradient(ellipse 60% 60% at 18% 20%, color-mix(in srgb, var(--accent) 36%, transparent), transparent 70%), radial-gradient(ellipse 60% 60% at 84% 78%, color-mix(in srgb, var(--accent2) 34%, transparent), transparent 70%), linear-gradient(180deg, var(--bg), var(--bg2)) !important; }
+.look-lyric .scene :is(img, video, .bd-media) { filter: contrast(1.15) saturate(.7) brightness(.62); }
+.look-lyric :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: 0 !important; border-radius: calc(24px * var(--s)) !important; box-shadow: none !important; }
+.look-lyric :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.03em; line-height: 1; text-shadow: 0 0 calc(46px * var(--s)) color-mix(in srgb, var(--accent) 65%, transparent) !important; }
+.look-lyric .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: none; padding: .1em .45em .14em; }
+.look-lyric .bignum-val { color: var(--accent); } .look-lyric .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-lyric .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-lyric .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-lyric .bar-col .bar { background: var(--accent2); border: 0; border-radius: calc(10px * var(--s)); } .look-lyric .bar-col:last-child .bar { background: var(--accent); }
+.look-lyric :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(8px * var(--s)) !important; border-radius: 99px; }
+.look-lyric .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-lyric .scene.has-backdrop .bd::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(120deg, color-mix(in srgb, var(--accent) 44%, transparent), transparent 46%, color-mix(in srgb, var(--accent2) 42%, transparent)); }
+.look-lyric .cap-pop .cap-inner { background: none; box-shadow: none; } .look-lyric .cap-pop .w { text-transform: none; letter-spacing: -.02em; -webkit-text-stroke: 0; text-shadow: 0 0 calc(26px * var(--s)) rgba(0,0,0,.9), 0 calc(3px * var(--s)) calc(10px * var(--s)) rgba(0,0,0,.7); }
+
+/* ---------- atlas: Map Story. Atlas-coloured maps that fill the frame, a red route that travels with the voice, and small printed labels. */
+.look-atlas .bg { background: repeating-linear-gradient(0deg, transparent 0 calc(178px * var(--s)), color-mix(in srgb, var(--accent2) 22%, transparent) calc(178px * var(--s)) calc(180px * var(--s))), repeating-linear-gradient(90deg, transparent 0 calc(178px * var(--s)), color-mix(in srgb, var(--accent2) 22%, transparent) calc(178px * var(--s)) calc(180px * var(--s))), radial-gradient(ellipse 80% 75% at 50% 45%, var(--bg), var(--bg2)) !important; }
+.look-atlas .scene :is(img, video, .bd-media) { filter: sepia(.18) saturate(.85); }
+.look-atlas :is(.vcard-box, .chk, .fl-node, .chk-box, .stat, .cmp-side, .defn, .quote-box, .iconbig-badge) { background: var(--card) !important; border: calc(3px * var(--s)) solid var(--ink) !important; border-radius: 0 !important; box-shadow: inset 0 0 0 calc(7px * var(--s)) var(--card), inset 0 0 0 calc(9px * var(--s)) color-mix(in srgb, var(--ink) 45%, transparent) !important; }
+.look-atlas :is(.title, .kw-text, .defn-term, .chk-title) { color: var(--ink) !important; letter-spacing: -.02em; line-height: 1.06; text-shadow: none !important; }
+.look-atlas .scene.has-backdrop :is(.title, .kw-text, .bignum) { background: var(--card); padding: .1em .45em .14em; }
+.look-atlas .bignum-val { color: var(--accent); } .look-atlas .cmp-side.b .cmp-val { color: var(--accent) !important; } .look-atlas .cmp-side.b .cmp-title { color: var(--muted); opacity: 1; }
+.look-atlas .cmp-vs { background: var(--card); color: var(--ink); border: 1px solid var(--muted); }
+.look-atlas .bar-col .bar { background: var(--accent2); border: 0; border-radius: 0; } .look-atlas .bar-col:last-child .bar { background: var(--accent); }
+.look-atlas :is(.kw-bar, .bignum-bar) { border: 0; background: var(--accent); height: calc(5px * var(--s)) !important; }
+.look-atlas .tag { border: 1px solid var(--muted) !important; border-radius: 0 !important; }
+.look-atlas .rm-card { --card: var(--x1, #E9F0EF); border: calc(3px * var(--s)) solid var(--ink); border-radius: 0; box-shadow: none; outline: calc(2px * var(--s)) solid var(--ink); outline-offset: calc(9px * var(--s)); } .look-atlas.a169 .rm-card { width: calc(1360px * var(--s)); }

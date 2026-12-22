@@ -1,0 +1,50 @@
+{
+ "id": "product-demo",
+ "slug": "product-demo",
+ "name": "Product Demo",
+ "group": "Explainers",
+ "category": "Information & Keynote",
+ "summary": "Your screenshots in a clean window on soft colour: a pointer goes where the voice says, the view comes closer, it clicks, and the next screen opens.",
+ "uses": [
+  "Apps & websites",
+  "Feature launches",
+  "How-to clips"
+ ],
+ "how": "Your own screenshots in a window, a pointer that clicks through them, and short titles on soft colour.",
+ "kind": "explainer",
+ "theme": "style-product-demo",
+ "needs": [
+  "screenshots"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "The product's own screen is the hero and stays sharp.",
+  "The ground is soft, light colour with nothing on it.",
+  "One thing happens at a time: go there, come closer, click.",
+  "Titles say what the viewer gains, in the product's own words."
+ ],
+ "motion": [
+  "The pointer moves first, the view follows, the click lands on the word.",
+  "The view comes back out before the next idea.",
+  "Nothing bounces."
+ ],
+ "native_moves": [
+  "Go and click: a device with clicks: where the pointer goes, how close the view comes, and which screenshot opens",
+  "Name it: one short label beside the part being used",
+  "Before and after: two screens side by side when the product changes one into the other"
+ ],
+ "type": [
+  "A clean grotesque, medium weight, sentence case."
+ ],
+ "pitfalls": [
+  "Buttons, screens or numbers that are not in the screenshots.",
+  "A label over text on the screen.",
+  "More than three clicks in one scene."
+ ],
+ "source": "Video Tool's own style (2026-12)."
+}

@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Map Story style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-fade",
+   "letterspace-materialize"
+  ],
+  "keyword": [
+   "marker-underline-title",
+   "fx-fade"
+  ],
+  "tag": [
+   "fx-fade"
+  ],
+  "quote": [
+   "fx-fade",
+   "letterspace-materialize"
+  ],
+  "question": [
+   "fx-fade",
+   "letterspace-materialize"
+  ],
+  "number": [
+   "fx-focus"
+  ],
+  "sticker": [
+   "draw-svg-trace"
+  ],
+  "icon": [
+   "draw-svg-trace"
+  ]
+ },
+ "transitions": [
+  "fx-dissolve",
+  "fx-soft-wipe"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

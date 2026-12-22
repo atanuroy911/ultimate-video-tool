@@ -25,7 +25,7 @@ ELEMENTS
 - Use the speaker's own words and numbers. Do NOT translate. Keep the speaker's script: Bangla digits and the taka sign
   (৳১০০, ৪%) when speaking Bangla; leave English terms in Latin letters unless script_policy is "bangla".
 - Prefer visuals that carry information: numbers/prices -> value_card or big_number; two options -> compare;
-  repeated units -> icon_row; cause->effect -> arrow; formulas/rules -> tag or equation; points -> list; one concept -> icon.
+  repeated units -> icon_row; cause->effect -> arrow; formulas/rules -> tag or equation; real mathematics with letters -> formula, and graph for y as a function of x; points -> list; one concept -> icon.
 - Do not repeat the caption text verbatim inside an element; add structure the caption cannot (a number, a comparison).
 
 VISUALS (this is what makes the video good)

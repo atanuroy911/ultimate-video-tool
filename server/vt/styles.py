@@ -1,4 +1,4 @@
-"""Film styles: 66 looks inspired by lemo-opuscar's list of styles, all in our own words since 2026-12-22 (design/styles/<slug>/, see design/styles/CREDITS.md), each with a theme the renderer draws
+"""Film styles: 71 looks inspired by lemo-opuscar's list of styles, all in our own words since 2026-12-22 (design/styles/<slug>/, see design/styles/CREDITS.md), each with a theme the renderer draws
 (design/themes/style-<slug>) and a style bible the director follows (essence, materials, colour, type, motion, camera, sound, native moves,
 pitfalls). Imported by scripts/import_lemo_styles.py.
 
@@ -9,7 +9,7 @@ pitfalls). Imported by scripts/import_lemo_styles.py.
     preview_file(slug, name)            a style's preview picture or loop, when it has one
 
 A style is either a folder, design/styles/<slug>/style.json (the format of PLAN-STYLES section 5: the eight video kinds use it now), or one
-of the 66 adapted film styles, design/styles/<slug>.json with its entry in index.json. Film styles are listed with `ready: false` until
+of the film styles, design/styles/<slug>.json with its entry in index.json. Film styles are listed with `ready: false` until
 their signature moves exist in the renderer (PLAN-STYLES S2); the gallery shows only ready styles.
 """
 from __future__ import annotations
@@ -180,10 +180,13 @@ def guide(slug: str) -> str:
     return f"STYLE: {s.get('name', slug)}\n" + "\n\n".join(out)
 
 
+OWN_MATERIAL = {"screen recording", "screenshots", "song"}      # only the person can bring these: a director never chooses such a style alone
+
+
 def choices(kind: str = "") -> list[dict[str, Any]]:
     """The finished film styles a director may choose from for a video of this kind (a style is made as one kind: design/styles/<slug>/style.json)."""
     return [{"slug": t["id"], "name": t["name"], "what": t["summary"], "made_for": t["uses"]} for t in catalog()["styles"]
-            if t["ready"] and t["theme"] and (not kind or t["kind"] == kind) and "screen recording" not in t["needs"]]
+            if t["ready"] and t["theme"] and (not kind or t["kind"] == kind) and not OWN_MATERIAL & set(t["needs"])]
 
 
 CHOICE_FILE = "style_choice.json"

@@ -18,7 +18,7 @@ const AUTO: StyleTile = {
   how: "You see which style was chosen, and why, in the editor.", kind: "auto", theme: null, colours: [], needs: [], formats: ["9:16", "16:9", "1:1"], ready: true, poster: null, loop: null,
 };
 const NEEDS: Record<string, string> = {
-  "pictures engine": "Needs the picture maker (Settings, Engines)", footage: "Needs your own video or pictures", "screen recording": "Needs a screen recording",
+  "pictures engine": "Needs the picture maker (Settings, Engines)", footage: "Needs your own video or pictures", "screen recording": "Needs a screen recording", screenshots: "Needs your screenshots", song: "Needs your song",
 };
 const drawing = (id: string) => STYLE_DEFINITIONS.find((d) => d.value === id)?.thumbnail;
 const still = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;

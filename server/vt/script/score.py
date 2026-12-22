@@ -51,7 +51,7 @@ def score(script: VideoScript | dict, tr: Transcript, beats: Beats) -> dict[str,
 
 ROLE_RULES = [                                   # sentence feature -> what a good plan shows for it
     (re.compile(r"\?|[?]"), {"think", "question"}),
-    (re.compile(r"\d"), {"hold_sign", "count", "big_number", "ring", "stat_row", "value_card", "bar_chart", "line_chart", "gauge", "pictogram", "price_tag", "icon_row"}),
+    (re.compile(r"\d"), {"hold_sign", "count", "big_number", "ring", "stat_row", "value_card", "bar_chart", "line_chart", "gauge", "pictogram", "formula", "price_tag", "icon_row"}),
     (re.compile(r"\b(means?|is called|stands for)\b|মানে", re.I), {"point", "write_board", "definition"}),
     (re.compile(r"\b(first|then|next|finally|step)\b", re.I), {"steps", "flow", "timeline", "count", "walk_to"}),
 ]

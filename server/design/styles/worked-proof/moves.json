@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Worked Proof style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "letterspace-materialize",
+   "fx-fade"
+  ],
+  "keyword": [
+   "fx-fade",
+   "letterspace-materialize"
+  ],
+  "tag": [
+   "fx-fade"
+  ],
+  "quote": [
+   "letterspace-materialize",
+   "fx-fade"
+  ],
+  "question": [
+   "letterspace-materialize",
+   "fx-fade"
+  ],
+  "number": [
+   "fx-focus"
+  ],
+  "sticker": [
+   "fx-fade"
+  ],
+  "icon": [
+   "fx-fade"
+  ]
+ },
+ "transitions": [
+  "fx-dissolve",
+  "line-carry-transition"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

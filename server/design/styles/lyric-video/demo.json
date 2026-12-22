@@ -1,0 +1,40 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "All the lights are going home,",
+  "and I am still awake."
+ ],
+ "pictures": {
+  "a": "neon_city",
+  "b": "road_lights"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "a",
+    "motion": "kenburns"
+   },
+   "layout": "upper",
+   "overlays": [],
+   "highlight_words": [
+    "1.3"
+   ]
+  },
+  {
+   "transition_in": "cut",
+   "backdrop": {
+    "media": "b",
+    "motion": "pan"
+   },
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Still awake",
+     "at_word": "2.4"
+    }
+   ]
+  }
+ ]
+}

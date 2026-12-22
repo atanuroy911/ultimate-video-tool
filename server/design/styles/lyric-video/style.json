@@ -1,0 +1,50 @@
+{
+ "id": "lyric-video",
+ "slug": "lyric-video",
+ "name": "Lyric Video",
+ "group": "Shorts & social",
+ "category": "Edit & Documentary",
+ "summary": "The words of the song, large and lit, changing on the beat over dark pictures washed in stage light.",
+ "uses": [
+  "Songs",
+  "Poems with music",
+  "Music promos"
+ ],
+ "how": "Your song is the recording: its beat sets the cuts, and its words are the picture.",
+ "kind": "mixed",
+ "theme": "style-lyric-video",
+ "needs": [
+  "song"
+ ],
+ "formats": [
+  "9:16",
+  "16:9",
+  "1:1"
+ ],
+ "ready": true,
+ "essence": [
+  "The sung line is the biggest thing on the screen.",
+  "Everything sits in two stage colours, magenta and blue, on black.",
+  "Pictures are mood: dark, moving, never explaining the words.",
+  "Verses are calm; the chorus gets the light and the big type."
+ ],
+ "motion": [
+  "Pictures change on the beat, not on the sentence.",
+  "The word being sung lights up.",
+  "Hold one picture through a long note."
+ ],
+ "native_moves": [
+  "Chorus light: the first line of the chorus fills the frame",
+  "On the beat: four quick pictures on four beats, once or twice in a song",
+  "Hold: one slow picture through a held note"
+ ],
+ "type": [
+  "A wide, heavy grotesque with a soft glow."
+ ],
+ "pitfalls": [
+  "Charts, lists and cards.",
+  "A new effect on every beat.",
+  "Pictures that act out each word."
+ ],
+ "source": "Video Tool's own style (2026-12)."
+}

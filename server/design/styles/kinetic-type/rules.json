@@ -1,0 +1,27 @@
+{
+ "about": "What the Kinetic Type style must keep. Read by the director; checked by craft.check.",
+ "pictures": "none; if one is needed, one hard black and white cut-out",
+ "accent_per_scene": 1,
+ "no_entrances": [
+  "glitch-cycle",
+  "riso-print-hits",
+  "impact-feedback",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "chalk-write",
+  "brush-write",
+  "fx-neon-on",
+  "fx-spin",
+  "fx-tumble"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "ink-bloom",
+  "card-flock-tumble",
+  "tear-streak-transitions",
+  "fx-heart",
+  "fx-glitch",
+  "fx-swirl"
+ ]
+}

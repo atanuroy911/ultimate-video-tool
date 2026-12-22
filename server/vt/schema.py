@@ -493,6 +493,14 @@ class Callout(BaseModel):
     y: float = Field(default=0.5, ge=0, le=1)
 
 
+class Click(BaseModel):
+    model_config = STRICT
+    x: float = Field(ge=0, le=1, description="where on the screen, 0 left to 1 right")
+    y: float = Field(ge=0, le=1, description="0 top to 1 bottom")
+    zoom: float = Field(default=1.6, ge=1, le=3, description="how close the view comes for this click; 1 = the whole screen")
+    media: Optional[str] = Field(default=None, description="media id of the picture this click opens: the screen changes to it")
+
+
 class Device(_El):
     """A phone, laptop or browser window showing the user's screenshot/photo/video, with optional callouts pointing at parts of it."""
 
@@ -502,6 +510,7 @@ class Device(_El):
     media: Optional[str] = Field(default=None, description="media id from the project's media bin; empty shows a neutral placeholder")
     caption: str = Field(default="", max_length=40)
     callouts: list[Callout] = Field(default_factory=list, max_length=3)
+    clicks: list[Click] = Field(default_factory=list, max_length=5, description="a product demo from still screenshots: a pointer goes to each place in turn, the view moves closer, it clicks")
 
 
 class SpeakerCard(_El):
@@ -756,6 +765,66 @@ class RouteMap(_El):
         return v
 
 
+class Formula(_El):
+    """Mathematics written properly and worked out line by line, up to 5 lines: fractions, powers, roots, sums. A piece that stays travels down to the next line."""
+
+    type: Literal["formula"] = "formula"
+    lines: list[Annotated[str, Field(min_length=1, max_length=60)]] = Field(
+        min_length=1, max_length=5, description='one line of working each, in plain notation: "x^2 - 5x + 6 = 0", "x = (-b +- sqrt(b^2 - 4ac)) / (2a)", "a_1", "sum_(i=1)^n i", ">=", "pi"; words in quotes: "speed" = d / t')
+    mark: str = Field(default="", max_length=24, description='a piece to keep in the accent colour on every line, written the same way: "x", "c^2"')
+    boxed: bool = Field(default=False, description="a frame round the last line, the answer")
+    note: str = Field(default="", max_length=60, description="one short line under it: what the letters mean, or the unit")
+
+    @field_validator("lines")
+    @classmethod
+    def _readable(cls, v: list[str]) -> list[str]:
+        from .mathtext import check
+
+        for s in v:
+            if wrong := check(s):
+                raise ValueError(f"{s!r}: {wrong}")
+        return v
+
+
+class GraphCurve(BaseModel):
+    model_config = STRICT
+    f: str = Field(min_length=1, max_length=48, description='a function of x: "x^2 - 4x + 3", "sin(x)", "100 / x"')
+    label: str = Field(default="", max_length=24, description="its name; empty shows y = the function")
+
+
+class Graph(_El):
+    """The graph of 1-3 functions, drawn on axes from left to right, with an optional point, slope or area at one x."""
+
+    type: Literal["graph"] = "graph"
+    curves: list[GraphCurve] = Field(min_length=1, max_length=3)
+    x_min: float = Field(default=-5, ge=-1e6, le=1e6)
+    x_max: float = Field(default=5, ge=-1e6, le=1e6)
+    y_min: Optional[float] = Field(default=None, ge=-1e9, le=1e9, description="empty: chosen from the curve")
+    y_max: Optional[float] = Field(default=None, ge=-1e9, le=1e9)
+    at_x: Optional[float] = Field(default=None, description="a dot travels along the first curve and stops at this x")
+    show: Literal["point", "slope", "area"] = Field(default="point", description="at at_x: its coordinates, the tangent with its slope, or the area between the curve and the x axis from 0")
+    label: str = Field(default="", max_length=60, description="one short line under it")
+
+    @model_validator(mode="after")
+    def _drawable(self):
+        from .mathtext import function
+
+        if self.x_max <= self.x_min or (self.y_min is not None and self.y_max is not None and self.y_max <= self.y_min):
+            raise ValueError("the end of an axis must be greater than its start")
+        for i, c in enumerate(self.curves):
+            try:
+                f = function(c.f)
+                seen = [f(self.x_min + (self.x_max - self.x_min) * k / 40) for k in range(41)]
+                dot = f(self.at_x) if i == 0 and self.at_x is not None else 0.0
+            except ValueError as e:
+                raise ValueError(f"{c.f!r}: {e}") from None
+            if sum(v == v for v in seen) < 2:
+                raise ValueError(f"{c.f!r} has no value between {self.x_min:g} and {self.x_max:g}")
+            if dot != dot or (self.at_x is not None and not self.x_min <= self.at_x <= self.x_max):
+                raise ValueError(f"at_x {self.at_x:g} is not on the curve")
+        return self
+
+
 class Funnel(_El):
     """3-5 stages that narrow from top to bottom, each with an optional number (conversion, drop-off, filtering)."""
 
@@ -815,13 +884,13 @@ class Shape(_El):
 Element = Annotated[
     Union[Title, ValueCard, BigNumber, Arrow, IconRow, Tag, Compare, ListEl, Equation, Quote, BarChart, Icon, Keyword, Sticker,
           Ring, LineChart, Steps, Timeline, Definition, Checklist, ProsCons, StatRow, Question, FeatureGrid, Cta, PriceTag, Device,
-          SpeakerCard, Cartoon, MediaFrame, Flow, Cycle, Hierarchy, Venn, Funnel, Pyramid, Matrix, Pictogram, Gauge, RouteMap, Shape, Story],
+          SpeakerCard, Cartoon, MediaFrame, Flow, Cycle, Hierarchy, Venn, Funnel, Pyramid, Matrix, Pictogram, Gauge, RouteMap, Formula, Graph, Shape, Story],
     Field(discriminator="type"),
 ]
 
 ELEMENT_MODELS = [Title, ValueCard, BigNumber, Arrow, IconRow, Tag, Compare, ListEl, Equation, Quote, BarChart, Icon, Keyword, Sticker,
                   Ring, LineChart, Steps, Timeline, Definition, Checklist, ProsCons, StatRow, Question, FeatureGrid, Cta, PriceTag, Device,
-                  SpeakerCard, Cartoon, MediaFrame, Flow, Cycle, Hierarchy, Venn, Funnel, Pyramid, Matrix, Pictogram, Gauge, RouteMap, Shape, Story]
+                  SpeakerCard, Cartoon, MediaFrame, Flow, Cycle, Hierarchy, Venn, Funnel, Pyramid, Matrix, Pictogram, Gauge, RouteMap, Formula, Graph, Shape, Story]
 
 Layout = Literal["stack", "split", "hero", "grid", "side", "lower", "upper"]
 Transition = Literal["cut", "fade", "slide_up", "slide_left", "zoom", "wipe", "whip"]
@@ -981,7 +1050,7 @@ class Theme(BaseModel):
     style: str = ""               # Design Studio recipe this theme was made from (informational)
     palette: str = ""
     picture: Literal["emoji", "line"] = "emoji"   # line: drawn styles (blueprint, chalkboard, engraving) show line icons, never colour emoji
-    look: Literal["", "chalk", "news", "chart", "glass", "kino", "ink", "vhs", "screen", "blueprint", "swiss", "whiteboard", "keynote", "deco", "terminal", "riso", "watercolour", "circuit", "dossier", "hud", "transit", "newsdesk", "gameshow", "spy", "silkscreen", "woodcut", "engraving", "stainedglass", "ukiyoe", "silent", "newsreel", "papercut", "pictogram", "oneline", "crayon", "puppet", "rubberhose", "midcentury", "sketch", "lantern", "impasto", "iso", "isobook", "memphis", "scifi", "tilt", "scratch", "tape", "satellite", "lighttable", "board", "city", "count", "physical", "desk", "lidar", "lowpoly", "party", "brick", "hd2d", "micro", "popup", "pixel", "teardown", "tele", "evidence", "model"] = ""   # a style's surface on top of the colours (renderer/runtime/vt-looks.css): chalk = everything written in chalk on slate; news = social news captions; chart = ink and pencil on paper; glass = frosted glass in a dark studio; kino = an ink-and-red poster on paper, photographs printed in ink; ink = an ink wash on rice paper, pictures painted in ink; vhs = 80s cel anime on a videotape, scanlines and colour fringes; screen = a screen recording as a window on a desktop
+    look: Literal["", "chalk", "news", "chart", "glass", "kino", "ink", "vhs", "screen", "blueprint", "swiss", "whiteboard", "keynote", "deco", "terminal", "riso", "watercolour", "circuit", "dossier", "hud", "transit", "newsdesk", "gameshow", "spy", "silkscreen", "woodcut", "engraving", "stainedglass", "ukiyoe", "silent", "newsreel", "papercut", "pictogram", "oneline", "crayon", "puppet", "rubberhose", "midcentury", "sketch", "lantern", "impasto", "iso", "isobook", "memphis", "scifi", "tilt", "scratch", "tape", "satellite", "lighttable", "board", "city", "count", "physical", "desk", "lidar", "lowpoly", "party", "brick", "hd2d", "micro", "popup", "pixel", "teardown", "tele", "evidence", "model", "proof", "kinetic", "demo", "lyric", "atlas"] = ""   # a style's surface on top of the colours (renderer/runtime/vt-looks.css): chalk = everything written in chalk on slate; news = social news captions; chart = ink and pencil on paper; glass = frosted glass in a dark studio; kino = an ink-and-red poster on paper, photographs printed in ink; ink = an ink wash on rice paper, pictures painted in ink; vhs = 80s cel anime on a videotape, scanlines and colour fringes; screen = a screen recording as a window on a desktop
 
     @model_validator(mode="after")
     def _look_colours(self) -> "Theme":
@@ -1184,8 +1253,9 @@ def validate_scenes(sf: ScenesFile, tr: Transcript, beats: Beats, icons: set[str
             if em and not _emoji_known(em):
                 errs.append(f"scene {sc.id}: unknown emoji '{em}' (use its hex code, e.g. '1f4b0', or search_icons)")
             mid = getattr(el, "media", None) if el.type in ("device", "media_frame") else None
-            if mid and media_ids is not None and mid not in media_ids:
-                errs.append(f"scene {sc.id}: media '{mid}' is not in the project's media bin")
+            for mid in [mid] + ([c.media for c in el.clicks] if el.type == "device" else []):
+                if mid and media_ids is not None and mid not in media_ids:
+                    errs.append(f"scene {sc.id}: media '{mid}' is not in the project's media bin")
         if sc.backdrop and media_ids is not None and sc.backdrop.media not in media_ids:
             errs.append(f"scene {sc.id}: backdrop media '{sc.backdrop.media}' is not in the project's media bin")
         for wid in sc.caption.highlight_words:

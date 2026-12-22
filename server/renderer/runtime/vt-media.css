@@ -88,6 +88,11 @@
 .dv-frame { position: relative; background: #151515; border: calc(14px * var(--s)) solid #151515; box-shadow: 0 18px 50px rgba(0,0,0,.35); overflow: hidden; }
 .dv-screen { position: relative; overflow: hidden; background: #333; }
 .dv-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.dv-view { position: absolute; inset: 0; will-change: transform; }
+.dv-hand, .dv-wave { position: absolute; z-index: 5; display: block; pointer-events: none; transform-origin: 0 0; }
+.dv-hand { width: calc(58px * var(--s)); height: calc(58px * var(--s)); filter: drop-shadow(0 calc(3px * var(--s)) calc(5px * var(--s)) rgba(0,0,0,.35)); }
+.dv-hand svg { display: block; overflow: visible; transform-origin: 20% 10%; }
+.dv-wave { width: calc(110px * var(--s)); height: calc(110px * var(--s)); margin: calc(-55px * var(--s)) 0 0 calc(-55px * var(--s)); transform-origin: 50% 50%; border-radius: 50%; border: calc(7px * var(--s)) solid var(--accent); opacity: 0; }
 .dv-ph { position: absolute; inset: 0; background: linear-gradient(135deg, var(--accent), var(--accent2)); opacity: .85; }
 .dv-phone .dv-frame { width: calc(430px * var(--s)); border-radius: calc(66px * var(--s)); }
 .dv-phone .dv-screen { aspect-ratio: 9 / 19; border-radius: calc(46px * var(--s)); }

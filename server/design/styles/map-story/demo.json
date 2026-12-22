@@ -1,0 +1,36 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Silk left Xi'an and went west by camel.",
+  "It took a year to reach Samarkand."
+ ],
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "route_map",
+     "stops": [
+      "Xi'an | 34.27, 108.95",
+      "Dunhuang | 40.14, 94.66",
+      "Kashgar | 39.47, 75.99",
+      "Samarkand | 39.65, 66.96"
+     ],
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "big_number",
+     "value": "1 year",
+     "label": "on the road to Samarkand",
+     "at_word": "2.3"
+    }
+   ]
+  }
+ ]
+}

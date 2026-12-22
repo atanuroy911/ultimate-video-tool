@@ -25,7 +25,7 @@ class ListOut(BaseModel):
 
 
 @module(
-    id="style.list", version=1, summary="List the 66 film styles (blueprint, risograph, ink wash, newsreel...) with what each suits.",
+    id="style.list", version=1, summary="List the 71 film styles (blueprint, risograph, ink wash, newsreel...) with what each suits.",
     when_to_use="Choosing a look for a video before directing it.", when_not_to_use="Once a style is chosen (use style.get).",
     inputs=ListIn, outputs=ListOut, requires=(), produces=(),
     cost=Cost("fast", ("cpu",), 0.01), effects="none", determinism="pure", grounding=(),

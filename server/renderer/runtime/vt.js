@@ -89,7 +89,7 @@
   /* Infographic scenes (one chart, one card...) grow to fill the stage instead of sitting small in the middle of it. */
   const SAFE_PORTRAIT = 420;
   const GROW = new Set(["ring", "line_chart", "steps", "timeline", "definition", "checklist", "pros_cons", "stat_row", "question", "feature_grid", "cta", "price_tag", "device",
-    "speaker_card", "cartoon", "media_frame", "sticker", "keyword", "tag", "title", "flow", "cycle", "hierarchy", "venn", "funnel", "pyramid", "matrix", "pictogram", "gauge", "route_map"]);
+    "speaker_card", "cartoon", "media_frame", "sticker", "keyword", "tag", "title", "flow", "cycle", "hierarchy", "venn", "funnel", "pyramid", "matrix", "pictogram", "gauge", "route_map", "formula", "graph"]);
   const GROW_PLANNED = new Set(["value_card", "big_number", "compare", "list", "equation", "quote", "bar_chart", "icon_row", "icon"]);
   function growStage(stage, s0) {
     const els = Array.from(stage.querySelectorAll(".el"));
@@ -1694,7 +1694,9 @@
     const theme = data.theme;
     const style = (theme.caption && theme.caption.style) || "box";
     const reveal = (theme.caption && theme.caption.reveal) || "line";
-    const popInk = (theme.color && (theme.color.highlight_bg || theme.color.accent)) || "#ffd400";
+    const onDark = (c) => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c || ""); if (!m) return false; const [r, g, b] = m.slice(1).map((v) => { const x = parseInt(v, 16) / 255; return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.13; };
+    // the word being said, on the dark plate of these captions: the first of the theme's colours that can be read there (a film style has no highlight box: "transparent" made the word vanish)
+    const popInk = theme.color ? [theme.color.highlight_bg, theme.color.highlight_ink, theme.color.accent, "#ffd400"].find(onDark) : "#ffd400";
     const layer = h("div", "cap-layer");
     const wrap = h("div", "cap-wrap");
     layer.appendChild(wrap);

@@ -1,0 +1,45 @@
+{
+ "about": "The moves the Lyric Video style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-focus",
+   "word-relay-geometry",
+   "fx-zoom-blur"
+  ],
+  "keyword": [
+   "fx-focus",
+   "fx-pop"
+  ],
+  "tag": [
+   "fx-fade"
+  ],
+  "quote": [
+   "fx-focus",
+   "word-relay-geometry",
+   "fx-zoom-blur"
+  ],
+  "question": [
+   "fx-focus",
+   "word-relay-geometry",
+   "fx-zoom-blur"
+  ],
+  "number": [
+   "fx-focus"
+  ],
+  "sticker": [
+   "fx-pop"
+  ],
+  "icon": [
+   "fx-pop"
+  ]
+ },
+ "transitions": [
+  "beat-cut-moves",
+  "fx-light-leak",
+  "fx-flash"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

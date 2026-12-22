@@ -1,0 +1,46 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py).",
+ "lines": [
+  "Open the note and pick the last bar.",
+  "The answer was already there."
+ ],
+ "pictures": {
+  "a": "app_screen"
+ },
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "device",
+     "kind": "browser",
+     "media": "a",
+     "clicks": [
+      {
+       "x": 0.14,
+       "y": 0.27,
+       "zoom": 1.35
+      },
+      {
+       "x": 0.87,
+       "y": 0.68,
+       "zoom": 1.9
+      }
+     ],
+     "at_word": "1.1"
+    }
+   ]
+  },
+  {
+   "layout": "hero",
+   "overlays": [
+    {
+     "type": "title",
+     "text": "Your answer, one click away",
+     "at_word": "2.2"
+    }
+   ]
+  }
+ ]
+}

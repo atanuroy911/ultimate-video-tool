@@ -1,0 +1,41 @@
+{
+ "about": "The moves the Product Demo style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-rise",
+   "blur-slide"
+  ],
+  "keyword": [
+   "fx-rise"
+  ],
+  "tag": [
+   "pill-slot-cycle",
+   "fx-rise"
+  ],
+  "quote": [
+   "fx-rise",
+   "blur-slide"
+  ],
+  "question": [
+   "fx-rise",
+   "blur-slide"
+  ],
+  "number": [
+   "fx-focus"
+  ],
+  "sticker": [
+   "fx-pop"
+  ],
+  "icon": [
+   "fx-pop"
+  ]
+ },
+ "transitions": [
+  "fx-push-left",
+  "fx-dissolve"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

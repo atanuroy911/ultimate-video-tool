@@ -829,6 +829,7 @@ _HTML = """<!doctype html>
 <link rel="stylesheet" href="runtime/vt-layers.css">
 <link rel="stylesheet" href="runtime/vt-fx.css">
 <link rel="stylesheet" href="runtime/vt-diagrams.css">
+<link rel="stylesheet" href="runtime/vt-lesson.css">
 <link rel="stylesheet" href="runtime/vt-stick.css">
 </head>
 <body>
@@ -846,6 +847,7 @@ _HTML = """<!doctype html>
 <script src="runtime/vt-fx.js"></script>
 <script src="runtime/vt-graphics.js"></script>
 <script src="runtime/vt-map.js"></script>
+<script src="runtime/vt-lesson.js"></script>
 <script src="runtime/vt-title3d.js"></script>
 <script src="runtime/vt-keyframes.js"></script>
 <script src="runtime/vt-world.js"></script>
@@ -873,7 +875,7 @@ def write_composition(out_dir: Path, data: dict, theme: Theme, title: str = "Vid
     out_dir.mkdir(parents=True, exist_ok=True)
     rt = out_dir / "runtime"
     rt.mkdir(exist_ok=True)
-    for name in ("vt.js", "vt.css", "vt-info.js", "vt-info.css", "vt-cartoon.js", "vt-media.js", "vt-media.css", "vt-looks.css", "vt-layers.js", "vt-layers.css", "vt-diagrams.js", "vt-diagrams.css", "vt-stick.js", "vt-stick.css", "vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-map.js", "vt-title3d.js", "vt-fx.css", "vt-keyframes.js", "vt-world.js", "vt-story.js"):
+    for name in ("vt.js", "vt.css", "vt-info.js", "vt-info.css", "vt-cartoon.js", "vt-media.js", "vt-media.css", "vt-looks.css", "vt-layers.js", "vt-layers.css", "vt-diagrams.js", "vt-diagrams.css", "vt-stick.js", "vt-stick.css", "vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-map.js", "vt-lesson.js", "vt-lesson.css", "vt-title3d.js", "vt-fx.css", "vt-keyframes.js", "vt-world.js", "vt-story.js"):
         _sync(paths.RUNTIME / name, rt / name)
     three = paths.RENDERER / "node_modules" / "three"
     for name in ("three.module.js", "three.core.js"):
@@ -910,18 +912,18 @@ def write_composition(out_dir: Path, data: dict, theme: Theme, title: str = "Vid
     return out_dir / "index.html"
 
 
-def _beat_sync(data: dict, music_id: str) -> None:
-    """Nudge pictures and sound cues onto the beat of the project's music. Never stops a composition: no music file, no ffmpeg, no sync."""
+def _beat_sync(data: dict, music: str | Path, cuts: bool = False) -> None:
+    """Nudge pictures and sound cues onto the beat of the project's music, or of the recording itself when it is a song. Never stops a composition: no music file, no ffmpeg, no sync."""
     from .. import beatsync
     from ..render.mux import resolve_music
 
     try:
-        track = resolve_music(music_id)
+        track = music if isinstance(music, Path) else resolve_music(music)
         if track is None:
             return
         known = next((m.get("bpm") for m in read_json(paths.MUSIC / "index.json", []) or [] if m.get("file") == track.name), None)
         bpm, offset = beatsync.grid_for(track, known)
-        beatsync.apply(data, bpm, offset)
+        beatsync.apply(data, bpm, offset, cuts)
     except Exception as _e:  # noqa: BLE001 — the music beat grid could not be worked out; cuts are not moved to the beat
         logging.getLogger(__name__).warning("the music beat grid could not be worked out; cuts are not moved to the beat: %s", _e, exc_info=True)
         pass
@@ -993,7 +995,9 @@ def compose_project(project, aspect: Optional[str] = None, duration: Optional[fl
     from .. import styles as ST
 
     MO.apply(data, meta.options.motion, seed=project.id, style=ST.moves(theme.name))   # motion recipes first, so beat sync moves their start times too; a style's own moves when it has them
-    if meta.options.music and meta.options.beat_sync:
+    if meta.options.beat_sync and (ST.rules(theme.name) or {}).get("cuts_on_beat_of") == "the recording" and project.cut_audio.exists():
+        _beat_sync(data, project.cut_audio, cuts=True)           # the recording is a song (Lyric Video)
+    elif meta.options.music and meta.options.beat_sync:
         _beat_sync(data, meta.options.music)
     if meta.options.recording_edit != 'auto':
         from ..screen_recording import layout

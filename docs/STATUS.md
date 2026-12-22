@@ -22,7 +22,7 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 <!-- facts:begin -->
 | What | Measured from the code |
 |---|---|
-| element types the planner may use | 42 |
+| element types the planner may use | 44 |
 | scene archetypes (rule director) | 30 |
 | icons (lucide + tabler) | 9526 |
 | emoji stickers indexed | 1856 |
@@ -31,7 +31,7 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | shotcraft cards mapped | 124 |
 | motion recipes in vt-motion.js | text entrances (T): 38, transitions (R): 19, scene moves (S): 15, total: 72 |
 | effects library (design/effects.json) | looks: 45, entrances: 25, loop: 19, exit: 16, transitions: 38, graphics: 67, effects: 30, templates: 23 |
-| themes (design/themes) | built in: dark-neon, minimal, paper, style-archive-lighttable, style-art-deco, style-ascii-crt, style-backrooms, style-blueprint, style-brick-toy, style-briefing-board, style-caption-news, style-cel-anime-80s, style-chalkboard, style-circuit-board, style-city-symphony, style-countdown, style-crayon-book, style-dark-keynote, style-data-physical, style-dataviz, style-desktop-flythrough, style-engraving, style-game-show, style-glass-product, style-halftone-dossier, style-hd-2d, style-hologram-hud, style-impasto, style-ink-wash, style-iso-infographic, style-isometric-picture-book, style-kino-montage, style-lidar-survey, style-living-screencast, style-lowpoly-island, style-memphis-diorama, style-microgame, style-microscope, style-midcentury-toon, style-news-package, style-newsreel, style-one-line, style-paper-lantern, style-paper-popup, style-papercut-red, style-pictogram-motion, style-pixel-rpg, style-printed-long-take, style-risograph, style-rubber-hose, style-satellite-briefing, style-scifi-toon, style-shadow-puppet, style-silent-film, style-silkscreen-poster, style-spy-titles, style-stained-glass, style-swiss-motion, style-teardown, style-telestrator, style-tilt-shift, style-transit-map, style-ukiyoe, style-urban-sketch, style-visual-investigation, style-watercolor, style-white-model, style-whiteboard, style-woodcut, auto-generated for projects: 64 |
+| themes (design/themes) | built in: dark-neon, minimal, paper, style-archive-lighttable, style-art-deco, style-ascii-crt, style-backrooms, style-blueprint, style-brick-toy, style-briefing-board, style-caption-news, style-cel-anime-80s, style-chalkboard, style-circuit-board, style-city-symphony, style-countdown, style-crayon-book, style-dark-keynote, style-data-physical, style-dataviz, style-desktop-flythrough, style-engraving, style-game-show, style-glass-product, style-halftone-dossier, style-hd-2d, style-hologram-hud, style-impasto, style-ink-wash, style-iso-infographic, style-isometric-picture-book, style-kinetic-type, style-kino-montage, style-lidar-survey, style-living-screencast, style-lowpoly-island, style-lyric-video, style-map-story, style-memphis-diorama, style-microgame, style-microscope, style-midcentury-toon, style-news-package, style-newsreel, style-one-line, style-paper-lantern, style-paper-popup, style-papercut-red, style-pictogram-motion, style-pixel-rpg, style-printed-long-take, style-product-demo, style-risograph, style-rubber-hose, style-satellite-briefing, style-scifi-toon, style-shadow-puppet, style-silent-film, style-silkscreen-poster, style-spy-titles, style-stained-glass, style-swiss-motion, style-teardown, style-telestrator, style-tilt-shift, style-transit-map, style-ukiyoe, style-urban-sketch, style-visual-investigation, style-watercolor, style-white-model, style-whiteboard, style-woodcut, style-worked-proof, auto-generated for projects: 64 |
 | use-case profiles | 5 |
 | music tracks (assets/music) | 10 |
 | sfx files (assets/sfx) | 73 |
@@ -40,11 +40,11 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | MCP tools / prompts | 52, 4 |
 | REST API | api routes: 323, methods: 327 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 316, lines: 58449 |
-| renderer runtime (js+css) lines | 7142 |
+| python source | files: 317, lines: 58632 |
+| renderer runtime (js+css) lines | 7618 |
 | studio source | files: 385, lines: 47973, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 112 |
-| pytest files | 234 |
+| pytest files | 235 |
 <!-- facts:end -->
 
 ## Known gaps (honest list)

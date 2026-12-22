@@ -1,0 +1,75 @@
+{
+ "name": "style-product-demo",
+ "label": "Product Demo",
+ "color": {
+  "bg": "#F3F4FC",
+  "bg2": "#E3E6FA",
+  "ink": "#15172B",
+  "muted": "#565A78",
+  "accent": "#4A3AE0",
+  "accent2": "#0B7F8C",
+  "card": "#FFFFFF",
+  "card_border": "#15172B",
+  "caption_bg": "#15172B",
+  "caption_ink": "#FFFFFF",
+  "highlight_bg": "transparent",
+  "highlight_ink": "#B9B2FF",
+  "tag_bg": "#FFFFFF",
+  "tag_ink": "#15172B",
+  "arc": "rgba(21,23,43,0.03)"
+ },
+ "font": {
+  "headline": [
+   "Inter Tight",
+   "Anek Bangla"
+  ],
+  "body": [
+   "Inter Tight",
+   "Hind Siliguri"
+  ],
+  "numeral": [
+   "Inter Tight",
+   "Anek Bangla"
+  ],
+  "caption": [
+   "Inter Tight",
+   "Hind Siliguri"
+  ],
+  "headline_weight": 700
+ },
+ "shape": {
+  "radius": 0,
+  "stroke": 1,
+  "shadow": {
+   "x": 0,
+   "y": 0,
+   "color": "rgba(0,0,0,0)",
+   "blur": 0
+  },
+  "card_tilt": 0
+ },
+ "background": {
+  "kind": "flat",
+  "grain": 0.06,
+  "arcs": false,
+  "pattern": 0.35,
+  "animated": false
+ },
+ "motion": {
+  "preset": "smooth"
+ },
+ "caption": {
+  "style": "box",
+  "reveal": "line",
+  "weight": 600,
+  "size": 44,
+  "words_per_line": 3,
+  "safe_bottom": {
+   "portrait": 380,
+   "landscape": 64
+  }
+ },
+ "style": "own:product-demo",
+ "picture": "line",
+ "look": "demo"
+}

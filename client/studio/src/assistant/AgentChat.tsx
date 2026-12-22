@@ -1,4 +1,4 @@
-// Claude Code in the Assistant pane (docs/plans/PLAN-WORKBENCH.MD W12.4). The real program runs in the desktop app (client/desktop/acp-agents.js); this page only
+// Claude Code or Codex in the Assistant pane (docs/plans/PLAN-WORKBENCH.MD W12.4). The real program runs in the desktop app (client/desktop/acp-agents.js); this page only
 // sends what the person types and shows what comes back: the reply, the steps, and a permission card whenever the agent wants to do something that is not a Video Tool action.
 import { sceneDrop } from "./dragRef";
 import { addTo, useMention } from "./mention";
@@ -14,16 +14,17 @@ import type { VideoRef } from "./refs";
 import { listen } from "./pending";
 
 export interface AgentBridge {
-  status(kind: string): Promise<{ found: boolean; logged_in: boolean; version: string; reason: string; adapter: boolean }>;
+  status(kind: string): Promise<{ found: boolean; logged_in: boolean; version: string; reason: string; adapter: boolean; models?: { id: string; name: string }[] }>;
   open(kind: string, projectId: string, o?: { resume?: string; model?: string; title?: string }): Promise<{ conversationId: string; resumed: boolean; note: string }>;
   send(id: string, text: string, refs: unknown[], images: unknown[]): Promise<{ ok: boolean }>;
   stop(id: string): Promise<unknown>;
   permission(id: string, requestId: string, choice: "once" | "chat" | "deny"): Promise<unknown>;
-  list(projectId: string): Promise<{ sessionId: string; title: string; at: string }[]>;
+  list(projectId: string): Promise<{ sessionId: string; title: string; at: string; agent?: AgentKind }[]>;
   signIn(kind: string): Promise<unknown>;
   openInCode?(projectId: string): Promise<unknown>;
   onEvent(cb: (m: { conversationId: string; event: AgentEvent }) => void): () => void;
 }
+export type AgentKind = "claude" | "codex";
 export type AgentEvent =
   | { type: "text"; text: string }
   | { type: "step"; id: string; title: string; tool?: string; status: string }
@@ -37,7 +38,12 @@ interface Card { requestId: string; what: string; title: string; detail: string 
 
 export const agentBridge = (): AgentBridge | undefined => (window as any).vtDesktop?.agents;
 
-const WHO = "Claude Code";
+export const AGENTS: Record<AgentKind, { name: string; promise: string; models: [string, string][] }> = {
+  claude: { name: "Claude Code", promise: "It works on this video through Video Tool's own tools, and asks you before it does anything else.",
+    models: [["", "Claude's own default"], ["sonnet", "Sonnet: faster, lighter on your limit"], ["opus", "Opus: best, uses more of your limit"], ["haiku", "Haiku: fastest, for simple changes"]] },
+  codex: { name: "Codex", promise: "It works on this video through Video Tool's own tools. It can look things up on the web, cannot run commands, and asks you before it changes a file.",
+    models: [["", "Codex's own default"]] },                         // the rest of the list comes from the account (status().models)
+};
 /** W13.3: the picture under each region the person pointed at (cut on the server), so the agent sees exactly what they mean. At most 3; a picture
  *  that cannot be made is left out and the region still goes as numbers. */
 async function regionPictures(projectId: string, refs: AgentRef[]): Promise<{ mime: string; data: string }[]> {
@@ -70,14 +76,16 @@ function Reply({ text, onLink }: { text: string; onLink?: (l: VtLink) => void })
     : <ol key={k}>{b.items.map((l, j) => <li key={j}>{line(l, `${k}.${j}`)}</li>)}</ol>)}</div>;
 }
 
-export default function AgentChat({ projectId, title, onChanged, onLink }: { projectId: string; title: string; onChanged: () => void; onLink?: (l: VtLink) => void }) {
+/** `active`: this chat is the one on screen. A chat that is hidden keeps its conversation and lets the visible one take what the person points at. */
+export default function AgentChat({ kind, active, projectId, title, onChanged, onLink }: { kind: AgentKind; active: boolean; projectId: string; title: string; onChanged: () => void; onLink?: (l: VtLink) => void }) {
   const bridge = agentBridge();
+  const WHO = AGENTS[kind].name;
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [running, setRunning] = useState(false);
   const [card, setCard] = useState<Card | null>(null);
   const [problem, setProblem] = useState<{ kind: string; message: string } | null>(null);
-  const [status, setStatus] = useState<{ found: boolean; logged_in: boolean; reason: string } | null>(null);
+  const [status, setStatus] = useState<{ found: boolean; logged_in: boolean; reason: string; models?: { id: string; name: string }[] } | null>(null);
   const [earlier, setEarlier] = useState<{ sessionId: string; title: string }[]>([]);          // W10.1: this video's earlier conversations, newest first
   const [note, setNote] = useState("");
   const [model, setModel] = useState("");
@@ -85,13 +93,14 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
   const box = useRef<HTMLTextAreaElement>(null);
   const mention = useMention(draft, setDraft, (r) => addTo(refs, setRefs, r as unknown as AgentRef));
   useGrow(box, draft);
-  useEffect(() => listen("vt-ask-about", (x) => {                   // what was pointed at, also while this chat was still loading
+  useEffect(() => !active ? undefined : listen("vt-ask-about", (x) => {                   // what was pointed at, also while this chat was still loading
     const r = x as AgentRef;
     if (!r || !r.kind) return;
     setRefs((all) => (all.some((y) => JSON.stringify(y) === JSON.stringify(r)) ? all : [...all, r].slice(-8)));
     setTimeout(() => box.current?.focus(), 30);
-  }), []);
+  }), [active]);
   useEffect(() => {                                                      // O6: the Studio's "Ask agent about this element" starts a message here
+    if (!active) return;
     const on = (e: Event) => {
       const text = String((e as CustomEvent).detail?.text || "");
       delete (window as any).__vtAgentDraft;
@@ -102,17 +111,16 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
     if (waiting) { delete (window as any).__vtAgentDraft; on(new CustomEvent("vt-agent-draft", { detail: { text: waiting } })); }
     window.addEventListener("vt-agent-draft", on);
     return () => window.removeEventListener("vt-agent-draft", on);
-  }, []);
+  }, [active]);
   const conv = useRef<string>("");
   const end = useRef<HTMLDivElement>(null);
   const denyRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!bridge) return;
-    bridge.status("claude").then(setStatus).catch(() => setStatus({ found: false, logged_in: false, reason: `${WHO} could not be checked.` }));
-    bridge.list(projectId).then((l) => setEarlier(l.slice(0, 8))).catch(() => {});
-  }, [bridge, projectId]);
-
+    bridge.status(kind).then(setStatus).catch(() => setStatus({ found: false, logged_in: false, reason: `${WHO} could not be checked.` }));
+    bridge.list(projectId).then((l) => setEarlier(l.filter((c) => (c.agent ?? "claude") === kind).slice(0, 8))).catch(() => {});
+  }, [bridge, projectId, kind, WHO]);
 
   useEffect(() => {
     if (!bridge) return;
@@ -125,14 +133,14 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
     });
   }, [bridge, onChanged]);
 
-  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [turns, card, problem]);
-  useEffect(() => { if (card) denyRef.current?.focus(); }, [card]);
+  useEffect(() => { if (active) end.current?.scrollIntoView({ block: "end" }); }, [turns, card, problem, active]);
+  useEffect(() => { if (card && active) denyRef.current?.focus(); }, [card, active]);
 
   if (!bridge) return <div className="agent-empty"><strong>{WHO}</strong><p>Available in the desktop app. Open the Video Tool app on this computer to use it here.</p></div>;
   if (status && !status.found) return <div className="agent-empty"><strong>{WHO} is not installed</strong><p>{status.reason || `Install ${WHO} on this computer, then come back.`}</p></div>;
 
   const begin = async (resume?: string) => {
-    const o = await bridge.open("claude", projectId, { resume, title, model: model || undefined });
+    const o = await bridge.open(kind, projectId, { resume, title, model: model || undefined });
     conv.current = o.conversationId;
     setNote(o.note || (o.resumed ? "Continuing the earlier conversation." : ""));
     return o.conversationId;
@@ -156,7 +164,7 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
     fresh();
     try { await begin(sessionId); } catch (e: any) { setProblem({ kind: "other", message: String(e?.message || e) }); }
   };
-  const MODELS: [string, string][] = [["", "Claude's own default"], ["sonnet", "Sonnet: faster, lighter on your limit"], ["opus", "Opus: best, uses more of your limit"], ["haiku", "Haiku: fastest, for simple changes"]];
+  const MODELS: [string, string][] = [...AGENTS[kind].models, ...(status?.models ?? []).map((m): [string, string] => [m.id, m.name])];
   const answer = async (choice: "once" | "chat" | "deny") => {
     const c = card; setCard(null);
     if (c) await bridge.permission(conv.current, c.requestId, choice).catch(() => {});
@@ -170,14 +178,14 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
             {turns.length > 0 && <MenuItem onClick={fresh}>New conversation</MenuItem>}
             {earlier.length > 0 && <><MenuLabel>Earlier conversations</MenuLabel>
               {earlier.map((c) => <MenuItem key={c.sessionId} onClick={() => resume(c.sessionId)}>{c.title.length > 40 ? c.title.slice(0, 40) + "…" : c.title || "Untitled"}</MenuItem>)}</>}
-            {!conv.current && <><MenuSep /><MenuLabel>Model for the next conversation</MenuLabel>
+            {!conv.current && MODELS.length > 1 && <><MenuSep /><MenuLabel>Model for the next conversation</MenuLabel>
               {MODELS.map(([v, l]) => <MenuItem key={v || "default"} checked={model === v} onClick={() => setModel(v)}>{l}</MenuItem>)}</>}
             {bridge.openInCode && <><MenuSep /><MenuItem onClick={() => bridge.openInCode?.(projectId).catch((e: any) => setProblem({ kind: "other", message: String(e?.message || e).replace(/^Error invoking remote method '[^']+': (Error: )?/, "") }))}>Open in VS Code</MenuItem></>}
           </Popover>
         </div>)}
       <div className="agent-log" role="log" aria-live="polite">
         {!turns.length && <div className="agent-empty"><strong>{WHO}</strong>
-          <p>Ask for a change in your own words. It works on this video through Video Tool's own tools, and asks you before it does anything else.</p>
+          <p>Ask for a change in your own words. {AGENTS[kind].promise}</p>
           <div className="agent-starters">{STARTERS.map((s) => <button key={s} type="button" className="btn sm ghost" onClick={() => { setDraft(s); box.current?.focus(); }}>{s}</button>)}</div>
           {earlier[0] && <button className="btn sm" onClick={() => resume(earlier[0].sessionId)}>Continue “{earlier[0].title.slice(0, 40)}”</button>}</div>}
         {note && <p className="small muted agent-note">{note}</p>}
@@ -204,7 +212,7 @@ export default function AgentChat({ projectId, title, onChanged, onLink }: { pro
         )}
         {problem && (
           <div className="agent-problem" role="alert">{problem.message}
-            {problem.kind === "login" && <button className="btn sm" onClick={() => bridge.signIn("claude").catch(() => {})}>Sign in</button>}
+            {problem.kind === "login" && <button className="btn sm" onClick={() => bridge.signIn(kind).catch(() => {})}>Sign in</button>}
             {problem.kind === "other" && turns.some((t) => t.role === "me") && <button className="btn sm" onClick={() => send([...turns].reverse().find((t) => t.role === "me")!.text)}>Try again</button>}</div>
         )}
         <div ref={end} />

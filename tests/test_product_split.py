@@ -20,7 +20,7 @@ def test_product_manifests_do_not_cross_bundle():
     client=json.loads((ROOT/'client/desktop/package.json').read_text())
     server=json.loads((ROOT/'server/desktop/package.json').read_text())
     # one app, one installer (PLAN-SETUP): the app carries the engine's window code and program, and the packages those need
-    assert set(client['dependencies'])=={'ws','@agentclientprotocol/sdk','@agentclientprotocol/claude-agent-acp'}|set(server['dependencies'])
+    assert set(client['dependencies'])=={'ws','@agentclientprotocol/sdk','@agentclientprotocol/claude-agent-acp','@agentclientprotocol/codex-acp'}|set(server['dependencies'])
     assert {'from':'../studio/dist','to':'studio','filter':['**/*']} in client['build']['extraResources']
     assert 'app-src' in {item['to'] for item in client['build']['extraResources']}
     # the server-only edition never carries the editor

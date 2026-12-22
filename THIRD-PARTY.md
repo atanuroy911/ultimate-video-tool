@@ -56,8 +56,9 @@ Before you publish videos commercially, check the licence of every model you cho
 
 | Library | Used for | Licence |
 |---|---|---|
-| [@agentclientprotocol/sdk](https://github.com/agentclientprotocol/typescript-sdk) 1.5.0 | the Agent Client Protocol, to run Claude Code inside the app | Apache-2.0 |
+| [@agentclientprotocol/sdk](https://github.com/agentclientprotocol/typescript-sdk) 1.5.0 | the Agent Client Protocol, to run Claude Code and Codex inside the app | Apache-2.0 |
 | [@agentclientprotocol/claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp) 0.81.2 | the adapter that lets the app talk to the person's own Claude Code | Apache-2.0 |
+| [@agentclientprotocol/codex-acp](https://github.com/agentclientprotocol/codex-acp) 2.7.0 | the adapter that lets the app talk to the person's own Codex (the Codex program itself is not shipped) | Apache-2.0 |
 | [CodeMirror 6](https://codemirror.net/) (codemirror 6.0.2, @codemirror/lang-html 6.4.12, view 6.43.15, state 6.7.6) | the code view of a shot | MIT |
 
 OpenFilm's licence text:

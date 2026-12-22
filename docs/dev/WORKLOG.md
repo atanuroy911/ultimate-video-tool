@@ -1637,3 +1637,14 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - `vt/visual_motion.py` `KIT` gives the 72 moves of `vt-motion.js` plain names and groups ("Ui strip away outro" is now "Everything flies off"); ids are unchanged. A new move needs its line there: a test says so.
 - **Fixed, older:** the spotlight opening drew a dark box with hard edges in the middle of the picture; the chalk and pencil circles were not stretched round what they mark, and on an added layer had no styling of their own unless the look file was loaded. Their style is now in `vt-fx.css`.
 - Checked: names, effects, styles, render goldens, tsc, build, raw colours, contrast; `e2e/moves.mjs` in the running app; two frames of the composed reference video looked at. **Not run:** an exported film, the full suite here (GitHub runs it).
+
+## 2026-12-22: Codex in the Assistant pane (PLAN-WORKBENCH W12)
+
+- A **Codex** tab beside Director and Claude Code, shown when Codex is on the computer. The person's own program and sign-in; `codex-acp` 2.7.0 (2 MB) is bundled, the Codex program is not. `appCodex()` finds the one the ChatGPT app brings, which also makes Codex usable as a director on this computer for the first time.
+- `client/desktop/acp-codex.js` holds what is different from Claude Code. What Codex may do is a settings file in the video's work folder, written at each start: our tools run without asking; no shell, none of the person's other Codex tools, plugins or hooks; read-only, so a file change asks. It is a file because Codex applies session options in random order: a tool that was switched off came back in one run of two. The server's key is not in the file.
+- Codex starts with the model in the person's settings even if the account cannot use it, and then only answers with an error (so on this PC). The app switches to the first usable one; the menu lists the account's models after the first conversation.
+- Our tools' server is named `video-tool-app` there: the person's Codex may already have a `video-tool` for another server, and the two would be merged.
+- Each agent's chat now stays as it was while another tab is shown.
+- **Fixed, older:** an assistant was never told why one of our tools refused (ISSUES).
+- Checked: `test-acp-agents.js` (Codex's recorded messages, a command that calls itself one of our tools still asks), `test_mcp_reasons` (fails without the fix), the other MCP tests, `e2e/assistant-agent.mjs` (40 checks), and `e2e/desktop-agent.mjs` in the real app with the real Codex and the real Claude Code (7 checks each); a scene title changed by Codex; a conversation reopened. `desktop-agent.mjs` itself was out of date (the assistant starts closed) and is repaired.
+  **Not run:** the packaged app (this build is the first with the adapter inside), Codex's own usage limit and a signed-out Codex, the full suite here (GitHub runs it).

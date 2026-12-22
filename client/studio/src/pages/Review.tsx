@@ -12,7 +12,7 @@ import Workbench from "../workbench/Workbench";
 import TopBar from "../workbench/TopBar";
 import EditorNotices from "../workbench/EditorNotices";
 import EditorDialogs, { useDialogs } from "../workbench/EditorDialogs";
-import AssistantPane from "../workbench/AssistantPane";
+import AssistantPane, { type AssistantTab } from "../workbench/AssistantPane";
 import TimelinePane, { CANVAS } from "../workbench/TimelinePane";
 import ViewerPane from "../workbench/ViewerPane";
 import LibraryPane, { useLibraryTab } from "../workbench/LibraryPane";
@@ -49,19 +49,18 @@ function ReviewEditor() {
   const [safe, setSafe] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const dialogs = useDialogs();
-  const [assistantTab, setAssistantTab] = useState<"director" | "claude">("director");
+  const [assistantTab, setAssistantTab] = useState<AssistantTab>("director");
   const assistantTabRef = useRef(assistantTab);
   assistantTabRef.current = assistantTab;
   const panes = useEditorPanes({ onPalette: () => dialogs.set.palette(true), onFocusAssistant: () => pointAssistant(askRef.current()) });
   const { setLibrary, setInspector, setTimeline, setAssistant, toggleFocus } = panes;
   const showInspector = useCallback(() => setInspector(true), [setInspector]);
-  /** W13.3: open the assistant and give it what the person pointed at, as a pill: Claude Code in the desktop app, else the Director */
+  /** W13.3: open the assistant and give it what the person pointed at, as a pill: the agent it is showing (desktop app), else the Director */
   const pointAssistant = (ref: Record<string, unknown> | null) => {
     if (!ref) return;
     setAssistant(true);
-    const claude = !!(window as any).vtDesktop?.agents && assistantTabRef.current !== "director";
-    if (claude) setAssistantTab("claude");
-    point(claude ? "vt-ask-about" : "vt-ask-director", ref);        // kept until that chat is on screen (src/assistant/pending.ts)
+    const agent = !!(window as any).vtDesktop?.agents && assistantTabRef.current !== "director";
+    point(agent ? "vt-ask-about" : "vt-ask-director", ref);        // kept until that chat is on screen (src/assistant/pending.ts)
   };
   const { sel, setSel, selected, setSelected, selEl, setSelEl, selAction, setSelAction, setSelectedWord, videoSel, setVideoSel, selLayer, setSelLayer } = useSelection();
   const layers = useLayers(id, r.noteLayers);

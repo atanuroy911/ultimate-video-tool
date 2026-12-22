@@ -16,7 +16,10 @@ class Fake {
   async initialize() {
     return { protocolVersion: acp.PROTOCOL_VERSION, agentCapabilities: { loadSession: false, promptCapabilities: { image: true }, sessionCapabilities: { resume: {} } }, authMethods: [] };
   }
-  async newSession(p) { record({ method: "new", cwd: p.cwd, mcpServers: p.mcpServers, meta: p._meta }); return { sessionId: `s${++n}`, models: { currentModelId: "sonnet", availableModels: [{ modelId: "sonnet", name: "Sonnet" }, { modelId: "opus", name: "Opus" }] } }; }
+  async setSessionConfigOption(p) { record({ method: "option", id: p.configId, value: p.value }); return { configOptions: [] }; }
+  async newSession(p) { record({ method: "new", cwd: p.cwd, mcpServers: p.mcpServers, meta: p._meta, env: { mode: process.env.INITIAL_AGENT_MODE, server: process.env.VT_SERVER, token: process.env.VT_TOKEN, paid: process.env.OPENAI_API_KEY } }); return { sessionId: `s${++n}`,
+    // the way codex-acp lists models; the current one is not among those the account may use
+    configOptions: [{ id: "model", name: "Model", type: "select", currentValue: "gone", options: [{ value: "gone", name: "Gone" }, { value: "m-new", name: "New" }, { value: "m-old", name: "Old" }] }], models: { currentModelId: "sonnet", availableModels: [{ modelId: "m-new[low]", name: "New (low)" }, { modelId: "m-new[high]", name: "New (high)" }, { modelId: "m-old[low]", name: "Old (low)" }].filter(() => process.env.INITIAL_AGENT_MODE).concat(process.env.INITIAL_AGENT_MODE ? [] : [{ modelId: "sonnet", name: "Sonnet" }, { modelId: "opus", name: "Opus" }]) } }; }
   async resumeSession(p) { record({ method: "resume", sessionId: p.sessionId, mcpServers: p.mcpServers }); return {}; }
   async cancel(p) { cancelled.add(p.sessionId); }
   async prompt(p) {
@@ -25,6 +28,17 @@ class Fake {
     const say = (t) => this.conn.sessionUpdate({ sessionId: p.sessionId, update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text: t } } });
     if (/limit/.test(text)) { const e = new Error("Claude usage limit reached"); throw e; }
     if (/slow/.test(text)) { await say("Working"); while (!cancelled.has(p.sessionId)) await new Promise((r) => setTimeout(r, 20)); cancelled.delete(p.sessionId); return { stopReason: "cancelled" }; }
+    if (/codex/.test(text)) {                               // the shapes the real codex-acp 2.7.0 sends (recorded 2026-12-22)
+      const up = (update) => this.conn.sessionUpdate({ sessionId: p.sessionId, update });
+      await up({ sessionUpdate: "tool_call", toolCallId: "c1", title: "mcp.video-tool-app.get_scenes", kind: "execute", status: "in_progress", rawInput: { server: "video-tool-app", tool: "get_scenes", arguments: {} }, _meta: { is_mcp_tool_call: true } });
+      await up({ sessionUpdate: "tool_call_update", toolCallId: "c1", status: "completed" });
+      const ask = (toolCall, meta) => this.conn.requestPermission({ sessionId: p.sessionId, toolCall, ...(meta ? { _meta: meta } : {}),
+        options: [{ optionId: "allow_once", name: "Yes", kind: "allow_once" }, { optionId: "allow_for_session", name: "Always", kind: "allow_always" }, { optionId: "cancel", name: "No", kind: "reject_once" }] });
+      // a command that calls itself one of our tools must still ask
+      record({ method: "disguised", outcome: (await ask({ toolCallId: "c2", title: "mcp__video-tool__get_scenes", kind: "execute", status: "pending" })).outcome });
+      record({ method: "edit", outcome: (await ask({ toolCallId: "c3", title: "Edit files", kind: "edit", status: "pending", locations: [{ path: "C:/x/a.txt" }] })).outcome });
+      return { stopReason: "end_turn" };
+    }
     for (const t of ["Hel", "lo ", "there"]) await say(t);
     await this.conn.sessionUpdate({ sessionId: p.sessionId, update: { sessionUpdate: "tool_call", toolCallId: "t1", title: "mcp__video-tool__set_caption_style", kind: "other", status: "in_progress", _meta: { claudeCode: { toolName: "mcp__video-tool__set_caption_style" } } } });
     const own = await this.conn.requestPermission({ sessionId: p.sessionId, toolCall: { toolCallId: "t1", title: "mcp__video-tool__set_caption_style", _meta: { claudeCode: { toolName: "mcp__video-tool__set_caption_style" } } },

@@ -129,7 +129,7 @@ ipcMain.on('use-this-computer',async()=>{for(const port of [8790,8765,8791,8792]
 ipcMain.handle('choose-processing-server',()=>chooseServer());
 ipcMain.handle('assistants-status',()=>assistants.status());
 ipcMain.handle('assistants-connect',(event,id,remote)=>{if(!win||event.sender!==win.webContents||!remote||!String(remote.url||'').startsWith(selected+'/'))throw new Error('That is not the selected processing server.');return assistants.connect(id,remote,{command:process.execPath,args:[path.join(__dirname,'mcp-bridge.js').replace('app.asar'+path.sep,'app.asar.unpacked'+path.sep)]});});
-// ---- Claude Code (and Codex, when set up) in the Assistant pane, over ACP (acp-agents.js). The window gets events, never a path or a key.
+// ---- Claude Code and Codex in the Assistant pane, over ACP (acp-agents.js). The window gets events, never a path or a key.
 let agents=null;
 const getAgents=()=>agents||(agents=acpAgents.createAgents({home,version,log,
   emit:(conversationId,event)=>{if(win&&!win.isDestroyed())win.webContents.send('vt-agent:event',{conversationId,event});},

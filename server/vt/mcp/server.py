@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 from mcp.server.mcpserver import Image, MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+from mcp.shared.exceptions import MCPError
 
 from .. import paths, planning, scene_ops
 from ..compose import FORMATS, scene_timing
@@ -107,15 +109,25 @@ def tool(fn):
         talk.record(who, "", kind="tool", prompt=asked, answer=out, seconds=time.time() - began, folder=folder)
         return out
 
-    server.tool(name=fn.__name__.removesuffix("_tool"), meta=RESULT_SIZE)(wrapper)
+    @functools.wraps(wrapper)
+    def told(*a, **kw):
+        """The tools library hides the words of any exception but its own ("Error executing tool x"), and an assistant that is not told why cannot put it right
+        (found 2026-12-22: Codex left out at_word, was told nothing and gave up). Callers in Python still get the original exception."""
+        try:
+            return wrapper(*a, **kw)
+        except (MCPError, ToolError):
+            raise
+        except Exception as e:
+            why = str(e) if isinstance(e, ValueError) or type(e).__module__.startswith("vt.") else f"{type(e).__name__}: {e}"
+            raise ToolError(why[:4000]) from e
+
+    server.tool(name=fn.__name__.removesuffix("_tool"), meta=RESULT_SIZE)(told)
     return wrapper
 
 
 def _proj(pid: str) -> Project:
     scoped = project_scope.current_project()
     if scoped is not None and pid != scoped:
-        from mcp.shared.exceptions import MCPError
-
         raise MCPError(-32001, "This director may use only its own project's tools.")
     p = Project(pid)
     if Path(pid).name != pid or "\\" in pid or ":" in pid or not p.dir.resolve().is_relative_to(paths.PROJECTS.resolve()):          # one folder name: no slash of either kind, no drive
@@ -338,8 +350,6 @@ def job_status(job: str) -> dict:
     record = _BG.get(job)
     scoped = project_scope.current_project()
     if scoped is not None and record is not None and record["project"] != scoped:
-        from mcp.shared.exceptions import MCPError
-
         raise MCPError(-32001, "This director may read jobs only for its own project.")
     return record or {"error": "unknown job"}
 

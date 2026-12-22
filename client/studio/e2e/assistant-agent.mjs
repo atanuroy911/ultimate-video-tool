@@ -41,8 +41,8 @@ await page.addInitScript(() => {
   const emit = (event) => setTimeout(() => listeners.forEach((cb) => cb({ conversationId: "c1", event })), 30);
   window.__calls = calls;
   window.vtDesktop = { agents: {
-    status: async () => ({ found: true, logged_in: true, version: "2", reason: "", adapter: true }),
-    list: async () => [{ sessionId: "old", title: "Make the title bigger", at: "2026-11-20" }],
+    status: async (kind) => ({ found: true, logged_in: true, version: "2", reason: "", adapter: true, ...(kind === "codex" ? { models: [{ id: "m-1", name: "Model One" }] } : {}) }),
+    list: async () => [{ sessionId: "old", title: "Make the title bigger", at: "2026-11-20" }, { sessionId: "cx", title: "Calmer music", at: "2026-11-20", agent: "codex" }],
     open: async (kind, projectId, o) => { calls.push(["open", kind, projectId, o && o.resume, o && o.model]); return { conversationId: "c1", resumed: !!(o && o.resume), note: "" }; },
     send: async (id, text, refs, images) => {
       calls.push(["send", text, refs, (images || []).map((i) => i.mime + ":" + i.data.length)]);
@@ -172,6 +172,27 @@ check("the chosen model opened the conversation", (await page.evaluate(() => win
 await page.getByRole("button", { name: "Conversation options" }).click();
 await page.getByRole("menuitem", { name: "New conversation" }).click();
 check("New conversation clears the chat and the next message opens a fresh one", (await page.locator(".agent-turn").count()) === 0 && (await page.locator(".agent-starters button").count()) === 3);
+// Codex: its own tab, its own conversations and models; what is pointed at goes to the chat on screen, and the other chat stays as it was
+await page.getByRole("tab", { name: "Claude Code" }).click();
+await box.fill("keep me");
+await page.getByRole("tab", { name: "Codex" }).click();
+const cbox = page.getByLabel("Message to Codex");
+await cbox.waitFor({ timeout: 5000 });
+check("Codex offers its own earlier conversation only", await page.getByRole("button", { name: /Continue “Calmer music”/ }).isVisible() && !(await page.getByRole("button", { name: /Continue “Make the title bigger”/ }).isVisible()));
+check("Codex says what it may do", await page.getByText(/cannot run commands/).isVisible());
+await page.getByRole("button", { name: "Conversation options" }).click();
+await page.getByRole("menuitem", { name: "Model One" }).click();
+await page.getByRole("button", { name: "Scene 3 actions" }).click();
+await page.getByRole("menu").getByRole("button", { name: /Ask the assistant about this/ }).click();
+await page.waitForTimeout(500);
+check("a scene's menu points Codex at that scene, once", (await page.locator(".agent-pills-draft .agent-pill").count()) === 1 && await page.locator(".agent-pills-draft .agent-pill").isVisible());
+await cbox.fill("Make [1] calmer, Codex");
+await page.keyboard.press("Enter");
+await page.waitForTimeout(600);
+check("Codex opens with the chosen model", (await page.evaluate(() => window.__calls)).some((c) => c[0] === "open" && c[1] === "codex" && c[4] === "m-1"));
+await page.screenshot({ path: process.env.VT_CODEX_PNG || "assistant-codex.png" });
+await page.getByRole("tab", { name: "Claude Code" }).click();
+check("Claude Code's chat is as it was left", (await box.inputValue()) === "keep me" && !(await cbox.isVisible()));
 await page.getByRole("tab", { name: "Director" }).click();
 check("the Director conversation is still there", await page.getByPlaceholder(/Tell the director/i).isVisible().catch(() => false));
 await page.screenshot({ path: process.env.VT_SHOT_PNG || "assistant-agent.png" });

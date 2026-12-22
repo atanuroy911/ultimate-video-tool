@@ -2,6 +2,12 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-22 (Codex in the Assistant)
+
+- **Fixed: an assistant was never told why a tool refused.** The tools library (mcp 2.3) replaces the words of every exception but its own with
+  "Error executing tool x". Codex left out `at_word`, learned nothing and gave up; Claude had the same. `tool()` in `vt/mcp/server.py` passes the reason on.
+- Open, small: a Codex refusal that arrives as plain text (a model the account lost, some service errors) shows as a reply, not as an error with **Try again**.
+
 ## 2026-12-13 (uninstall)
 
 - **Fixed: Claude planned the video and the local AI was asked to review it.** 2026-12-13, Kunming rerun: Claude on this PC's sign-in
@@ -219,7 +225,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 - **First picture is slow with the card cold:** `make_picture` took 42 s the first time (model load), 12 to 14 s after. Fine, but the agent should be told to wait. (C7)
 - **Kokoro warns "words count mismatch on 100% of the lines"** for a one-sentence test; word timing may be rough for agent speech. (C7, minor)
 - **(fixed 2026-11-22: speak adds the line to the media bin as a sound, for a layer's audio track) Media bin holds pictures and clips only**, so `speak` saves a WAV under `agent_audio/` that no scene can use yet. Needs a place in the bin or a voice-over slot. (C7)
-- **Codex** is not available (owner: ignore for now; ChatGPT app is installed, not the Codex command line).
+- **Fixed 2026-12-22: Codex** was not found although the ChatGPT app brings one (`%LOCALAPPDATA%\OpenAI\Codex\bin\<version>\codex.exe`).
 
 ## Carried over
 - gemma4:e2b cannot write valid shots (they get dropped with a note); Claude can.

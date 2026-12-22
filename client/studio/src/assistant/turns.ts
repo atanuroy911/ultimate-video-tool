@@ -1,4 +1,4 @@
-// The Claude Code chat's conversation as data (docs/plans/PLAN-WORKBENCH.MD W10.2): the person's messages and the agent's replies, each reply
+// An agent chat's conversation as data (docs/plans/PLAN-WORKBENCH.MD W10.2): the person's messages and the agent's replies, each reply
 // holding the steps it took. Steps that come between two of the person's messages belong to one reply, and when it is finished they fold into
 // one row, "Worked 3m 06s · 11 steps". Pure functions, so they are tested on their own (tests/agent-turns.test.mjs).
 export interface Step { id: string; title: string; status: string }

@@ -1,5 +1,5 @@
 /* Codex on the client PC. `run` is a planning session using only this session's processing-server MCP; `ask` is one question answered as JSON.
- * The options come from `codex exec --help` (codex-cli 0.166): the real program is not on this PC's PATH, so `ask` is tested against a stand-in only. */
+ * The options come from `codex exec --help` (codex-cli 0.166). `ask` was run against the real program (0.167, the ChatGPT app's) on 2026-12-22; the tests use a stand-in. */
 const {execFile,spawn,spawnSync}=require('child_process');
 const fs=require('fs'),os=require('os'),path=require('path');
 const {commandFor}=require('./assistant-command');

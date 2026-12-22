@@ -12,7 +12,7 @@ right is the owner's judgement and is listed separately below.
 | [Director fixes its own cut](PLAN-SELF-FIX.MD) | Done; now phase A of the agentic plan | — |
 | [Voice direction](PLAN-VOICE-DIRECTION.MD) | Notes, sounds, one narrator, voice cast from the script, one sentence said again with a delivery: done | Listening to whether direction helps (VD-5); a Chinese script end to end (VD-6) |
 | [Scene tools](PLAN-SCENE-TOOLS.MD) | Parts S1–S4 and G1–G4 done, with reference pictures | Real pictures and clips, also ones that follow a reference, need a picture engine to be seen |
-| [Workbench](PLAN-WORKBENCH.MD) | Done | Codex inside the Assistant pane (the model chooser is in its menu) |
+| [Workbench](PLAN-WORKBENCH.MD) | Done | Nothing (Codex joined the Assistant pane 2026-12-22) |
 | [One editor](PLAN-ONE-EDITOR.MD) | Done | — |
 | [Code-native editor](PLAN-CODE-NATIVE-EDITOR.MD) | Done as part of the one editor | — |
 | [OpenChatCut's parts in our timeline](PLAN-OPENCHATCUT.MD) | Done | — |

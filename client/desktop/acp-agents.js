@@ -1,7 +1,7 @@
-/* Claude Code (and Codex, when set up) inside the app, over the Agent Client Protocol (docs/plans/PLAN-WORKBENCH.MD W12, PLAN-CODE-NATIVE-EDITOR C6).
+/* Claude Code and Codex inside the app, over the Agent Client Protocol (docs/plans/PLAN-WORKBENCH.MD W12, PLAN-CODE-NATIVE-EDITOR C6).
  *
- * The real program runs as the person's own signed-in Claude Code, started by a small adapter (@agentclientprotocol/claude-agent-acp) that speaks ACP on its
- * stdin and stdout. This module starts it, relays the conversation to the app window as plain events, and answers the agent's permission questions:
+ * The real program runs with the person's own sign-in, started by a small adapter (@agentclientprotocol/claude-agent-acp or codex-acp) that speaks ACP on its
+ * stdin and stdout. What only Codex needs is in acp-codex.js. This module starts it, relays the conversation to the app window as plain events, and answers the agent's permission questions:
  * our own `video-tool` MCP tools are allowed at once, everything else asks the person (Allow once / Allow for this chat / Deny). No full-access mode is ever
  * set, and the agent is offered no file system and no terminal of ours. The window gets events and never a path, an environment variable or a key. */
 const { spawn } = require("child_process");
@@ -12,6 +12,7 @@ const { Readable, Writable } = require("stream");
 const V = require("./acp-validate");
 const { instructions, toPrompt } = require("./acp-instructions");
 const director = require("./director-runner");
+const codex = require("./acp-codex");
 
 const OWN_SERVER = "video-tool";
 const PERMISSION_TIMEOUT_MS = 10 * 60 * 1000;
@@ -23,12 +24,8 @@ const loadSdk = async () => sdk || (sdk = await import("@agentclientprotocol/sdk
 const unpacked = (p) => p.replace(/app\.asar([\\/])/, "app.asar.unpacked$1");
 
 /** The adapter's entry file for an agent, or null when it is not set up on this computer. */
-function adapterEntry(kind, home) {
-  if (kind === "claude") {
-    try { return unpacked(path.join(path.dirname(require.resolve("@agentclientprotocol/claude-agent-acp/package.json")), "dist", "index.js")); } catch { return null; }
-  }
-  const set = path.join(home, "agents", "codex-acp", "node_modules", "@agentclientprotocol", "codex-acp", "dist", "index.js");
-  return fs.existsSync(set) ? set : null;
+function adapterEntry(kind) {
+  try { return unpacked(path.join(path.dirname(require.resolve(`@agentclientprotocol/${kind === "codex" ? "codex-acp" : "claude-agent-acp"}/package.json`)), "dist", "index.js")); } catch { return null; }
 }
 
 /** A short plain name for a tool: "mcp__video-tool__set_caption_style" is "Set caption style". */
@@ -42,7 +39,7 @@ function humanTitle(name) {
   const bare = raw.replace(/^mcp__[^_]+(?:-[^_]+)*__/, "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").trim().toLowerCase();
   return bare ? bare[0].toUpperCase() + bare.slice(1) : "Working";
 }
-const toolName = (call) => String(call?._meta?.claudeCode?.toolName || call?.title || "");
+const toolName = (call) => String(call?._meta?.claudeCode?.toolName || codex.toolName(call) || call?.title || "");
 const isOwnTool = (name) => name.startsWith(`mcp__${OWN_SERVER}__`);
 const WHAT = { execute: "run a command", edit: "change a file", delete: "delete a file", move: "move a file", read: "read a file", search: "search your files", fetch: "fetch a web page" };
 
@@ -75,19 +72,22 @@ class Session {
     this.closing = false;
     this.sessionId = "";
     this.caps = {};
+    this.steps = new Map();              // step id -> its name: a later update may come without one
   }
 
   emit(event) { try { this.o.emit(this.id, event); } catch { /* the window is gone */ } }
 
   async start({ resume, model } = {}) {
     const o = this.o;
-    const entry = o.fake || adapterEntry(this.kind, o.home);
+    const entry = o.fake || adapterEntry(this.kind);
     if (!entry) throw new Error(`${this.who} is not set up on this computer yet.`);
     const cwd = path.join(o.home, "agents", this.projectId);
     fs.mkdirSync(cwd, { recursive: true });
-    let cmd;
-    if (this.kind === "claude" && !o.fake) cmd = require("./assistant-command").commandFor("claude");
-    const env = director.cleanEnv({ ELECTRON_RUN_AS_NODE: "1", ...(cmd ? { CLAUDE_CODE_EXECUTABLE: [cmd.file, ...cmd.prefix][0] } : {}), ...(o.env || {}) });
+    const isCodex = this.kind === "codex";
+    const cmd = o.fake ? null : require("./assistant-command").commandFor(this.kind);
+    if (isCodex) codex.writeConfig(cwd, { node: process.execPath, bridge: o.bridge });
+    let env = director.cleanEnv({ ELECTRON_RUN_AS_NODE: "1", ...(cmd && !isCodex ? { CLAUDE_CODE_EXECUTABLE: [cmd.file, ...cmd.prefix][0] } : {}), ...(o.env || {}) });
+    if (isCodex) env = codex.environment(env, { command: cmd?.file, server: o.server, key: o.key });
     const proc = this.proc = spawn(process.execPath, [entry], { env, cwd, stdio: ["pipe", "pipe", "pipe"], windowsHide: true, detached: process.platform !== "win32" });
     proc.stderr.setEncoding("utf8");
     proc.stderr.on("data", (d) => { this.stderr.push(...String(d).split(/\r?\n/).filter(Boolean)); if (this.stderr.length > STDERR_LINES) this.stderr.splice(0, this.stderr.length - STDERR_LINES); });
@@ -99,18 +99,25 @@ class Session {
     const init = await this.conn.initialize({ protocolVersion: acp.PROTOCOL_VERSION, clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
                                               clientInfo: { name: "ultimate-video-tool", version: o.version || "0" } });
     this.caps = init.agentCapabilities || {};
-    const mcpServers = [{ name: OWN_SERVER, command: process.execPath, args: [o.bridge], env: [
+    const mcpServers = isCodex ? [] : [{ name: OWN_SERVER, command: process.execPath, args: [o.bridge], env: [
       { name: "ELECTRON_RUN_AS_NODE", value: "1" }, { name: "VT_SERVER", value: o.server }, { name: "VT_TOKEN", value: o.key || "" }] }];
     const meta = this.kind === "claude" ? { systemPrompt: { append: instructions({ title: this.title, projectId: this.projectId }) },
       claudeCode: { options: { allowedTools: [`mcp__${OWN_SERVER}`, `mcp__${OWN_SERVER}__*`], allowDangerouslySkipPermissions: false, ...(model ? { model: director.modelName(model) } : {}) } } } : {};
-    let note = "", resumed = false;
-    if (resume && this.caps.sessionCapabilities?.resume) { await this.conn.resumeSession({ sessionId: resume, cwd, mcpServers, _meta: meta }); this.sessionId = resume; resumed = true; }
-    else if (resume && this.caps.loadSession) { await this.conn.loadSession({ sessionId: resume, cwd, mcpServers, _meta: meta }); this.sessionId = resume; resumed = true; }
+    const words = instructions({ title: this.title, projectId: this.projectId });
+    const more = isCodex ? { systemPrompt: { mode: "append", content: [{ type: "text", text: words }] } } : { _meta: meta };
+    let note = "", resumed = false, made = null;
+    if (resume && this.caps.sessionCapabilities?.resume) { made = await this.conn.resumeSession({ sessionId: resume, cwd, mcpServers, ...more }); this.sessionId = resume; resumed = true; }
+    else if (resume && this.caps.loadSession) { made = await this.conn.loadSession({ sessionId: resume, cwd, mcpServers, ...more }); this.sessionId = resume; resumed = true; }
     else {
-      const made = await this.conn.newSession({ cwd, mcpServers, _meta: meta });
+      made = await this.conn.newSession({ cwd, mcpServers, ...more });
       this.sessionId = made.sessionId;
       this.models = made.models || null;
       if (resume) note = "Started a new conversation (the earlier one could not be reopened).";
+    }
+    if (isCodex) {
+      const list = codex.models(made), to = codex.pickModel(list, model);
+      if (to) await this.conn.setSessionConfigOption({ sessionId: this.sessionId, configId: "model", value: to });
+      this.models = { currentModelId: to || list.current, availableModels: list.available.map((m) => ({ modelId: m.id, name: m.name })) };
     }
     return { resumed, note, sessionId: this.sessionId, models: this.models ? { current: this.models.currentModelId, available: (this.models.availableModels || []).map((m) => ({ id: m.modelId, name: m.name })) } : null,
              images: !!this.caps.promptCapabilities?.image };
@@ -126,24 +133,30 @@ class Session {
   update(u) {
     if (u.sessionUpdate === "agent_message_chunk" && u.content?.type === "text") this.emit({ type: "text", text: u.content.text });
     else if (u.sessionUpdate === "tool_call" || u.sessionUpdate === "tool_call_update") {
-      const name = toolName(u);
-      this.emit({ type: "step", id: String(u.toolCallId || ""), title: u.title && !/^mcp__/.test(u.title) && /\s/.test(String(u.title).trim()) ? String(u.title).slice(0, 200) : humanTitle(name || u.title), tool: name || undefined,
+      if (this.kind === "codex" && codex.startupFailed(u)) { this.emit({ type: "step", id: String(u.toolCallId || ""), title: "Video Tool's own tools could not be reached", status: "failed" }); return; }
+      const name = toolName(u), id = String(u.toolCallId || "");
+      const title = name || !this.steps.has(id) ? (u.title && !/^mcp(__|\.)/.test(u.title) && /\s/.test(String(u.title).trim()) ? String(u.title).slice(0, 200) : humanTitle(name)) : this.steps.get(id);
+      this.steps.set(id, title);
+      this.emit({ type: "step", id, title, tool: name || undefined,
                   status: u.status || (u.sessionUpdate === "tool_call" ? "in_progress" : "pending") });
     } else if (u.sessionUpdate === "plan") this.emit({ type: "plan", entries: (u.entries || []).map((e) => ({ text: String(e.content || "").slice(0, 200), status: e.status })) });
   }
 
   async permission(p) {
-    const name = toolName(p.toolCall);
+    // Codex runs our own tools without asking (acp-codex.js), so every question it does ask goes to the person. Its name for a command is the command itself,
+    // so nothing is allowed by name there; and its "always" choices are never taken: they can be written into the person's own Codex settings.
+    const isCodex = this.kind === "codex", tool = !!p._meta?.is_mcp_tool_approval;
+    const name = isCodex ? `codex:${tool ? "tool" : p.toolCall?.kind || "other"}` : toolName(p.toolCall);
     const pick = (...kinds) => { for (const k of kinds) { const o = (p.options || []).find((x) => x.kind === k); if (o) return { outcome: { outcome: "selected", optionId: o.optionId } }; } return { outcome: { outcome: "cancelled" } }; };
-    if (isOwnTool(name) || this.always.has(name)) return pick("allow_once", "allow_always");
+    if ((!isCodex && isOwnTool(name)) || this.always.has(name)) return pick("allow_once", ...(isCodex ? [] : ["allow_always"]));
     const requestId = crypto.randomBytes(8).toString("hex");
-    const detail = p.toolCall?.rawInput ? JSON.stringify(p.toolCall.rawInput).slice(0, 2000) : "";
+    const detail = p.toolCall?.rawInput ? JSON.stringify(p.toolCall.rawInput).slice(0, 2000) : (p.toolCall?.locations || []).map((l) => l.path).join("\n").slice(0, 2000);
     const answer = await new Promise((resolve) => {
       const timer = setTimeout(() => { this.pending.delete(requestId); resolve("deny"); }, this.o.permissionTimeout || PERMISSION_TIMEOUT_MS);
       this.pending.set(requestId, (choice) => { clearTimeout(timer); this.pending.delete(requestId); resolve(choice); });
-      this.emit({ type: "permission", requestId, tool: name, what: WHAT[p.toolCall?.kind] || "use a tool", title: String(p.toolCall?.title || name).slice(0, 300), detail });
+      this.emit({ type: "permission", requestId, tool: name, what: (!tool && WHAT[p.toolCall?.kind]) || "use a tool", title: String(p.toolCall?.title || name).slice(0, 300), detail });
     });
-    if (answer === "chat") { this.always.add(name); return pick("allow_always", "allow_once"); }
+    if (answer === "chat") { this.always.add(name); return isCodex ? pick("allow_once") : pick("allow_always", "allow_once"); }
     return answer === "once" ? pick("allow_once") : pick("reject_once", "reject_always");
   }
 
@@ -182,6 +195,8 @@ function createAgents(opts) {
   const listFile = path.join(opts.home, "agents", "sessions.json");
   const readList = () => { try { return JSON.parse(fs.readFileSync(listFile, "utf8")); } catch { return {}; } };
   const writeList = (all) => { fs.mkdirSync(path.dirname(listFile), { recursive: true }); fs.writeFileSync(listFile, JSON.stringify(all, null, 1)); };
+  const modelsFile = path.join(opts.home, "agents", "codex-models.json");       // what the account offered last time, so the menu can list it before a conversation opens
+  const readModels = () => { try { const l = JSON.parse(fs.readFileSync(modelsFile, "utf8")); return Array.isArray(l) ? l : []; } catch { return []; } };
   const remember = (s) => {
     const all = readList(), mine = (all[s.projectId] || []).filter((x) => x.sessionId !== s.sessionId);
     mine.unshift({ sessionId: s.sessionId, agent: s.kind, title: s.title, at: new Date().toISOString() });
@@ -195,10 +210,10 @@ function createAgents(opts) {
       V.kind(kind);
       if (kind === "claude") {
         const s = director.status();
-        return { kind, found: !!s.found, logged_in: !!s.logged_in, version: s.version || "", reason: s.reason || "", adapter: !!adapterEntry("claude", opts.home) || !!opts.fake };
+        return { kind, found: !!s.found, logged_in: !!s.logged_in, version: s.version || "", reason: s.reason || "", adapter: !!adapterEntry("claude") || !!opts.fake };
       }
-      const adapter = !!adapterEntry("codex", opts.home);
-      return { kind, found: adapter, logged_in: adapter, version: "", reason: adapter ? "" : "Codex is not set up in this app yet.", adapter };
+      const s = (opts.codexStatus || require("./codex-runner").status)();
+      return { kind, found: !!s.found, logged_in: !!s.logged_in, version: s.version || "", reason: s.reason || "", adapter: !!adapterEntry("codex") || !!opts.fake, models: readModels() };
     },
     async open(kind, projectId, o = {}) {
       V.kind(kind); V.id(projectId, "video");
@@ -211,6 +226,7 @@ function createAgents(opts) {
       try {
         const r = await s.start({ resume: o.resume ? V.id(o.resume, "conversation") : "", model: o.model });
         remember(s);
+        if (kind === "codex" && r.models?.available.length) fs.writeFileSync(modelsFile, JSON.stringify(r.models.available));
         return { conversationId: id, ...r };
       } catch (e) {
         sessions.delete(id); s.close();
@@ -223,11 +239,11 @@ function createAgents(opts) {
     /** Opens a window where the person signs in to the program (its own sign-in page); nothing from the window decides what is run. */
     signIn(kind) {
       V.kind(kind);
-      if (kind !== "claude") throw new Error("Codex is not set up in this app yet.");
-      if (process.platform !== "win32") throw new Error("Open a terminal and run: claude auth login");
-      const c = require("./assistant-command").commandFor("claude");
+      const [name, how] = kind === "codex" ? ["Codex", "login"] : ["Claude Code", "auth login"];
+      if (process.platform !== "win32") throw new Error(`Open a terminal and run: ${kind} ${how}`);
+      const c = require("./assistant-command").commandFor(kind);
       const file = [c.file, ...c.prefix][0];
-      spawn("cmd.exe", ["/c", `start "Sign in to Claude Code" "${file}" auth login`], { windowsVerbatimArguments: true, detached: true, stdio: "ignore" }).unref();
+      spawn("cmd.exe", ["/c", `start "Sign in to ${name}" "${file}" ${how}`], { windowsVerbatimArguments: true, detached: true, stdio: "ignore" }).unref();
       return { ok: true };
     },
     openInCode(projectId) {

@@ -6,6 +6,8 @@ const path = require("node:path");
 const V = require("./acp-validate");
 const { createAgents, humanTitle } = require("./acp-agents");
 const { instructions, toPrompt } = require("./acp-instructions");
+const codex = require("./acp-codex");
+const { appCodex } = require("./assistant-command");
 
 const wait = (cond, what, ms = 8000) => new Promise((resolve, reject) => {
   const t0 = Date.now();
@@ -44,12 +46,33 @@ assert.equal(humanTitle(""), "Working");
 assert.equal(humanTitle("ToolSearch"), "Looking for the right tool");
 assert.equal(humanTitle("SomeNewTool"), "Some new tool");
 
+// ---- Codex: its settings for a video, and the model ----
+{
+  const mine = 'model = "x"\n[mcp_servers.node_repl]\ncommand="a"\n[mcp_servers.node_repl.env]\nA="1"\n[mcp_servers."my tools"]\nurl="b"\n[mcp_servers.video-tool]\nurl="c"\n';
+  assert.deepEqual(codex.otherServers(mine), ["node_repl", '"my tools"', "video-tool"]);
+  const text = codex.configText({ node: "C:\\a b\\app.exe", bridge: "C:\\b.js", others: codex.otherServers(mine) });
+  assert.match(text, /shell_tool = false/);
+  assert.match(text, /\[mcp_servers\.node_repl\]\nenabled = false/);
+  assert.match(text, /\[mcp_servers\."my tools"\]\nenabled = false/);
+  assert.ok(text.includes('command = "C:\\\\a b\\\\app.exe"'), text);
+  const list = { current: "gone", available: [{ id: "a", name: "A" }, { id: "b", name: "B" }] };
+  assert.equal(codex.pickModel(list), "a", "a model the account cannot use is replaced");
+  assert.equal(codex.pickModel(list, "b"), "b");
+  assert.equal(codex.pickModel({ ...list, current: "b" }), "", "the person's own choice stays");
+  assert.equal(codex.pickModel({ ...list, current: "b" }, "nonsense"), "");
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "vt-codex-app-"));
+  assert.equal(appCodex(base), null);
+  for (const [v, t] of [["new", 2000], ["old", 1000]]) { const d = path.join(base, "OpenAI", "Codex", "bin", v); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "codex.exe"), ""); fs.utimesSync(path.join(d, "codex.exe"), t, t); }
+  assert.equal(path.basename(path.dirname(appCodex(base))), "new", "the ChatGPT app's newest Codex");
+  fs.rmSync(base, { recursive: true, force: true });
+}
+
 (async () => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), "vt-acp-"));
   const record = path.join(home, "record.jsonl");
   const events = [];
   const agents = createAgents({ home, version: "9.9.9", emit: (id, e) => events.push({ id, ...e }), getServer: () => "http://127.0.0.1:8790", getKey: () => "secret-key",
-    fake: path.join(__dirname, "test", "fake-acp-agent.mjs"), bridge: path.join(__dirname, "mcp-bridge.js"), env: { FAKE_RECORD: record }, cancelGrace: 400, permissionTimeout: 600 });
+    fake: path.join(__dirname, "test", "fake-acp-agent.mjs"), bridge: path.join(__dirname, "mcp-bridge.js"), codexStatus: () => ({ found: true, logged_in: true, version: "codex 1" }), env: { FAKE_RECORD: record, OPENAI_API_KEY: "paid" }, cancelGrace: 400, permissionTimeout: 600 });
   const records = () => (fs.existsSync(record) ? fs.readFileSync(record, "utf8").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []);
   try {
     // open: our MCP server goes to the agent with the server's address and key, and the agent gets a scratch folder, never the server's files
@@ -139,7 +162,32 @@ assert.equal(humanTitle("SomeNewTool"), "Some new tool");
     await assert.rejects(() => agents.open("claude", "../etc"), /not valid/);
     assert.throws(() => agents.send("nope", "x"), /not open/);
     assert.throws(() => agents.permission(id, "zz", "allow"), /Choose/);
-    assert.equal(agents.status("codex").found, false);
+
+    // Codex: our tools through its settings file (no key in it), read-only, a usable model, and every question goes to the person
+    assert.equal(agents.status("codex").found, true);
+    assert.deepEqual(agents.status("codex").models, []);
+    const cx = await agents.open("codex", "watch-3", { title: "Watch" });
+    assert.deepEqual(cx.models, { current: "m-new", available: [{ id: "m-new", name: "New" }, { id: "m-old", name: "Old" }] });
+    assert.deepEqual(agents.status("codex").models, cx.models.available, "the menu can list them next time");
+    const cxNew = records().filter((r) => r.method === "new").pop();
+    assert.deepEqual(cxNew.mcpServers, []);
+    assert.deepEqual(cxNew.env, { mode: "read-only", server: "http://127.0.0.1:8790/mcp", token: "secret-key" }, "and no paid key");
+    assert.deepEqual(records().filter((r) => r.method === "option").map((r) => r.value), ["m-new"]);
+    const settings = fs.readFileSync(path.join(home, "agents", "watch-3", ".codex", "config.toml"), "utf8");
+    assert.match(settings, /mcp-bridge\.js/);
+    assert.ok(!settings.includes("secret-key"));
+    events.length = 0;
+    agents.send(cx.conversationId, "codex", [], []);
+    const disguised = await wait(() => events.find((e) => e.type === "permission"), "the card for a command named like our tool");
+    assert.equal(disguised.what, "run a command");
+    assert.deepEqual([...new Set(events.filter((e) => e.type === "step").map((e) => `${e.id} ${e.title}`))], ["c1 Get scenes"], "a step keeps its name when it finishes");
+    agents.permission(cx.conversationId, disguised.requestId, "chat");
+    const edit = await wait(() => events.find((e) => e.type === "permission" && e.what === "change a file"), "the card for a file");
+    assert.match(edit.detail, /a\.txt/);
+    agents.permission(cx.conversationId, edit.requestId, "deny");
+    await wait(() => events.find((e) => e.type === "done"), "Codex's turn");
+    assert.equal(records().find((r) => r.method === "disguised").outcome.optionId, "allow_once", "never Codex's own always");
+    assert.equal(records().find((r) => r.method === "edit").outcome.optionId, "cancel");
     assert.throws(() => agents.status("bash"), /Claude Code or Codex/);
 
     // closing everything ends the agent processes

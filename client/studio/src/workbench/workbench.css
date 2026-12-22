@@ -192,6 +192,14 @@
 .fx-tile.on .fx-tile-pic { box-shadow: 0 0 0 2px var(--accent); }
 .fx-tile:focus-visible { outline: none; }
 .fx-tile:focus-visible .fx-tile-pic { box-shadow: var(--focus-ring); }
+/* a choice of moves in an inspector (MovePicker.tsx): a field like the others, and its moves as moving pictures */
+.mv-field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.mv-button { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); width: 100%; height: 32px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--r-sm); background: var(--fill); color: var(--text); font-family: inherit; font-size: var(--fs-13); font-weight: 400; text-align: left; cursor: pointer; }
+.mv-button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mv-button:hover { border-color: var(--border); }
+.mv-button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.mv-panel { position: fixed; z-index: 90; display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2); border: 0.5px solid var(--border); border-radius: var(--r-md); background: var(--bg-raised); box-shadow: var(--shadow-lg); }
+.mv-list { flex: 1; min-height: 0; overflow-y: auto; padding: 2px; }
 /* the Sounds tab: one quiet row per sound, the name plays it */
 .snd-list ul { list-style: none; margin: 0; padding: 0; }
 .snd-row { display: flex; align-items: center; gap: var(--sp-1); border-radius: var(--r-md); }

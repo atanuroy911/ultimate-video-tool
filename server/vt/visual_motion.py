@@ -5,18 +5,44 @@ from functools import lru_cache
 import re
 
 
+# The moves of vt-motion.js as a person reads them: what is seen, in the groups of the effects library where they fit. A new move needs a line here (tests/test_visual_motion.py).
+KIT = {
+    # entrances
+    "Words": [("typewriter-moves", "Typewriter"), ("type-rhythm-sync", "Word by word"), ("flying-words", "Flying words"), ("lead-word-zoom-assemble", "First word big"),
+              ("vertical-word-roll-blur-cycle", "Words roll up"), ("word-relay-geometry", "Words stand up"), ("type-assembly-moves", "Letters gather"),
+              ("letterspace-materialize", "Letters close in"), ("blur-slide", "Words slide in"), ("gradient-word-sweep", "Colour sweep"), ("outline-word-fill", "Outline fills in"),
+              ("countdown-arc-scatter", "Numbers count up")],
+    "Drawn by hand": [("chalk-write", "Chalk writing"), ("chalk-circle", "Chalk circle"), ("pencil-write", "Pencil writing"), ("pencil-circle", "Pencil circle"),
+                      ("brush-write", "Brush writing"), ("marker-underline-title", "Draw an underline"), ("highlight-sweep", "Highlighter"), ("draw-svg-trace", "Draw the outline")],
+    "Strong": [("slam-entrance-moves", "Slam"), ("chunk-slam", "Quick slam"), ("impact-feedback", "Hit and shake"), ("pill-slot-cycle", "Drop from above")],
+    "Cards": [("card-flip-reveal", "Flip a card"), ("deck-deal-flyin", "Dealt like a card"), ("paper-title-card", "Paper drop"), ("element-body-moves", "Springy pop"),
+              ("cloner-depth-echo", "With shadows behind")],
+    "Light and shape": [("spotlight-sweep-moves", "Light sweeps over"), ("glow-flyline-moves", "Glowing line"), ("neon-frame-orbit-drop", "Glowing drop"), ("radial-wave", "Ring spreads out"),
+                        ("scan-bracket-sweep", "Corner brackets"), ("text-as-mask", "Open in a circle"), ("brace-expand", "Open sideways")],
+    "Digital": [("glitch-cycle", "Glitch in"), ("riso-print-hits", "Misprinted colours")],
+    # transitions
+    "Wipes": [("wipe-transitions", "Wipe"), ("circle-match-iris", "Circle opens"), ("gradient-transition", "Colour sweep"), ("line-carry-transition", "Line opens"),
+              ("eraser-wipe", "Eraser wipe"), ("ink-bloom", "Ink bloom"), ("mosaic-reframe", "Tile by tile"), ("tear-streak-transitions", "Slanted strips"), ("card-flock-tumble", "Falling cards")],
+    "Move": [("page-turn-transitions", "Page turn"), ("bottom-push-stack-wipe", "Slide up over"), ("transition-travel", "Fast slide"), ("streak-slide", "Slide in with speed lines")],
+    "Camera": [("shot-transitions", "Zoom and dissolve"), ("transition-hidden-cut", "Zoom into the next"), ("beat-cut-moves", "Cut with a small zoom")],
+    "Light": [("white-flash-logo-simplify-cut", "White flash"), ("print-texture-transitions", "Printed dots")],
+    # whole-scene moves
+    "While it plays": [("tension-camera-moves", "Slow push in"), ("crash-zoom-punch", "Sudden zoom"), ("depth-layer-moves", "Layers drift"), ("neon-triple-marquee", "Words run behind"),
+                       ("speed-ramp-freeze", "Flash in the middle")],
+    "As it opens": [("crane-rise-reveal", "Rise into place"), ("steep-tilt-glide", "Tilt upright"), ("spotlight-hero-card", "Spotlight opens"), ("brand-ink-open", "Circle opens up"),
+                    ("fracture", "Strips slide away"), ("orbit-ring-title-open", "Rings turn in"), ("rhythm-interrupt-moves", "Dark blink")],
+    "As it ends": [("grain-dissolve", "Dissolve into dots"), ("ui-strip-away-outro", "Everything flies off"), ("logo-shrink-wordmark-lockup", "Shrink back")],
+}
+
+
 @lru_cache(maxsize=1)
 def catalogue():
     from . import paths
     from .effects import catalogue as library          # the effects library adds its entrances and transitions, already named (design/effects.json)
     source=(paths.RUNTIME/'vt-motion.js').read_text(encoding='utf-8')
-    names={'typewriter-moves':'Typewriter','type-rhythm-sync':'Word by word','marker-underline-title':'Draw an underline',
-           'card-flip-reveal':'Flip a card','draw-svg-trace':'Draw the outline','paper-title-card':'Paper drop',
-           'slam-entrance-moves':'Slam','flying-words':'Flying words','gradient-word-sweep':'Colour sweep',
-           'chalk-write':'Chalk writing','chalk-circle':'Chalk circle','eraser-wipe':'Eraser wipe',
-           'chunk-slam':'Slam in','highlight-sweep':'Yellow highlight','streak-slide':'Slide in with speed lines',
-           'pencil-write':'Pencil writing','pencil-circle':'Pencil circle','brush-write':'Brush writing','ink-bloom':'Ink bloom'}
-    return {kind:[{'id':name,'name':names.get(name,name.replace('-',' ').removesuffix(' moves').capitalize())} for name in re.findall(rf'\b{letter}\["([a-z0-9-]+)"\]\s*=',source)]
+    named=[(i,n,g) for g,rows in KIT.items() for i,n in rows]
+    names,groups={i:n for i,n,_ in named},{i:g for i,_,g in named}
+    return {kind:[{'id':name,'name':names.get(name,name.replace('-',' ').removesuffix(' moves').capitalize()),'group':groups.get(name,'More')} for name in re.findall(rf'\b{letter}\["([a-z0-9-]+)"\]\s*=',source)]
                  + [{'id':x['id'],'name':x['name'],'group':x['group']} for x in library().get(kind,[])]
             for kind,letter in [('entrances','T'),('transitions','R'),('cameras','S')]}
 

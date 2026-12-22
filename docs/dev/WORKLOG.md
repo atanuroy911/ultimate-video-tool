@@ -1630,3 +1630,10 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 ## 2026-12-22: favourites in Effects
 
 - A star on every tile of the library; starred ones come first in their part. Kept on this computer (`vt.effects.favourites`), not on the server. Checked with `e2e/favourites.mjs`.
+
+## 2026-12-22: moves chosen from moving pictures in the inspectors (PLAN-STYLES S7)
+
+- `workbench/MovePicker.tsx`: a field that opens the moves as moving tiles with a search. Used for a layer (comes in, all along, goes out), an element (comes in), a scene (transition style, camera movement). The tile itself moved out of the Effects tab into `FxTile.tsx`; `X.fxDemo` also draws `cameras`.
+- `vt/visual_motion.py` `KIT` gives the 72 moves of `vt-motion.js` plain names and groups ("Ui strip away outro" is now "Everything flies off"); ids are unchanged. A new move needs its line there: a test says so.
+- **Fixed, older:** the spotlight opening drew a dark box with hard edges in the middle of the picture; the chalk and pencil circles were not stretched round what they mark, and on an added layer had no styling of their own unless the look file was loaded. Their style is now in `vt-fx.css`.
+- Checked: names, effects, styles, render goldens, tsc, build, raw colours, contrast; `e2e/moves.mjs` in the running app; two frames of the composed reference video looked at. **Not run:** an exported film, the full suite here (GitHub runs it).

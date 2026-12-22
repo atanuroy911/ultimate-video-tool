@@ -11,7 +11,7 @@ const b = await chromium.launch({ executablePath: chromePath(), headless: true }
 const page = await b.newPage({ viewport: { width: 1500, height: 900 } });
 const bad = [];
 page.on("pageerror", (e) => bad.push(String(e).slice(0, 200)));
-for (const kind of ["looks", "entrances", "loop", "exit", "transitions", "graphics", "effects"]) {
+for (const kind of ["looks", "entrances", "loop", "exit", "transitions", "cameras", "graphics", "effects"]) {
   if (only && only !== kind) continue;
   fs.writeFileSync(path.join(dir, `${kind}.html`), `<!doctype html><meta charset=utf-8><link rel=stylesheet href="${url("fonts.css")}"><link rel=stylesheet href="${url("vt-layers.css")}"><link rel=stylesheet href="${url("vt-fx.css")}">
 <style>:root{--font-head:"Inter","Anek Bangla";--accent:#ff5a36;--accent2:#ffd400;--ink:#111}body{margin:8px;font:12px Inter;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.t{position:relative;height:114px;width:203px;overflow:hidden;background:#3a4152}</style><body><script>window.VTX={}</script>

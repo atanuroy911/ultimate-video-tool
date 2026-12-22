@@ -15,7 +15,7 @@ export interface Effects {
   looks: FxItem[]; entrances: FxItem[]; loop: FxItem[]; exit: FxItem[]; transitions: FxItem[]; graphics: FxItem[]; effects: FxItem[]; templates: FxTemplate[];
   fonts: string[]; scripts: string[]; styles: string[];
 }
-export type FxKind = "looks" | "entrances" | "loop" | "exit" | "transitions" | "graphics" | "effects";
+export type FxKind = "looks" | "entrances" | "loop" | "exit" | "transitions" | "cameras" | "graphics" | "effects";
 export interface Demo { tl: { play: (t?: number) => void; pause: (t?: number) => void; kill: () => void; time: (t: number) => void; eventCallback: (n: string, f: (() => void) | null) => void }; dur: number; poster: number }
 interface Runtime { fxDemo: (kind: FxKind | "templates", item: unknown, host: HTMLElement, w: number, h: number) => Demo }
 

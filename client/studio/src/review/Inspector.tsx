@@ -4,6 +4,7 @@ import MotionEditor from "./MotionEditor";
 import CastEditor from "./CastEditor";
 import ActionEditor from "./ActionEditor";
 import { ChevronDown, ChevronRight, ChevronUp, Plus, Trash2, X } from "lucide-react";
+import MovePicker from "../workbench/MovePicker";
 import Section from "../workbench/Section";
 import { forwardRef, lazy, Suspense, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { fmtTime } from "../api";
@@ -238,7 +239,7 @@ export default forwardRef<InspectorHandle, {
                     <Seg value={elementTab} onChange={setElementTab} label="Element controls" options={[{value:'content',label:'Content'},{value:'design',label:'Design'},{value:'position',label:'Position'},{value:'motion',label:'Motion'},{value:'timing',label:'Timing'}]}/>
                     {elementTab==="design"&&<Suspense fallback={<div className="small muted">Opening…</div>}><HfDesign scene={scene.id} index={i} el={e} fields={spec?.fields ?? {}} onChange={v=>commit(els.map((x,j)=>j===i?v:x))} onAsk={()=>window.dispatchEvent(new CustomEvent("vt-ask-scene", { detail: scene.id }))} seek={props.seek}/></Suspense>}
                     {elementTab==="motion"&&<MotionEditor value={e} seek={props.seek} start={e.start??r.sc.data?.elements?.[`${scene.id}:${i}`]?.start??props.time?.start??0} end={e.end??r.sc.data?.elements?.[`${scene.id}:${i}`]?.end??props.time?.end??r.timing.duration} onChange={keyframes=>commit(els.map((x,j)=>j===i?{...x,keyframes}:x))}/>}
-                    {elementTab==="motion"&&<label className="field"><span>Entrance</span><select value={e.entrance??'auto'} onChange={ev=>commit(els.map((x,j)=>j===i?{...x,entrance:ev.target.value}:x))}><option value="auto">Automatic</option><option value="none">Already in place</option>{cat?.motion?.entrances.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>}
+                    {elementTab==="motion"&&<MovePicker label="Comes in" kind="entrances" value={e.entrance??'auto'} items={cat?.motion?.entrances??[]} plain={[{id:'auto',name:'Automatic'},{id:'none',name:'Already in place'}]} onPick={entrance=>commit(els.map((x,j)=>j===i?{...x,entrance}:x))}/>}
                     {(elementTab==="position"||elementTab==="timing")&&<VisualControls section={elementTab} at={{scene:scene.id,index:i}} value={e} start={r.sc.data?.elements?.[`${scene.id}:${i}`]?.start ?? props.time?.start ?? 0} end={r.sc.data?.elements?.[`${scene.id}:${i}`]?.end ?? props.time?.end ?? r.timing.duration} total={r.timing.duration} onChange={v=>commit(els.map((x,j)=>j===i?v:x))}/>}
                     {(elementTab==="content"||elementTab==="timing")&&<SchemaForm section={elementTab} media={r.project.data?.media??[]} spec={spec} value={e} words={wordLite} icons={props.icons} playheadWord={props.playheadWord} onChange={(v) => commit(els.map((x, j) => (j === i ? v : x)))} />}
                     {e.type === "cartoon" && <details className="scene-json" open={!!e.extras?.length}>
@@ -309,7 +310,7 @@ export default forwardRef<InspectorHandle, {
             ))}
           </select>
         </label>
-        {([['transition_effect','Transition style','transitions'],['camera_move','Camera movement','cameras']] as const).map(([key,label,group])=><label className="field" key={key}><span>{label}</span><select value={scene[key]??'auto'} onChange={e=>r.patchScene(scene.id,{[key]:e.target.value})}><option value="auto">Automatic</option><option value="none">None</option>{cat?.motion?.[group].map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></label>)}
+        {([['transition_effect','Transition style','transitions'],['camera_move','Camera movement','cameras']] as const).map(([key,label,group])=><MovePicker key={key} label={label} kind={group} value={scene[key]??'auto'} items={cat?.motion?.[group]??[]} plain={[{id:'auto',name:'Automatic'},{id:'none',name:'None'}]} onPick={id=>r.patchScene(scene.id,{[key]:id})}/>)}
 
         <div className="col" style={{ gap: 6 }}>
           <label className="field">

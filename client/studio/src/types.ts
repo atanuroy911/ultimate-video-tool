@@ -176,7 +176,7 @@ export interface ComponentSpec {
 }
 export interface Catalogue {
   templates?: ComponentSpec[];
-  motion?: {entrances:{id:string;name:string}[];transitions:{id:string;name:string}[];cameras:{id:string;name:string}[]};
+  motion?: Record<"entrances"|"transitions"|"cameras",{id:string;name:string;group:string}[]>;
   elements: ComponentSpec[];
   layouts: Record<string, string>;
   transitions: string[];

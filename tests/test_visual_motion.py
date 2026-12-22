@@ -63,3 +63,19 @@ def test_voice_cut_retains_motion_points_and_undo_restores_collapsed_points():
     assert [p.time for p in moved.scenes[0].elements[0].keyframes]==[0,1,1.001,2]
     restored,_=retime_manual(moved,after,before,clock)
     assert restored==sf
+
+
+def test_every_move_has_a_plain_name_and_a_group_and_no_two_read_the_same():
+    from vt.visual_motion import catalogue
+
+    for kind, rows in catalogue().items():
+        names = [r['name'] for r in rows]
+        assert [r['id'] for r in rows if r['group'] == 'More'] == [], kind        # a new move in vt-motion.js needs its line in visual_motion.KIT
+        assert len(names) == len(set(names)), kind
+
+
+def test_the_names_are_of_moves_that_exist():
+    from vt.visual_motion import KIT, catalogue
+
+    ids = {r['id'] for rows in catalogue().values() for r in rows}
+    assert {i for rows in KIT.values() for i, _ in rows} <= ids

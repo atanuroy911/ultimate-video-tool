@@ -134,7 +134,12 @@
   const VIEW = [["linear-gradient(180deg,#7dc9ff 0%,#d9f1ff 55%,#8bd17c 55%,#4f9d5b 100%)", "#ffe27a"], ["linear-gradient(180deg,#3b1c6b 0%,#ff7a59 55%,#22325e 55%,#101a38 100%)", "#ffd0a1"]];
   const picture = (host, k) => { const s = mk(host, { position: "absolute", inset: "0", background: VIEW[k][0] }); abs(s, { left: "68%", top: "14%", width: "16%", aspectRatio: "1", borderRadius: "50%", background: VIEW[k][1] }); abs(s, { left: "8%", bottom: "42%", width: "44%", height: "38%", background: k ? "#1a2550" : "#3f7f57", clipPath: "polygon(50% 0, 100% 100%, 0 100%)" }); abs(s, { left: "34%", bottom: "42%", width: "34%", height: "26%", background: k ? "#2b3a75" : "#5aa06d", clipPath: "polygon(50% 0, 100% 100%, 0 100%)" }); return s; };
   /** Draw a preset into `host` (w×h px, position: relative). Returns its paused timeline and the moment that shows it best. */
+  const PEAK = {                                                       // the telling moment of the moves in vt-motion.js (the library's own carry theirs in effects.json); a camera move's counts from the start of the tile
+    "marker-underline-title": 0.55, "outline-word-fill": 0.28, "text-as-mask": 0.3, "scan-bracket-sweep": 0.35, "glow-flyline-moves": 0.45, "highlight-sweep": 0.3, "brush-write": 0.3, "chalk-circle": 0.45, "pencil-circle": 0.45, "spotlight-sweep-moves": 0.35, "chunk-slam": 0.03, "impact-feedback": 0.1, "gradient-word-sweep": 0.3, "card-flip-reveal": 0.1,
+    "tear-streak-transitions": 0.15, "beat-cut-moves": 0.02, "eraser-wipe": 0.25, "ink-bloom": 0.15, "streak-slide": 0.05, "mosaic-reframe": 0.25, "transition-travel": 0.05, "transition-hidden-cut": 0.05, "bottom-push-stack-wipe": 0.08, "page-turn-transitions": 0.12,
+    "tension-camera-moves": 2.4, "crash-zoom-punch": 0.75, "depth-layer-moves": 0.3, "neon-triple-marquee": 1.2, "speed-ramp-freeze": 1.5, "crane-rise-reveal": 0.4, "steep-tilt-glide": 0.35, "spotlight-hero-card": 0.75, "brand-ink-open": 0.65, "fracture": 0.6, "orbit-ring-title-open": 1.2, "rhythm-interrupt-moves": 0.29, "grain-dissolve": 2.4, "ui-strip-away-outro": 2.4, "logo-shrink-wordmark-lockup": 2.5 };
   X.fxDemo = (kind, item, host, w, h) => {
+    const peak = item.peak != null ? item.peak : PEAK[item.id];
     host.textContent = "";
     const W = 1280, H = Math.round((W * h) / w);                 // drawn at the size of a video and scaled down: the animations move in the video's pixels
     const root = mk(host, { position: "absolute", left: "0", top: "0", width: W + "px", height: H + "px", overflow: "hidden", transformOrigin: "0 0", transform: `scale(${w / W})` }), tl = gsap.timeline({ paused: true });
@@ -144,7 +149,7 @@
       picture(a, 0); picture(b, 1);
       const d = X.motionTrans(item.id, tl, b, a, 0.5, W, H, 0, "demo") || 0;
       tl.set(a, { opacity: 0 }, 0.5 + Math.max(d, 0.6) + 0.02); tl.set(root, { opacity: 1 }, 0.5 + Math.max(d, 0.6) + 0.6);
-      return { tl, poster: 0.5 + (item.peak != null ? item.peak : Math.max(0.12, d * 0.45)), dur: tl.duration() };
+      return { tl, poster: 0.5 + (peak != null ? peak : Math.max(0.12, d * 0.45)), dur: tl.duration() };
     }
     if (kind === "templates") {                                       // item.layers: the clips the template would put on the timeline, from the bottom up
       const under = picture(root, 1), clips = item.layers.map((x) => Object.assign({}, x, { end: x.start + x.dur }));
@@ -152,6 +157,15 @@
       const end = Math.max(...clips.map((x) => x.end));
       tl.set(root, { opacity: 1 }, end + 0.3);
       return { tl, dur: tl.duration(), poster: Math.min(end * 0.5, 1.6) };
+    }
+    if (kind === "cameras") {                                         // a whole-scene move: a small scene (a picture and its words) that opens, moves and ends
+      const el = mk(root, { position: "absolute", inset: "0", overflow: "hidden" }), st = mk(el, { position: "absolute", inset: "0" }, null, "stage"), sc = { id: "demo", start: 0.25, end: 2.65 };
+      picture(st, 1);
+      mk(st, { position: "absolute", left: "0", right: "0", top: "30%", textAlign: "center", color: "#ffffff", font: "900 190px var(--font-head)" }, "Wow!", "el");
+      mk(st, { position: "absolute", left: "0", right: "0", top: "66%", textAlign: "center", color: "#ffd400", font: "800 90px var(--font-head)" }, "Look here", "el");
+      X.motionScene([item.id], tl, el, sc, W, H);
+      tl.set(root, { opacity: 1 }, sc.end + 0.35);
+      return { tl, dur: tl.duration(), poster: PEAK[item.id] || 0.5 };
     }
     const dur = kind === "graphics" || kind === "effects" ? 2.8 : kind === "loop" ? 2.6 : 2.2;
     let under = null;
@@ -163,6 +177,6 @@
     if (kind === "entrances") c.start = 0.25;
     X.layers(root, tl, { layers: [c] }, W, H, under ? [under] : []);
     tl.set(root, { opacity: 1 }, c.end + 0.25);
-    return { tl, dur: tl.duration(), poster: item.peak != null ? c.start + item.peak : kind === "exit" ? c.end - 0.18 : kind === "entrances" ? c.start + 0.16 : Math.min(1.35, dur * 0.6) };
+    return { tl, dur: tl.duration(), poster: peak != null ? c.start + peak : kind === "exit" ? c.end - 0.18 : kind === "entrances" ? c.start + 0.16 : Math.min(1.35, dur * 0.6) };
   };
 })();

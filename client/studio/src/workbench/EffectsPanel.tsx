@@ -1,14 +1,14 @@
 // The Effects tab of the Library (docs/plans/PLAN-EFFECTS.MD): every text look, animation, transition, motion graphic and picture effect as a small
 // moving picture drawn by the video's own code. One click puts it in the video: on what is selected when it fits, else at the playhead.
-import { Star, X as Cross } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import * as Ops from "../review/layerOps";
 import type { Layers } from "../review/useLayers";
 import type { Review } from "../review/useReview";
 import { toast } from "../store";
 import type { LClip, MediaItem, Scene } from "../types";
 import { Check2, Modal, Seg, Spinner } from "../ui";
-import { bringSounds, graphicWith, loadRuntime, ownClips, removeOwn, soundsAt, stack, templateClips, textWith, toggleStar, useEffects, useStars, useOwnEffects, type OwnEffect, type SoundAt, type Demo, type FxItem, type FxKind, type FxTemplate } from "./effects";
+import { bringSounds, graphicWith, ownClips, removeOwn, soundsAt, stack, templateClips, textWith, toggleStar, useEffects, useStars, useOwnEffects, type OwnEffect, type SoundAt, type FxItem, type FxKind, type FxTemplate } from "./effects";
+import FxTile from "./FxTile";
 import { useSelection } from "./selection";
 
 type Part = "templates" | "looks" | "motion" | "transitions" | "graphics" | "effects";
@@ -19,48 +19,12 @@ const PARTS: { value: Part; label: string }[] = [
 type When = "entrances" | "loop" | "exit";
 const FIELD = { entrances: "enter", loop: "loop", exit: "exit" } as const;
 
-const W = 124, H = 72;
-/** One preset, still until the pointer or the keyboard is on it. Drawn only while it is on screen. */
-function Tile({ kind, item, on, disabled, onPick, onRemove, starred, onStar }: { onRemove?: () => void; starred?: boolean; onStar?: () => void; kind: FxKind | "templates"; item: { id: string; name: string }; on?: boolean; disabled?: boolean; onPick: () => void }) {
-  const host = useRef<HTMLSpanElement>(null), demo = useRef<Demo | null>(null), hot = useRef(false);
-  useEffect(() => {
-    const el = host.current;
-    if (!el) return;
-    let seen = false, gone = false;
-    const drop = () => { demo.current?.tl.kill(); demo.current = null; el.textContent = ""; };
-    const io = new IntersectionObserver(([e]) => {
-      seen = e.isIntersecting;
-      if (!seen) return drop();
-      loadRuntime().then((X) => {
-        if (gone || !seen || demo.current) return;
-        const d = X.fxDemo(kind, item, el, W, H);
-        demo.current = d;
-        if (hot.current) play(); else d.tl.time(d.poster);
-      }).catch(() => { el.textContent = "No preview"; });
-    }, { rootMargin: "120px" });
-    io.observe(el);
-    return () => { gone = true; io.disconnect(); drop(); };
-  }, [kind, item]);
-  const play = () => { hot.current = true; const d = demo.current; if (!d || matchMedia("(prefers-reduced-motion: reduce)").matches) return; d.tl.eventCallback("onComplete", () => { if (hot.current) d.tl.play(0); }); d.tl.play(0); };
-  const rest = () => { hot.current = false; const d = demo.current; if (d) { d.tl.pause(); d.tl.time(d.poster); } };
-  return (
-    <li>
-      <button type="button" className={`fx-tile ${on ? "on" : ""}`} aria-pressed={on} disabled={disabled} onClick={onPick} onPointerEnter={play} onPointerLeave={rest} onFocus={play} onBlur={rest}>
-        <span className="fx-tile-pic" ref={host} aria-hidden />
-        <span className="fx-tile-name">{item.name}</span>
-      </button>
-      {onStar && <button type="button" className={`fx-tile-x fx-tile-star ${starred ? "on" : ""}`} aria-pressed={starred} aria-label={`${item.name}: favourite`} title={starred ? "Remove from favourites" : "Add to favourites"} onClick={onStar}><Star size={12} fill={starred ? "currentColor" : "none"} /></button>}
-      {onRemove && <button type="button" className="fx-tile-x" aria-label={`Remove ${item.name} from your effects`} title="Remove from your effects" onClick={onRemove}><Cross size={12} /></button>}
-    </li>
-  );
-}
-
 function Groups<T extends FxItem | FxTemplate>({ kind, items, query, current, none, onPick }: { kind: FxKind | "templates"; items: T[]; query: string; current?: string; none?: () => void; onPick: (t: T) => void }) {
   const q = query.trim().toLowerCase();
   const shown = q ? items.filter((t) => `${t.name} ${t.group} ${t.id}`.toLowerCase().includes(q)) : items;
   const groups = useMemo(() => { const m = new Map<string, T[]>(); shown.forEach((t) => m.set(t.group, [...(m.get(t.group) ?? []), t])); return [...m]; }, [shown]);
   const stars = useStars(), liked = shown.filter((t) => stars.includes(`${kind}:${t.id}`));
-  const tile = (t: T) => <Tile key={t.id} kind={kind} item={t} on={current === t.id} onPick={() => onPick(t)} starred={stars.includes(`${kind}:${t.id}`)} onStar={() => toggleStar(`${kind}:${t.id}`)} />;
+  const tile = (t: T) => <FxTile key={t.id} kind={kind} item={t} on={current === t.id} onPick={() => onPick(t)} starred={stars.includes(`${kind}:${t.id}`)} onStar={() => toggleStar(`${kind}:${t.id}`)} />;
   if (!shown.length) return <p className="small muted" role="status">Nothing matches “{query}”.</p>;
   return <>
     {none && current && <button type="button" className="btn sm" onClick={none}>Take it off</button>}
@@ -80,7 +44,7 @@ function Yours({ query, onPick }: { query: string; onPick: (o: OwnEffect) => voi
   const [leaving, setLeaving] = useState<OwnEffect | null>(null);
   if (!shown.length) return q ? null : <p className="small muted fx-hint">To add your own: select a text or graphic on the timeline, then “Save to Effects”.</p>;
   return <section className="fx-group"><h3>Yours</h3>
-    <ul className="fx-grid">{shown.map(({ o, tile }) => <Tile key={o.id} kind="templates" item={tile} onPick={() => onPick(o)} onRemove={() => setLeaving(o)} />)}</ul>
+    <ul className="fx-grid">{shown.map(({ o, tile }) => <FxTile key={o.id} kind="templates" item={tile} onPick={() => onPick(o)} onRemove={() => setLeaving(o)} />)}</ul>
     {leaving && <Modal title={`Remove “${leaving.name}”?`} onClose={() => setLeaving(null)} footer={<><button className="btn" onClick={() => setLeaving(null)}>Keep it</button>
       <button className="btn danger" onClick={() => { const o = leaving; setLeaving(null); removeOwn(o.id).catch((e) => toast(e.message, "err")); }}>Remove</button></>}><p>It leaves your effects. Videos that use it stay as they are.</p></Modal>}
   </section>;

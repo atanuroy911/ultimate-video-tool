@@ -10,6 +10,7 @@ import { get } from "../api";
 import { repositionMotion } from "./motionMath";
 import TransformControls from "./TransformControls";
 import { saveOwn, together, useEffects, type FxItem } from "../workbench/effects";
+import MovePicker from "../workbench/MovePicker";
 import { toast } from "../store";
 import { Check2, Modal } from "../ui";
 
@@ -148,9 +149,9 @@ export default function LayerInspector({ project, layers, clip, media, total, on
 
       {visual && active==="motion" && fx && !wholePicture && (
         <Panel title="Ready-made motion">
-          <Pick label="Comes in" value={clip.enter} items={fx.entrances} none="No motion" onPick={(enter) => commitNow({ enter, ...(enter ? { fade_in: 0 } : {}) })} />
-          <Pick label="All along" value={clip.loop} items={fx.loop} none="Still" onPick={(loop) => commitNow({ loop })} />
-          <Pick label="Goes out" value={clip.exit} items={fx.exit} none="No motion" onPick={(exit) => commitNow({ exit, ...(exit ? { fade_out: 0 } : {}) })} />
+          <MovePicker label="Comes in" kind="entrances" value={clip.enter ?? ""} items={fx.entrances} plain={[{ id: "", name: "No motion" }]} onPick={(id) => { const enter = id || undefined; commitNow({ enter, ...(enter ? { fade_in: 0 } : {}) }); }} />
+          <MovePicker label="All along" kind="loop" value={clip.loop ?? ""} items={fx.loop} plain={[{ id: "", name: "Still" }]} onPick={(id) => commitNow({ loop: id || undefined })} />
+          <MovePicker label="Goes out" kind="exit" value={clip.exit ?? ""} items={fx.exit} plain={[{ id: "", name: "No motion" }]} onPick={(id) => { const exit = id || undefined; commitNow({ exit, ...(exit ? { fade_out: 0 } : {}) }); }} />
           {clip.exit && <Num label="Going out takes" value={clip.exit_dur ?? 0.5} min={0.1} max={Math.max(0.2, Math.min(5, clip.dur / 2))} step={0.05} unit=" s" layers={layers} onSet={(v) => set({ exit_dur: v })} />}
         </Panel>
       )}

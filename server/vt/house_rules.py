@@ -48,6 +48,11 @@ RULES: list[Rule] = [
     Rule("choices-win", ("plan", "story", "cartoon"),
          "What the user chose (voice, music, sounds, captions, style) is kept exactly; only what they left on Automatic is yours to decide.",
          "Owner, 2026-11-04: 'if i choose settings rather auto detect it should respect it'."),
+    Rule("true-stories", ("plan", "story", "cartoon"),
+         "When someone tells their own life, show only what they say happened. Their own photos and clips come first, each at the moment its caption, date or place belongs to; "
+         "never pass off another picture as theirs. A drawn or generated moment is a reconstruction: label it (কল্পিত দৃশ্য / Reconstruction). A cost, scholarship, visa rule or app from "
+         "years ago carries 'আমার সময়ে' / 'back then'. A journey between named places is a route_map; a new place or year gets a small card with the place and the year.",
+         "Owner's story series, 2026-12-17 (PLAN-CREATOR-KIT C6): true events only."),
     # the owner's retention playbook (PLAN-CREATOR-KIT C3, 2026-12-17): how his own channels are scripted and edited
     Rule("hook-no-greeting", ("plan", "story", "cartoon"),
          "The first frame is the most interesting one (the result, a face mid-sentence), never a logo; the first 5 seconds show the result or say "

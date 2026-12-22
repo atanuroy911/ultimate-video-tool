@@ -1,5 +1,7 @@
 /* Diagrams (phase 2b). */
-.el-flow, .el-cycle, .el-hierarchy, .el-venn, .el-funnel, .el-pyramid, .el-matrix, .el-pictogram, .el-gauge { width: 100%; }
+.el-flow, .el-cycle, .el-hierarchy, .el-venn, .el-funnel, .el-pyramid, .el-matrix, .el-pictogram, .el-gauge, .el-route_map { width: 100%; }
+.rm-card { position: relative; width: calc(1000px * var(--s)); max-width: 100%; aspect-ratio: var(--ar); margin: 0 auto; overflow: hidden; background: var(--card); border: var(--stroke) solid var(--card-border);
+  border-radius: var(--radius); box-shadow: var(--sh-x) var(--sh-y) var(--sh-blur, 0px) var(--sh-color); }
 .dg { position: relative; width: calc(1000px * var(--s)); max-width: 100%; aspect-ratio: var(--ar); }
 .dg-square { width: calc(900px * var(--s)); max-width: 100%; margin: 0 auto; }
 .dg-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

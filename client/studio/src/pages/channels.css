@@ -19,4 +19,12 @@ input.channel-name:focus { outline: none; box-shadow: 0 2px 0 var(--accent, #0a8
 .channel-file { border-radius: 10px; overflow: hidden; background: repeating-conic-gradient(rgba(127,127,127,.18) 0 25%, transparent 0 50%) 0 0 / 16px 16px; aspect-ratio: 16 / 9; display: block; }
 .channel-file img, .channel-file video { width: 100%; height: 100%; object-fit: contain; display: block; }
 .remind-list { margin: 6px 0 0; padding-left: 18px; }
+.series-photos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px 14px; }
+.series-photos li { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.series-photos input { min-width: 0; width: 100%; font-size: 13px; }
+.series-photo { position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.12); }
+.series-photo img, .series-photo video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.series-photo .btn { position: absolute; top: 6px; right: 6px; opacity: 0; transition: opacity .15s; }
+.series-photo:hover .btn, .series-photo .btn:focus-visible { opacity: 1; }
+@media (hover: none) { .series-photo .btn { opacity: 1; } }
 @media (max-width: 760px) { .channels-layout { grid-template-columns: 1fr; } .channel-list { position: static; flex-direction: row; overflow-x: auto; } }

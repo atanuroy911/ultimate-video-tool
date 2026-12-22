@@ -4,7 +4,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import FileResponse
 
-from .. import effects
+from .. import effects, routemap
 
 router = APIRouter()
 _TYPES = {".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2"}
@@ -12,7 +12,9 @@ _TYPES = {".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2"}
 
 @router.get("/api/effects")
 def effects_catalogue() -> dict:
-    return {**effects.catalogue(), "scripts": ["gsap.min.js", *(n for n in effects.RUNTIME if n.endswith(".js"))], "styles": [n for n in effects.RUNTIME if n.endswith(".css")]}
+    c = effects.catalogue()
+    c = {**c, "graphics": [{**g, "map": routemap.attach({"preset": g["id"], "text": g["text"]}, 16 / 9)["map"]} if g["id"] == "route-map" else g for g in c["graphics"]]}
+    return {**c, "scripts": ["gsap.min.js", *(n for n in effects.RUNTIME if n.endswith(".js"))], "styles": [n for n in effects.RUNTIME if n.endswith(".css")]}
 
 
 @router.get("/api/effects/runtime/{name}")

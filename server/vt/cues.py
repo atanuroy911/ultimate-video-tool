@@ -47,6 +47,7 @@ ELEMENT_CUES: dict[str, dict] = {
     "pyramid":    {"role": "pop", "tier": 2, "items": "levels", "item_role": "click", "gap": 0.45},
     "matrix":     {"role": "pop", "tier": 2, "extra": [("click", 1.2)]},
     "pictogram":  {"role": "pop", "tier": 2, "extra": [("chime", 1.3)]},
+    "route_map":  {"role": "whoosh", "tier": 2, "items": "stops", "item_role": "pop", "gap": 0.9},
     "gauge":      {"role": "whoosh", "tier": 2, "extra": [("chime", 1.0)]},
 }
 SFX_ROLE = {"pop": "pop", "ding": "chime", "whoosh": "whoosh", "click": "click"}      # Video Script sound ids -> mixer roles

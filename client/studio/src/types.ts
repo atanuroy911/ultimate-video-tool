@@ -283,6 +283,8 @@ export interface ModelInfo {
 }
 
 export interface MediaItem {
+  taken?: string;                // the day (or year) it was taken
+  place?: string;                // where: a name for the director and the cards
   id: string;
   file: string;
   url: string;

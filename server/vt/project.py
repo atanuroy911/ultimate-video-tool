@@ -104,6 +104,10 @@ class Project:
 
             channels.apply(meta, chosen_theme=theme, chosen_language=language)
         proj.save_meta(meta)
+        if meta.options.series:                                          # an episode starts with the series' own photos and clips
+            from . import channels
+
+            channels.bring_series_media(proj)
         return proj
 
     @property

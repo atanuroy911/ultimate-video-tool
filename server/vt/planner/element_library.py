@@ -3,11 +3,11 @@
 GROUPS = {
     "Text": "title keyword tag quote definition question cta",
     "Numbers & charts": "value_card big_number bar_chart ring line_chart stat_row price_tag pictogram gauge",
-    "Lists & diagrams": "list equation steps timeline checklist pros_cons compare feature_grid flow cycle hierarchy venn funnel pyramid matrix",
+    "Lists & diagrams": "list equation steps timeline checklist pros_cons compare feature_grid flow cycle hierarchy venn funnel pyramid matrix route_map",
     "Pictures & characters": "icon icon_row sticker device speaker_card cartoon story media_frame",
     "Shapes": "shape arrow",
 }
-NAMES = {"cta": "Call to action", "pros_cons": "Pros and cons", "stat_row": "Key numbers", "media_frame": "Framed picture",
+NAMES = {"route_map": "Route map", "cta": "Call to action", "pros_cons": "Pros and cons", "stat_row": "Key numbers", "media_frame": "Framed picture",
          "ring": "Progress ring", "icon_row": "Repeated icons", "big_number": "Large number", "value_card": "Number card",
          "pictogram": "People chart", "device": "Device frame", "speaker_card": "Speaker card", "shape": "Simple shape"}
 
@@ -46,6 +46,7 @@ STARTERS = {
     "pyramid": {"levels": ["Top", "Middle", "Base"]},
     "matrix": {"x_label": "Horizontal", "y_label": "Vertical", "quadrants": ["A", "B", "C", "D"]},
     "pictogram": {"label": "Your proportion"}, "gauge": {"value": 0, "label": "Your measure", "low": "Low", "high": "High"},
+    "route_map": {"stops": ["Dhaka", "Kunming"]},
 }
 
 

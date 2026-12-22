@@ -30,6 +30,39 @@ MAX_IMAGE = 2400
 MAX_BYTES = 400 * 1024 * 1024
 
 
+def shot_facts(src: Path) -> dict:
+    """When and where a photo or clip was made, as far as the file says: {taken, lat, lon, place}. Messages and apps often strip it; then the person types it."""
+    taken, lat, lon = "", None, None
+    try:
+        if src.suffix.lower() in IMAGE_EXT:
+            from PIL import Image
+
+            ex = Image.open(src).getexif()
+            taken = str(ex.get_ifd(0x8769).get(36867) or ex.get(306) or "")
+            gps = ex.get_ifd(0x8825)
+            deg = lambda v: float(v[0]) + float(v[1]) / 60 + float(v[2]) / 3600
+            if gps.get(2) and gps.get(4):
+                lat, lon = deg(gps[2]) * (-1 if gps.get(1) == "S" else 1), deg(gps[4]) * (-1 if gps.get(3) == "W" else 1)
+        elif src.suffix.lower() in VIDEO_EXT:
+            out = subprocess.run([find_tool("ffprobe"), "-v", "error", "-show_entries", "format_tags", "-of", "json", str(src)], capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace", creationflags=CREATE_NO_WINDOW).stdout
+            tags = {k.lower(): v for k, v in (json.loads(out or "{}").get("format", {}).get("tags") or {}).items()}
+            taken = tags.get("com.apple.quicktime.creationdate") or tags.get("creation_time") or ""
+            at = re.match(r"([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)", tags.get("com.apple.quicktime.location.iso6709") or tags.get("location") or "")
+            if at:
+                lat, lon = float(at[1]), float(at[2])
+    except Exception:  # noqa: BLE001: damaged or odd details never stop a picture from being added
+        pass
+    day = re.match(r"(\d{4})[:-](\d{2})[:-](\d{2})", taken)
+    out = {"taken": "-".join(day.groups()) if day and int(day[1]) > 1980 else ""}
+    if lat is not None and lon is not None and abs(lat) <= 90 and abs(lon) <= 180 and (lat, lon) != (0.0, 0.0):
+        from ..routemap import nearest
+
+        town = nearest(lat, lon)
+        out.update(lat=round(lat, 4), lon=round(lon, 4), place=f"{town['name']}, {town['country']}" if town else "")
+    return out
+
+
 class MediaError(ValueError):
     pass
 
@@ -217,7 +250,7 @@ def remove_sound(project, media_id: str) -> bool:
 def add_media(project, src: Path, *, caption: str = "", tags: Optional[list[str]] = None, source: str = "upload", credit: str = "",
               licence: str = "", media_id: Optional[str] = None) -> MediaItem:
     """Copy a file into the project's media bin, normalising it. Returns the new bin entry."""
-    from PIL import Image
+    from PIL import Image, ImageOps
 
     src = Path(src)
     ext = src.suffix.lower()
@@ -234,6 +267,7 @@ def add_media(project, src: Path, *, caption: str = "", tags: Optional[list[str]
         try:
             im = Image.open(src)
             im.load()
+            im = ImageOps.exif_transpose(im)                          # a phone writes "turn me" beside the picture instead of turning it
         except Exception as e:  # noqa: BLE001 — raised again as a plain MediaError
             raise MediaError("this picture could not be opened") from e
         im = im.convert("RGBA") if (im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)) else im.convert("RGB")
@@ -275,6 +309,8 @@ def add_media(project, src: Path, *, caption: str = "", tags: Optional[list[str]
         item = MediaItem(id=mid, file=f"media/{out.name}", kind="gif" if ext in GIF_EXT else "video", caption=caption, tags=tags or [],
                          width=info["width"], height=info["height"], duration=round(info["duration"], 2), fx=fx, fy=fy, faces=faces, source=source, credit=credit,
                          licence=licence, audio_file=audio_file)
+    if source == "upload":
+        item = item.model_copy(update=shot_facts(src))
     meta = project.meta()
     meta.media = [m for m in meta.media if m.id != item.id] + [item]
     project.save_meta(meta)

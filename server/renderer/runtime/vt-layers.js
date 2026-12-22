@@ -34,7 +34,7 @@
     box.style.setProperty("--c1", st.color || "#ff5a36"); box.style.setProperty("--c2", st.color2 || "#ffd400"); box.style.setProperty("--c3", st.ink || "#ffffff");
     layer.appendChild(box);
     const g = div("gfx" + (full ? " full" : ""));
-    const text = c.text || "", ctx = { lines: text.split("\n"), text, id: c.id, seed: c.id, W, H, em, stage };
+    const text = c.text || "", ctx = { lines: text.split("\n"), text, id: c.id, seed: c.id, W, H, em, stage, map: c.map };
     tl.set(box, { visibility: "visible" }, c.start);
     if (F) {
       box.appendChild(g);
@@ -55,7 +55,7 @@
     }
     tl.set(box, { visibility: "hidden" }, c.end);
   }
-  const FULL = new Set(["confetti", "fireworks", "hearts", "sparkles", "shape-pop", "emoji-rain", "money", "bubbles", "snow", "cinema-bars", "viewfinder", "polaroid", "neon-frame", "browser"]);
+  const FULL = new Set(["confetti", "fireworks", "hearts", "sparkles", "shape-pop", "emoji-rain", "money", "bubbles", "snow", "cinema-bars", "viewfinder", "polaroid", "neon-frame", "browser", "route-map"]);
 
   const FILLED = new Set(["gradient", "sunset", "rainbow", "gold", "chrome", "fire", "ice", "candy", "split", "dots"]);      // looks whose letters are filled with a picture
 

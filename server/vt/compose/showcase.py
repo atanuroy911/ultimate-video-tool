@@ -70,6 +70,7 @@ EL = {
     "gauge": {"type": "gauge", "value": 72, "label": "Risk level", "low": "Low", "high": "High"},
     "media_polaroid": {"type": "media_frame", "media": "photo", "frame": "polaroid", "caption": "Our shop", "motion": "kenburns"},
     "media_tv": {"type": "media_frame", "media": "photo", "frame": "tv", "caption": "", "motion": "kenburns"},
+    "route_map": {"type": "route_map", "stops": ["Dhaka", "Kunming", "Ganzhou"]},
 }
 
 NAMES = [n for n in EL if n not in ("title", "big")]

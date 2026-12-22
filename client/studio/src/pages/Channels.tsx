@@ -1,12 +1,12 @@
 /** Channels (PLAN-CREATOR-KIT CK1): who a video is for. Each channel keeps its look (a brand kit the app turns into its own Look), its series,
  *  where its videos are posted, what it never touches, and the motion pieces and thumbnails drawn in its colours. */
-import { Image as ImageIcon, Plus, Save, Sparkles, Trash2, Upload } from "lucide-react";
+import { Image as ImageIcon, Images, Plus, Save, Sparkles, Trash2, Upload } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { del, get, post, put, upload } from "../api";
+import { del, get, patch, post, put, upload } from "../api";
 import { Group, Row } from "../ds";
 import { useFetch, useThemes } from "../hooks";
 import { toast } from "../store";
-import type { Channel, ChannelSeries } from "../types";
+import type { Channel, ChannelSeries, MediaItem } from "../types";
 import { Modal, Seg, Spinner } from "../ui";
 import { Wells } from "../components/ColourWells";
 import "./channels.css";
@@ -75,6 +75,7 @@ function ChannelEditor({ channel, onSaved, onDeleted }: { channel: Channel; onSa
   const [c, setC] = useState<Channel>(channel);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [photosOf, setPhotosOf] = useState("");                                   // the series whose photos are open
   const { data: themes } = useThemes();
   const groups = useFetch<{ id: string; name: string }[]>("/api/social/groups");
   const theme = (themes || []).find((t) => t.name === channel.themes[""]);
@@ -145,6 +146,7 @@ function ChannelEditor({ channel, onSaved, onDeleted }: { channel: Channel; onSa
             <label className="well" style={{ background: s.accent || "transparent" }} title="Series accent">
               <input type="color" value={s.accent || "#888888"} aria-label={`${s.name} accent`} onChange={(e) => setSeries(i, { accent: e.target.value.toUpperCase() })} />
             </label>
+            <button className="btn sm" disabled={!channel.series.some((x) => x.id === s.id)} title={channel.series.some((x) => x.id === s.id) ? undefined : "Save the channel first"} onClick={() => setPhotosOf(s.id)}><Images size={14} /> Photos</button>
             <button className="btn ghost icon sm" aria-label={`Remove ${s.name}`} onClick={() => edit((x) => ({ ...x, series: x.series.filter((_, j) => j !== i) }))}><Trash2 size={14} /></button>
           </Row>
         ))}
@@ -171,7 +173,55 @@ function ChannelEditor({ channel, onSaved, onDeleted }: { channel: Channel; onSa
       </details>
 
       <Make channel={c} dirty={dirty} />
+      {photosOf && <SeriesPhotos channel={c.id} series={c.series.find((s) => s.id === photosOf)!} onClose={() => setPhotosOf("")} />}
     </section>
+  );
+}
+
+/** A series' own photos and clips. Every new video of the series starts with them, and the director places each where its day and place belong. */
+function SeriesPhotos({ channel, series, onClose }: { channel: string; series: ChannelSeries; onClose: () => void }) {
+  const url = `/api/channels/${channel}/series/${series.id}/media`;
+  const { data, refetch } = useFetch<MediaItem[]>(url);
+  const [left, setLeft] = useState(0);
+  const items = data || [];
+  const bare = items.filter((m) => !m.place || !m.taken).length;
+  const add = async (files: FileList | null) => {
+    const list = Array.from(files || []);
+    const bad: string[] = [];
+    for (let i = 0; i < list.length; i++) {
+      setLeft(list.length - i);
+      const form = new FormData(); form.append("file", list[i]);
+      try { await upload(url, form); } catch (e: any) { bad.push(`${list[i].name}: ${e.message}`); }
+      if (i % 4 === 3) refetch();
+    }
+    setLeft(0); refetch();
+    if (bad.length) toast(`${bad.length} could not be added. ${bad[0]}`, "err", 8000);
+  };
+  const save = (m: MediaItem, k: "caption" | "taken" | "place", v: string) => { if ((m[k] || "") !== v.trim()) patch(`${url}/${m.id}`, { [k]: v }).then(refetch, (e) => toast(e.message, "err")); };
+  const remove = (m: MediaItem) => del(`${url}/${m.id}`).then(refetch, (e) => toast(e.message, "err"));
+  return (
+    <Modal title={`${series.name}: photos and clips`} wide onClose={onClose} footer={<button className="btn primary" onClick={onClose}>Done</button>}>
+      <div className="col" style={{ gap: 14 }}>
+        <div className="row wrap" style={{ gap: 12 }}>
+          <label className="btn">{left ? <Spinner size={14} /> : <Upload size={15} />} {left ? `Adding, ${left} to go` : "Add photos and clips"}
+            <input type="file" multiple hidden disabled={!!left} accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.m4v,.webm,.mkv" onChange={(e) => { add(e.target.files); e.target.value = ""; }} /></label>
+          <span className="small muted grow">{!items.length ? "Every new video of this series starts with them." : bare ? `${bare} without a day or a place. Fill them in so each is shown at the right moment.` : `${items.length} ready.`}</span>
+        </div>
+        {!!items.length && <ul className="series-photos">
+          {items.map((m) => (
+            <li key={m.id}>
+              <div className="series-photo">{m.kind === "image" ? <img src={m.url} alt={m.caption} loading="lazy" /> : <video src={m.url} muted preload="metadata" />}
+                <button className="btn icon sm" aria-label={`Remove ${m.caption || m.id}`} onClick={() => remove(m)}><Trash2 size={13} /></button></div>
+              <input className="bn" defaultValue={m.caption} placeholder="What it shows" aria-label="What it shows" maxLength={80} onBlur={(e) => save(m, "caption", e.target.value)} />
+              <div className="row" style={{ gap: 6 }}>
+                <input className="bn grow" key={`p${m.place}`} defaultValue={m.place} placeholder="Place" aria-label="Place" maxLength={60} onBlur={(e) => save(m, "place", e.target.value)} />
+                <input key={`t${m.taken}`} defaultValue={m.taken} placeholder="Day or year" aria-label="Day or year" maxLength={20} onBlur={(e) => save(m, "taken", e.target.value)} />
+              </div>
+            </li>
+          ))}
+        </ul>}
+      </div>
+    </Modal>
   );
 }
 

@@ -19,7 +19,7 @@ const PRESETS: Record<Preset, { label: string; hint: string; aspects: "9:16" | "
   square: { label: "Square", hint: "1:1, 1080p, 30 fps. Feeds and posts.", aspects: "1:1", res: "1080", fps: "30", quality: "looks" },
   custom: { label: "Custom", hint: "Choose everything yourself.", aspects: "9:16", res: "1080", fps: "30", quality: "looks" },
 };
-interface Kit { title: string; description: string; hashtags: string[]; hook: string; source: string; cover_url?: string; cover_error?: string }
+interface Kit { title: string; description: string; hashtags: string[]; hook: string; check?: string[]; source: string; cover_url?: string; cover_error?: string }
 
 const STAGE = { compose: "Preparing", render: "Rendering frames", mux: "Mixing audio" } as Record<string, string>;
 
@@ -296,6 +296,9 @@ export default function ExportPage() {
                     <div className="row"><div className="grow bn" style={{ whiteSpace: "pre-wrap" }}>{v}</div><button className="btn sm" onClick={() => copyText(v)} aria-label={`Copy ${k}`}><Copy size={13} /></button></div>
                   </div>
                 ))}
+                {!!kit.data.kit.check?.length && <div className="col" style={{ gap: 3 }}>
+                  <span className="small muted" style={{ fontWeight: 600 }}>Check before posting</span>
+                  <ul className="small bn" style={{ margin: 0, paddingLeft: 18 }}>{kit.data.kit.check.map((c) => <li key={c}>{c}</li>)}</ul></div>}
                 <span className="small muted">Written by {kit.data.kit.source === "ai" ? "the AI" : "the built-in rules"}.{kit.data.kit.cover_error ? ` No cover: ${kit.data.kit.cover_error}` : ""}</span>
               </div>
             )}

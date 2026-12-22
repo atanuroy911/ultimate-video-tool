@@ -5,7 +5,8 @@ import * as Ops from "./layerOps";
 import type { Layers } from "./useLayers";
 import { timeStore } from "./timeStore";
 import MotionEditor from "./MotionEditor";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { get } from "../api";
 import { repositionMotion } from "./motionMath";
 import TransformControls from "./TransformControls";
 import { useEffects, type FxItem } from "../workbench/effects";
@@ -111,8 +112,9 @@ export default function LayerInspector({ layers, clip, media, total, onSelect, s
 
       {active==="content" && clip.type === "graphic" && preset && (
         <Panel title={wholePicture ? "Effect on the whole picture" : "Graphic"}>
-          {preset.text !== undefined && <label className="field"><span>{preset.text.includes("\n") ? "What it says, line by line" : "What it says"}</span>
+          {preset.text !== undefined && <label className="field"><span>{preset.id === "route-map" ? "Places, one on each line" : preset.text.includes("\n") ? "What it says, line by line" : "What it says"}</span>
             <textarea rows={Math.max(2, preset.text.split("\n").length)} className="bn" value={clip.text ?? ""} aria-label="Words in the graphic" onChange={(e) => set({ text: e.target.value })} onBlur={() => layers.commit()} /></label>}
+          {preset.id === "route-map" && <PlaceNotes text={clip.text ?? ""} />}
           <div className="row" style={{ gap: 12 }}>
             {preset.color && colour("color", "Colour")}{preset.color2 && colour("color2", "Second colour")}{preset.ink && colour("ink", "Lettering")}
           </div>
@@ -170,4 +172,16 @@ export default function LayerInspector({ layers, clip, media, total, onSelect, s
       </fieldset>
     </div>
   );
+}
+
+/** Which of the typed places the map knows, in one quiet line: a place it cannot find is left off the map. */
+function PlaceNotes({ text }: { text: string }) {
+  const [lost, setLost] = useState<string[]>([]);
+  useEffect(() => {
+    let on = true;
+    const t = setTimeout(() => get<{ stops: { text: string; found: unknown }[] }>(`/api/places?q=${encodeURIComponent(text)}`).then((r) => on && setLost(r.stops.filter((x) => !x.found).map((x) => x.text)), () => {}), 350);
+    return () => { on = false; clearTimeout(t); };
+  }, [text]);
+  return lost.length ? <p className="small" role="status">Not on the map: <span className="bn">{lost.join(", ")}</span>. Try the town’s usual name, or write <span className="mono">Label | latitude, longitude</span>.</p>
+    : <p className="small muted">For your own label, write <span className="mono bn">আমার ক্যাম্পাস | Kunming</span>.</p>;
 }

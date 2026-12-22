@@ -13,7 +13,7 @@ import shutil
 from pathlib import Path
 from typing import Optional
 
-from .. import paths
+from .. import paths, routemap
 from ..cues import build_cues
 from ..visuals import emoji as emo
 from ..visuals import icons as icon_sets
@@ -604,6 +604,8 @@ def resolve_composition(sf: ScenesFile, tr: Transcript, beats: Beats, theme: The
                 d["until"] = round(el.end if el.end is not None else max(d["at"] + .1, end), 3)
             if el.end is not None or (uw in words_by_id and "until" in d):
                 d["_held"] = True                          # someone chose when it leaves (an end time, an until_word): a cartoon keeps it with the next picture
+            if el.type == "route_map":
+                d = routemap.attach(d, fmt["width"] / fmt["height"])
             els.append(d)
             _nested_assets(d, used_icons, used_stickers)
             if d["type"] == "icon":
@@ -736,7 +738,7 @@ def _story_data(el, media: dict) -> dict:
     return {"bg": d.get("bg") or {"type": "plain"}, "items": items, "tag": d.get("tag", ""), "push": d.get("push", 0.05), "speak": d.get("speak", {})}
 
 
-def layers_for_composition(project, duration: float) -> list[dict]:
+def layers_for_composition(project, duration: float, frame_ratio: float = 9 / 16) -> list[dict]:
     """The visual layers (text, pictures, video clips) from layers.json, bottom first, for the page to draw above the scenes."""
     from .. import layers as L
 
@@ -752,7 +754,7 @@ def layers_for_composition(project, duration: float) -> list[dict]:
         t = tracks[c["track"]]
         if t["hidden"]:
             continue
-        out.append({**c, "end": round(c["start"] + c["dur"], 3)})
+        out.append(routemap.attach({**c, "end": round(c["start"] + c["dur"], 3)}, frame_ratio))
     return out
 
 
@@ -843,6 +845,7 @@ _HTML = """<!doctype html>
 <script src="runtime/vt-motion.js"></script>
 <script src="runtime/vt-fx.js"></script>
 <script src="runtime/vt-graphics.js"></script>
+<script src="runtime/vt-map.js"></script>
 <script src="runtime/vt-keyframes.js"></script>
 <script src="runtime/vt-world.js"></script>
 <script src="runtime/vt-story.js"></script>
@@ -869,7 +872,7 @@ def write_composition(out_dir: Path, data: dict, theme: Theme, title: str = "Vid
     out_dir.mkdir(parents=True, exist_ok=True)
     rt = out_dir / "runtime"
     rt.mkdir(exist_ok=True)
-    for name in ("vt.js", "vt.css", "vt-info.js", "vt-info.css", "vt-cartoon.js", "vt-media.js", "vt-media.css", "vt-looks.css", "vt-layers.js", "vt-layers.css", "vt-diagrams.js", "vt-diagrams.css", "vt-stick.js", "vt-stick.css", "vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-fx.css", "vt-keyframes.js", "vt-world.js", "vt-story.js"):
+    for name in ("vt.js", "vt.css", "vt-info.js", "vt-info.css", "vt-cartoon.js", "vt-media.js", "vt-media.css", "vt-looks.css", "vt-layers.js", "vt-layers.css", "vt-diagrams.js", "vt-diagrams.css", "vt-stick.js", "vt-stick.css", "vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-map.js", "vt-fx.css", "vt-keyframes.js", "vt-world.js", "vt-story.js"):
         _sync(paths.RUNTIME / name, rt / name)
     three = paths.RENDERER / "node_modules" / "three"
     for name in ("three.module.js", "three.core.js"):
@@ -977,7 +980,7 @@ def compose_project(project, aspect: Optional[str] = None, duration: Optional[fl
                                envelope=speech_envelope(project.cut_audio) if project.cut_audio.exists() else None, language=meta.language, placed_for=meta.aspect)
     if not captions:
         data["captions_enabled"] = False
-    data["layers"] = layers_for_composition(project, duration)
+    data["layers"] = layers_for_composition(project, duration, data["format"]["width"] / data["format"]["height"])
     from . import motion as MO
 
     from .. import styles as ST

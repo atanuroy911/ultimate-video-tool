@@ -50,6 +50,7 @@ EXAMPLES: dict[str, dict] = {
     "cycle": {"type": "cycle", "items": ["উপার্জন", "খরচ", "সঞ্চয়", "বিনিয়োগ"], "center": "অর্থচক্র", "at_word": "w3"},
     "hierarchy": {"type": "hierarchy", "root": "বিনিয়োগ", "branches": [{"text": "ঝুঁকিহীন", "children": ["সঞ্চয়পত্র"]}, {"text": "ঝুঁকিপূর্ণ", "children": ["শেয়ার", "ক্রিপ্টো"]}], "at_word": "w2"},
     "venn": {"type": "venn", "sets": ["গ্রস", "নেট"], "overlap": "আয়", "at_word": "w4"},
+    "route_map": {"type": "route_map", "stops": ["ঢাকা", "কুনমিং"], "at_word": "w2"},
     "funnel": {"type": "funnel", "stages": [{"label": "দর্শক", "value": "১০০০"}, {"label": "আগ্রহী", "value": "৩০০"}, {"label": "ক্রেতা", "value": "৫০"}], "at_word": "w2"},
     "pyramid": {"type": "pyramid", "levels": ["লক্ষ্য", "সঞ্চয়", "মৌলিক চাহিদা"], "at_word": "w3"},
     "matrix": {"type": "matrix", "x_label": "খরচ", "y_label": "লাভ", "quadrants": ["ভালো", "সেরা", "খারাপ", "ঝুঁকি"], "highlight": 1, "at_word": "w5"},
@@ -98,6 +99,7 @@ USE_WHEN: dict[str, str] = {
     "pyramid": "3-5 tiers from the top to the base: priorities, a hierarchy of needs.",
     "matrix": "A 2 x 2 grid with axis labels and four quadrants.",
     "pictogram": "A proportion said as 'x out of y' or '1 in 5': a grid of figures with some filled.",
+    "route_map": "Where it happened: 1-8 real places in the order they were reached; the route travels between them. Only places the speaker names.",
     "gauge": "A dial from 0 to 100: a score, a risk level or a rating.",
 }
 

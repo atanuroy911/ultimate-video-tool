@@ -738,6 +738,24 @@ class FunnelStage(BaseModel):
     value: str = Field(default="", max_length=10)
 
 
+class RouteMap(_El):
+    """A map with 1-8 places in the order they were reached; the route draws itself from stop to stop (a journey, or where something happened)."""
+
+    type: Literal["route_map"] = "route_map"
+    stops: list[Annotated[str, Field(min_length=2, max_length=60)]] = Field(
+        min_length=1, max_length=8, description='Places by name in English or Bangla: "ঢাকা", "Kunming", "Hyderabad, Pakistan"; or a label of your own: "আমার ক্যাম্পাস | Kunming", "Label | 25.07, 102.68"')
+
+    @field_validator("stops")
+    @classmethod
+    def _known(cls, v: list[str]) -> list[str]:
+        from .routemap import find
+
+        lost = [s for s in v if not find(s)]
+        if lost:
+            raise ValueError(f"not on the map: {', '.join(lost)}. Use a town's usual name, or give its position: Label | latitude, longitude")
+        return v
+
+
 class Funnel(_El):
     """3-5 stages that narrow from top to bottom, each with an optional number (conversion, drop-off, filtering)."""
 
@@ -797,13 +815,13 @@ class Shape(_El):
 Element = Annotated[
     Union[Title, ValueCard, BigNumber, Arrow, IconRow, Tag, Compare, ListEl, Equation, Quote, BarChart, Icon, Keyword, Sticker,
           Ring, LineChart, Steps, Timeline, Definition, Checklist, ProsCons, StatRow, Question, FeatureGrid, Cta, PriceTag, Device,
-          SpeakerCard, Cartoon, MediaFrame, Flow, Cycle, Hierarchy, Venn, Funnel, Pyramid, Matrix, Pictogram, Gauge, Shape, Story],
+          SpeakerCard, Cartoon, MediaFrame, Flow, Cycle, Hierarchy, Venn, Funnel, Pyramid, Matrix, Pictogram, Gauge, RouteMap, Shape, Story],
     Field(discriminator="type"),
 ]
 
 ELEMENT_MODELS = [Title, ValueCard, BigNumber, Arrow, IconRow, Tag, Compare, ListEl, Equation, Quote, BarChart, Icon, Keyword, Sticker,
                   Ring, LineChart, Steps, Timeline, Definition, Checklist, ProsCons, StatRow, Question, FeatureGrid, Cta, PriceTag, Device,
-                  SpeakerCard, Cartoon, MediaFrame, Flow, Cycle, Hierarchy, Venn, Funnel, Pyramid, Matrix, Pictogram, Gauge, Shape, Story]
+                  SpeakerCard, Cartoon, MediaFrame, Flow, Cycle, Hierarchy, Venn, Funnel, Pyramid, Matrix, Pictogram, Gauge, RouteMap, Shape, Story]
 
 Layout = Literal["stack", "split", "hero", "grid", "side", "lower", "upper"]
 Transition = Literal["cut", "fade", "slide_up", "slide_left", "zoom", "wipe", "whip"]
@@ -1036,7 +1054,16 @@ class MediaItem(BaseModel):
     credit: str = ""
     licence: str = ""
     role: Literal["asset", "a_roll", "b_roll"] = "asset"   # a_roll: the speaker's own picture, cut to match the edited voice (vt/aroll.py); never offered to the planners as B-roll
+    taken: str = ""                             # the day it was taken (YYYY-MM-DD, or a year), read from the file or typed by the person
+    place: str = ""                             # where, as a name for the director and the cards: read from the file's position, or typed
+    lat: Optional[float] = None
+    lon: Optional[float] = None
     audio_file: str = ""                        # a video's own sound, kept as its own file (the picture file is silent), e.g. media/clip.audio.m4a
+
+
+def media_facts(m: MediaItem) -> dict:
+    """What a director reads about a picture besides its caption: the day and place it is known to be from."""
+    return {k: v for k, v in (("taken", m.taken), ("place", m.place)) if v}
 
 
 UseCase = Literal["auto", "general", "product", "story", "discussion", "education"]

@@ -15,7 +15,7 @@ from .pipeline import compose_all
 from .planner.catalogue import all_icon_names, catalogue_summary
 from .planner.prompt import PLANNER_RULES, SCENE_RULES
 from .project import Project, load_theme
-from .schema import PlanRequest, Scene, ScenesFile, validate_scenes
+from .schema import PlanRequest, Scene, ScenesFile, media_facts, validate_scenes
 from .util import now_iso, read_json, write_json
 
 
@@ -147,7 +147,7 @@ def planning_task(project: Project, request_id: str) -> dict[str, Any]:
         "beats": _beats_payload(project),
         "catalogue": catalogue_summary(),
         "usecase": usecase_info(project),
-        "media_bin": [{"id": m.id, "kind": m.kind, "caption": m.caption, "role": m.role, "ratio": round(m.width / m.height, 2) if m.height else 1.0, "duration": m.duration} for m in meta.media],
+        "media_bin": [{"id": m.id, "kind": m.kind, "caption": m.caption, "role": m.role, "ratio": round(m.width / m.height, 2) if m.height else 1.0, "duration": m.duration, **media_facts(m)} for m in meta.media],
         "visual_suggestions": visual_suggestions(project),
         **_craft_and_style(project, meta.theme),
         "submit": "Call submit_scenes(project, request_id, scenes=[...])" if req.kind == "full" else

@@ -114,7 +114,7 @@ def propose(project, sid, config: SceneDirection, provider=None):
     from ..ai import complete_json
     from ..ai.providers import OllamaProvider, ClaudeCLIProvider, current_provider
     from ..planner.catalogue import catalogue_summary, all_icon_names
-    from ..schema import Scene, validate_scenes
+    from ..schema import Scene, media_facts, validate_scenes
     current = scene_for(project, sid)
     if provider is None:
         provider = OllamaProvider(config.director_model or None) if config.director == "local" else ClaudeCLIProvider(config.director_model) if config.director == "claude-server" else current_provider()
@@ -123,7 +123,7 @@ def propose(project, sid, config: SceneDirection, provider=None):
     task = {"instructions":config.instructions,"scene":current.model_dump(exclude_none=True),
             "beats":[b.model_dump() for b in beats.beats if b.id in current.beats],
             "words":[w.model_dump() for w in words.kept()], "capabilities":catalogue_summary(),
-            "media":[{"id":m.id,"caption":m.caption,"kind":m.kind} for m in project.meta().media]}
+            "media":[{"id":m.id,"caption":m.caption,"kind":m.kind,**media_facts(m)} for m in project.meta().media]}
     def check(raw):
         candidate=Scene.model_validate(raw)
         if candidate.id != current.id or candidate.beats != current.beats or candidate.start != current.start:

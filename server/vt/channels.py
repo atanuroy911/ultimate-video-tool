@@ -116,6 +116,54 @@ def _seed() -> None:
     (r / ".seeded").write_text("1", encoding="utf-8")
 
 
+BRING = 80            # pictures of a series that follow it into a new video
+
+
+def bin_of(ch: Channel, series: str):
+    """The photos and clips that belong to a series, kept as a small project of its own so every media tool works on it."""
+    from .project import Project
+    from .schema import ProjectMeta
+    from .util import now_iso
+
+    s = next((x for x in ch.series if x.id == series), None)
+    if not s:
+        return None
+    p = Project(s.id, ch.folder() / "series")
+    if not p.exists():
+        p.dir.mkdir(parents=True, exist_ok=True)
+        p.save_meta(ProjectMeta(id=s.id, title=s.name, created_at=now_iso()))
+    return p
+
+
+def bring_series_media(project) -> int:
+    """A new video of a series starts with the series' pictures in its media, ready for the director. Returns how many came along."""
+    import os
+
+    o = project.meta().options
+    ch = get(o.channel)
+    b = bin_of(ch, o.series) if ch and (ch.folder() / "series" / (o.series or "-")).is_dir() else None
+    items = b.meta().media[-BRING:] if b else []
+    if not items:
+        return 0
+    meta = project.meta()
+    have = {m.id for m in meta.media}
+    for m in items:
+        if m.id in have:
+            continue
+        for f in filter(None, (m.file, m.audio_file)):
+            src, dst = b.dir / f, project.dir / f
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if src.is_file() and not dst.exists():
+                try:
+                    os.link(src, dst)                                     # one copy on the disk; removing it from either place leaves the other
+                except OSError:
+                    shutil.copyfile(src, dst)
+        if (project.dir / m.file).is_file():
+            meta.media.append(m.model_copy(update={"source": "series"}))
+    project.save_meta(meta)
+    return len(meta.media) - len(have)
+
+
 def all_channels() -> list[Channel]:
     _seed()
     out = []

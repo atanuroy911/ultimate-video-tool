@@ -14,7 +14,7 @@ from . import paths
 from .util import read_json
 
 KINDS = ("looks", "entrances", "loop", "exit", "transitions", "graphics", "effects", "templates")
-RUNTIME = ("vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-layers.js", "vt-fx.css", "vt-layers.css")   # what a live tile in the editor needs, in this order
+RUNTIME = ("vt-motion.js", "vt-fx.js", "vt-graphics.js", "vt-map.js", "vt-layers.js", "vt-fx.css", "vt-layers.css")   # what a live tile in the editor needs, in this order
 
 
 @lru_cache(maxsize=1)

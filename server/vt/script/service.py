@@ -8,7 +8,7 @@ from typing import Any, Optional
 from .. import paths
 from ..planner.catalogue import all_icon_names
 from ..project import Project, load_theme
-from ..schema import ScenesFile
+from ..schema import ScenesFile, media_facts
 from ..util import read_json, write_json
 from .compile import compile_script, to_json_schema
 from .models import VideoScript
@@ -36,7 +36,7 @@ def script_task(p: Project, kind: Optional[str] = None, hint: str = "", *, compa
     return {
         "instructions": system, "task": user, "schema": to_json_schema(), "kind": kind,
         "project": {"id": p.id, "title": meta.title, "language": meta.language, "aspect": meta.aspect, "theme": load_theme(meta.theme).name},
-        "media_bin": [{"id": m.id, "kind": m.kind, "caption": m.caption, "role": m.role, **({"faces": len(m.faces or [])} if m.role == "a_roll" else {})} for m in meta.media],
+        "media_bin": [{"id": m.id, "kind": m.kind, "caption": m.caption, "role": m.role, **media_facts(m), **({"faces": len(m.faces or [])} if m.role == "a_roll" else {})} for m in meta.media],
         "aroll_direction": "If media id 'aroll' is present, use it as scene backdrop media to keep the recorded speaker visible; place overlays around the face. When it has no face (faces 0: a screen or slide recording), its picture is the content: put nothing over it except the captions.",
         "has_draft": bool(sf), "has_current_script": (p.dir / "video_script.json").is_file(),
         **_craft_and_style(p, meta.theme, include_draft_report=not compact),

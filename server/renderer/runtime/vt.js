@@ -89,7 +89,7 @@
   /* Infographic scenes (one chart, one card...) grow to fill the stage instead of sitting small in the middle of it. */
   const SAFE_PORTRAIT = 420;
   const GROW = new Set(["ring", "line_chart", "steps", "timeline", "definition", "checklist", "pros_cons", "stat_row", "question", "feature_grid", "cta", "price_tag", "device",
-    "speaker_card", "cartoon", "media_frame", "sticker", "keyword", "tag", "title", "flow", "cycle", "hierarchy", "venn", "funnel", "pyramid", "matrix", "pictogram", "gauge"]);
+    "speaker_card", "cartoon", "media_frame", "sticker", "keyword", "tag", "title", "flow", "cycle", "hierarchy", "venn", "funnel", "pyramid", "matrix", "pictogram", "gauge", "route_map"]);
   const GROW_PLANNED = new Set(["value_card", "big_number", "compare", "list", "equation", "quote", "bar_chart", "icon_row", "icon"]);
   function growStage(stage, s0) {
     const els = Array.from(stage.querySelectorAll(".el"));

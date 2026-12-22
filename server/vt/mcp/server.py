@@ -24,7 +24,7 @@ from ..compose import FORMATS, scene_timing
 from ..pipeline import Pipeline, compose_all, export
 from ..planner.catalogue import catalogue_summary
 from ..project import Project, list_themes, load_theme
-from ..schema import ScenesFile, Theme, validate_scenes
+from ..schema import ScenesFile, Theme, media_facts, validate_scenes
 from ..util import now_iso, read_json, write_json
 from . import scope as project_scope
 
@@ -464,7 +464,7 @@ def update_scene(project: str, scene_id: str, patch: dict[str, Any]) -> dict:
 def list_media(project: str) -> list[dict]:
     """The project's media bin (pictures, GIFs, clips): id, kind, caption, size. Use these ids in device / media_frame elements or scene backdrops."""
     p = _proj(project)
-    return [{"id": m.id, "kind": m.kind, "caption": m.caption, "width": m.width, "height": m.height, "duration": m.duration, "source": m.source} for m in p.meta().media]
+    return [{"id": m.id, "kind": m.kind, "caption": m.caption, "width": m.width, "height": m.height, "duration": m.duration, "source": m.source, **media_facts(m)} for m in p.meta().media]
 
 
 @tool

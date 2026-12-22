@@ -9,7 +9,7 @@ from typing import Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from ..util import now_iso, write_json
 from .core import changed, edit_scenes, jobs, media_view, proj
@@ -49,11 +49,20 @@ class MediaPatch(BaseModel):
     tags: Optional[list[str]] = None
     fx: Optional[float] = None
     fy: Optional[float] = None
+    taken: Optional[str] = Field(default=None, max_length=20)
+    place: Optional[str] = Field(default=None, max_length=60)
 
 
 @router.patch("/api/projects/{pid}/media/{mid}")
 def patch_media(pid: str, mid: str, body: MediaPatch) -> dict:
     p = proj(pid)
+    m = edit_media(p, mid, body)
+    changed(p.id)
+    return media_view(p, m)
+
+
+def edit_media(p, mid: str, body: MediaPatch):
+    """Change what is known about one picture: also used for the pictures of a series (channel_routes)."""
     meta = p.meta()
     m = next((x for x in meta.media if x.id == mid), None)
     if not m:
@@ -66,9 +75,12 @@ def patch_media(pid: str, mid: str, body: MediaPatch) -> dict:
         m.fx = max(0.0, min(1.0, body.fx))
     if body.fy is not None:
         m.fy = max(0.0, min(1.0, body.fy))
+    if body.taken is not None:
+        m.taken = body.taken.strip()
+    if body.place is not None:
+        m.place = body.place.strip()
     p.save_meta(meta)
-    changed(p.id)
-    return media_view(p, m)
+    return m
 
 
 @router.post("/api/projects/{pid}/media/describe")

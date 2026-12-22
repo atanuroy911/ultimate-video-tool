@@ -22,6 +22,7 @@ META_SCHEMA = {
         "description": {"type": "string", "maxLength": 600},
         "hashtags": {"type": "array", "items": {"type": "string", "maxLength": 30}, "minItems": 3, "maxItems": 10},
         "hook": {"type": "string", "maxLength": 40},
+        "check": {"type": "array", "items": {"type": "string", "maxLength": 120}, "maxItems": 6},
     },
     "required": ["title", "description", "hashtags", "hook"],
 }
@@ -35,6 +36,7 @@ Write in the SAME language as the narration ({lang}). Give:
 - description: 2-3 short sentences saying what the viewer learns, no invented facts
 - hashtags: 4-8 relevant hashtags without the # sign (single words, no spaces)
 - hook: a 3-6 word line that could be printed on the cover image
+- check: things the narrator states that may have changed since, or that a viewer may act on (prices, fees, scholarships, visa or exam rules, app names, laws), each in a few words, for the maker to check before posting; an empty list when there are none
 Only use facts that appear in the narration."""
 
 
@@ -73,7 +75,7 @@ def metadata(project, provider=None) -> dict:
         t = _tag(t)
         if t and t not in tags:
             tags.append(t)
-    return {"title": r["title"].strip(), "description": r["description"].strip(), "hashtags": tags[:8], "hook": r["hook"].strip(), "source": "ai"}
+    return {"title": r["title"].strip(), "description": r["description"].strip(), "hashtags": tags[:8], "hook": r["hook"].strip(), "check": [c.strip() for c in r.get("check") or [] if c.strip()][:6], "source": "ai"}
 
 
 # --------------------------------------------------------------------------- cover

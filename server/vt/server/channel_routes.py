@@ -1,15 +1,21 @@
 """Channels and their brand kits (vt/channels.py, vt/brand.py): the Studio's Channels page and the New video page's channel choice."""
 from __future__ import annotations
 
+import re
+import shutil
+import tempfile
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ValidationError
 
-from .. import brand, channels
+from .. import brand, channels, routemap
+from ..director import media as M
 from .core import proj
+from .media_routes import MediaPatch, edit_media
 
 router = APIRouter()
 IMAGE = {".png", ".jpg", ".jpeg", ".webp"}
@@ -94,6 +100,63 @@ def channel_file(cid: str, name: str):
     if not f.is_relative_to(ch.folder().resolve()) or not f.is_file() or f.name == "channel.json":
         raise HTTPException(404, "There is no such file.")
     return FileResponse(f)
+
+
+# ---------------------------------------------------------------- the photos and clips of a series
+def _bin(cid: str, sid: str):
+    ch = _ch(cid)
+    b = channels.bin_of(ch, sid)
+    if not b:
+        raise HTTPException(404, "There is no such series. Save the channel first.")
+    return ch, b
+
+
+def _bin_item(ch, b, m) -> dict:
+    return {**m.model_dump(), "url": f"/api/channels/{ch.id}/files/series/{b.id}/{m.file}"}
+
+
+@router.get("/api/channels/{cid}/series/{sid}/media")
+def series_media(cid: str, sid: str) -> list[dict]:
+    ch, b = _bin(cid, sid)
+    return [_bin_item(ch, b, m) for m in b.meta().media]
+
+
+@router.post("/api/channels/{cid}/series/{sid}/media")
+async def add_series_media(cid: str, sid: str, file: UploadFile = File(...)) -> dict:
+    """A photo or clip for a series. The day and the town are read from the file when it still carries them."""
+    ch, b = _bin(cid, sid)
+    name = Path(file.filename or "photo.jpg")
+    tmp = Path(tempfile.mkdtemp()) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', name.stem)[:60]}{name.suffix.lower()}"
+    try:
+        with tmp.open("wb") as f:
+            shutil.copyfileobj(file.file, f)
+        item = await run_in_threadpool(M.add_media, b, tmp)
+    except M.MediaError as e:
+        raise HTTPException(422, str(e))
+    finally:
+        shutil.rmtree(tmp.parent, ignore_errors=True)
+    return _bin_item(ch, b, item)
+
+
+@router.patch("/api/channels/{cid}/series/{sid}/media/{mid}")
+def edit_series_media(cid: str, sid: str, mid: str, body: MediaPatch) -> dict:
+    ch, b = _bin(cid, sid)
+    return _bin_item(ch, b, edit_media(b, mid, body))
+
+
+@router.delete("/api/channels/{cid}/series/{sid}/media/{mid}")
+def remove_series_media(cid: str, sid: str, mid: str) -> dict:
+    _, b = _bin(cid, sid)
+    if not M.remove_media(b, mid):
+        raise HTTPException(404, "no such media")
+    return {"ok": True}
+
+
+@router.get("/api/places")
+def places(q: str = Query("", max_length=80)) -> dict:
+    """For the route map's fields: each line of `q` as the map understands it, and towns that begin with the last one."""
+    lines = [x.strip() for x in q.split("\n") if x.strip()]
+    return {"stops": [{"text": x, "found": routemap.find(x)} for x in lines], "suggest": routemap.suggest(lines[-1]) if lines else []}
 
 
 class PieceBody(BaseModel):

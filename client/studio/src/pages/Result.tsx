@@ -32,6 +32,7 @@ interface Kit {
   title: string;
   description: string;
   hashtags: string[];
+  check?: string[];
   cover_url?: string;
   source?: string;
 }
@@ -290,6 +291,9 @@ export default function ResultPage() {
                   <button className="btn sm icon ghost" aria-label={`Copy ${k.toLowerCase()}`} onClick={() => copyText(v)}><Copy size={13} /></button>
                 </div>
               ))}
+              {!!kit.data.kit.check?.length && <div className="col" style={{ gap: 3 }}>
+                <span className="small muted" style={{ fontWeight: 600 }}>Check before posting</span>
+                <ul className="small bn" style={{ margin: 0, paddingLeft: 18 }}>{kit.data.kit.check.map((c) => <li key={c}>{c}</li>)}</ul></div>}
             </div>
           )}
           <SocialDispatch projectId={id!} videoFilename={main.name} defaultTitle={kit.data?.kit?.title || p.title} defaultDescription={kit.data?.kit?.description || main.credits?.trim() || ""} defaultTags={kit.data?.kit?.hashtags || []} />

@@ -69,13 +69,14 @@ def assign_media(groups: list[A.Group], media: list[MediaItem]) -> None:
     taken: set[int] = set()
     left: list[MediaItem] = []
     for m in media:
-        toks = {t for t in re.findall(r"\w+", f"{m.caption} {' '.join(m.tags)} {m.id.replace('-', ' ')}".lower()) if len(t) > 2}
+        toks = {t for t in re.findall(r"\w+", f"{m.caption} {' '.join(m.tags)} {m.place} {m.id.replace('-', ' ')}".lower()) if len(t) > 2}
         scored = [(len(toks & word_sets[i]), -i) for i in range(len(groups)) if i not in taken]
         best = max(scored) if scored else None
         if best and best[0] >= 1:
             i = -best[1]
         else:
-            left.append(m)
+            if m.source != "series":                       # a series' whole photo bin came along: only the pictures the words name are used
+                left.append(m)
             continue
         groups[i].media_id, groups[i].media_kind, groups[i].media_ratio = m.id, ("video" if m.kind in ("video", "gif") else "image"), (m.width / m.height if m.height else 1.0)
         taken.add(i)

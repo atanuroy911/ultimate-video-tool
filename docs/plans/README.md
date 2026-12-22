@@ -26,7 +26,7 @@ right is the owner's judgement and is listed separately below.
 | [Motion clips with ComfyUI](PLAN-COMFYUI-VIDEO.MD) | Built | A computer with a picture engine to run it on |
 | [Shorts](PLAN-SHORTS.MD) | Done | — |
 | [Social posting](PLAN-SOCIAL.MD) | Built | The owner's accounts and app keys |
-| [Creator kit](PLAN-CREATOR-KIT.MD) | CK1–CK3 done: channels with their own look and brand pieces; the retention playbook is read and checked; captions follow the script that was read | Story series (CK4), 3D Bangla titles and sounds (CK5), analytics (CK6) |
+| [Creator kit](PLAN-CREATOR-KIT.MD) | CK1–CK4 done: channels with their own look and brand pieces; the retention playbook is read and checked; captions follow the script that was read; story series with their own photos, route maps and episode cards | 3D Bangla titles and sounds (CK5), analytics (CK6) |
 | [Effects library](PLAN-EFFECTS.MD) | Done: text looks, motion, cuts, graphics and picture effects in one click, with moving tiles | Sounds that belong to an effect (with CK5); saving your own combinations |
 | [Nothing left to fix](PLAN-PERFECT.MD) | Done except its judging steps | The owner's judgement of finished videos |
 | [Rust](PLAN-RUST.MD) | Measured; the server manager is built and tested | R3–R5 are on hold (owner) |

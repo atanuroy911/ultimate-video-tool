@@ -1542,3 +1542,17 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   with spikes (now rings of shadows); graphics whose default place was under the captions.
 - Also fixed: the "Listen for sounds" button took a third of the timeline's height.
 - Decision: 16 typefaces (about 2 MB) are now copied into every composition, so a look can be put on without reloading the preview.
+
+## 2026-12-22: story series and route maps (creator kit CK4)
+
+- Map data: Natural Earth v5.1.2 (public domain), packed by `scripts/build_maps.py` into `server/design/maps` (357 KB): 1:50m country outlines and 7,342 towns, most with
+  a Bangla name, plus 13 Bangladeshi places it lacks. Bangla spellings that differ (কুনমিং, গানঝৌ, চীন) are in `routemap.SPOKEN`.
+- Python works out the picture (view, clipping, pins, where each name sits, the short way round the world); `vt-map.js` only draws and moves it. An unknown place is
+  named, never guessed; the element refuses it with the reason, so a director can repair it. The traveller is a plain dot, because a plane would claim a flight.
+- Media items have `taken`, `place`, `lat`, `lon`, read from EXIF or the clip's tags. Phone photos are now turned upright on the way in (before, a sideways photo
+  stayed sideways). A series' bin is a small Project in the channel's folder, so all media tools work on it; its pictures arrive in a new video with source
+  `series`, and the rule planner uses only those the words name.
+- Fixed on the way: the editor drew its own copy of the layers without the server's map, so the map was an empty sea; the short replay after adding an effect never
+  stopped, because it held an old handle of the player.
+- Checked: test_story_series, effects, layers, channels, schema, director, api, script, scene_direction, golden sheets in three shapes (the `b` sheets grew by the map);
+  the photos window and the editor in the running app; `e2e/effects.mjs`. **Not run:** the full suite, an export with a map, a real episode, video location tags on a real clip.

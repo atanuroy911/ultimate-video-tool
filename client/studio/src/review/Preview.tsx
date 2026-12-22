@@ -50,6 +50,11 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
   const composition = useRef<any>(null);
   const visualLayersRef = useRef(p.visualLayers);
   visualLayersRef.current = p.visualLayers;
+  /** The layers as they are being edited here. A route map's drawing is worked out by the server (vt/routemap.py): the last one it sent stays until the next arrives. */
+  const layersFor = useCallback((data: any) => visualLayersRef.current?.map((c) => {
+    const map = c.preset === "route-map" && data.layers?.find((l: any) => l.id === c.id)?.map;
+    return map ? { ...c, map } : c;
+  }) ?? data.layers, []);
   const audio = useRef<HTMLAudioElement>(null);
   const [ready, setReady] = useState(false);
   const [time, setTime] = useState(0);
@@ -229,7 +234,7 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
       .then((data) => {
         if (!cancelled) {
           composition.current = data;
-          post({ vt: "data", data: {...data, ...(visualLayersRef.current ? {layers: visualLayersRef.current} : {})} });
+          post({ vt: "data", data: {...data, layers: layersFor(data)} });
           post({ vt: "seek", t: Math.min(timeRef.current, data.duration ?? timeRef.current) });
         }
       })
@@ -243,7 +248,7 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
   useEffect(() => {
     if(!ready) return;
     const draw = (data:any) => {
-      post({vt:"data",data:{...data,layers:visualLayersRef.current ?? data.layers}}); post({vt:"seek",t:timeRef.current});
+      post({vt:"data",data:{...data,layers:layersFor(data)}}); post({vt:"seek",t:timeRef.current});
       const s=propsRef.current.selectedEl;
       if(s) requestAnimationFrame(()=>post({vt:"rect",scene:s.scene,index:s.index}));          // the handles follow the element while a hand drags it
     };
@@ -281,7 +286,7 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
   useEffect(() => {
     if (!ready || !composition.current || !p.visualLayers) return;
     const id = requestAnimationFrame(() => {
-      post({vt:"data", data:{...composition.current, layers:visualLayersRef.current}});
+      post({vt:"data", data:{...composition.current, layers:layersFor(composition.current)}});
       post({vt:"seek", t:timeRef.current});
     });
     return () => cancelAnimationFrame(id);

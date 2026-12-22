@@ -157,15 +157,15 @@ function ReviewEditor() {
     const me = { back: was?.back ?? timeStore.t, timer: 0 }, end = Math.min(to, from + 5);
     showing.current = me;
     me.timer = window.setTimeout(() => {                               // after the picture has taken the change
-      pl.seek(from); pl.toggle();
+      player.current?.seek(from); player.current?.toggle();                // always the player of this moment: its handle is renewed whenever it starts or stops
       let begun = 0;
       me.timer = window.setInterval(() => {
-        const t = timeStore.t, on = pl.isPlaying();
-        if (!on && begun++ < 80) return;                                // the sound needs a moment to start (up to 5 s on a busy computer)
-        if (on) begun = 80;
-        if (on && t >= from - 0.3 && t < end) return;
+        const now = player.current, t = timeStore.t, on = !!now?.isPlaying(), inside = on && t >= from - 0.3 && t < end;
+        if (!inside && begun < 80) { begun++; return; }                 // the sound needs a moment to start and to reach the place (up to 5 s on a busy computer)
+        begun = 80;
+        if (inside) return;
         window.clearInterval(me.timer); showing.current = null;
-        if (on && t >= end && t < end + 1) { pl.toggle(); pl.seek(me.back); }
+        if (now && on && t >= end && t < end + 1) { now.toggle(); now.seek(me.back); }
       }, 60);
     }, 700);
   }, []);

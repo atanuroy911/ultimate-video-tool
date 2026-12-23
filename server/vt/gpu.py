@@ -8,13 +8,15 @@ import os
 import sys
 from pathlib import Path
 
+from . import heavy
+
 _done = False
 
 
 def prepare() -> None:
     """On Windows, let this process find torch's CUDA DLLs. Safe to call many times; does nothing elsewhere."""
     global _done
-    if _done:
+    if _done or heavy.on():                                             # the server itself loads no model: its worker does (vt/heavy.py)
         return
     _done = True
     if sys.platform.startswith("linux"):
@@ -57,6 +59,7 @@ def _load_linux_cuda_libs() -> None:
                         pass
 
 
+@heavy.step
 def onnx_providers(gpu: bool = True) -> list:
     """CUDA first when the installed ONNX Runtime has it, on the card chosen as the primary one (Server page, `vt gpu`), then the CPU.
     (TensorRT is never used: it builds engines on first run.) Without this the first card by number would be used, whoever else is working on it."""
@@ -97,6 +100,7 @@ def nvenc_device() -> list[str]:
         return []
 
 
+@heavy.step
 def torch_device(job: str = "speech") -> str:
     """'cuda:N' for PyTorch on the card the job uses, or 'cpu' when there is no CUDA or Video Tool may use no card."""
     try:
@@ -132,6 +136,7 @@ def has_nvenc() -> bool:
     return _nvenc_cache and usable()
 
 
+@heavy.step
 def gpu_info() -> dict:
     """Detailed hardware GPU, CUDA, and encoder diagnostics."""
     prepare()

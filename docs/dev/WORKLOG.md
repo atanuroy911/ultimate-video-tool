@@ -1689,3 +1689,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Rust checked: R0, R1a, R2 built (the preview ships with every release). Open: R2's switch, R1b. R3 on hold.
 - Every open box in the plans read against the code; plans/README now says what PLAN-PERFECT really leaves (it said "done except judging").
 - **Not run:** a real install through the new window.
+
+## 2026-12-23: AI models in a process of their own (PLAN-RUST R1b), and the docs
+
+- `server/vt/heavy.py`: `@heavy.step` on the functions that load a model; in the server they run in a worker that ends after 3 idle minutes. Stop now also ends a model that is loading. Details and what it takes to add a step: the handoff and the module's own text.
+- Measured with real models on this PC: after one job the server holds 85 MB (2,275 MB before) and nothing of the graphics card (1,111 MB before); same words, same times.
+- The first real run hung: numpy's DLL looks at the standard input, which the worker's thread was reading. The stand-in steps loaded no library, so the tests had not seen it; now one does.
+- Asking whether a voice or listening is available no longer loads torch into the server.
+- Docs: `docs/TODO.md` is the one list of what is left (Cloud AI is under Later, by the owner's word); STATUS, docs/README, the handoff, TEST-PLAN section 9, OPEN-QUESTIONS, README.md and the web page rewritten for one app, 79 styles and today's numbers. The old roadmap and the handoff's November entries are in `docs/history/`.
+- **Not run:** a whole film through the installed app with the worker, the cloned voice in it, Linux with a graphics card.

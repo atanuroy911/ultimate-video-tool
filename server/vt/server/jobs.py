@@ -237,7 +237,7 @@ class JobManager:
             self._on_event({"type": "job", "job": public})
 
     def _worker(self) -> None:
-        from .. import idle
+        from .. import heavy, idle
 
         warm = False                                     # a job ran since the models were last let go
         while True:
@@ -283,7 +283,7 @@ class JobManager:
                     self._emit(job)
 
             try:
-                with self._directed(job):
+                with self._directed(job), heavy.watching(job.cancel):
                     idle.job_started()
                     try:
                         job.result = fn(progress)

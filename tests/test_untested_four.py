@@ -1,4 +1,4 @@
-"""The four files nothing tested (docs/ROADMAP.md P10-14): the environment doctor, the icon registry, the word terms, and the Shorts prompts."""
+"""The four files nothing tested (docs/history/ROADMAP-2026-11.md P10-14): the environment doctor, the icon registry, the word terms, and the Shorts prompts."""
 import json
 
 import jsonschema

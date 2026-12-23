@@ -10,6 +10,8 @@ import unicodedata
 from pathlib import Path
 from typing import Callable, Optional
 
+from . import heavy
+
 SUPPORTED = ["bn", "en", "hi", "ur", "ar", "es", "fr", "de", "pt", "id", "tr", "ru", "ja", "ko", "zh", "it", "nl", "fa", "ta", "te"]
 NAMES = {"bn": "Bangla", "en": "English", "hi": "Hindi", "ur": "Urdu", "ar": "Arabic", "es": "Spanish", "fr": "French", "de": "German", "pt": "Portuguese", "id": "Indonesian",
          "tr": "Turkish", "ru": "Russian", "ja": "Japanese", "ko": "Korean", "zh": "Chinese", "it": "Italian", "nl": "Dutch", "fa": "Persian", "ta": "Tamil", "te": "Telugu"}
@@ -50,6 +52,7 @@ def pick(probs: list[tuple[str, float]], allowed: Optional[list[str]] = None) ->
     return top, ptop
 
 
+@heavy.step
 def from_audio(wav: Path, progress: Optional[Callable[[str, float, str], None]] = None, allowed: Optional[list[str]] = None) -> tuple[str, float]:
     """(language code, probability) for a 16 kHz mono wav."""
     from . import gpu

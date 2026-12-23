@@ -500,6 +500,9 @@ def _serve(host: str, port: Optional[int], name: str, services: dict[str, str], 
     from .server.serve import QuietPolling
 
     logging.getLogger("uvicorn.access").addFilter(QuietPolling())       # the status checks every window makes every few seconds would bury everything else in the log
+    from . import heavy
+
+    heavy.enable()                                                          # AI models load in a process of their own, which gives the memory back
     try:
         uvicorn.run(studio_app, host=host, port=port, log_level="info")
     finally:
@@ -595,6 +598,9 @@ def serve_engine(host: str = "0.0.0.0", port: int = 8790, name: str = typer.Opti
     console.print(f"[bold]Engine server[/bold] on port {port}. On the other computer: Settings, Engines, Another Video Tool computer.")
     console.print(f"Address: http://<address of this computer>:{port}")
     console.print(f"Pairing code (works once): [bold]{code}[/bold]")
+    from . import heavy
+
+    heavy.enable()
     uvicorn.run(create_app(key=key, pairing_code=code, name=name or "Video Tool engine"), host=host, port=port, log_level="warning")
 
 
@@ -673,6 +679,9 @@ def engine_run(host: str = "0.0.0.0", port: int = 8790, name: str = typer.Option
     for a in hub.address_hints(port):
         console.print(f"  Address: {a}")
     console.print(f"  Pairing code (works once): [bold]{code}[/bold]    (another one: `vt engine pair`)")
+    from . import heavy
+
+    heavy.enable()
     uvicorn.run(create_app(key=ident["key"], pairing_code=code, name=name or ident.get("name", "") or "Video Tool engine", services=hub.service_urls(want)), host=host, port=port, log_level="warning")
 
 

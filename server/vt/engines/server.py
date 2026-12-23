@@ -36,12 +36,10 @@ class SpeakBody(BaseModel):
 
 def capabilities() -> list[str]:
     caps = ["voice.speak"]
-    try:
-        import faster_whisper  # noqa: F401
+    from .. import heavy
 
+    if heavy.installed("faster_whisper"):
         caps.append("asr.transcribe")
-    except ImportError:
-        pass
     return caps
 
 

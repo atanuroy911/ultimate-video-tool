@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 from typing import Callable, Optional
 
+from .. import heavy
 from .. import paths
 from ..util import noop_progress
 
@@ -36,6 +37,7 @@ def _prepare_cuda() -> None:
     gpu.prepare()
 
 
+@heavy.step
 def cuda_available() -> bool:
     _prepare_cuda()
     from .. import gpu
@@ -202,6 +204,7 @@ def free_card() -> list[str]:
     return asked
 
 
+@heavy.step
 def transcribe(wav: Path, *, model: str = "bn-medium", language: str = "bn",
                progress: Callable[[str, float, str], None] = noop_progress, device: Optional[str] = None,
                chunks: Optional[list[tuple[float, float]]] = None) -> dict:

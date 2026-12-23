@@ -2,6 +2,11 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-23 (memory)
+
+- **Fixed: the server kept 2.3 GB of memory and 1.1 GB of the graphics card after its first job, for as long as it ran** (`vt/heavy.py`). Seven of the model holders (script aligner, cut-out, lettering, cloned voice among them) had never been let go at all.
+- **Fixed: Stop did nothing while a model was loading**; the job went on until the library came back.
+
 ## 2026-12-23 (new kinds of video)
 
 - **Fixed: with Pop captions in a film style the word being spoken vanished.** Those styles have no highlight box, and its colour, "transparent", was used for the word. It now takes the first of the style's colours that can be read on the dark plate.

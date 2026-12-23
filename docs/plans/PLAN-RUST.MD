@@ -28,11 +28,20 @@ R5 is our own page.
   the cached models (sound listener, picture embedder, MMS and Kokoro voices) and frees what torch holds; back-to-back jobs still
   find them warm. Measured: sound listener + embedder loaded 1837 MB → 743 MB after letting go (what stays is torch's own
   libraries, ~170 MB, and allocator leftovers). Whisper is not cached (each job loads and drops it). Tests: `tests/test_idle.py`.
-- [ ] **R1b Heavy jobs in a worker process that exits** (only if R1a leaves too much: torch's libraries stay loaded once imported). The jobs thread starts each heavy job (speech recognition, voice, sound
-  listening, picture matching, language detection) in a child process; the models load there and are freed when it exits. The
-  server stays near 70 MB between jobs. Keep: progress events, cancel, the graphics-card fence (`gpu allow`), logs. Measure the cost
-  of loading models per job (Whisper ~2-5 s) and keep a warm worker for a few minutes if a person runs jobs back to back.
-  Test: memory of the server after a full run returns under 150 MB.
+- [x] **R1b AI models in a process of their own** (2026-12-23). `server/vt/heavy.py`: a function that loads a model is marked `@heavy.step`; in the
+  server it runs in a worker (`python -m vt.heavy`) that keeps its models warm between jobs and ends after 3 minutes without work. Jobs themselves stay in
+  the server (they are closures over its state); only the model steps moved: speech recognition, language detection, script alignment, the sound listener, word
+  meanings, cut-outs, the lettering check, the Kokoro, MMS and cloned voices, and the questions about the card. Progress, log lines and errors come back to
+  the job; Stop ends the worker at once, also while a model loads; a change of the allowed cards starts a new one; at most two run at a time; it ends when the
+  server does. Measured on this PC with real models (Kokoro, Whisper small on the card, E5, the sound listener, the cut-out), one job, then idle:
+
+  | | server at start | server afterwards | graphics card held afterwards |
+  |---|---|---|---|
+  | before | 84 MB | **2,275 MB** | 1,111 MB |
+  | now | 83 MB | **85 MB** | 0 |
+
+  The same words were heard and each step took the same time. Tests: `tests/test_heavy.py`. The first real run hung (numpy's DLL looks at the standard input the
+  worker was reading); fixed and tested. Not run: a whole film through the installed app, the cloned voice, and Linux with a graphics card.
 - [~] (2026-12-05: **R2.1 done**: `server/desktop-rs/` starts, watches and stops the Python server, the same page through a small
   bridge, tray menu, start at sign-in (same Run entry name), one instance, crash restarts. 3.7 MB program. Measured: window open
   ~180 MB (5 MB ours + WebView2, about the same as Electron); **window closed 6 MB** (Electron ~184 MB). Shot:

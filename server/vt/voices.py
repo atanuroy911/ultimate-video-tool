@@ -17,6 +17,7 @@ from typing import Optional
 import numpy as np
 import soundfile as sf
 
+from . import heavy
 from . import paths
 from .util import CREATE_NO_WINDOW, find_tool, now_iso, read_json, write_json
 
@@ -195,6 +196,7 @@ def level(y: np.ndarray) -> np.ndarray:
     return (y * (PEAK / peak) if peak > PEAK else y).astype("float32")
 
 
+@heavy.step
 def say(text: str, voice_id: str, out_wav: Path, *, exaggeration: float = 0.5, timeout: float = 900.0, progress=None, cancel=None) -> float:
     """Speak `text` in the saved voice into out_wav (24 kHz mono). Returns the length in seconds. (`exaggeration` and `timeout` are kept for old callers; the Turbo model has neither.)"""
     from . import clone_onnx

@@ -12,6 +12,7 @@ from typing import Any, Optional
 
 import numpy as np
 
+from . import heavy
 from .util import read_json, write_json
 
 MODEL = "MIT/ast-finetuned-audioset-10-10-0.4593"
@@ -86,6 +87,8 @@ def _pipeline():
 
 
 def available() -> bool:
+    if heavy.on():                                                      # look, do not load: the libraries belong in the worker
+        return heavy.installed("torch", "transformers")
     try:
         import torch  # noqa: F401
         import transformers  # noqa: F401
@@ -105,6 +108,7 @@ def windows(n_samples: int, sr: int = SR, win: float = WIN, hop: float = HOP) ->
     return out
 
 
+@heavy.step
 def classify(x: np.ndarray, sr: int = SR, progress=None) -> list[dict]:
     """Per window: the five best AudioSet labels. Returns [{"t0", "t1", "labels": [(label, score), ...]}]."""
     pipe = _pipeline()

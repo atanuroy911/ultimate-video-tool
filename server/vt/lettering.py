@@ -13,6 +13,8 @@ import re
 import threading
 from pathlib import Path
 
+from . import heavy
+
 log = logging.getLogger(__name__)
 
 SIDE = 960                  # the picture is looked at with its long side at most this many pixels (sizes below are at this scale)
@@ -53,6 +55,7 @@ def _load():
     return _session
 
 
+@heavy.step
 def lines(picture: Path | str) -> list[tuple[int, int, int, int]] | None:
     """The lines of lettering found, as (x, y, width, height) at the SIDE scale; None when the check cannot run."""
     import cv2

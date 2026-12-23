@@ -10,7 +10,7 @@ from typing import Optional
 
 import numpy as np
 
-from .. import paths
+from .. import heavy, paths
 
 MODEL_ID = "intfloat/multilingual-e5-small"
 os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
@@ -32,6 +32,18 @@ def ensure_model() -> str:
     return str(d)
 
 
+@heavy.step
+def _encode(*args, **kwargs) -> np.ndarray:
+    return Embedder.get().encode(*args, **kwargs)
+
+
+class _InWorker:
+    """What `Embedder.get()` gives inside the server: the model itself lives in the worker (vt/heavy.py)."""
+
+    def encode(self, texts: list[str], prefix: str = "query: ", batch: int = 256, max_len: int = 48) -> np.ndarray:
+        return _encode(list(texts), prefix, batch, max_len)
+
+
 class Embedder:
     """Mean-pooled, L2-normalised sentence vectors. Runs on the GPU when available, otherwise the CPU."""
 
@@ -39,6 +51,8 @@ class Embedder:
 
     @classmethod
     def get(cls) -> "Embedder":
+        if heavy.on():
+            return _InWorker()                                              # type: ignore[return-value]
         if cls._inst is None:
             cls._inst = cls()
         return cls._inst

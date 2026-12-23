@@ -1,6 +1,6 @@
 # Cloud AI through OpenRouter: one key, a budget, and the "collage promo" video
 
-Status: **plan only, not started** (owner, 2026-11-01: "plan for it, don't implement yet").
+Status: **plan only, not started; for later** (owner, 2026-11-01: "plan for it, don't implement yet"; 2026-12-23: "we will do it later"). On the list in [TODO.md](../TODO.md).
 
 ## Why
 

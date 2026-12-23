@@ -26,6 +26,7 @@ from typing import Callable, Optional
 import numpy as np
 import soundfile as sf
 
+from . import heavy
 from . import voice_direction as VD
 from . import voice_lock as VL
 from . import paths
@@ -209,6 +210,7 @@ def _replace_dead_voice(engine: str, lines: list[dict], k: int, d: Path, substit
 _mms = {}
 
 
+@heavy.step
 def _synth_mms(text: str, voice: str, rate: float, out_wav: Path) -> None:
     try:
         import torch
@@ -263,6 +265,7 @@ def ensure_kokoro(progress: Optional[Callable[[float, str], None]] = None) -> Pa
         raise TTSError(f"The offline voice has to be downloaded once (about 120 MB). Connect to the internet and try again. ({e})") from e
 
 
+@heavy.step
 def _synth_kokoro(text: str, voice: str, rate: float, out_wav: Path) -> None:
     try:
         from kokoro_onnx import Kokoro
@@ -878,15 +881,16 @@ def list_engines() -> list[dict]:
             e, ok, why = _comfyvoice_listing(e)
         elif e["id"] == "kokoro":
             try:
-                import kokoro_onnx  # noqa: F401
-
+                if not heavy.installed("kokoro_onnx"):
+                    raise ImportError
                 if not kokoro_ready():
                     why = "the voice model (about 120 MB) is downloaded the first time you use it"
             except ImportError:
                 ok, why = False, "kokoro-onnx is not installed"
         else:
             try:
-                import transformers, torch  # noqa: F401, E401
+                if not heavy.installed("transformers", "torch"):
+                    raise ImportError
             except ImportError:
                 ok, why = False, "transformers/torch are not installed"
         out.append({**e, "available": ok, "note": why, "directs": e["id"] in ("comfyvoice", "breeze")})          # it can follow "whispering" and "(laugh)"

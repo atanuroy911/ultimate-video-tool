@@ -164,7 +164,7 @@ section.alt{background:var(--bg-2)}
 .tabs button[aria-selected="true"]{background:var(--brand);color:#fff}
 .panel{margin-top:20px}
 .panel[hidden]{display:none}
-.dl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:760px;margin:0 auto}
 .dl .box h3{font-size:18px}
 .dl .box p{color:var(--ink-2);font-size:15px;margin-top:8px}
 .dl .box .fmt{margin-top:14px;font:500 13px/1.5 var(--f-mono);color:var(--ink-3)}
@@ -301,7 +301,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       </div>
       <div class="feat">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
-        <h3>20+ scene types</h3>
+        <h3>30 scene types</h3>
         <p>Big numbers, rings, bar and trend charts, timelines, steps, checklists, pros and cons, quotes, device mockups, price cards. Each one appears only when the words support it.</p>
       </div>
       <div class="feat">
@@ -312,7 +312,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <div class="feat">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.3A5.7 5.7 0 0 0 22 9.7C22 5.4 17.5 2 12 2Z"/></svg></div>
         <h3>A look for every video</h3>
-        <p>10 looks × 18 palettes, moving backgrounds, paired Bangla and English fonts, and word-timed captions. Text over pictures is always kept readable.</p>
+        <p>79 styles with moving previews, every colour yours to change, moving backgrounds, paired Bangla and English fonts, and word-timed captions. Text over pictures is always kept readable.</p>
       </div>
       <div class="feat">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
@@ -345,6 +345,12 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
       <span class="chip"><b>Cartoon</b></span>
       <span class="chip"><b>Storybook</b></span>
       <span class="chip"><b>Emoji</b></span>
+      <span class="chip"><b>Worked Proof</b></span>
+      <span class="chip"><b>Kinetic Type</b></span>
+      <span class="chip"><b>Product Demo</b></span>
+      <span class="chip"><b>Lyric Video</b></span>
+      <span class="chip"><b>Map Story</b></span>
+      <span class="chip"><b>and 66 film styles</b></span>
     </div>
   </div>
 </section>
@@ -414,18 +420,18 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 <section class="alt" id="setup">
   <div class="wrap">
     <div class="center">
-      <p class="eyebrow">Two apps, one studio</p>
+      <p class="eyebrow">One app, two parts</p>
       <h2>Edit on a laptop. Render on a GPU.</h2>
-      <p class="lede">The editor is a light desktop app. The heavy work runs on a server, which can be the same computer or a graphics machine on your network.</p>
+      <p class="lede">One installer. On first launch you say whether this computer does everything, only edits, or makes videos for others.</p>
     </div>
     <div class="arch">
       <div class="box">
-        <span class="tag">Client</span>
-        <h3>Ultimate Video Tool</h3>
+        <span class="tag">Part one</span>
+        <h3>The editor</h3>
         <ul>
-          <li>The editor, timeline and look designer</li>
-          <li>Installs in seconds: no Python, no models</li>
-          <li>Finds a server on this computer by itself, or connects by address</li>
+          <li>Preview, timeline and look designer</li>
+          <li>Alone it is light: no Python, no models</li>
+          <li>Uses the engine on this computer, or connects to another by address</li>
           <li>Connects Claude and Codex on your computer</li>
         </ul>
       </div>
@@ -434,19 +440,19 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
         same computer<br>or your network
       </div>
       <div class="box">
-        <span class="tag">Server</span>
-        <h3>Ultimate Video Tool Server</h3>
+        <span class="tag">Part two</span>
+        <h3>The engine</h3>
         <ul>
           <li>Speech, director, voices, pictures and rendering</li>
           <li>Sets up Ollama, ComfyUI and models to fit your card</li>
           <li>You choose which graphics cards it may use</li>
-          <li>Desktop app, headless package or Docker</li>
+          <li>Gives its memory back when it is idle</li>
         </ul>
       </div>
     </div>
     <figure class="shot" style="margin:28px auto 0;max-width:860px">
-      <img src="assets/screens/setup.png" alt="Server setup: it detects an RTX 4050 with 6 GB and suggests models that fit, with download sizes" loading="lazy" width="1280" height="900">
-      <figcaption><b>One setup screen.</b> It reads your graphics card and memory and picks models that fit. Press Install and it does the rest.</figcaption>
+      <img src="assets/screens/setup.png" alt="The first launch: a wall of style films beside three choices for what this computer should do" loading="lazy" width="964" height="652">
+      <figcaption><b>One setup screen.</b> It checks your graphics card and free space and puts everything in one folder. Press Install, watch a few films, and start.</figcaption>
     </figure>
   </div>
 </section>
@@ -466,15 +472,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
     <div class="panel" id="p-dl" role="tabpanel" aria-labelledby="tab-dl">
       <div class="dl">
         <div class="box">
-          <span class="tag">1 · Server</span>
-          <h3>Ultimate Video Tool Server</h3>
-          <p>Install it on the computer that will do the work. Its setup screen fits the AI to your graphics card.</p>
-          <p class="fmt">.exe · .AppImage · .deb</p>
-        </div>
-        <div class="box">
-          <span class="tag">2 · Client</span>
+          <span class="tag">Start here</span>
           <h3>Ultimate Video Tool</h3>
-          <p>Install the editor on any computer. On the same machine it finds the server. Elsewhere, type the server's address.</p>
+          <p>The app. It asks what this computer is for and sets itself up.</p>
           <p class="fmt">.exe · .AppImage · .deb</p>
         </div>
         <div class="box">
@@ -523,7 +523,7 @@ cd ultimate-video-tool
       <ul>
         <li><b>Your files stay yours.</b> Projects, models and voices live on your own computers.</li>
         <li><b>Credits are automatic.</b> Licences of stock media are tracked and written next to every export.</li>
-        <li><b>Built in the open.</b> The roadmap, the status of every feature and its test evidence are in the repository.</li>
+        <li><b>Built in the open.</b> What is proven, what is left and how it was tested are written down in the repository.</li>
       </ul>
     </div>
   </div>

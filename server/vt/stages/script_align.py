@@ -16,6 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
+from .. import heavy
 from ..util import file_hash, read_json, write_json
 
 FILE = "read_script.txt"          # the script, as the person gave it
@@ -95,6 +96,7 @@ def _emission(wave, model, device: str):
     return torch.cat(parts) if parts else torch.zeros(0)
 
 
+@heavy.step
 def align(cut_wav: Path, words: list[str], device: Optional[str] = None) -> list[dict]:
     """[{text, start, end, conf}] in the cut audio's time, one per script word, in order. Raises ValueError in words when it cannot be done."""
     import soundfile as sf

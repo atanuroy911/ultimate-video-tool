@@ -613,7 +613,7 @@ Each step: force the failure, see the message, confirm the person can recover, a
 
 ## Phase G: Features that were built but never proven
 
-Each has an entry in `docs/ROADMAP.md`. Update it when done.
+What is left is also in `docs/TODO.md`. Update it when done.
 
 - [ ] **G1. Shorts** (P10-01). A podcast and three long videos through the Shorts page. Add a browser suite. **Check:** clips viewed; ask the owner to agree with 3 of the top 5.
 - [ ] **G2. Retakes and tightening on real recordings** (P10-02). **Check:** no cut mid-word; viewed.

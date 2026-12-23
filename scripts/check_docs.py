@@ -1,10 +1,9 @@
 """Keep the docs honest. Fails (exit 1) when:
 
   1. a markdown link in any doc points at a file that does not exist;
-  2. a `backticked path` in docs/STATUS.md, docs/HANDOFF.md or docs/README.md does not exist (planned files are written without backticks);
+  2. a `backticked path` in docs/STATUS.md or docs/README.md does not exist (planned files are written without backticks);
   3. a `tests/test_x.py::test_name` reference names a test that is not in the file;
   4. the facts table between <!-- facts:begin --> and <!-- facts:end --> in docs/STATUS.md differs from what scripts/count_facts.py measures now;
-  5. a phase heading in docs/ROADMAP.md is missing its Status line.
 
     python scripts/check_docs.py            # all checks
     python scripts/check_docs.py --fix-facts  # rewrite the facts table in docs/STATUS.md from the code
@@ -108,27 +107,13 @@ def check_facts(problems: list[str], fix: bool) -> None:
             problems.append("docs/STATUS.md: the facts table differs from the code (run: python scripts/check_docs.py --fix-facts, then read what changed)")
 
 
-def check_roadmap(problems: list[str]) -> int:
-    p = ROOT / "docs" / "ROADMAP.md"
-    if not p.exists():
-        return 0
-    text = p.read_text(encoding="utf-8")
-    heads = list(re.finditer(r"^## (Phase [\w.]+)\b.*$", text, re.M))
-    for i, h in enumerate(heads):
-        body = text[h.end(): heads[i + 1].start() if i + 1 < len(heads) else len(text)]
-        if not re.search(r"^\*\*Status:\*\* (DONE|NEXT|PLANNED|PARALLEL|PARTLY DONE)", body, re.M):
-            problems.append(f"docs/ROADMAP.md: {h.group(1)} has no **Status:** line")
-    return len(heads)
-
-
 def main() -> None:
     problems: list[str] = []
     links = check_links(problems)
     paths = check_paths(problems)
-    phases = check_roadmap(problems)
     if '--structural-only' not in sys.argv:
         check_facts(problems, "--fix-facts" in sys.argv)
-    print(f"checked {links} links, {paths} paths/tests in the strict docs, {phases} roadmap phases")
+    print(f"checked {links} links, {paths} paths/tests in the strict docs")
     for pr in problems:
         print("PROBLEM:", pr)
     sys.exit(1 if problems else 0)

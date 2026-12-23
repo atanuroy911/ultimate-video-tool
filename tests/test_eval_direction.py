@@ -1,4 +1,4 @@
-"""The direction harness (docs/ROADMAP.md P4-12): rhythm measured the same way for the example reels and for our videos."""
+"""The direction harness (docs/history/ROADMAP-2026-11.md P4-12): rhythm measured the same way for the example reels and for our videos."""
 import importlib.util
 import sys
 from pathlib import Path

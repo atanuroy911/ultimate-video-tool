@@ -56,7 +56,7 @@ Source: the owner's folder `fb-shorts-example/` (8 files, 13 s to 158 s). Measur
 4. **Caption presets** (new, small): *single centre word*, *keyword grown and coloured*, *two to four words with one highlight*.
 5. **End card** (new, small) and a **day/step counter card**.
 
-These are added to [ROADMAP.md](../ROADMAP.md) Phase 4 as P4-09 to P4-12.
+These are added to [the earlier roadmap](../history/ROADMAP-2026-11.md) Phase 4 as P4-09 to P4-12.
 
 ## 5. Why they work: the content, not the cuts (read from the transcripts)
 

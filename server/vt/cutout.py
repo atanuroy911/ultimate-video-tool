@@ -12,6 +12,7 @@ from typing import Callable, Optional
 import numpy as np
 from PIL import Image
 
+from . import heavy
 from . import paths
 
 MODEL_FILE = "isnet-general-use.onnx"
@@ -65,6 +66,7 @@ def _load():
     return _session
 
 
+@heavy.step
 def matte(im: Image.Image) -> np.ndarray:
     """The subject's alpha (0-1, the picture's size)."""
     rgb = im.convert("RGB")

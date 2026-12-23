@@ -1,4 +1,4 @@
-"""Measure our videos the same way the example reels were measured, and print the numbers side by side (docs/ROADMAP.md P4-12, P4-01).
+"""Measure our videos the same way the example reels were measured, and print the numbers side by side (docs/history/ROADMAP-2026-11.md P4-12, P4-01).
 
     python scripts/eval_direction.py                          # the reels, and every acceptance video that has its script
     python scripts/eval_direction.py --video out.mp4 --script my_script.txt

@@ -13,11 +13,11 @@ What it takes to say "this video tool works" and to keep saying it. It covers th
 ## 1. The layers
 | Layer | What it proves | How it runs | Where it lives | Cost |
 |---|---|---|---|---|
-| **L1 Unit and contract** | each function and module does what its contract says; every module has a summary, an example, a cost and a log line; the registry lints clean | `pytest -m "not slow"` | `tests/` (92 files; 880 or so tests) | about 6 minutes, no GPU |
+| **L1 Unit and contract** | each function and module does what its contract says; every module has a summary, an example, a cost and a log line; the registry lints clean | `pytest -m "not slow"` | `tests/` (236 files, about 2,400 tests) | about 6 minutes, no GPU |
 | **L2 Component with fake servers** | the clients and the routing work against a pretend ComfyUI, VoiceStudio and Ollama: health, errors in words, caching, workers, direction dialects, keys never returned | same | `tests/test_voicestudio.py`, `tests/test_comfy_voice.py`, `tests/test_comfy.py`, `tests/test_voice_direction.py`, `tests/test_reel.py` | seconds |
 | **L3 Equivalence** | the module path gives byte-identical output to the old pipeline; a second run changes nothing | `pytest tests/test_modules_equivalence.py` | | minutes |
 | **L4 Slow** | real frames are rendered, the real speech model runs, goldens match | `pytest -m slow` | `tests/golden/`, the slow marks | about 15 minutes, CPU |
-| **L5 Browser** | every Studio screen behaves: New flow, editor, Settings, Engines, Details log, dashboard | `node client/studio/e2e/<suite>.mjs` against the scratch server | `client/studio/e2e/` (about 28 suites) | 10 to 40 minutes |
+| **L5 Browser** | every Studio screen behaves: New flow, editor, Settings, Engines, Details log, dashboard | `node client/studio/e2e/<suite>.mjs` against the scratch server | `client/studio/e2e/` (about 110 suites) | 10 to 40 minutes |
 | **L6 Live engines smoke** | the real servers are reachable and each does one real job | `python scripts/run_all_checks.py --live` | `scripts/run_all_checks.py` | about 15 minutes of GPU |
 | **L7 End-to-end videos** | a real script becomes a real video through the real servers | `python scripts/run_reel_check.py` and the acceptance corpus (section 4) | `docs/evidence/` | 5 to 30 minutes each |
 | **L8 Human review** | the video makes sense, sounds right, looks right, and a viewer would not leave | the checklist (section 5), by a person | evidence tables | 5 minutes a video |
@@ -105,19 +105,22 @@ Run on a Windows machine with only a GPU driver, and again on one with no GPU:
 7. With nothing installed and no server, the app still makes a video with the built-in fallbacks and says what is slower.
 
 ## 8. Reporting
-* `docs/evidence/<date>/checks.md` from the battery; `acceptance.md` from the people; both linked from [STATUS.md](STATUS.md) section 7.
-* A failing or skipped step is a row in STATUS section 9 with an owner and a task id in [ROADMAP.md](ROADMAP.md) Phase 10 (verification).
+* `docs/evidence/<date>/checks.md` from the battery; `acceptance.md` from the people;.
+* A failing or skipped step is a gap in [STATUS.md](STATUS.md) and a line in [TODO.md](TODO.md).
 * Before any release: the battery with `--slow --e2e --live --reel` is green, A1 to A10 are accepted, and the clean-machine list passed on both machines.
 
-## 9. What exists today, and the gaps (so the plan is honest)
+## 9. What exists today, and the gaps (2026-12-23)
 | Layer | Today | Gap |
 |---|---|---|
-| L1 to L4 | 880 or so fast tests pass, 65 slow pass | L1 gaps: `server/vt/doctor.py`, `server/vt/visuals/icons.py`, `server/vt/visuals/terms.py`, `server/vt/shorts/prompts.py` have no tests (P10-14) |
-| L5 | 13 of 24 older suites pass, 11 are stale or fail ([STATUS](STATUS.md) section 6); new suites `editor_simple`, `log`, `engines` pass | P10-06, P10-11, P10-12 |
-| L6, L7 | the battery's `--live` step runs (health of three engines and one real sentence from each of the five voice workflows on both ComfyUI servers); a voiced reel by hand | the acceptance corpus A1 to A10 is not written yet (T-2) |
-| L8 | the owner looks at videos; no checklist is filled | T-3 |
-| Judges | `judge.facts` and `judge.impact_alignment` exist as starters; the others are not written | T-4 |
-| L9, L10 | none | T-5, T-6 |
+| L1 to L4 | about 2,400 fast tests before every release, the slow ones every night, both on GitHub | |
+| L5 | about 110 suites, run by hand; the first-launch window runs on GitHub | the rest on GitHub |
+| L6, L7 | the battery's live step and the acceptance runner exist; last run October 2026 | the ten videos through today's version |
+| L8 | the *Rate it* form is on the Result page | nobody has filled it in for the ten videos |
+| Judges | `server/vt/judges.py`, each with a passing and a failing film | limits tuned on real videos |
+| L9 | start-up, speed and memory measured | a long video's memory, a power cut, two computers |
+| L10 | the headless package installs on clean Windows and Linux machines on GitHub | the app itself, by a person |
+
+The tasks as they were set in October 2026:
 
 | Id | Task | Done when |
 |---|---|---|

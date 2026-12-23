@@ -36,23 +36,24 @@ designs the look and adds captions, music and sound. Then you can change anythin
 You bring a voice recording, a typed script, or a link. Ultimate Video Tool:
 
 1. **Cleans the audio.** It removes silences, "um"s and retakes, then times every word.
-2. **Directs the video.** An AI director reads what is said and plans each scene, picking from 20+ scene types: big numbers, charts, timelines, checklists, quotes, device mockups, cartoons, full-screen pictures and more.
+2. **Directs the video.** An AI director reads what is said and plans each scene, picking from 30 scene types: big numbers, charts, timelines, checklists, quotes, formulas and graphs, device mockups, route maps, cartoons, full-screen pictures and more.
 3. **Finds or makes the pictures.** It uses your own media first, then colour emoji, icons and drawn clipart. With a picture model available, it draws new images.
 4. **Designs the look.** Each video gets a look, colours and fonts that fit its topic. Captions are timed to the word.
 5. **Adds sound.** Music follows the mood and ducks under the voice. Sound effects land on the cuts.
 6. **Checks its own work.** It looks at the rendered frames, finds text that is cut off, crowded or hard to read, and the moments where viewers would scroll away, then fixes them.
 7. **Hands the video to you.** Tell the director what to change in plain words, or edit any element on a multitrack timeline: position, size, timing, motion and keyframes.
 
-| Style | Best for |
+**79 styles**, each with a moving preview in one gallery. Let the director choose, or pick one yourself:
+
+| Kind | Best for |
 |---|---|
-| **Let the AI choose** | Anything. The director decides per video. |
-| **Motion graphics** | Business, finance and tech explainers |
-| **Infographic** | Numbers, comparisons and steps |
-| **Picture-led reel** | Short stories and visual explanations |
-| **Video + motion** | Talking-head videos, podcasts, video essays |
-| **Stick figures** | Stories, humour and everyday scenes, acted out by a rigged stick figure |
-| **Cartoon / storybook** | Characters on illustrated sets, for stories and lessons |
-| **Emoji** | High-energy Shorts, Reels and TikToks |
+| **Explainer, infographic** | Business, finance, tech, numbers and steps |
+| **Reel, mixed** | Short stories, talking heads, podcasts, video essays |
+| **Cartoon, storybook, stick figures, emoji** | Stories, humour and lessons, acted out |
+| **Worked Proof, Kinetic Type, Product Demo, Lyric Video, Map Story** | Maths, words alone, your app's screenshots, a song, a journey |
+| **66 film styles** | Chalkboard, ink wash, 80s anime, pop-up book, newsreel, pixel world and many more, every colour yours to change |
+
+In the editor, one click adds a **text look, a motion, a cut, a graphic or a picture effect** from a library of more than 260, and your own combinations are saved beside them.
 
 It also cuts **short clips** from long recordings, writes a **publishing kit** (title, description, hashtags, cover) and can **post** to YouTube, Meta and TikTok from a queue.
 
@@ -69,6 +70,9 @@ It also cuts **short clips** from long recordings, writes a **publishing kit** (
 </tr>
 <tr>
 <td colspan="2"><img src="docs/assets/screens/assistant.png" alt="The editor with Claude Code in the Assistant pane: the steps it took and its reply, with a link back to scene 2"><br><sub><b>Claude Code inside the app.</b> Ask in your own words; it works through Video Tool's own tools and shows each step.</sub></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/assets/screens/setup.png" alt="The first launch: a wall of style films beside three choices for what this computer should do"><br><sub><b>First launch.</b> One question, one Install button; style films play while it sets itself up.</sub></td>
 </tr>
 </table>
 
@@ -122,10 +126,11 @@ The editor's Assistant pane has a **Claude Code** tab next to the Director. It u
  final .mp4 ◄── render (HyperFrames) ◄── HTML composition ◄── frame & retention checks
 ```
 
-Ultimate Video Tool comes as **two apps**:
+It is **one app** with two parts: the **editor**, and the **engine** that does the heavy work (speech, director, voices, pictures, rendering). On first launch you say what the computer is for:
 
-- **Client**: the editor, a desktop app for Windows and Linux. It installs in seconds, with no Python and no models.
-- **Server**: the pipeline, AI engines, voices and renderer. Put it on the same computer, or on a computer with a graphics card and edit from any laptop on your network. It manages its own Ollama, ComfyUI and models, and you choose which graphics cards it may use.
+- **Everything here** (recommended): edit and make videos on one computer.
+- **Edit here, make videos on another computer**: a light editor that connects to a computer on your network. Nothing large to download.
+- **Make videos for other computers**: the engine runs in the background with its own small window.
 
 ## Install
 
@@ -135,12 +140,14 @@ Get the installers from [Releases](https://github.com/atanuroy911/ultimate-video
 
 | Download | What it is |
 |---|---|
-| **Ultimate Video Tool**: `.exe` · `.AppImage` · `.deb` | The editor (client) |
-| **Ultimate Video Tool Server**: `.exe` · `.AppImage` · `.deb` | The processing server, with a management window |
-| **Video Tool Engine**: `.zip` · `.tar.gz` · Docker image | A headless server for a GPU machine |
-| **Ultimate Video Tool Server (Rust preview)**: `.exe` · `.deb` | The same server with a smaller management app (about 6 MB while its window is closed); a preview while it is tested |
+| **Ultimate Video Tool**: `.exe` · `.AppImage` · `.deb` | The app. This is the one to install. |
+| Ultimate Video Tool Server: `.exe` · `.AppImage` · `.deb` | The engine alone, for computers that already use it |
+| Ultimate Video Tool Server (Rust preview): `.exe` · `.AppImage` · `.deb` | The same with a smaller window (about 6 MB while it is closed), while it is tested |
+| Video Tool Engine: `.zip` · `.tar.gz` · Docker image | A headless engine for a GPU machine |
 
-Install the server, open it, and follow the setup screen. It finds your graphics card, offers models that fit it, and downloads what it needs into its own folder. No administrator rights are needed. Then open the client and connect: on the same computer it finds the server by itself. From another computer, give it the server's address, and paste the server's key once (the server window has a **Copy key** button).
+Open it, choose what the computer is for and press **Install**. It checks the graphics card and the free space, downloads what it needs into **one folder**, and offers AI programs that fit. No administrator rights are needed. To edit from another computer, give the app the first one's address and paste its key once (the server window has a **Copy key** button).
+
+**Uninstalling** removes everything the app made: engines, models, caches, shortcuts and assistant entries. It asks only whether to keep your videos.
 
 **Updates** come by themselves (from 0.6.0 on). The app and the server look for a newer release after they start and every few hours, download it in the background (only the changed parts once the previous version's files are on the release), and install it when you choose **Restart to update**, or the next time they quit. The app also has **Help → Check for Updates…**; the server window has an **Updates** row. The `.AppImage` updates the same way; a `.deb` is updated with your package manager.
 
@@ -170,9 +177,10 @@ Use `-Role client -ServerUrl http://<server>:8790` to install only the editor ag
 
 ### What hardware?
 
-- **The client** is light: any 64-bit Windows or Linux computer that runs a modern browser.
-- **The server** runs without a graphics card, but slowly. Speech recognition runs on the CPU, and the director can be Claude, Codex or an API.
+- **Editing only** is light: any 64-bit Windows or Linux computer.
+- **Making videos** works without a graphics card, but slowly. Speech recognition runs on the CPU, and the director can be Claude, Codex or an API.
 - **An NVIDIA card makes it fast.** It is developed and tested on a 6 GB laptop RTX 4050. Setup offers a small FLUX.2 Klein picture model sized for 6 GB cards, and larger ones for 12 GB and up. Generated video clips need a 12 GB card or 32 GB of RAM.
+- **Memory comes back**: AI models run in a process of their own, which ends after three quiet minutes. The idle engine holds under 100 MB.
 
 ## Command line
 
@@ -191,12 +199,13 @@ vt-mcp             # run the MCP server (stdio)
 ```text
 client/
   studio/      the editor (React + TypeScript, Vite)
-  desktop/     the client desktop app (Electron) and the Claude/Codex helper
+  desktop/     the app people install (Electron) and the Claude/Codex helper
 server/
   vt/          the pipeline, director, API (FastAPI), CLI and MCP server (Python 3.11)
   renderer/    the HyperFrames render worker (Node)
-  desktop/     the server's management window (Electron)
-  design/      looks, palettes, fonts, icons, scene profiles
+  desktop/     the engine's setup and management window (Electron)
+  desktop-rs/  the same window in Rust, a preview
+  design/      styles, effects, looks, palettes, fonts, icons
   assets/      bundled music, sound effects and clipart
 third_party/   vendored Apache-2.0 projects
 scripts/       install, build, QA and lab scripts
@@ -207,8 +216,8 @@ docs/          documentation and this project's website
 ## Documentation
 
 - [docs/README.md](docs/README.md): where to start in the docs
-- [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/STATUS.md](docs/STATUS.md): the plan, and what is built, with evidence
-- [docs/HANDOFF.md](docs/dev/CODEX-HANDOFF.md): how to work in this repository
+- [docs/STATUS.md](docs/STATUS.md) and [docs/TODO.md](docs/TODO.md): what is proven, and what is left
+- [docs/dev/CODEX-HANDOFF.md](docs/dev/CODEX-HANDOFF.md): how to work in this repository
 - [docs/GLOSSARY.md](docs/GLOSSARY.md): what every word in the app means
 - [docs/plans/](docs/plans/): detailed designs
 

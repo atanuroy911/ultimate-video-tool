@@ -291,20 +291,21 @@ class JobManager:
                         idle.job_ended()
                 if job.cancel.is_set():
                     raise Cancelled()
-                job.status, job.frac = "done", 1.0
                 job.add("info", "Finished")
+                job.frac, end = 1.0, "done"                      # the status comes last: whoever sees it finds the whole report
             except Cancelled:
-                job.status = "cancelled"
+                end = "cancelled"
                 job.result = None
                 job.msg = "Stopped by you. Continue when you are ready."
                 job.add("warning", "Cancelled")
             except Exception as e:  # noqa: BLE001
-                job.status = "error"
+                end = "error"
                 full = isinstance(e, OSError) and (e.errno in (errno.ENOSPC, getattr(errno, "EDQUOT", errno.ENOSPC)) or getattr(e, "winerror", None) in (39, 112))
                 job.error = "The server needs more disk space. Free some space, then try this job again. Completed stages are kept." if full else str(e)
                 job.add("error", job.error)
                 job.add("trace", traceback.format_exc())
                 log.error("job %s (%s) failed: %s", job.id, redact(job.label), redact(traceback.format_exc()))
             job.finished_at = now_iso()
+            job.status = end
             self.current = None
             self._emit(job)

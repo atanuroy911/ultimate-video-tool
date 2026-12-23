@@ -245,6 +245,15 @@ def _shown(sf, words: dict) -> list[dict]:
             if w is None:
                 continue
             d = e.model_dump()
+            if d.get("type") == "route_map":
+                d["stops"] = [s.split("|")[0].strip() for s in d["stops"]]               # the name is on screen; its latitude and longitude are not
+            field = {"formula": "lines", "route_map": "stops"}.get(d.get("type", ""))
+            timed = d.pop(TIMED[field], None) if field else None
+            if timed:                                                                    # each line or stop is on screen from its own word
+                for i, wid in list(enumerate(timed))[1:]:
+                    if i < len(d[field]) and wid in words:
+                        out.append({"t": words[wid].start, "scene": sc.id, "type": d["type"], "texts": [d[field][i]], "numbers": _numbers_in([d[field][i]])})
+                d[field] = d[field][:1] + d[field][len(timed):]
             texts = _strings(d)
             out.append({"t": w.start, "scene": sc.id, "type": d.get("type", ""), "texts": texts, "numbers": _numbers_in(texts)})
     return sorted(out, key=lambda x: x["t"])
@@ -284,7 +293,8 @@ def _spoken_numbers(tr, beats, language: str) -> list[dict]:
     return out
 
 
-WORKING = {"formula", "graph"}                 # mathematics: a step may hold numbers nobody reads out; changing one would make the working wrong
+WORKING = {"formula", "graph", "route_map"}    # a step of a working or a position on a map may hold numbers nobody reads out; changing one would make it wrong
+TIMED = {"lines": "line_words", "stops": "stop_words"}
 PARTS = ((re.compile(r"\b(half|halve[sd]?)\b|অর্ধেক|আধা", re.I), 1, 2), (re.compile(r"\bthirds?\b|তৃতীয়াংশ|তৃতীয়াংশ|তিন ভাগের", re.I), 1, 3), (re.compile(r"\bthree[- ]quarters\b", re.I), 3, 4),
          (re.compile(r"\bquarters?\b|চতুর্থাংশ|চার ভাগের", re.I), 1, 4), (re.compile(r"\bfifths?\b|পঞ্চমাংশ|পাঁচ ভাগের", re.I), 1, 5), (re.compile(r"\btenths?\b|দশমাংশ|দশ ভাগের", re.I), 1, 10),
          (re.compile(r"\btwo[- ]thirds\b", re.I), 2, 3), (re.compile(r"\b(twice|doubl\w*)\b|দ্বিগুণ", re.I), 2, 1), (re.compile(r"\b(thrice|tripl\w*)\b|তিনগুণ|তিন গুণ", re.I), 3, 1))
@@ -535,8 +545,7 @@ def check(project) -> dict[str, Any]:
     if not any(x["rule"] == "sync.names_shown" for x in v):
         passed.append("sync.names_shown")
     # pacing.change ---------------------------------------------------------------------------------------------------------------------
-    lines = {words[w].start for sc in sf.scenes for e in sc.elements for w in getattr(e, "line_words", None) or [] if w in words}      # each line of a working is something new
-    times = sorted({start} | {s["t"] for s in shown} | set(acted) | lines | {end})
+    times = sorted({start} | {s["t"] for s in shown} | set(acted) | {end})
     for a, b in zip(times, times[1:]):
         if b - a > 3.0:
             bad("pacing.change", a, b, f"Nothing new for {b - a:.1f} s.", "Add the next picture, a number or the key word in type inside this stretch.")

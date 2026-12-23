@@ -9,7 +9,7 @@
   const sv = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs || {}) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const at = (g, t) => [0, 1].map((i) => (1 - t) * (1 - t) * g[i] + 2 * t * (1 - t) * g[2 + i] + t * t * g[4 + i]);
 
-  /** Draw a map into `host`; returns run(tl, start, seconds) that plays it within that time. `k` = colours. */
+  /** Draw a map into `host`; returns run(tl, start, seconds, when) that plays it within that time; `when` = the second each stop is reached. `k` = colours. */
   X.drawMap = (host, map, k) => {
     const svg = sv("svg", { viewBox: `0 0 ${map.w} ${map.h}`, preserveAspectRatio: "xMidYMid slice", style: "position:absolute;inset:0;width:100%;height:100%;overflow:hidden" }, host);
     const cam = sv("g", {}, svg), fs = map.fs || 50, u = fs / 50;
@@ -33,10 +33,13 @@
       t.textContent = s.label;
       return { g, ring, origin };
     });
-    return (tl, t0, secs) => {
+    return (tl, t0, secs, when) => {
       const n = legs.length, first = map.stops[0];
       if (!first) return;
-      const lead = Math.min(0.5, secs * 0.12), per = n ? Math.max(0.35, Math.min(1.5, (secs * 0.82 - lead) / n)) : 0, end = lead + per * n;
+      const lead = Math.min(0.5, secs * 0.12), per = n ? Math.max(0.35, Math.min(1.5, (secs * 0.82 - lead) / n)) : 0, said = when || [];
+      const come = [t0 + lead];                         // when each stop is reached: on its word, or at an even pace
+      legs.forEach((_, i) => come.push(said[i + 1] != null ? Math.max(come[i] + 0.4, said[i + 1]) : come[i] + per));
+      const end = come[n] - t0;
       const pin = (i, t) => {
         tl.fromTo(pins[i].g, { opacity: 0, scale: 0.2, svgOrigin: pins[i].origin }, { svgOrigin: pins[i].origin, opacity: 1, scale: 1, duration: 0.42, ease: "back.out(2.2)" }, t);
         tl.fromTo(pins[i].ring, { scale: 1, opacity: 0.9, svgOrigin: pins[i].origin }, { svgOrigin: pins[i].origin, scale: 4.2, opacity: 0, duration: 0.9, ease: "power2.out" }, t + 0.12);
@@ -44,10 +47,10 @@
       // starts close on the first place and pulls back to the whole route
       const z = n ? 1.7 : 1.28, x0 = map.w / 2 - first.x * z, y0 = map.h * 0.45 - first.y * z, lim = (v, size) => Math.min(0, Math.max(size - size * z, v));
       const view = (x, y, q) => ({ transform: `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${q})` });       // the plain attribute: GSAP moves the origin of an SVG group on its own
-      tl.fromTo(cam, { attr: view(lim(x0, map.w), lim(y0, map.h), z) }, { attr: view(0, 0, 1), duration: n ? Math.max(0.6, end * 0.9) : Math.max(1, secs * 0.9), ease: n ? "power2.inOut" : "sine.out" }, t0);
+      tl.fromTo(cam, { attr: view(lim(x0, map.w), lim(y0, map.h), z) }, { attr: view(0, 0, 1), duration: n ? Math.max(0.6, end * (said.length ? 0.55 : 0.9)) : Math.max(1, secs * 0.9), ease: n ? "power2.inOut" : "sine.out" }, t0);
       pin(0, t0 + lead * 0.4);
       legs.forEach((l, i) => {
-        const a = t0 + lead + per * i, d = per * 0.88;
+        const gap = come[i + 1] - come[i], d = Math.min(3.2, gap * 0.88), a = said.length ? come[i + 1] - d : come[i];      // on a word: the line arrives with it
         l.paths.forEach((p) => tl.fromTo(p, { attr: { "stroke-dashoffset": l.off } }, { attr: { "stroke-dashoffset": 0 }, duration: d, ease: "none" }, a));
         const steps = 16;
         for (let s = 0; s < steps; s++) { const p = at(l.g, s / steps), q = at(l.g, (s + 1) / steps); tl.fromTo(dot, { attr: { cx: p[0], cy: p[1] } }, { attr: { cx: q[0], cy: q[1] }, duration: d / steps, ease: "none", immediateRender: false }, a + (d * s) / steps); }
@@ -65,7 +68,7 @@
       hotBorder: "color-mix(in srgb, var(--accent) 62%, var(--card))", route: "var(--accent)", pin: "var(--accent)", name: "var(--ink)", halo: "var(--card)" });
     return { el: box, enter(tl, t, M) {
       tl.fromTo(box, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: M.dur, ease: "power3.out" }, t);
-      run(tl, t + 0.1, Math.max(1.6, Math.min(1.1 + 1.25 * (map.legs || []).length, (d.until || (ctx && ctx.end) || t + 6) - t - 0.3)));
+      run(tl, t + 0.1, Math.max(1.6, Math.min(1.1 + 1.25 * (map.legs || []).length, (d.until || (ctx && ctx.end) || t + 6) - t - 0.3)), d.line_at);
     } };
   };
 

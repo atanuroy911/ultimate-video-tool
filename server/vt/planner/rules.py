@@ -152,6 +152,10 @@ def _long_number(ws: list[Word], i: int) -> Optional[tuple[int, int]]:
             return v * 100 + rest, m
         return v, n
 
+    if toks[0] in ("sixteen", "seventeen", "eighteen", "nineteen", "twenty") and not ends[0]:      # a year in two parts: "eighteen sixty six" 1866
+        rest, n = small(1)
+        if rest >= 10:
+            return NUM_WORDS.get(toks[0], EN_TENS.get(toks[0], 0)) * 100 + rest, i + n - 1
     v, n = below_thousand(0)
     if v and n < len(toks) and not ends[n - 1] and toks[n] == "thousand":
         rest, n = go_on(n + 1, below_thousand)
@@ -178,7 +182,7 @@ def _number_items(ws: list[Word], language: str = "bn") -> list[dict]:
         t0 = norm_token(w.text)
         if long:
             val, i = float(long[0]), long[1]
-            disp = localize_digits(f"{long[0]:,}", language)
+            disp = localize_digits(f"{long[0]:,}" if {"hundred", "thousand"} & {norm_token(x.text) for x in ws[first:long[1] + 1]} else str(long[0]), language)
         elif t0 in EN_TENS and i + 1 < len(ws) and norm_token(ws[i + 1].text) in EN_UNITS and not w.text.rstrip().endswith((",", ".")):
             val = float(EN_TENS[t0] + EN_UNITS[norm_token(ws[i + 1].text)])            # "eighty four" is 84, not 80 and 4
             disp = localize_digits(str(int(val)), language)

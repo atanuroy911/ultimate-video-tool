@@ -590,7 +590,7 @@ def resolve_composition(sf: ScenesFile, tr: Transcript, beats: Beats, theme: The
             d["at"] = round(at, 3)
             d.pop("at_word", None)
             uw = d.pop("until_word", None)
-            if lw := d.pop("line_words", None):                # a working's lines on their own words, never before the line above
+            if lw := d.pop("line_words", None) or d.pop("stop_words", None):      # a working's lines, a route's stops: on their own words, one after the other
                 when: list[float] = []
                 for wid in lw:
                     when.append(round(max(words_by_id[wid].start - 0.04 if wid in words_by_id else at, at, when[-1] + 0.5 if when else at), 3))

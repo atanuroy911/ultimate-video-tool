@@ -18,13 +18,14 @@ Put every sentence somewhere on the map.
 - From a stop, cut to what happened there, then return to the map.
 
 ## Moves that belong to this style
-- **Set off.** A route map with the places the speaker names, in order
+- **Set off.** One route map with the places the speaker names, in order, each reached on the word that names it
 - **At this stop.** A date or a number from the place, on its own
 - **The whole way.** The complete route once more, near the end
 
 ## Avoid
 - A place the script does not name.
 - A plane or a ship drawn on the route when nobody said how they travelled.
+- One journey cut into several small maps: the viewer loses how far it went.
 - More than eight stops on one map.
 - Borders of today presented as borders of another century.
 

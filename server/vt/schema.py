@@ -753,6 +753,7 @@ class RouteMap(_El):
     type: Literal["route_map"] = "route_map"
     stops: list[Annotated[str, Field(min_length=2, max_length=60)]] = Field(
         min_length=1, max_length=8, description='Places by name in English or Bangla: "ঢাকা", "Kunming", "Hyderabad, Pakistan"; or a label of your own: "আমার ক্যাম্পাস | Kunming", "Label | 25.07, 102.68"')
+    stop_words: list[str] = Field(default_factory=list, max_length=8, description="the spoken word (its id) on which the route reaches each stop, one per stop in order; empty travels at an even pace")
 
     @field_validator("stops")
     @classmethod

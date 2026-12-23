@@ -59,3 +59,23 @@ def test_a_number_is_never_the_topic():
 
     said = "Add every number from one to one hundred. One plus one hundred, two plus ninety nine: every column gives one hundred and one. One hundred columns.".split()
     assert "hundred" not in topic_terms(said, said[:8], 3) and "column" in " ".join(topic_terms(said, said[:8], 3))
+
+
+def test_a_year_in_two_parts():
+    got = lambda text: [n["disp"] for n in _number_items(_ws(text), "en")]   # noqa: E731
+    assert got("In eighteen sixty six, two ships raced")[0] == "1866"
+    assert got("in twenty twenty four it opened") == ["2024"]
+    assert got("nineteen ninety was warm") == ["1990"]
+    assert got("nineteen people came") == ["19"] and got("twenty six people") == ["26"]
+
+
+def test_a_places_position_is_not_a_figure_and_its_stops_have_their_moments():
+    from types import SimpleNamespace as N
+
+    from vt.craft import _shown
+    from vt.schema import RouteMap
+
+    words = {f"w{i}": N(start=float(i)) for i in range(1, 9)}
+    el = RouteMap(at_word="w1", stops=["Fuzhou", "Cape of Good Hope | -34.36, 18.47", "London"], stop_words=["w1", "w4", "w8"])
+    seen = _shown(N(scenes=[N(id="s1", elements=[el])]), words)
+    assert [(s["t"], s["texts"][-1], s["numbers"]) for s in seen] == [(1.0, "Fuzhou", set()), (4.0, "Cape of Good Hope", set()), (8.0, "London", set())]

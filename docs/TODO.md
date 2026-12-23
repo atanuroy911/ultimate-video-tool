@@ -4,13 +4,13 @@ One list of what is left, in order. The plan behind each line is linked; how far
 
 ## Next (needs nobody)
 
-- [ ] **Smooth scrubbing in long videos.** A 10-minute video takes about 100 ms a step; hide what is far from the playhead. [PLAN-PERFECT](plans/PLAN-PERFECT.MD) E14
 - [ ] **Decide the Rust server manager's switch**: replace the server-only app with the preview, or retire both now that the one app can serve other computers. [PLAN-RUST](plans/PLAN-RUST.MD) R2, [PLAN-SETUP](plans/PLAN-SETUP.MD) S6
 - [ ] **The helper dying in the middle of a run**: one real kill, one restart. PLAN-PERFECT F5
 - [ ] **Files that grow**: measure old versions, exports and caches over a long run, and limit what needs it. PLAN-PERFECT F11
 - [ ] **Old fixed styling in the editor's code** moved to the shared tokens. PLAN-PERFECT E13
 - [ ] **Browser suites on GitHub**, so they run without this computer.
 - [ ] **The editor page's own memory**, second pass. PLAN-RUST R5
+- [ ] **Very long videos, the rest**: in an 11-minute film a quarter of the frames are late while zooming the timeline, and the picture takes about 2 seconds to rebuild after an edit. PLAN-PERFECT E14
 
 ## Proof on real videos
 
@@ -22,7 +22,7 @@ One list of what is left, in order. The plan behind each line is linked; how far
 
 ## Needs the owner
 
-- [ ] Install the released app, let it fetch its models, make a video, uninstall it.
+- [ ] Install the released app, let it fetch its models, make a video, uninstall it. After its next update, see that the first page says setup and models were checked.
 - [ ] A whole film in one of the newest styles, and a real song in Lyric Video.
 - [ ] Which styles and voices are good enough.
 - [ ] Social accounts and app keys; an ElevenLabs key if that voice is wanted.

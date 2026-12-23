@@ -1698,3 +1698,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Asking whether a voice or listening is available no longer loads torch into the server.
 - Docs: `docs/TODO.md` is the one list of what is left (Cloud AI is under Later, by the owner's word); STATUS, docs/README, the handoff, TEST-PLAN section 9, OPEN-QUESTIONS, README.md and the web page rewritten for one app, 79 styles and today's numbers. The old roadmap and the handoff's November entries are in `docs/history/`.
 - **Not run:** a whole film through the installed app with the worker, the cloned voice in it, Linux with a graphics card.
+
+## 2026-12-23: smooth scrubbing in long videos (E14), and one check after every update
+
+- Scrubbing: hidden scenes and captions are left out of the page's work in the editor's preview (`leaveOut` in `vt.js`, `.vt-away` in `vt.css`); exports are untouched. Numbers in PLAN-PERFECT E14. The page alone had looked fine; only a trace of the real editor showed the cost.
+- The pixel dissolve no longer lays the page out thousands of times; same picture at 25 moments, forwards and backwards.
+- `client/studio/e2e/perf_timeline.mjs` works on today's timeline again; new `preview_same.mjs <composition folder> [moments] [--broken]` proves the preview and the export look the same.
+- After an update the engine looks at its programs and models once and the first page says what it found (PLAN-SETUP S10). An update now also brings newer renderer packages.
+- Checked: 13 banner checks in light, dark and phone width; 30 setup and update tests; motion, effects and composer tests; all desktop tests.
+- **Not run:** a real update of an installed app; timings without a graphics card.

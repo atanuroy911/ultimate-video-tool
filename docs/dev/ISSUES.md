@@ -2,6 +2,13 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-23 (long videos and updates)
+
+- **Fixed: an update kept the old renderer packages.** The installer skipped them when the folder existed, even if the update brought newer versions (`packagesCurrent` in `server/desktop/bootstrap.js`).
+- **Fixed: one pixel dissolve made a long film slow to open.** The animation library read each `path()` shape as units and laid the page out 5,600 times in a 4-minute film; the 11-minute one did not open within 40 s, now 3.5 s. A test keeps path shapes out of the timeline.
+- **Fixed: every hidden scene and caption still cost time on every frame of the preview**, and a helper for off-screen markers, which we do not show, searched the whole page ten times a second (`leaveOut` in `vt.js`).
+- Open, small: in an 11-minute film the timeline's zoom has 24% late frames, and an edit takes about 2 s to rebuild.
+
 ## 2026-12-23 (memory)
 
 - **Fixed: the server kept 2.3 GB of memory and 1.1 GB of the graphics card after its first job, for as long as it ran** (`vt/heavy.py`). Seven of the model holders (script aligner, cut-out, lettering, cloned voice among them) had never been let go at all.
@@ -201,7 +208,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-05 (W11.2)
 
-- **Scrubbing the playhead on the timeline is slower than the target.** e2e/perf_timeline.mjs on c2-mix: p95 33 ms per scrub step (target 25), 17 long tasks, the longest 76 ms. Zoom and scroll are within target. Medium.
+- **Scrubbing the playhead on the timeline is slower than the target.** e2e/perf_timeline.mjs on c2-mix: p95 33 ms per scrub step (target 25), 17 long tasks, the longest 76 ms. Zoom and scroll are within target. Medium. Closed 2026-12-23.
 - **A test script once started a real Director job.** A trial script sent a chat message without stubbing `**/director/chat**`; it was cancelled and the sample put back. Any script that types into the Director chat must stub that route. Process note, closed.
 - Not on the new timeline: dragging across the narration to pick a range (split at both ends instead) and dragging a narration edge back over a cut (double-click the cut mark instead). Low; the owner may want them back.
 

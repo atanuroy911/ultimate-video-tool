@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from ..engines import hardware, installers, setup
@@ -138,6 +138,46 @@ def install(body: InstallBody) -> dict[str, Any]:
         return setup.run_install(body.engines, body.bundles, lambda stage, f, m="": cb(stage, f, m),config)
 
     return jobs.submit("setup", None, "Setting up " + ", ".join(body.engines), work, when_busy="reuse").public()
+
+
+@router.get("/update-check")
+def update_check_state() -> dict[str, Any]:
+    """What the look after an update found; the first question after an update starts it (vt/update_check.py)."""
+    from .. import update_check
+
+    return update_check.state()
+
+
+@router.post("/update-check/seen")
+def update_check_seen() -> dict[str, Any]:
+    from .. import update_check
+
+    update_check.put_away()
+    return {"ok": True}
+
+
+@router.post("/update-check/download")
+def update_check_download() -> dict[str, Any]:
+    from .. import update_check
+    from .core import jobs
+
+    why = update_check.problems()
+    if why:
+        raise HTTPException(409, why)
+    return jobs.submit("setup", None, "Getting what the update needs", lambda cb: update_check.download(lambda stage, f, m="": cb(stage, f, m)), when_busy="reuse").public()
+
+
+@router.post("/update-check/repair")
+def update_check_repair(request: Request, background: BackgroundTasks) -> dict[str, Any]:
+    """Run the installer again: it gets only what is missing. The app that started this engine does it when the engine stops."""
+    from .. import update_check
+    from . import restart
+
+    if not update_check.installed_by_app():
+        raise HTTPException(409, "This engine was not installed by the app, so the app cannot repair it.")
+    answer = restart.request(request.app.state.jobs, background)          # refuses while a video is being made; the engine stops after the answer is sent
+    update_check.ask_repair()
+    return answer
 
 
 @router.get("/test-picture")

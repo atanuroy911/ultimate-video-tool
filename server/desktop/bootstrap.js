@@ -151,6 +151,15 @@ function isReady(L) {
   return !!s && s.version === L.version && s.source_hash===sourceHash(L) && s.done === true && fs.existsSync(L.python);
 }
 
+/** The renderer's packages are the versions this program was made with. An update that brought newer ones used to keep the old. */
+function packagesCurrent(rdir) {
+  const json = (...p) => JSON.parse(fs.readFileSync(path.join(rdir, ...p), "utf8"));
+  try {
+    const lock = json("package-lock.json").packages;
+    return Object.keys(lock[""].dependencies || {}).every((name) => json("node_modules", name, "package.json").version === lock["node_modules/" + name].version);
+  } catch { return false; }
+}
+
 function sourceHash(L){
   if(L.sourceHash)return L.sourceHash;
   const hash=require('crypto').createHash('sha256');
@@ -290,7 +299,8 @@ async function install(L, say, opts, tracker) {
   const node = WIN ? path.join(nb, "node.exe") : path.join(nb, "node");
   const whole = path.join(rdir, "node_modules", ".vt-installed");              // written when npm finished: a stopped install runs again
   const older = isStamped(L) && fs.existsSync(path.join(rdir, "node_modules", "hyperframes"));
-  if (!fs.existsSync(whole) && !older) {
+  const renewed = !(fs.existsSync(whole) || older) || !packagesCurrent(rdir);
+  if (renewed) {
     log("Installing the video renderer (step 5 of 5)", 0.7);
     // run npm through node itself: no .cmd shim, no shell, same on every platform
     const cli = [path.join(nb, "node_modules", "npm", "bin", "npm-cli.js"), path.join(nb, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js")].find((f) => fs.existsSync(f));
@@ -302,13 +312,15 @@ async function install(L, say, opts, tracker) {
   if (!fs.existsSync(path.join(L.runtime, "design", "icons", "lucide.json"))) await sh(node, ["scripts/build-icons.mjs"], { env: nenv, cwd: rdir }, line, signal);
 
   // the browser that draws the frames: a pinned build of its own, not the person's Chrome, which updates itself between two videos
-  if (own.HYPERFRAMES_CACHE_DIR && !fs.existsSync(path.join(own.HYPERFRAMES_CACHE_DIR, "chrome"))) {
+  if (own.HYPERFRAMES_CACHE_DIR && !fs.existsSync(path.join(own.HYPERFRAMES_CACHE_DIR, "chrome")) || own.HYPERFRAMES_CACHE_DIR && renewed) {
     line("Downloading the browser that draws the video");
     try { await sh(node, [path.join(rdir, "node_modules", "hyperframes", "bin", "hyperframes.mjs"), "browser", "ensure", "--force"], { env: { ...nenv, HYPERFRAMES_NO_UPDATE_CHECK: "1" }, cwd: rdir }, line, signal); }
     catch (e) { stopped(); line("note: the browser will be downloaded with the first video (" + String(e.message).slice(0, 200) + ")"); }
   }
 
-  fs.writeFileSync(L.stamp, JSON.stringify({ version: L.version, source_hash:sourceHash(L), done: true, at: new Date().toISOString() }));
+  // "from" is the version that was here before: the engine looks once after an update whether everything is in place (vt/update_check.py)
+  const last = readStamp(L), from = last ? (last.version !== L.version ? last.version : last.from) : undefined;
+  fs.writeFileSync(L.stamp, JSON.stringify({ version: L.version, from, source_hash:sourceHash(L), done: true, at: new Date().toISOString() }));
   say({ step: "Ready", progress: 1 });
 }
 
@@ -329,4 +341,4 @@ function serverEnv(L) {
   };
 }
 
-module.exports = { layout, bootstrap, isReady, serverEnv, clearTemp, nodeBinDir, sh };
+module.exports = { layout, bootstrap, isReady, packagesCurrent, serverEnv, clearTemp, nodeBinDir, sh };

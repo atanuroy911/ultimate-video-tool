@@ -34,6 +34,7 @@ svg.bg-pat { overflow: visible; }
 /* ---------- layers ---------- */
 .layer { position: absolute; inset: 0; }
 .scene { position: absolute; inset: 0; opacity: 0; }
+.vt-away { content-visibility: hidden; }      /* not on screen now: vt.js leaveOut, in the editor only */
 .stage { position: absolute; display: flex; align-items: center; justify-content: center; gap: calc(46px * var(--s)); }
 .a916 .stage { left: 90px; right: 90px; top: 200px; bottom: 640px; flex-direction: column; }   /* inside the area phone apps leave free (top tabs, right buttons, bottom text) */
 .a169 .stage { left: 110px; right: 110px; top: 70px; bottom: 270px; flex-direction: row; gap: calc(70px * var(--s)); }

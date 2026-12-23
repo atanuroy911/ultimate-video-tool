@@ -1749,9 +1749,26 @@
   }
 
   /* ---------- preview API (Studio) ---------- */
+  /* In the editor only (the page is a frame there; an export never comes through here): scenes and captions that are not on screen are left out of the
+     browser's drawing work. They are at opacity 0, but the browser still sorted every one of them into drawing layers for every step of the playhead:
+     33 ms a frame in a 4-minute film (2026-12-23). What the timeline wrote on the element decides, so a transition keeps both its scenes. */
+  let timed = { of: null, nodes: [] };
+  function leaveOut() {
+    if (window.parent === window) return;
+    if (timed.of !== tl) timed = { of: tl, nodes: Array.from(document.querySelectorAll("#root > .scene, #root > .layer > .scene, #root .cap")).map((n) => ({ n, placed: n.classList.contains("vt-free-visual"), away: false })) };
+    for (const x of timed.nodes) {
+      const s = x.n.style, away = x.placed ? s.visibility === "hidden" : !(+s.opacity > 0);         // the timeline shows a placed element by visibility, a scene and a caption by opacity
+      if (away === x.away) continue;
+      x.away = away;
+      x.n.classList.toggle("vt-away", away);
+      x.n.toggleAttribute("data-hf-clip-hidden", away);                                              // with visibility: the mark HyperFrames' canvas skips; it searched the whole film ten times a second
+      if (!x.placed) s.visibility = away ? "hidden" : "";
+    }
+  }
   function seek(t) {
     if (!tl) return;
     tl.time(Math.max(0, Math.min(D.duration, t)));
+    leaveOut();
     if (window.VTX.syncVideos) window.VTX.syncVideos(tl.time());
   }
   function tick() {

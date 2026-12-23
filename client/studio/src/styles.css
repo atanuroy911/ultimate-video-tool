@@ -296,6 +296,10 @@ label.check { display: flex; align-items: center; gap: 9px; font-size: 14px; cur
 .banner.warn { background: var(--warn-soft); }
 .banner.err { background: var(--err-soft); }
 .banner.ok { background: var(--ok-soft); }
+.update-check { margin: 12px 18px; }
+@media (max-width: 640px) { .update-check { flex-wrap: wrap; justify-content: flex-end; } .update-check > :first-child { flex: 1 0 100%; } }
+.update-check ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.update-check-busy { display: inline-flex; align-items: center; gap: 8px; }
 .banner .muted { color: var(--text); }                    /* grey on a tinted banner fell under 4.5:1 (axe, 2026-12-05) */
 
 /* ---------- themes / design studio ---------- */

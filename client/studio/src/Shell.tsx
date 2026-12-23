@@ -10,6 +10,7 @@ import { BusyLayer } from "./busy";
 import { ChoiceDot, ServerDot, SystemPill } from "./components/SystemStats";
 import { Toasts } from "./ui";
 import UpdateNotice from "./components/UpdateNotice";
+import UpdateCheck from "./components/UpdateCheck";
 import { installRadioKeys } from "./radioKeys";
 import { useLink } from "./connection";
 import SetupWizard from './components/SetupWizard';
@@ -146,6 +147,7 @@ export default function Shell() {
       )}
       <main className="page" id="main">
         {!editing&&serverSetup&&!serverSetup.done&&!setupLater&&<div className="banner" style={{margin:'12px 18px'}} role="status"><div className="grow"><strong>Finish setting up {serverSetup.server?.name||'your server'}</strong><div className="small muted">{Object.values(serverSetup.existing||{}).some(urls=>urls.length)?'AI programs were found on it. Choose which ones to use.':"Its AI programs aren't set up yet. Videos still work, with simpler pictures and text."}</div></div><button className="btn sm primary" onClick={()=>setSetupOpen(true)}>Set up</button><button className="btn ghost sm" onClick={()=>setSetupLater(true)}>Not now</button></div>}
+        {!editing && <UpdateCheck />}
         <Suspense fallback={<div className="page-inner muted">Loading…</div>}>
           <Outlet />
         </Suspense>

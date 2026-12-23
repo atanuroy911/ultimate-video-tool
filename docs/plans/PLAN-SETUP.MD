@@ -45,6 +45,11 @@ a progress card, a failure that names itself.
   button; it runs in CI. Fixed on the way: *Voices and listening* was labelled with the writing AI's model; small grey and white-on-blue text was
   below the readable contrast.
 
+- S10 (2026-12-23) One look after every update. The first time the editor opens after an update, the engine checks its own programs and the
+  chosen models once, in the background (`server/vt/update_check.py`). All well: one line that can be put away. Otherwise the first page names
+  what is missing and offers one button: *Download* with its size, or *Repair*, which runs the installer's own steps again. Nothing is fetched
+  without that press. `client/studio/e2e/update_check.mjs` draws every state from pretend answers. **Not run: a real update of an installed app.**
+
 ## Left
 
 - S5 A full real install from the built installer, start to first video, then uninstall (with PLAN-UNINSTALL U5). Not done: about 4 GB of

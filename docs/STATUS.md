@@ -37,13 +37,13 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | cartoon characters / scenes (assets/cartoon) | 4, 4 |
 | ComfyUI workflow assets | breeze_clone.json, breeze_design.json, breeze_direction.json, klein_t2i.json, ltx23_i2v.json, omnivoice_clone.json, omnivoice_design.json, qwen21_t2i.json, wan22_5b_i2v.json, wan22_i2v.json, zimage_t2i.json |
 | MCP tools / prompts | 52, 4 |
-| REST API | api routes: 323, methods: 327 |
+| REST API | api routes: 327, methods: 331 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 318, lines: 59014 |
-| renderer runtime (js+css) lines | 7618 |
-| studio source | files: 385, lines: 47973, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
-| browser suites (studio/e2e, not helpers) | 113 |
-| pytest files | 236 |
+| python source | files: 319, lines: 59248 |
+| renderer runtime (js+css) lines | 7640 |
+| studio source | files: 386, lines: 48034, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| browser suites (studio/e2e, not helpers) | 115 |
+| pytest files | 237 |
 <!-- facts:end -->
 
 ## Known gaps (honest list)

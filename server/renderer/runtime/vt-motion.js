@@ -113,9 +113,13 @@
     base(tl, el, t); const n = 6, m = 10, cw = W / n + 1, ch = H / m + 1, cells = [];
     for (let r = 0; r < m; r++) for (let c = 0; c < n; c++) cells.push({ x: (c * W) / n, y: (r * H) / m, at: rnd(seed, r * n + c) * 0.85 });
     cells.sort((x, y) => x.at - y.at);                                                  // timed steps: a seek renders sets but skips update callbacks
-    let d = ""; tl.set(el, { clipPath: "path('M0 0Z')" }, t);
-    cells.forEach((c) => { d += `M${c.x} ${c.y}h${cw}v${ch}h${-cw}Z`; tl.set(el, { clipPath: `path('${d}')` }, t + 0.01 + c.at * 0.45); });
-    tl.set(el, { clipPath: "none" }, t + 0.46); return 0.45; };
+    // The shape goes on the page by its number, never as a value the library animates: it read the path's "h181v193" as units to convert and laid the whole page out
+    // for every number, 5,300 times in a 4-minute film (1.3 s for every rebuild, 2026-12-23).
+    const shapes = ["none", "path('M0 0Z')"]; let d = "", now = 0;
+    const cut = { get step() { return now; }, set step(i) { now = Math.round(i); el.style.clipPath = shapes[now]; } };
+    tl.set(cut, { step: 1 }, t);
+    cells.forEach((c, i) => { d += `M${c.x} ${c.y}h${cw}v${ch}h${-cw}Z`; shapes.push(`path('${d}')`); tl.set(cut, { step: i + 2 }, t + 0.01 + c.at * 0.45); });
+    tl.set(cut, { step: 0 }, t + 0.46); return 0.45; };
   R["gradient-transition"] = (tl, el, prev, t, W) => { base(tl, el, t); const g = overlay(el, { top: "0", bottom: "0", width: W * 1.6 + "px", left: "0", background: "linear-gradient(90deg, transparent 0%, var(--accent) 30%, var(--accent2) 70%, transparent 100%)", zIndex: "40" }); tl.fromTo(g, { x: -W * 1.6 }, { x: W, duration: 0.7, ease: "power2.inOut" }, t - 0.2); tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t + 0.1); return 0.5; };
   R["bottom-push-stack-wipe"] = (tl, el, prev, t) => { base(tl, el, t); tl.fromTo(el, { yPercent: 100 }, { yPercent: 0, duration: 0.5, ease: "power3.out", clearProps: "transform" }, t); if (prev) tl.to(prev, { scale: 0.88, opacity: 0.4, duration: 0.5, ease: "power2.out" }, t); return 0.5; };
   R["tear-streak-transitions"] = (tl, el, prev, t, W, H, k, seed) => { base(tl, el, t); for (let i = 0; i < 7; i++) { const s = overlay(el, { left: "-30%", top: (i * H) / 7 + "px", height: H / 7 + 2 + "px", width: "160%", background: i % 2 ? "var(--accent)" : "var(--ink)", transform: "skewX(-20deg)", zIndex: "40" }); tl.fromTo(s, { xPercent: -110 }, { xPercent: 110, duration: 0.5, ease: "power2.inOut" }, t - 0.25 + rnd(seed, i) * 0.12); } tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t); return 0.4; };

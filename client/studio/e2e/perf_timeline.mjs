@@ -1,23 +1,25 @@
 // How smooth is the editor's timeline? Records every animation frame and every long main-thread task while it scrubs the playhead,
 // zooms in and out, scrolls the timeline and plays the video. Read-only (nothing is saved).
-//   VT_URL=http://127.0.0.1:8771 VT_PROJECT=<id> node e2e/perf_timeline.mjs [--cpu-slowdown 4]
+//   VT_URL=http://127.0.0.1:8771 VT_PROJECT=<id> node e2e/perf_timeline.mjs [--cpu-slowdown=4] [--gpu]   (--gpu: with this computer's graphics card, which is what people have)
 // Targets (60 Hz screen): median frame <= 17 ms, 95th percentile <= 25 ms, janky frames (> 33 ms) under 5 %, no long task over 100 ms.
 import { chromium } from "playwright-core";
 import { base, chromePath } from "./common.mjs";
 
 const pid = process.env.VT_PROJECT;
 const slow = Number((process.argv.find((a) => a.startsWith("--cpu-slowdown=")) || "").split("=")[1] || 1);
-const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
+const browser = await chromium.launch({ executablePath: chromePath(), args: process.argv.includes("--gpu") ? ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] : ["--disable-gpu"] });
 const ctx = await browser.newContext({ viewport: { width: 1500, height: 950 } });
 const page = await ctx.newPage();
+page.setDefaultTimeout(8000);
 const cdp = await ctx.newCDPSession(page);
 await cdp.send("Performance.enable");
 if (slow > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: slow });   // an older laptop
 const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
 let mark = null;
-await page.goto(`${base}/p/${pid}/pro`, { waitUntil: "networkidle" });
-await page.waitForSelector(".cc-timeline-clip", { timeout: 30000 });
-await page.waitForTimeout(800);
+await page.goto(`${base}/p/${pid}`, { waitUntil: "domcontentloaded" });
+await page.waitForSelector("[data-item-id]", { timeout: 30000 });
+await page.waitForFunction(() => document.querySelector("iframe")?.contentWindow?.__vt?.duration > 0, null, { timeout: 30000 });
+await page.waitForTimeout(2500);
 
 await page.evaluate(() => {
   window.__perf = { frames: [], long: [] };
@@ -41,40 +43,55 @@ const stats = (p) => {
            jank: +(100 * f.filter((x) => x > 33.4).length / Math.max(1, f.length)).toFixed(1), longTasks: p.long.length, longest: +Math.max(0, ...p.long).toFixed(0), ...(p.cost || {}) };
 };
 const results = {};
-const area = await page.locator(".cc-timeline-clip").first().boundingBox();
-const lane = { x: area.x, y: area.y + area.height / 2 };
+const time = () => page.evaluate(() => document.querySelector("iframe").contentWindow.__vt.time);
+const lane = await page.locator("[data-timeline-track-lane]").first().boundingBox();
+const ruler = await page.locator(".cc-ruler-head + div").first().boundingBox();
+const y = ruler.y + ruler.height * 0.6, x0 = ruler.x + 10, x1 = Math.min(ruler.x + ruler.width, 1490) - 10;
 
-// 1. scrub the playhead across the timeline (the ruler above the clips)
+// 1. drag the playhead across the timeline (the ruler above the clips)
+await page.mouse.move(x0, y);
 await take();
-const ruler = page.locator('.cc-timeline-ruler').first();
-const rb = (await ruler.count()) ? await ruler.boundingBox() : { x: lane.x, y: lane.y - 30, width: 1100, height: 20 };
-await page.mouse.move(rb.x + 5, rb.y + rb.height / 2);
 await page.mouse.down();
-for (let i = 0; i <= 90; i++) { await page.mouse.move(rb.x + 5 + (rb.width - 10) * (i / 90), rb.y + rb.height / 2); await page.waitForTimeout(16); }
-await page.mouse.up();
+for (let i = 0; i <= 90; i++) { await page.mouse.move(x0 + (x1 - x0) * (i / 90), y); await page.waitForTimeout(16); }
 results.scrub = stats(await take());
+results.scrub.reached = +(await time()).toFixed(1);                                     // proof that the picture followed
+await page.mouse.up();
 
-// 2. zoom in and out
-for (let r = 0; r < 3; r++) {
-  for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: /^Zoom in timeline/ }).click(); await page.waitForTimeout(60); }
-  for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: /^Zoom out timeline/ }).click(); await page.waitForTimeout(60); }
+// 2. from pressing the ruler to the picture being drawn at the new moment
+const clicks = [];
+for (const k of [0.2, 0.7, 0.35, 0.9, 0.5, 0.1]) {
+  await page.evaluate(() => {
+    const w = document.querySelector("iframe").contentWindow, from = w.__vt.time;
+    window.__click = new Promise((done) => window.addEventListener("pointerdown", () => {
+      const t0 = performance.now(), look = () => (w.__vt.time !== from ? requestAnimationFrame(() => done(performance.now() - t0)) : requestAnimationFrame(look));
+      look();
+    }, { once: true, capture: true }));
+  });
+  await page.mouse.click(x0 + (x1 - x0) * k, y);
+  clicks.push(await page.evaluate(() => Promise.race([window.__click, new Promise((k) => setTimeout(() => k(9999), 3000))])));
 }
+results.click = { median: +[...clicks].sort((a, b) => a - b)[3].toFixed(0), worst: +Math.max(...clicks).toFixed(0) };
+
+// 3. zoom in and out with the wheel, then 4. scroll the zoomed timeline sideways
+await page.mouse.move((x0 + x1) / 2, lane.y + lane.height / 2);
+await take();
+await page.keyboard.down("Control");
+for (let r = 0; r < 2; r++) for (const d of [-1, 1]) for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, d * 60); await page.waitForTimeout(25); }
 results.zoom = stats(await take());
-
-// 3. scroll the zoomed timeline sideways
-for (let i = 0; i < 4; i++) await page.getByRole("button", { name: /^Zoom in timeline/ }).click();
-await page.mouse.move(lane.x + 300, lane.y);
-for (let i = 0; i < 40; i++) { await page.mouse.wheel(60, 0); await page.waitForTimeout(16); }
-for (let i = 0; i < 40; i++) { await page.mouse.wheel(-60, 0); await page.waitForTimeout(16); }
+for (let i = 0; i < 14; i++) { await page.mouse.wheel(0, -60); await page.waitForTimeout(25); }
+await page.keyboard.up("Control");
+await take();
+for (const d of [1, -1]) for (let i = 0; i < 40; i++) { await page.mouse.wheel(d * 60, 0); await page.waitForTimeout(16); }
 results.scroll = stats(await take());
-await page.getByRole("button", { name: /^Fit to view/ }).click().catch(() => {});
 
-// 4. play for five seconds (the playhead and the preview move together)
-await page.keyboard.press("Space");
-await page.waitForTimeout(5000);
-await page.keyboard.press("Space");
+// 5. play for four seconds (the playhead and the picture move together)
+const at = await time();
+await take();
+await page.getByRole("button", { name: /^Play/ }).first().click();
+await page.waitForTimeout(4000);
 results.play = stats(await take());
+results.play.moved = +((await time()) - at).toFixed(1);
 
-const dom = await page.evaluate(() => ({ nodes: document.getElementsByTagName("*").length, clips: document.querySelectorAll(".cc-timeline-clip").length }));
+const dom = await page.evaluate(() => ({ nodes: document.getElementsByTagName("*").length, clips: document.querySelectorAll("[data-item-id]").length, picture: document.querySelector("iframe").contentDocument.getElementsByTagName("*").length }));
 console.log(JSON.stringify({ project: pid, cpuSlowdown: slow, dom, ...results }, null, 1));
 await browser.close();

@@ -176,3 +176,14 @@ def test_the_directors_notes_reach_every_ai_director_and_never_reject_a_plan():
         if "story" in r.scopes:
             assert r.say in designer.HOUSE_RULES
     assert not hasattr(H, "problems"), "the notes direct the AI; code does not police the plan with them"
+
+
+def test_a_person_can_lie_in_bed():
+    """"Tomas was ill in bed" was drawn sitting with his legs through the mattress: the kit had no lying pose (2026-12-24)."""
+    from vt.story.catalog import ELEMENTS
+
+    assert "lie" in str(ELEMENTS["person"]["props"]["pose"]) and "blanket" in ELEMENTS["person"]["props"]
+    designer = (paths.ROOT / "vt" / "story" / "scene_designer.md").read_text(encoding="utf-8")
+    assert "sit|stand|lie" in designer and "In a bed:" in designer
+    built = (paths.RUNTIME / "vt-story.js").read_text(encoding="utf-8")
+    assert "rotate(-86)" in built, "run: node server/renderer/story/build.mjs"

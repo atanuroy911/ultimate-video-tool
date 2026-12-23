@@ -56,6 +56,7 @@ const ARMS: Record<string, { sit: [number[], number[]]; stand: [number[], number
   desk: { sit: [[150, -62], [70, -90]], stand: [[150, -62], [70, -90]] },
   hold: { sit: [[80, -130], [50, -90]], stand: [[80, -130], [50, -90]] },
 };
+// lying down is the standing figure on its back: its arms are those of standing
 const armOf = (a: any, pose: 'sit' | 'stand'): [number[], number[]] => {
   if (!a) return ARMS.rest[pose];
   if (typeof a === 'string') return (ARMS[a] ?? ARMS.rest)[pose];
@@ -67,7 +68,7 @@ const lerp2 = (a: number[], b: number[], k: number) => [a[0] + (b[0] - a[0]) * k
 // ---------- characters ----------
 const PersonEl: R = (el, c) => {
   const ch = SPEC.characters[el.char] ?? { skin: '#9A6238', ear: '#8A5530', shirt: '#6E96BB', pants: '#2A3550', hair: '#15110e' };
-  const pose = (el.pose ?? 'sit') as 'sit' | 'stand';
+  const lie = el.pose === 'lie', pose = (lie ? 'stand' : el.pose ?? 'sit') as 'sit' | 'stand';
   const sch = scheduled<{ t: number; expr?: string }>(el.exprs, c.t);
   const expr = sch?.expr ?? el.expr ?? 'neutral';
   // arm schedule with 0.45 s blending
@@ -85,11 +86,20 @@ const PersonEl: R = (el, c) => {
   const talking = el.talk === true ? c.f % 8 < 4 : el.talk === false ? false : mouthOpen(el.char, c.t);
   const off = (el.char?.length ?? 0) * 17;
   const blink = expr === 'sleep' || expr === 'eyesClosed' ? true : expr === 'shock' ? false : (c.f + off) % 105 < 4;
-  return (
-    <Person x={0} y={0} s={1} pose={pose} flip={el.flip} {...(ch as any)} blink={blink} mouth={talking}
+  const figure = (
+    <Person x={0} y={0} s={1} pose={pose} flip={lie ? false : el.flip} {...(ch as any)} blink={blink} mouth={talking}
       smile={expr === 'smile' || expr === 'happy'} sad={expr === 'sad' || expr === 'cry'} angry={expr === 'angry'}
       scared={expr === 'scared' || expr === 'shock'} tear={expr === 'cry' ? ((c.f + off) % 36) / 36 : undefined}
       hand={hand} elbow={elbow} />
+  );
+  if (!lie) return figure;
+  // x is the middle of the body, y the surface it lies on; the head is on the left (flip: on the right) and a little higher, as on a pillow
+  return (
+    <g transform={`scale(${el.flip ? -1 : 1},1)`}>
+      {el.blanket && <rect x={-250} y={-34} width={150} height={38} rx={18} fill="#F6EFE8" stroke={O} strokeWidth={3} />}
+      <g transform="translate(55,-50) rotate(-86)">{figure}</g>
+      {el.blanket && <path d="M-62 4 Q-78 -70 -50 -112 Q30 -128 120 -104 Q220 -98 282 -92 Q312 -44 302 4 Z" fill={el.blanket} stroke={O} strokeWidth={4} strokeLinejoin="round" />}
+    </g>
   );
 };
 

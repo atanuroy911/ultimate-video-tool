@@ -107,8 +107,8 @@ def validate(spec, srt_text=None, fix=True, notes=None):
                 el['at'] = at
             # safe-zone check for characters
             if t == 'person' and isinstance(el.get('y'), (int, float)):
-                sc_ = el.get('s', 1); top = el['y'] - 345 * sc_
-                feet = el['y'] + (184 if el.get('pose', 'sit') == 'sit' else 214) * sc_
+                sc_ = el.get('s', 1); lying = el.get('pose') == 'lie'; top = el['y'] - (130 if lying else 345) * sc_
+                feet = el['y'] + (0 if lying else 184 if el.get('pose', 'sit') == 'sit' else 214) * sc_
                 if top < TOP - 20: warn.append(f'scene {i}: person "{el.get("char")}" head above safe zone (y-345*s={top:.0f})')
                 if feet > BOTTOM + 40: warn.append(f'scene {i}: person "{el.get("char")}" feet inside caption zone ({feet:.0f})')
             elif t in ('text', 'title', 'pill', 'badge', 'stamp', 'icon', 'bubble', 'counter') and isinstance(el.get('y'), (int, float)):

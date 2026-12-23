@@ -29,7 +29,7 @@ FRAME_SCHEMA = {
 
 FRAME_PROMPT = """This is one frame of a short explainer video (a phone screen). The narrator is saying: "{sentence}"
 Check ONLY these things and answer as JSON:
-- cut_off: any text or picture cut off by the screen edge
+- cut_off: text, a person or the main object cut off by the screen edge (scenery may run off it)
 - overlap: text or pictures covering each other so something is hard to read
 - unreadable: text too small or too low-contrast to read
 - empty: nothing meaningful on screen
@@ -77,7 +77,10 @@ def edge_content(path: Path, aspect: str) -> float:
 
 
 QUESTIONS = {
-    "cut_off": "Look at the left, right and top edges of the image. Is any object, drawing, piece of furniture or text sliced by the image edge so that part of it is missing?",
+    # scenery is meant to run off the frame: asked about "any object", Claude Sonnet 5.6 flagged 8 of 10 good scenes of a drawn story (2026-12-24);
+    # asked like this, none of them, and still all four frames that were really sliced
+    "cut_off": "Look at the left, right and top edges of the image. Is any text, or a person, an animal or the main object of the picture, sliced by the image edge so that a part the viewer needs is missing? "
+               "Scenery that carries on past the frame is right and does not count: sky, sea, ground, stairs, walls, trees, a road, light beams, rain, snow.",
     "overlap": "Is any text (a title, a label or a speech bubble) partly covered by, or drawn on top of, another text or shape so that letters are hidden?",
     "unreadable": "Is any text too small, too faint or too low in contrast against what is behind it to read easily on a phone?",
     "empty": "Is most of the image empty, with nothing meaningful to look at?",

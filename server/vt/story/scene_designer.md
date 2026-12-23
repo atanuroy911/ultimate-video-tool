@@ -34,12 +34,14 @@ move: [{t: absolute second, x?, y?, s?, rot?, opacity?}, ...]  keyframes, eased
 
 ## Elements
 CHARACTERS
-- person {char, pose: sit|stand, flip (true = faces left), expr, arm, exprs, arms, talk}
+- person {char, pose: sit|stand|lie, flip (true = faces left), expr, arm, exprs, arms, talk}
     expr: neutral|smile|sad|scared|shock|cry|angry|sleep    exprs: [{t, expr}] change over time
     arm: rest|lap|phone|phoneEar|raise|wave|point|reach|knock|hug|headPat|face|desk|hold or {hand:[x,y], elbow:[x,y]}
     arms: [{t, arm}] arm changes over time (blended)      talk: mouth auto-syncs to the voice when this char speaks
     Size: use s=0.8. Sitting: y=560 (head top ≈ y-275, feet ≈ y+150). Standing: y=520 (feet ≈ y+170).
     Two people facing each other: left x≈130 (flip false), right x≈430 (flip true).
+    Lying down (asleep, ill, resting): pose lie; x = middle of the body, y = the surface they lie on, head at the left (flip: at the right), about 560 wide
+    at s=1. In a bed: bed {x:270, y:606, w:430} and person {pose:lie, x:270, y:511, s:0.72, blanket:"#7d93b8", expr:"sleep"}; never sit someone in bed to show sleep or illness.
     Close-up of one person: pose stand, s=1.0, y=555, x≈190.
 - mini {char | color, skin, flip}   small faceless figure (use s 1.5-2.5, y≈600-640) for crowds/diagrams
 - crowd {count, texts:[bubble texts], laugh, dark, gap}   row of minis centred on x, y≈600

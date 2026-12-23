@@ -23,7 +23,7 @@ export const StoryScene: React.FC<StoryProps> = ({ scene, t, width, height, chro
   const f = Math.max(0, (t - scene.s) * FPS);
   const dur = Math.max(1, (scene.e - scene.s) * FPS);
   const push = 1 + (scene.push ?? 0.05) * Math.min(1, f / dur);
-  const fade = interpolate(f, [0, 4], [0.55, 1], clamp);
+  const fade = scene.s < 0.05 ? 1 : interpolate(f, [0, 4], [0.55, 1], clamp);     // the first frame of the video is its thumbnail: in full colour at once
   const { x0, w, y0, h } = STORE.stage;
   const items = scene.elements.map((e, i) => ({ e, i })).sort((a, b) => (a.e.z ?? a.i) - (b.e.z ?? b.i));
   const c = { t, f, sceneS: scene.s, sceneE: scene.e, k: 1 };

@@ -51,7 +51,7 @@ COMMON: dict[str, dict] = {
 ELEMENTS: dict[str, dict[str, Any]] = {
     # people
     "person": {"group": "People", "label": "Character", "props": {
-        "char": kind("char", label="Who"), "pose": enum(["sit", "stand"], label="Pose"), "expr": enum(EXPR, label="Face"),
+        "char": kind("char", label="Who"), "pose": enum(["sit", "stand", "lie"], label="Pose"), "blanket": kind("color", label="Blanket (lying down)"), "expr": enum(EXPR, label="Face"),
         "arm": enum(ARM, label="Arm"), "exprs": kind("schedule", key="expr", options=EXPR, label="Face changes"),
         "arms": kind("schedule", key="arm", options=ARM, label="Arm changes"),
         "talk": kind("bool", label="Mouth always moving")}},

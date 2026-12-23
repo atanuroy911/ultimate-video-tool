@@ -1,0 +1,12 @@
+version: 0.6.24
+files:
+  - url: ../v0.6.24/Ultimate-Video-Tool-Server-0.6.24-linux-x86_64.AppImage
+    sha512: A5waRjb07rqxEsDKXDvPatfb9ZLTTw/4o6/dZpyaOZLfDmpEXkEOMyi0v7LWSDG5Ibo3Jq/+JCksVqrbILCt9Q==
+    size: 289483126
+    blockMapSize: 301450
+  - url: ../v0.6.24/Ultimate-Video-Tool-Server-0.6.24-linux-amd64.deb
+    sha512: IOxecKh2ndJPMsEGPST6usKNJoG9etPBoAMcQ0J6VxNw3DZcjR6rIgz7pJYvZDqdNiKFFmI5+p0qymv/CCkyDg==
+    size: 213088930
+path: ../v0.6.24/Ultimate-Video-Tool-Server-0.6.24-linux-x86_64.AppImage
+sha512: A5waRjb07rqxEsDKXDvPatfb9ZLTTw/4o6/dZpyaOZLfDmpEXkEOMyi0v7LWSDG5Ibo3Jq/+JCksVqrbILCt9Q==
+releaseDate: '2026-12-23T20:21:07.748Z'

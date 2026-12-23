@@ -50,9 +50,14 @@ a progress card, a failure that names itself.
   what is missing and offers one button: *Download* with its size, or *Repair*, which runs the installer's own steps again. Nothing is fetched
   without that press. `client/studio/e2e/update_check.mjs` draws every state from pretend answers. **Not run: a real update of an installed app.**
 
+- S6 (2026-12-24) One download. The server-only app is retired; the headless engine (`video-tool-engine-*`, Docker) stays. Its last version
+  says so in its window and opens the download page. Where it is installed, this app asks once, runs its silent uninstaller (which keeps
+  the folder), stops the engine it may leave behind, and goes on in that folder with the videos and models, and with *start with Windows* if it was
+  on (`client/desktop/handover.js`, tested with a pretend registry). On Linux the person removes the old package. Later releases carry
+  `server.yml` files that lead old installs to the last version (`scripts/last_server_feed.py`). **Not run: a real move on a computer with the old app.**
+
 ## Left
 
 - S5 A full real install from the built installer, start to first video, then uninstall (with PLAN-UNINSTALL U5). Not done: about 4 GB of
   downloads on a slow line.
-- S6 Release: the server-only installers are still built and published, because existing server installs update from them. Retire them once
-  the one app has shipped a release; keep the Linux headless server.
+

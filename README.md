@@ -141,11 +141,11 @@ Get the installers from [Releases](https://github.com/atanuroy911/ultimate-video
 | Download | What it is |
 |---|---|
 | **Ultimate Video Tool**: `.exe` · `.AppImage` · `.deb` | The app. This is the one to install. |
-| Ultimate Video Tool Server: `.exe` · `.AppImage` · `.deb` | The engine alone, for computers that already use it |
-| Ultimate Video Tool Server (Rust preview): `.exe` · `.AppImage` · `.deb` | The same with a smaller window (about 6 MB while it is closed), while it is tested |
 | Video Tool Engine: `.zip` · `.tar.gz` · Docker image | A headless engine for a GPU machine |
 
 Open it, choose what the computer is for and press **Install**. It checks the graphics card and the free space, downloads what it needs into **one folder**, and offers AI programs that fit. No administrator rights are needed. To edit from another computer, give the app the first one's address and paste its key once (the server window has a **Copy key** button).
+
+Used the separate **Ultimate Video Tool Server** before? The app does its job now. Install the app on that computer and choose to make videos for others: it asks once, removes the old program and goes on with your videos and models.
 
 **Uninstalling** removes everything the app made: engines, models, caches, shortcuts and assistant entries. It asks only whether to keep your videos.
 

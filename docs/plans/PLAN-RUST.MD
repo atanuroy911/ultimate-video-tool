@@ -42,7 +42,7 @@ R5 is our own page.
 
   The same words were heard and each step took the same time. Tests: `tests/test_heavy.py`. The first real run hung (numpy's DLL looks at the standard input the
   worker was reading); fixed and tested. Not run: a whole film through the installed app, the cloned voice, and Linux with a graphics card.
-- [~] (2026-12-05: **R2.1 done**: `server/desktop-rs/` starts, watches and stops the Python server, the same page through a small
+- [x] (**Decided 2026-12-24: both server-only programs are retired.** The one app serves other computers itself (PLAN-SETUP S6), so there is nothing left to switch. The Rust preview is no longer published; its code stays in `server/desktop-rs/` and is still built and tested, as the start of R3 if that is ever taken up. What it would have saved: about 180 MB on a computer that serves others with the window closed.) (2026-12-05: **R2.1 done**: `server/desktop-rs/` starts, watches and stops the Python server, the same page through a small
   bridge, tray menu, start at sign-in (same Run entry name), one instance, crash restarts. 3.7 MB program. Measured: window open
   ~180 MB (5 MB ours + WebView2, about the same as Electron); **window closed 6 MB** (Electron ~184 MB). Shot:
   docs/dev/shots/r2-1-rust-server-manager.png. **R2.2 done** the same day: the first-run setup in Rust

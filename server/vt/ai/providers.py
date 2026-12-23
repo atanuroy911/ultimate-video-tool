@@ -189,7 +189,7 @@ class AnthropicProvider(Provider):
     def __init__(self, key: str = "", model: str = ""):
         s = read_json(paths.SETTINGS, {}) or {}
         self.key = key or s.get("anthropic_key") or ""
-        self._model = model or s.get("anthropic_model") or "claude-sonnet-5-5"
+        self._model = model or s.get("anthropic_model") or "claude-sonnet-5-6"
 
     def model(self) -> str:
         return self._model

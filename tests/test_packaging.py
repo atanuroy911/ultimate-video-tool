@@ -125,9 +125,22 @@ def test_the_workflows_are_valid_and_wired_together():
     rule = jobs["publish"]["if"]
     assert "needs.version.outputs.publish == 'true'" in rule and "!cancelled()" in rule
     assert all(f"needs.{j}.result == 'success'" in rule for j in ("app", "engine", "engine-smoke")), "what people install must have been built and started"
-    assert "server-rs" in jobs["publish"]["needs"] and "server-rs.result" not in rule, "the Rust preview is added when it builds; it held back 0.6.3 (2026-12-16)"
     assert jobs["app"]["strategy"]["matrix"]["os"] == ["windows-latest", "ubuntu-latest"]
-    assert jobs["app"]["strategy"]["matrix"]["edition"] == ["client", "server"]
+    assert "server-rs" not in jobs and "edition" not in jobs["app"]["strategy"]["matrix"], "the server-only app is retired (2026-12-24): one app"
+
+
+def test_the_retired_server_app_is_led_to_its_last_version():
+    """Its updater reads server.yml from the newest release; the file's address must stay in the release that has the installer."""
+    import yaml
+    from urllib.parse import urljoin
+
+    folder = ROOT / "server" / "packaging" / "last-server"
+    assert "cp server/packaging/last-server/*.yml out/" in (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+    for name, ending in (("server.yml", ".exe"), ("server-linux.yml", ".AppImage")):
+        feed = yaml.safe_load((folder / name).read_text(encoding="utf-8"))
+        address = urljoin("https://github.com", f"/o/r/releases/download/v9.9.9/{feed['files'][0]['url']}")
+        assert address == f"https://github.com/o/r/releases/download/v{feed['version']}/{feed['files'][0]['url'].split('/')[-1]}"
+        assert address.endswith(ending) and "Tool-Server-" in address and len(feed["files"][0]["sha512"]) > 80
 
 
 def test_the_scripts_the_workflows_call_exist():

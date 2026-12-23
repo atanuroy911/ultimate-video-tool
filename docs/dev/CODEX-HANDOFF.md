@@ -46,7 +46,7 @@ update both: what you did, what you verified, what is left.
 Ultimate Video Tool turns a typed script, a voice recording or a link into a finished video, and is a full editor for changing it. Retention is the
 metric: every change should make people watch longer. `server/vt/` is the engine (FastAPI, pipeline, directors, MCP, `vt` commands), `server/renderer/`
 draws the frames (HyperFrames, HTML and GSAP in Chrome), `client/studio/` is the editor (React), `client/desktop/` the app people install, which
-carries the engine from `server/desktop/`. `server/desktop-rs/` is the server manager in Rust, published as a preview.
+carries the engine from `server/desktop/`. `server/desktop-rs/` is the server manager in Rust, retired with the server-only app on 2026-12-24 and no longer published.
 
 ## The owner's standing rules (do not break)
 

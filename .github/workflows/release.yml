@@ -79,13 +79,12 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   app:
-    name: ${{ matrix.edition }} installer (${{ matrix.os }})
+    name: Installer (${{ matrix.os }})
     needs: [ci, version]
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
-        edition: [client, server]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -96,7 +95,7 @@ jobs:
       - name: Version
         shell: bash
         run: python scripts/set_version.py "${{ needs.version.outputs.version }}"
-      # both editions carry the engine's program (extraResources app-src), so both need its fonts, icons, texture and sounds
+      # the app carries the engine's program (extraResources app-src), so it needs its fonts, icons, texture and sounds
       - name: FFmpeg for the bundled music and sounds
         shell: bash
         run: |
@@ -109,8 +108,7 @@ jobs:
           cd server/renderer && npm ci --no-audit --no-fund && node scripts/build-fonts.mjs && node scripts/build-icons.mjs && cd ../..
           python scripts/make_texture.py
           python scripts/make_assets.py
-      - name: Client editor (client only)
-        if: matrix.edition == 'client'
+      - name: Editor
         shell: bash
         run: cd client/studio && npm ci --no-audit --no-fund && npm run build
       - name: Installer
@@ -118,90 +116,19 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
-          cd ${{ matrix.edition }}/desktop
+          cd client/desktop
           npm ci --no-audit --no-fund
           npm run dist
-          # updates (desktop updates.js): the app reads latest*.yml, the server its own server*.yml from the same release
-          if [ "${{ matrix.edition }}" = server ]; then for f in dist/latest*.yml; do if [ -e "$f" ]; then mv "$f" "dist/server${f#dist/latest}"; fi; done; fi
           ls dist
       - uses: actions/upload-artifact@v4
         with:
-          name: app-${{ matrix.edition }}-${{ matrix.os }}
+          name: app-client-${{ matrix.os }}
           path: |
             client/desktop/dist/*.exe
             client/desktop/dist/*.AppImage
             client/desktop/dist/*.deb
-            server/desktop/dist/*.exe
-            server/desktop/dist/*.AppImage
-            server/desktop/dist/*.deb
             client/desktop/dist/latest*.yml
-            server/desktop/dist/server*.yml
             client/desktop/dist/*.blockmap
-            server/desktop/dist/*.blockmap
-          if-no-files-found: error
-
-  server-rs:
-    # PLAN-RUST R2.4: the Rust server manager, published next to the Electron one as a preview until it replaces it
-    name: Rust server preview installer (${{ matrix.os }})
-    needs: [ci, version]
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
-      - uses: actions/setup-node@v4
-        with: { node-version: "22" }
-      - name: Version
-        shell: bash
-        run: python scripts/set_version.py "${{ needs.version.outputs.version }}"
-      - name: Linux libraries for the window and the tray
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev
-      - name: Processing assets (as for the Electron server)
-        shell: bash
-        run: |
-          if [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg -y --no-progress >/dev/null; else sudo apt-get install -y -qq ffmpeg; fi
-          pip install pillow numpy soundfile
-          cd server/renderer && npm ci --no-audit --no-fund && node scripts/build-fonts.mjs && node scripts/build-icons.mjs && cd ../..
-          python scripts/make_texture.py
-          python scripts/make_assets.py
-      - name: The program and ffmpeg / ffprobe for the installer
-        shell: bash
-        run: |
-          cd server/desktop && npm ci --no-audit --no-fund && cd ../..
-          python scripts/stage_rust_server.py
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with: { workspaces: server/desktop-rs }
-      - name: Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
-      - name: Installers and their update files
-        shell: bash
-        run: |
-          v="${{ needs.version.outputs.version }}"
-          cd server/desktop-rs
-          mkdir -p ../../dist-rs ui          # build.rs fills ui; the Tauri CLI now wants the folder before it builds (2.x, 2026-12-16)
-          if [ "$RUNNER_OS" = Windows ]; then
-            cargo tauri build --config tauri.installer.json --bundles nsis
-            f="../../dist-rs/Ultimate-Video-Tool-Server-Rust-preview_${v}_x64-setup.exe"
-            cp target/release/bundle/nsis/*-setup.exe "$f"
-            python ../../scripts/rust_update_manifest.py "$f" "$v" windows ../../dist-rs
-          else
-            cargo tauri build --config tauri.installer.json --bundles deb,appimage
-            cp target/release/bundle/deb/*.deb "../../dist-rs/Ultimate-Video-Tool-Server-Rust-preview_${v}_amd64.deb"
-            f="../../dist-rs/Ultimate-Video-Tool-Server-Rust-preview_${v}_amd64.AppImage"
-            cp target/release/bundle/appimage/*.AppImage "$f"
-            python ../../scripts/rust_update_manifest.py "$f" "$v" linux ../../dist-rs
-          fi
-          ls -la ../../dist-rs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: app-server-rs-${{ matrix.os }}
-          path: dist-rs/*
           if-no-files-found: error
 
   engine:
@@ -274,20 +201,23 @@ jobs:
 
   publish:
     name: Publish the release
-    # the installers and the engine package are the release; the Docker image and the Rust preview are extra and never hold them back
+    # the installers and the engine package are the release; the Docker image is extra and never holds them back
     if: ${{ !cancelled() && needs.version.outputs.publish == 'true' && needs.app.result == 'success' && needs.engine.result == 'success' && needs.engine-smoke.result == 'success' }}
-    needs: [version, app, server-rs, engine, engine-smoke]
+    needs: [version, app, engine, engine-smoke]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { pattern: "app-*", path: out, merge-multiple: true }
       - uses: actions/download-artifact@v4
         with: { name: engine-package, path: out }
       - name: Checksums
         run: |
-          # the installers arrive as client/desktop/dist/... and server/desktop/dist/...: one flat folder of downloads
+          # the installers may arrive in folders of their own: one flat folder of downloads
           find out -mindepth 2 -type f -exec mv -n {} out/ \;
           find out -mindepth 1 -type d -empty -delete
+          # computers that still run the retired server-only app look for server*.yml in the newest release: it leads them to its last version
+          cp server/packaging/last-server/*.yml out/
           cd out
           rm -f SHA256SUMS-engine.txt
           sha256sum * > SHA256SUMS.txt
@@ -303,6 +233,7 @@ jobs:
           body: |
             **Most people need one file: `Ultimate-Video-Tool-${{ needs.version.outputs.version }}-win-x64.exe`** (Linux: `.AppImage` or `.deb`). It installs the editor and, on the first start, everything that makes the videos. On Windows all of it, models and videos included, lives in the folder you choose in the installer.
             Already installed? The app finds this version by itself and offers **Restart to update**. Your videos and models are kept.
-            Other files, only for special setups: `Ultimate-Video-Tool-Server-*` (a computer that only makes videos for others), `Ultimate-Video-Tool-Server-Rust-preview_*` (the same with a lighter manager, a preview), `video-tool-engine-*` or `docker pull ghcr.io/${{ github.repository_owner }}/video-tool-engine:${{ needs.version.outputs.version }}` (a GPU computer without a screen).
+            Used Ultimate Video Tool Server before? This app does its job now: install it there, choose to make videos for others, and it takes your videos and models along.
+            Other files, only for special setups: `video-tool-engine-*` or `docker pull ghcr.io/${{ github.repository_owner }}/video-tool-engine:${{ needs.version.outputs.version }}` (a GPU computer without a screen).
             Nothing is code-signed: Windows may warn on first open.
             **This is a beta (0.x).** Coming from the earlier 1.0.0 download? Install over it; on Linux use `sudo apt install --allow-downgrades ./<file>.deb`.

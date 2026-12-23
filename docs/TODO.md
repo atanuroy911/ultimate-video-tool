@@ -4,7 +4,6 @@ One list of what is left, in order. The plan behind each line is linked; how far
 
 ## Next (needs nobody)
 
-- [ ] **Decide the Rust server manager's switch**: replace the server-only app with the preview, or retire both now that the one app can serve other computers. [PLAN-RUST](plans/PLAN-RUST.MD) R2, [PLAN-SETUP](plans/PLAN-SETUP.MD) S6
 - [ ] **The helper dying in the middle of a run**: one real kill, one restart. PLAN-PERFECT F5
 - [ ] **Files that grow**: measure old versions, exports and caches over a long run, and limit what needs it. PLAN-PERFECT F11
 - [ ] **Old fixed styling in the editor's code** moved to the shared tokens. PLAN-PERFECT E13

@@ -1707,3 +1707,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - After an update the engine looks at its programs and models once and the first page says what it found (PLAN-SETUP S10). An update now also brings newer renderer packages.
 - Checked: 13 banner checks in light, dark and phone width; 30 setup and update tests; motion, effects and composer tests; all desktop tests.
 - **Not run:** a real update of an installed app; timings without a graphics card.
+
+## 2026-12-24: the server-only app is retired (PLAN-SETUP S6, PLAN-RUST R2)
+
+- The one app takes over from it (`client/desktop/handover.js`); its last version says where to go; releases no longer build it or the Rust preview, which also makes them shorter.
+- Old installs keep finding that last version: checked with electron-updater's own address code against a pretend newest release.
+- **Not run:** a real move on a computer that has the old app.

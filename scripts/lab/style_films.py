@@ -3,11 +3,12 @@
 
     python scripts/lab/style_films.py helper                       # start the helper against the local server; prints the director id
     python scripts/lab/style_films.py make [style ...]             # make + export 9:16 and 16:9 for each style (default: every ready style)
+    python scripts/lab/style_films.py set [row ...]                # a mixed set: other scripts, shapes and languages (SET below)
     python scripts/lab/style_films.py sheets <name>                # contact sheets again for one made film
     python scripts/lab/style_films.py finish <style> <project>     # render the missing format and write the sheets for a made project
 
-Server: http://127.0.0.1:8791 (VT_LAB_URL), a dev server with its own data (VT_PROJECTS / VT_DATA under E:/UltimateVideoTool/scratch).
-Out: E:/UltimateVideoTool/scratch/style-films/<round>/ (VT_LAB_OUT): <style>-<9x16|16x9>.mp4, .sheet.png (16 frames), .hook.png (first 3 s),
+Server: http://127.0.0.1:8791 (VT_LAB_URL), a dev server with its own data (VT_DATA, VT_PROJECTS; VT_LOCAL_MCP=1).
+Out: %LOCALAPPDATA%/UltimateVideoToolDev/films/<round>/ (VT_LAB_OUT): <style>-<9x16|16x9>.mp4, .sheet.png (16 frames), .hook.png (first 3 s),
 .json (plan, timings, retention card). The judging is done by watching those, like an editor; the numbers only point at where to look.
 Nothing is mocked; nothing runs on the GPU server.
 """
@@ -29,8 +30,9 @@ sys.path.insert(0, str(REPO / "scripts"))
 from video_lab import duration, loudness, strip, wait_idle, wait_job  # noqa: E402
 
 API = os.environ.get("VT_LAB_URL", "http://127.0.0.1:8791")
-OUT = Path(os.environ.get("VT_LAB_OUT", "E:/UltimateVideoTool/scratch/style-films/round-01"))
-HELPER = Path(os.environ.get("VT_LAB_HELPER", "E:/UltimateVideoTool/scratch/helper"))
+FILMS = Path(os.environ.get("LOCALAPPDATA") or Path.home()) / "UltimateVideoToolDev" / "films"
+OUT = Path(os.environ.get("VT_LAB_OUT", FILMS / "round-01"))
+HELPER = Path(os.environ.get("VT_LAB_HELPER", FILMS / "helper"))
 
 # About 60 seconds spoken. One script every style can carry: a hook, a myth to wipe away, numbers with a named source, a turn, three habits.
 NARRATION = (
@@ -53,6 +55,14 @@ STYLES = {
     "chalkboard": ("explainer", "style-chalkboard"), "caption-news": ("mixed", "style-caption-news"), "dataviz": ("infographic", "style-dataviz"), "glass-product": ("explainer", "style-glass-product"), "kino-montage": ("mixed", "style-kino-montage"), "ink-wash": ("reel", "style-ink-wash"), "cel-anime-80s": ("reel", "style-cel-anime-80s"),
 }
 ASPECTS = ("9:16", "16:9")
+# row -> (script in scripts/lab/matrix, kind, theme, use case, shape, language, voice engine, voice)
+SET = {
+    "story-lighthouse": ("lighthouse-cat-en", "story", "auto", "story", "9:16", "en", "kokoro", "bf_emma"),
+    "infographic-ev": ("ev-vs-petrol-en", "infographic", "auto", "education", "16:9", "en", "kokoro", "am_michael"),
+    "explainer-bn": ("digital-payment-bn", "explainer", "auto", "education", "9:16", "bn", "edge", "bn-BD-NabanitaNeural"),
+    "proof-sum": ("sum-proof-en", "explainer", "style-worked-proof", "education", "16:9", "en", "kokoro", "am_michael"),
+    "map-tea": ("tea-route-map-en", "mixed", "style-map-story", "education", "9:16", "en", "kokoro", "bm_george"),
+}
 
 
 def api() -> httpx.Client:
@@ -107,11 +117,16 @@ def sheets(video: Path) -> None:
 
 
 def make(style: str, director: str) -> None:
-    kind, theme = STYLES[style]
+    script, usecase, aspects, language, engine, voice = NARRATION, "education", ASPECTS, "en", "kokoro", "am_michael"
+    if style in SET:
+        file, kind, theme, usecase, aspect, language, engine, voice = SET[style]
+        script, aspects = (Path(__file__).parent / "matrix" / f"{file}.txt").read_text(encoding="utf-8").strip(), (aspect,)
+    else:
+        kind, theme = STYLES[style]
     c = api()
     t0 = time.time()
-    r = c.post("/api/projects/from-script", json={"title": f"Battery habits ({style})", "script": NARRATION, "language": "en", "engine": "kokoro",
-                                                  "voice": "am_michael", "aspect": "9:16", "theme": theme, "kind": kind, "usecase": "education",
+    r = c.post("/api/projects/from-script", json={"title": style if style in SET else f"Battery habits ({style})", "script": script, "language": language, "engine": engine,
+                                                  "voice": voice, "aspect": aspects[0], "theme": theme, "kind": kind, "usecase": usecase,
                                                   "options": {"director": director, "plan_review": "never"}})
     r.raise_for_status()
     body = r.json()
@@ -121,7 +136,7 @@ def make(style: str, director: str) -> None:
         wait_job(c, body["job"]["id"], f"{style}: make", 5400)
     wait_idle(c, pid, 5400)
     made = time.time() - t0
-    finish(c, style, pid, kind, theme, director, made, t0)
+    finish(c, style, pid, kind, theme, director, made, t0, aspects)
 
 
 def newest(files: list[dict], tag: str) -> Path | None:
@@ -129,10 +144,10 @@ def newest(files: list[dict], tag: str) -> Path | None:
     return Path(got[-1]["path"]) if got else None
 
 
-def finish(c: httpx.Client, style: str, pid: str, kind: str, theme: str, director: str, made: float = 0, t0: float = 0) -> None:
+def finish(c: httpx.Client, style: str, pid: str, kind: str, theme: str, director: str, made: float = 0, t0: float = 0, aspects: tuple = ASPECTS) -> None:
     """Render what the autopilot did not (it exports the project's own format), then copy, sheet and describe both formats."""
     t0 = t0 or time.time()
-    missing = [a for a in ASPECTS if not newest(c.get(f"/api/projects/{pid}/exports").json(), a.replace(":", "x"))]
+    missing = [a for a in aspects if not newest(c.get(f"/api/projects/{pid}/exports").json(), a.replace(":", "x"))]
     if missing:
         j = c.post(f"/api/projects/{pid}/export", json={"aspects": missing, "quality": "delivery", "gpu": True, "music": "project", "captions": True})
         if j.status_code >= 400:
@@ -140,7 +155,7 @@ def finish(c: httpx.Client, style: str, pid: str, kind: str, theme: str, directo
         wait_job(c, j.json()["id"], f"{style}: render", 5400)
     files = c.get(f"/api/projects/{pid}/exports").json()
     row = {"style": style, "kind": kind, "theme": theme, "project": pid, "director": director, "make_s": round(made), "render_s": round(time.time() - t0 - made), "files": {}}
-    for aspect in ASPECTS:
+    for aspect in aspects:
         tag = aspect.replace(":", "x")
         f = newest(files, tag)
         if not f:
@@ -163,8 +178,8 @@ def main() -> int:
     if cmd == "helper":
         return 0 if helper() else 1
     if cmd == "finish":                       # finish <style> <project>: a film whose making finished but whose rest did not
-        kind, theme = STYLES[args[0]]
-        finish(api(), args[0], args[1], kind, theme, director_id())
+        kind, theme = SET[args[0]][1:3] if args[0] in SET else STYLES[args[0]]
+        finish(api(), args[0], args[1], kind, theme, director_id(), aspects=(SET[args[0]][4],) if args[0] in SET else ASPECTS)
         return 0
     if cmd == "sheets":
         for a in ASPECTS:
@@ -175,7 +190,7 @@ def main() -> int:
     director = helper()
     if not director:
         return 1
-    for style in args or list(STYLES):
+    for style in args or list(SET if cmd == "set" else STYLES):
         try:
             make(style, director)
         except Exception as e:                                                          # noqa: BLE001  (one style failing must not stop the rest)

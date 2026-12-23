@@ -21,8 +21,7 @@ write(path.join(roaming, "Video Tool", "connection.json"), { server: "http://127
 assert.equal(adopt(find(), env, "win32").engineHome, lib);
 assert.ok(fs.existsSync(path.join(lib, "app", "keys.json")) && !fs.existsSync(path.join(lib, "app", "connection.json")));
 
-// an engine the app installed in its old folder stays in use until this folder has one
-write(path.join(roaming, "Ultimate Video Tool Server", "installed-by-app"), "");
+// an engine in the old folder (an older version's, or the retired server-only app's) stays in use until this folder has one
 write(path.join(roaming, "Ultimate Video Tool Server", "runtime", ".installed.json"), { done: true });
 assert.equal(adopt(find(), env, "win32").engineHome, path.join(roaming, "Ultimate Video Tool Server"));
 fs.mkdirSync(path.join(lib, "data", "projects"), { recursive: true });

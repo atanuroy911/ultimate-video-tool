@@ -25,10 +25,11 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
   }
   const save = (value) => fs.writeFileSync(roleFile, JSON.stringify({ role: value }));
 
-  function makeEngine(host) {
+  const claim = () => { if (app.isPackaged) fs.writeFileSync(path.join(engineHome, "installed-by-app"), "This folder belongs to Ultimate Video Tool: its uninstaller cleans it."); };
+  function makeEngine(host, own = true) {
     if (engine) return engine;
     fs.mkdirSync(engineHome, { recursive: true });
-    if (app.isPackaged) fs.writeFileSync(path.join(engineHome, "installed-by-app"), "This folder belongs to Ultimate Video Tool: its uninstaller cleans it.");
+    if (own) claim();
     engine = part("engine").createEngine({
       home: engineHome, source, version: app.getVersion(), host,
       log: (line) => fs.appendFileSync(engineLog, `[${new Date().toISOString()}] ${line}\n`),
@@ -88,22 +89,33 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
     working = true;
     try {
       show();
+      await handOver();
       engineUrl = await running() || await makeEngine("127.0.0.1").start();
       askAi = await wantsAi();
       if (askAi) tell({ ai: true }); else await openEditor();
     } catch (e) { tell({ problem: e.message }); throw e; }
     finally { working = false; }
   }
+  /* where the retired server-only app looked after this folder: ask, remove it, go on with its videos and models */
+  const handOver = (alone) => require("./handover").handOver({ engineHome, running, alone, log, ask: async () => {
+    const r = await dialog.showMessageBox({ type: "question", title: "Ultimate Video Tool", message: "Move over from Ultimate Video Tool Server?",
+      detail: "This app does its job now. Your videos, models and settings stay where they are. The old program is closed and removed, which stops a video it is still making.",
+      buttons: ["Move over", "Not now"], defaultId: 0, cancelId: 1 });
+    return r.response === 0;
+  } });
   async function serve() {
-    const e = makeEngine("0.0.0.0");
+    let moved = null, problem = "";
+    try { moved = await handOver(true); } catch (err) { problem = err.message; }
+    const e = makeEngine("0.0.0.0", !problem); = makeEngine("0.0.0.0");
     const { createServerManager } = part("server-manager");
     manager = createServerManager({
-      updates, url: e.url, start: e.start, stop: e.stop, cancelSetup: e.cancel,
+      updates, url: e.url, start: async () => { if (problem) { if ((await handOver(true))?.startsWithWindows) manager.enableAutoStart(); claim(); problem = ""; } return e.start(); }, stop: e.stop, cancelSetup: e.cancel,
       readLog: async () => (await fs.promises.readFile(engineLog, "utf8").catch(() => "")).slice(-2000000),
     });
     close();
     const marker = path.join(engineHome, "server-manager-initialized.json");
-    if (app.isPackaged && !fs.existsSync(marker)) { manager.enableAutoStart(); fs.writeFileSync(marker, "{}"); }
+    if (app.isPackaged && (moved?.startsWithWindows || !fs.existsSync(marker))) { manager.enableAutoStart(); fs.writeFileSync(marker, "{}"); }
+    if (problem) { manager.progress({ error: true, step: problem }); return; }
     try { await manager.start(); }
     catch (err) { log(err.stack || err.message); manager.progress({ error: true, step: err.message }); }
   }

@@ -32,7 +32,8 @@ function places({ packaged, exe = process.execPath, env = process.env, platform 
 const read = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
 
 /** The first start in the one folder brings along what an older version knew: the keys of other servers, this computer's name there, and
- *  the server on another computer. An engine an older version installed in its own folder stays in use there: it holds the person's videos. */
+ *  the server on another computer. An engine in the older folder, installed by an older version or by the
+ *  retired server-only app (handover.js), stays in use there: it holds the person's videos. */
 function adopt(at, env = process.env, platform = process.platform) {
   if (!at.library) return at;
   const base = roaming(env, platform), oldHome = path.join(base, APP), oldEngine = path.join(base, ENGINE);
@@ -45,7 +46,7 @@ function adopt(at, env = process.env, platform = process.platform) {
     if (server && !/^https?:\/\/(127\.|localhost|\[::1\])/i.test(server)) fs.writeFileSync(path.join(at.home, "connection.json"), JSON.stringify({ server }));
   }
   const here = fs.existsSync(path.join(at.library, "runtime")) || fs.existsSync(path.join(at.library, "data"));
-  const inUse = fs.existsSync(path.join(oldEngine, "installed-by-app")) && fs.existsSync(path.join(oldEngine, "runtime", ".installed.json"));
+  const inUse = fs.existsSync(path.join(oldEngine, "runtime", ".installed.json"));
   return !here && inUse ? { ...at, engineHome: oldEngine } : at;
 }
 

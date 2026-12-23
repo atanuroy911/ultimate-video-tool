@@ -6,7 +6,7 @@ function overview(){$('engine-screen').hidden=true;$('log-screen').hidden=true;$
 async function refresh(){
   if(refreshing)return;refreshing=true;
   try{current=await api.state();const running=current.running;
-    $('computer').textContent=current.computer;
+    $('computer').textContent=current.computer;$('last').hidden=!current.last;
     $('status').textContent=current.operation? current.operation+'…' : (running?'Running':'Stopped');$('status').classList.toggle('on',running&&!current.operation);if($('dot'))$('dot').classList.toggle('on',running&&!current.operation);
     $('description').textContent=running?'Ready to make videos.':'Start it to make videos. Connected computers reconnect by themselves.';
     const lan=(current.addresses||[]).filter(a=>!/\/\/(127\.|localhost|\[::1\])/.test(a)).map(a=>a.replace(/^https?:\/\//,''));$('address').textContent=!running?'Start the server to see its address.':lan.length?lan.join('\n'):'Other computers can\'t reach it yet. Check that this computer is on your network.';
@@ -37,7 +37,7 @@ async function act(action){
   catch(e){showError(e.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/,''));}
   finally{pending=false;for(const b of document.querySelectorAll('button'))b.disabled=false;await refresh();}
 }
-for(const [id,action] of Object.entries({workspace:'engine-settings','gpu-choose':'gpu-settings',start:'start',stop:'stop',restart:'restart',copy:'copy-address','copy-key':'copy-key','trust-yes':'trust-on',log:'open-log',quit:'quit'}))$(id).onclick=()=>act(action);
+for(const [id,action] of Object.entries({workspace:'engine-settings','gpu-choose':'gpu-settings',start:'start',stop:'stop',restart:'restart',copy:'copy-address','copy-key':'copy-key','trust-yes':'trust-on',log:'open-log',quit:'quit',successor:'successor'}))$(id).onclick=()=>act(action);
 $('trust').onchange=()=>{if($('trust').checked){$('trust-confirm').hidden=false;$('trust').checked=false;}else act('trust-off');};
 $('trust-no').onclick=()=>{$('trust-confirm').hidden=true;};
 $('refresh').onclick=refresh;

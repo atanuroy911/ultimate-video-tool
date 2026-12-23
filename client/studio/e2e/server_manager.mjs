@@ -20,6 +20,7 @@ const STATES = {
   asking: { ...RUNNING, gpu: { cards: 2, needs_choice: true, allowed: ["NVIDIA GeForce RTX 3060"] }, askGpu: true },
   waiting: { ...RUNNING, gpu: { cards: 2, needs_choice: true, allowed: ["NVIDIA GeForce RTX 3060"] }, askGpu: false },
   answered: { ...RUNNING, gpu: { cards: 2, needs_choice: false, allowed: ["NVIDIA GeForce RTX 3060"] }, askGpu: false },
+  last: { ...RUNNING, last: true, gpu: null, askGpu: false },
   older: { ...RUNNING, gpu: null, askGpu: false },
   stopped: { running: false, addresses: [], computer: "GPU-SERVER", operation: "", error: "", progress: {}, autostart: false, tray: true, gpu: null, askGpu: false },
 };
@@ -68,13 +69,13 @@ console.log("The Graphics cards entry");
 }
 {
   const { ctx, page } = await open(STATES.answered);
-  check("answered: it says which cards Video Tool may use", /Video Tool may use: NVIDIA GeForce RTX 3060\./.test(await page.locator("#gpu-text").innerText()));
+  check("answered: it says which cards Video Tool may use", /Video Tool uses NVIDIA GeForce RTX 3060\./.test(await page.locator("#gpu-text").innerText()));
   await ctx.close();
 }
 {
   const { ctx, page } = await open(STATES.waiting);
   const text = await page.locator("#gpu-text").innerText();
-  check("two cards and nobody has chosen: it says so and that one card is used meanwhile", /Nobody has chosen which graphics cards Video Tool may use\. Until you do, it uses one card only\./.test(text));
+  check("two cards and nobody has chosen: it says so and that one card is used meanwhile", /Choose which cards Video Tool may use\. Until then it uses one\./.test(text));
   check("it offers 'Choose graphics cards' and does not open anything by itself", await page.locator("#gpu-choose").isVisible() && !(await page.evaluate(() => window.__acts)).includes("gpu-settings"));
   await page.screenshot({ path: path.join(out, "manager-overview.png"), fullPage: true });
   await page.locator("#gpu-choose").click();
@@ -96,6 +97,18 @@ console.log("The Graphics cards entry");
   const acts = await page.evaluate(() => window.__acts.filter((a) => a === "gpu-settings").length);
   check("the first time it is shown, the question opens by itself, once", acts === 1, String(acts));
   await ctx.close();
+}
+console.log("The last version of the server-only app");
+{
+  const { ctx, page } = await open(STATES.last);
+  check("it says so and offers the app that follows it", await page.locator("#last").isVisible() && /videos and models come along/.test(await page.locator("#last").innerText()));
+  await page.screenshot({ path: path.join(out, "manager-last.png") });
+  await page.locator("#successor").click();
+  check("the button asks for that app's page", (await page.evaluate(() => window.__acts)).includes("successor"));
+  await ctx.close();
+  const one = await open(STATES.one);
+  check("inside the one app nothing is said", await one.page.locator("#last").isHidden());
+  await one.ctx.close();
 }
 check("no page errors", errors.length === 0, errors.join(" | ").slice(0, 300));
 await browser.close();

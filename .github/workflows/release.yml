@@ -136,6 +136,22 @@ jobs:
           fi
           cat "$out"
           [ "$code" = 0 ] && grep -q '^ok' "$out"
+      # the packed program itself must start and load all of its files; without this nothing is published (0.6.24 and 0.6.25 could not start)
+      - name: The packed app starts
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          cd client/desktop
+          if [ "$RUNNER_OS" = Windows ]; then
+            "dist/win-unpacked/Ultimate Video Tool.exe" --selftest && code=0 || code=$?
+            out="$(cygpath "$(node -p 'require("os").tmpdir()')")/video-tool-selftest.txt"
+          else
+            bin=$(find dist/linux-unpacked -maxdepth 1 -type f -executable -name '*video*' -o -maxdepth 1 -type f -executable -name '*Video*' | head -1)
+            xvfb-run -a "$bin" --no-sandbox --selftest && code=0 || code=$?
+            out=/tmp/video-tool-selftest.txt
+          fi
+          cat "$out"
+          [ "$code" = 0 ] && grep -q '^ok' "$out"
       - uses: actions/upload-artifact@v4
         with:
           name: app-client-${{ matrix.os }}

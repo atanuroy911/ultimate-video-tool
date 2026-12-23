@@ -1728,3 +1728,4 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - 0.6.26 is published; its packed app passed the new start check on Windows and Linux.
 - **The writing AI's check with real models:** the old request gave Gemma 4 E2B eight tokens and got an empty answer with "Thinking Process: 1"; the new check passes for Gemma 4 E2B (22 s with loading), Gemma 3 1B and Qwen 3.5 4B (13 s each), and names a model that works when the chosen one is missing.
 - **Round one, last film:** batteries 83 wide, 52 tall (headings alone on an empty frame). Round two of the four weak films runs with the fixes.
+- **Round two, maths: 34 to 72** with 0.6.27's changes (lines of one step now build up on one board). Its last picture had words pressed against the framed answer; the picture check now reports things that touch (`measure-frame.mjs`; 2 findings in 36 pictures of four films, both real).

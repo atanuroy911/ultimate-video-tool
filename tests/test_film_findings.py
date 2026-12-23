@@ -83,3 +83,25 @@ def test_the_check_says_which_other_model_works(monkeypatch):
     assert [a["model"] for a in asked] == ["gemma4:e2b", "qwen3:8b"]
     got, _ = _writing(monkeypatch, {"qwen3:8b": '{"title": "Light"}'}, chosen="gemma4:e4b")
     assert "gemma4:e4b is not installed" in got["says"] and "qwen3:8b works" in got["says"]
+
+
+def test_things_that_touch_are_reported_and_things_with_space_are_not(tmp_path):
+    """The proof film ended with words pressed against the frame round the answer; nothing large was covered, so the check was silent."""
+    import pytest
+
+    from vt.render import hyperframes as H
+
+    try:
+        H._browser()
+    except Exception as e:                                                      # noqa: BLE001
+        pytest.skip(f"HyperFrames has no browser here: {str(e)[:120]}")
+    box = '<div class="el el-{k}" data-el="{n}" style="position:absolute;left:300px;width:600px;top:{y}px;height:200px;{s}">{t}</div>'
+    line = "border:4px solid #000;box-sizing:border-box"
+    (tmp_path / "index.html").write_text(
+        '<!doctype html><body style="margin:0;background:#fff;color:#000;font:60px sans-serif"><div class="scene" data-scene="s1" style="position:absolute;inset:0">'
+        + box.format(k="formula", n=0, y=100, s=line, t="S = 5050") + box.format(k="icon", n=1, y=304, s=line, t="any") + box.format(k="tag", n=2, y=700, s=line, t="far away")
+        + '</div><script>window.__vt={seek(){},duration:5};window.__guardDone=true;</script></body>', encoding="utf-8")
+    (tmp_path / "data.json").write_text('{"format": {"width": 1920, "height": 1080}, "scenes": []}', encoding="utf-8")
+    facts = H.frame_facts(tmp_path, [1.0])[1.0]
+    close = [f for f in facts if "touches" in f or "runs into" in f]
+    assert close == ["element 0 (formula) touches element 1 (icon): leave some space between them."], facts

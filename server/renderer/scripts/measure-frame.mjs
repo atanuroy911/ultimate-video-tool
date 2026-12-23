@@ -96,6 +96,31 @@ for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
   const o = part(small[0].box, small[1].box);
   if (o > 0.2) facts.push(`${small[1].label} covers ${Math.round(o * 100)}% of ${small[0].label}.`);
 }
+// Things that touch or run into each other by a little: no large part is covered, but it looks like a mistake (words pressed against the frame round an
+// answer, film test 2026-12-24). Measured on what is drawn: letters without the air above and below them, pictures, and boxes with a fill or a line.
+const inkBox = (el) => {
+  let box = null;
+  const take = (r, trim = 0) => { if (r.width > 1 && r.height > 1) { const q = { left: r.left, right: r.right, top: r.top + r.height * trim, bottom: r.bottom - r.height * trim }; box = box ? { left: Math.min(box.left, q.left), right: Math.max(box.right, q.right), top: Math.min(box.top, q.top), bottom: Math.max(box.bottom, q.bottom) } : q; } };
+  const visit = (n) => {
+    if (n.nodeType === 3) { if (n.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) take(r, 0.18); } return; }
+    if (n.nodeType !== 1) return;
+    const s = getComputedStyle(n);
+    if (s.display === "none" || s.visibility === "hidden" || parseFloat(s.opacity) < 0.3) return;
+    const fill = rgbaOf(s.backgroundColor), line = parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== "none";
+    if (/^(svg|img|video|canvas)$/i.test(n.tagName) || line || (fill && (fill.length < 4 || fill[3] > 0.3)) || s.backgroundImage.startsWith("url")) take(n.getBoundingClientRect());
+    if (!/^(svg|img|video|canvas)$/i.test(n.tagName)) n.childNodes.forEach(visit);
+  };
+  visit(el);
+  return box;
+};
+function rgbaOf(value) { const m = value.match(/^rgba?\(([^)]+)\)/); return m ? m[1].split(/[,\s/]+/).map(Number) : null; }
+const loose = els.filter((e) => !e.node.dataset.storyType && !/\((media|arrow)/.test(e.label)).map((e) => ({ ...e, ink: inkBox(e.node) })).filter((e) => e.ink);     // a label on a picture and an arrow to a thing belong there
+for (let i = 0; i < loose.length; i++) for (let j = i + 1; j < loose.length; j++) {
+  const a = loose[i], b = loose[j];
+  if (facts.some((f) => f.includes(a.label) && f.includes(b.label))) continue;
+  const across = Math.max(a.ink.left, b.ink.left) - Math.min(a.ink.right, b.ink.right), down = Math.max(a.ink.top, b.ink.top) - Math.min(a.ink.bottom, b.ink.bottom), near = Math.min(W, H) * 0.01;
+  if (Math.max(across, down) < near && Math.min(across, down) < -near) facts.push(Math.max(across, down) < -near / 2 ? `${a.label} runs into ${b.label}: move one of them or make it smaller.` : `${a.label} touches ${b.label}: leave some space between them.`);
+}
 // What the layout guard would have done to a scene an AI directed. It did nothing: the director is told instead. Measured on the scene's last frame, when everything has arrived.
 // A finding the measurements above already say (an element outside the frame, one covering another) is not said twice.
 const here = [...document.querySelectorAll(".scene")].find(shown), sceneId = here ? here.dataset.scene : "";

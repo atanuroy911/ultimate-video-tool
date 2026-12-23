@@ -32,11 +32,18 @@ a progress card, a failure that names itself.
 - S7 `server/desktop/setup-ai.js`: *Everything here* goes on to the AI programs in the same window: what fits, one Install button, progress
   with Stop, a check that each one works, then the editor. Same rules as the editor's wizard, which keeps the finer choices. Shown once;
   *Not now* leaves the editor's reminder on. With two or more graphics cards the editor's wizard does this step, because it asks which
-  cards may be used. Written 2026-12-16, **not run yet**.
+  cards may be used. Written 2026-12-16; drawn and checked with pretend data 2026-12-23, **a real download of the AI programs through it has not been run**.
 
 - S8 One folder. Downloads that used to go to the home folder (renderer's browser and fonts, Hugging Face, npm, the writing AI's keys, temporary
   files) go into `Library` on a new install (`ownFolders` in `server/desktop/bootstrap.js`). `build/installer.nsh` moves the program aside on an
   update and never touches `Library`; a silent uninstall keeps it; the normal uninstall asks about the videos and removes the rest.
+
+- S9 (2026-12-23) The window shows what the app makes. Beside the choices a slow wall of the style films; while something installs, one film at a
+  time plays large over a single step, bar and amount, and *Show details* gives the full list and the log. The films are the style previews the
+  installer already carries (`setup-films.js`, `setup-show.js`). Still pictures for people who ask for less motion, paused when hidden.
+  `client/studio/e2e/setup_window.mjs` draws all 15 states from pretend data (light, dark, narrow) and checks contrast, overflow, keys and one main
+  button; it runs in CI. Fixed on the way: *Voices and listening* was labelled with the writing AI's model; small grey and white-on-blue text was
+  below the readable contrast.
 
 ## Left
 

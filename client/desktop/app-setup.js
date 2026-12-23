@@ -50,12 +50,12 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
     try { const s = fs.statfsSync(home); free = Math.floor((s.bavail * s.bsize) / 1024 ** 3); } catch { /* not known */ }
     let installed = process.env.VT_USE_REPO === "1";
     try { if (!installed) { const B = part("bootstrap"); installed = B.isReady(B.layout(engineHome, source, app.getVersion())); } } catch (e) { log("Could not check the install: " + e.message); }
-    return { card, free, installed, folder: folder || engineHome, need: card ? 12 : 5, download: card ? 4 : 1.5 };
+    return { card, free, installed, folder: folder || engineHome, need: card ? 12 : 5, download: card ? 4 : 1.5, films: part("setup-films").films(source) };
   }
 
   function show() {
     if (win && !win.isDestroyed()) { win.show(); win.focus(); return; }
-    win = new BrowserWindow({ width: 880, height: 640, minWidth: 560, minHeight: 560, title: "Ultimate Video Tool", icon: path.join(ENGINE, "server-icon.png"),
+    win = new BrowserWindow({ width: 980, height: 690, minWidth: 560, minHeight: 560, title: "Ultimate Video Tool", icon: path.join(ENGINE, "server-icon.png"),
       backgroundColor: "#161618", webPreferences: { preload: path.join(ENGINE, "setup-preload.js"), contextIsolation: true, sandbox: true } });
     win.setMenu(null);
     win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));

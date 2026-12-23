@@ -1680,3 +1680,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Checked: every new style in 16:9 and 9:16 (two frames each); the page and the Python check give the same values for twelve functions; tests in `test_lesson.py`, `test_styles_made.py`. **Not run:** a whole film in any of them, and a real song.
 
 - 2026-12-23: the moving previews of the last 23 styles are in the gallery (rendered on GitHub, two frames of each looked at). Release 0.6.19 passed the full tests.
+
+## 2026-12-23: the setup window, and what the plans still hold
+
+- Setup window redesigned (PLAN-SETUP S9): a wall of style films beside the choices, one film at a time during an install, one step and one bar, details on request.
+- Fixed: the last step named the writing AI's model under "Voices and listening"; text contrast in light and dark.
+- `e2e/setup_window.mjs`: 15 states from pretend data, 274 checks (was 216 of 256 before the redesign); in CI. Looked at in a real Electron window too: pictures load, films play and follow each other.
+- Rust checked: R0, R1a, R2 built (the preview ships with every release). Open: R2's switch, R1b. R3 on hold.
+- Every open box in the plans read against the code; plans/README now says what PLAN-PERFECT really leaves (it said "done except judging").
+- **Not run:** a real install through the new window.

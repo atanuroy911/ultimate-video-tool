@@ -9,9 +9,10 @@ window.SetupView = {
     if (!show) return false;
     const size = (b) => b >= 1024 ** 3 ? (b / 1024 ** 3).toFixed(1) + " GB" : b >= 1024 ** 2 ? Math.round(b / 1024 ** 2) + " MB" : Math.round(b / 1024) + " KB";
     const clock = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-    $("setup-title").textContent = setup.failed ? "Setup needs you" : setup.cancelled ? "Setup stopped. Finished parts are kept." : "Setting up this computer";
-    $("setup-failed").hidden = !setup.failed;
+    $("setup-title").textContent = setup.failed ? "Setup needs you" : setup.cancelled ? "Setup stopped" : "Setting up this computer";
+    $("setup-failed").hidden = !setup.failed && !setup.cancelled;
     if (setup.failed) { $("setup-failed-title").textContent = setup.failed.title; $("setup-failed-fix").textContent = setup.failed.fix; }
+    else if (setup.cancelled) { $("setup-failed-title").textContent = "Finished parts are kept"; $("setup-failed-fix").textContent = "Try again carries on from here."; }
     const d = setup.download;
     $("setup-download").hidden = !d || !d.total;
     if (d && d.total) {
@@ -19,6 +20,10 @@ window.SetupView = {
       $("setup-amount").textContent = size(d.done) + " of " + size(d.total) + (d.left ? ` · ${d.left} to go` : "");
       $("setup-speed").textContent = d.rate ? size(d.rate) + "/s" + (d.eta != null ? " · " + clock(d.eta) + " left" : "") : "";
     }
+    const now = setup.phases.findIndex((p) => p.state === "doing");
+    if ($("setup-now-step") && now >= 0) { $("setup-now-step").textContent = setup.phases[now].label; $("setup-now-count").textContent = `Step ${now + 1} of ${setup.phases.length}`; }
+    if ($("setup-activity")) { $("setup-activity").hidden = !setup.active || !!(d && d.total); $("setup-activity").textContent = setup.activity || ""; }   // no bar yet: say what is happening
+    if (window.SetupShow) window.SetupShow.wait(!!setup.active);
     const list = $("setup-steps");
     list.textContent = "";
     for (const p of setup.phases) {

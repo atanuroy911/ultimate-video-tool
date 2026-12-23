@@ -1,23 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"><title>Set up Ultimate Video Tool</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:; media-src 'self' file:"><title>Set up Ultimate Video Tool</title>
 <style>
-:root{color-scheme:light dark;--bg:#f5f5f7;--side:#ececef;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.09);--fill:rgba(118,118,128,.12);--accent:#0a66ff;--accent-soft:rgba(10,102,255,.09);--ok:#1f9d55;--ok-bg:rgba(52,199,89,.14);--warn:#b35c00;--warn-bg:rgba(255,149,0,.14)}
-@media (prefers-color-scheme:dark){:root{--bg:#161618;--side:#1f1f22;--card:#252528;--text:#f5f5f7;--muted:#9b9ba1;--line:rgba(255,255,255,.09);--fill:rgba(118,118,128,.22);--accent:#3b8cff;--accent-soft:rgba(59,140,255,.16);--ok:#32d74b;--ok-bg:rgba(50,215,75,.16);--warn:#ffb340;--warn-bg:rgba(255,159,10,.16)}}
+:root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#5c5c61;--line:rgba(0,0,0,.09);--fill:rgba(118,118,128,.12);--accent:#0a5ce6;--button:#0a5ce6;--accent-soft:rgba(10,92,230,.08);--ok:#167a3e;--ok-bg:rgba(52,199,89,.14);--warn:#9a4d00;--warn-bg:rgba(255,149,0,.14)}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#252528;--text:#f5f5f7;--muted:#a9a9b0;--line:rgba(255,255,255,.09);--fill:rgba(118,118,128,.22);--accent:#5aa0ff;--button:#1f6feb;--accent-soft:rgba(59,140,255,.16);--ok:#32d74b;--ok-bg:rgba(50,215,75,.16);--warn:#ffb340;--warn-bg:rgba(255,159,10,.16)}}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;display:flex;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
-aside{width:212px;flex:none;background:var(--side);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:22px}
-.brand{display:flex;align-items:center;gap:10px;padding:0 8px;font-weight:650;line-height:1.2}.brand img{width:34px;height:34px}
-nav{display:flex;flex-direction:column;gap:2px}
-.nav{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:9px;color:var(--muted)}
-.nav i{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;font-variant-numeric:tabular-nums}
-.nav[aria-current]{background:var(--fill);color:var(--text);font-weight:600}.nav[aria-current] i{background:var(--accent);border-color:var(--accent);color:#fff}
-.nav.past{color:var(--text)}.nav.past i{background:var(--ok-bg);border-color:transparent;color:var(--ok)}
+aside{width:304px;flex:none;position:relative;overflow:hidden;background:#101014}
+#wall{position:absolute;inset:-90px -70px;display:flex;gap:12px;transform:rotate(-7deg);opacity:0;transition:opacity .9s}
+.has-films #wall{opacity:1}
+.column{flex:1;min-width:0;animation:rise 90s linear infinite}.column+.column{animation-direction:reverse}
+.column img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:12px}
+@keyframes rise{to{transform:translateY(-50%)}}
+.brand{position:absolute;inset:auto 0 0;padding:150px 26px 26px;color:#fff;background:linear-gradient(to top,#101014 32%,rgba(16,16,20,.86) 55%,transparent)}
+.brand img{display:block;width:44px;height:44px;margin-bottom:12px}
+.brand b{display:block;font-size:19px;font-weight:680;letter-spacing:-.015em}.brand span{color:rgba(255,255,255,.78)}
+nav{display:flex;justify-content:center;gap:26px;padding:22px 34px 0}
+.nav{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.nav i{width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.45}
+.nav[aria-current]{color:var(--text);font-weight:600}.nav[aria-current] i{background:var(--accent);opacity:1;box-shadow:0 0 0 4px var(--accent-soft)}
+.nav.past i{background:var(--ok);opacity:1}
 .pane{flex:1;min-width:0;display:flex;flex-direction:column}
-main{flex:1;overflow:auto;padding:34px 34px 20px}
+main{flex:1;overflow:auto;padding:26px 34px 20px}
 .wrap{max-width:560px;margin:0 auto}
-h1{font-size:24px;font-weight:680;letter-spacing:-.018em;margin:0 0 4px}
-h2{font-size:24px;font-weight:680;letter-spacing:-.018em;margin:0 0 18px}
+h1{font-size:26px;font-weight:680;letter-spacing:-.018em;margin:0 0 4px}
+h2{font-size:26px;font-weight:680;letter-spacing:-.018em;margin:0 0 16px}
 .lead{margin:0 0 22px;color:var(--muted)}
 .choice{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;margin-bottom:12px;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
 .choice:hover{transform:translateY(-1px)}.choice:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
@@ -25,12 +32,12 @@ h2{font-size:24px;font-weight:680;letter-spacing:-.018em;margin:0 0 18px}
 .choice svg{width:26px;height:26px;flex:none;margin-top:2px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .choice b{display:block;font-size:15px;font-weight:620}.choice .grow>span{display:block;color:var(--muted);font-size:13px}
 .choice .grow{flex:1;min-width:0}
-.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:600;vertical-align:2px}
-.fact{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.pill{padding:5px 11px;border-radius:14px;background:var(--fill);font-size:12.5px;color:var(--muted)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;background:var(--button);color:#fff;font-size:11px;font-weight:600;vertical-align:2px}
+.fact{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:18px 2px 0;font-size:13px}.fact dt{color:var(--muted)}.fact dd{margin:0;overflow-wrap:anywhere}.fact .warn{color:var(--warn);font-weight:600}
 footer{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:14px 34px;border-top:1px solid var(--line)}
 button.btn{font:inherit;font-weight:550;border:0;border-radius:9px;padding:8px 18px;min-height:34px;background:var(--fill);color:var(--text);cursor:pointer}
 button.btn:focus-visible,button.plain:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
-button.primary{background:var(--accent);color:#fff}button.btn:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--button);color:#fff}button.btn:disabled{opacity:.45;cursor:default}
 button.plain{font:inherit;background:none;border:0;color:var(--accent);cursor:pointer;padding:6px 4px}
 .group{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
 .item{padding:14px 16px}.item .grow{display:flex;flex-direction:column;gap:3px}
@@ -44,7 +51,16 @@ button.plain{font:inherit;background:none;border:0;color:var(--accent);cursor:po
 .step.failed .mark{background:var(--warn-bg);color:var(--warn)}.step.failed .mark::before{content:"!"}
 @keyframes turn{to{transform:rotate(360deg)}}
 .step .grow{flex:1;min-width:0}.step small{display:block;font-weight:400;overflow-wrap:anywhere;color:var(--muted)}
-.download{padding:14px 16px}.download progress{width:100%;height:8px;accent-color:var(--accent)}
+.download{padding:14px 16px}
+progress{appearance:none;display:block;width:100%;height:6px;margin-bottom:9px;border:0;border-radius:3px;overflow:hidden;background:var(--fill)}
+progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{background:var(--button);border-radius:3px;transition:width .4s}
+#film{display:none;position:relative;aspect-ratio:16/9;margin:0 0 8px;border-radius:16px;overflow:hidden;background:#101014;box-shadow:0 12px 34px rgba(0,0,0,.18)}
+#film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}#film video.on{opacity:1}
+#film-name{display:none;min-height:18px;margin:0 0 14px;text-align:center;font-size:12.5px;color:var(--muted)}
+.waiting:not(.details) #film,.waiting:not(.details) #film-name{display:block}.waiting aside{display:none}.waiting .wrap{max-width:520px}.waiting .download{background:none;border:0;padding:0;border-radius:0}
+.waiting #setup-title,.waiting #ai-title{text-align:center}.waiting #ai-lead{text-align:center;margin-bottom:18px}
+.waiting:not(.details) #setup-list,.waiting #ai-engines{display:none}
+#setup-now{display:none;justify-content:space-between;gap:12px;margin:0 0 9px;font-weight:600}.waiting:not(.details) #setup-now{display:flex}#setup-activity{margin:0 0 14px;min-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#setup-now span:last-child{color:var(--muted);font-weight:400}
 .numbers{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 #setup-log{margin:0;padding:12px 16px;max-height:180px;overflow:auto;white-space:pre-wrap;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);user-select:text}
 .setup-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.setup-foot .grow{flex:1;font-variant-numeric:tabular-nums}
@@ -52,27 +68,30 @@ button.plain{font:inherit;background:none;border:0;color:var(--accent);cursor:po
 .ai-row svg{width:24px;height:24px;flex:none;margin-top:2px;color:var(--accent);fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ai-row .grow{flex:1;min-width:0;overflow-wrap:anywhere}.good{color:var(--ok)}.bad{color:var(--warn)}
 [hidden]{display:none!important}
-@media (max-width:640px){aside{display:none}main{padding:24px 18px}footer{padding:12px 18px}}
-@media (prefers-reduced-motion:reduce){.choice{transition:none}.choice:hover{transform:none}.step.doing .mark::before{animation:none}}
+@media (max-width:760px){aside{display:none}main{padding:24px 18px}footer{padding:12px 18px}}
+@media (prefers-reduced-motion:reduce){.column{animation:none}#film video,#wall{transition:none}.choice{transition:none}.choice:hover{transform:none}.step.doing .mark::before{animation:none}}
 </style></head><body>
 <aside>
-  <div class="brand"><img src="server-icon.png" alt="">Ultimate<br>Video Tool</div>
-  <nav aria-label="Setup steps">
-    <div class="nav" id="nav-choose"><i>1</i>This computer</div>
-    <div class="nav" id="nav-install"><i>2</i>Install</div>
-    <div class="nav" id="nav-ai"><i>3</i>AI programs</div>
-  </nav>
+  <div id="wall" data-decor aria-hidden="true"></div>
+  <div class="brand" data-on-film><img src="server-icon.png" alt=""><b>Ultimate Video Tool</b><span>Your words, made into a video.</span></div>
 </aside>
 <div class="pane">
+<nav aria-label="Setup steps">
+  <div class="nav" id="nav-choose"><i></i>This computer</div>
+  <div class="nav" id="nav-install"><i></i>Install</div>
+  <div class="nav" id="nav-ai"><i></i>AI programs</div>
+</nav>
 <main>
 <div class="wrap">
+<div id="film" data-decor aria-hidden="true"><video muted playsinline></video><video muted playsinline></video></div>
+<p id="film-name" aria-hidden="true"></p>
 <section id="choose">
   <h1>What should this computer do?</h1>
   <p class="lead">You can change this later from the File menu.</p>
   <div role="radiogroup" aria-label="What this computer does">
     <button class="choice" role="radio" aria-checked="true" data-role="all">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M10 8l5 2-5 2z"/></svg>
-      <span class="grow"><b>Everything here<span class="tag">Recommended</span></b><span>Edit and make videos on this computer. It downloads the video and voice tools once.</span></span></button>
+      <span class="grow"><b>Everything here<span class="tag">Recommended</span></b><span>Make and edit videos on this computer. Its tools download once.</span></span></button>
     <button class="choice" role="radio" aria-checked="false" data-role="editor">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="12" height="10" rx="2"/><path d="M6 19h6M9 15v4M18 8a5 5 0 0 1 0 8M20.5 5.5a9 9 0 0 1 0 13"/></svg>
       <span class="grow"><b>Edit here, make videos on another computer</b><span>Connect to a computer on your network. Nothing large to download.</span></span></button>
@@ -80,14 +99,16 @@ button.plain{font:inherit;background:none;border:0;color:var(--accent);cursor:po
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6.5" rx="2"/><rect x="4" y="13.5" width="16" height="6.5" rx="2"/><path d="M8 7.2h.01M8 16.7h.01M12 7.2h4M12 16.7h4"/></svg>
       <span class="grow"><b>Make videos for other computers</b><span>Run in the background and let computers on your network connect.</span></span></button>
   </div>
-  <div class="fact" id="facts"></div>
+  <dl class="fact" id="facts"></dl>
 </section>
 
 <section id="setup" hidden aria-label="Install">
   <h2 id="setup-title">Setting up this computer</h2>
   <div id="setup-failed" class="group" role="alert" hidden><div class="item"><div class="grow"><strong id="setup-failed-title"></strong><span id="setup-failed-fix" class="small muted"></span></div></div></div>
+  <div id="setup-now"><span id="setup-now-step"></span><span id="setup-now-count"></span></div>
   <div id="setup-download" class="group download" hidden><progress id="setup-bar" max="100" value="0" aria-label="Download progress"></progress><div class="numbers small muted"><span id="setup-amount"></span><span id="setup-speed"></span></div></div>
-  <div class="group"><ol id="setup-steps" class="steps"></ol></div>
+  <p id="setup-activity" class="small muted" hidden></p>
+  <div class="group" id="setup-list"><ol id="setup-steps" class="steps"></ol></div>
   <div id="setup-details" class="group" hidden><pre id="setup-log" aria-label="Setup log"></pre></div>
   <div class="setup-foot"><button id="setup-more" class="plain" aria-expanded="false">Show details</button><span class="grow small muted" id="setup-time"></span><button class="btn" id="setup-report" hidden>Copy report</button><button class="btn" id="setup-stop">Stop</button><button id="setup-again" class="btn primary" hidden>Try again</button></div>
 </section>
@@ -103,4 +124,4 @@ button.plain{font:inherit;background:none;border:0;color:var(--accent);cursor:po
 </main>
 <footer id="foot"><span class="small muted" id="note" role="status"></span><button class="btn primary" id="next">Continue</button></footer>
 </div>
-<script src="setup-view.js"></script><script src="setup-ai.js"></script><script src="setup-ui.js"></script></body></html>
+<script src="setup-show.js"></script><script src="setup-view.js"></script><script src="setup-ai.js"></script><script src="setup-ui.js"></script></body></html>

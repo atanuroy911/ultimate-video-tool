@@ -66,6 +66,8 @@ jobs:
       - run: node server/desktop/test-contained-manager.js
       - run: node server/desktop/test-bootstrap-update.js
       - run: node server/desktop/test-setup-progress.js
+      - name: The first-launch window, every state
+        run: VT_CHROME="$(command -v google-chrome)" node client/studio/e2e/setup_window.mjs
       - run: node scripts/test-dev-install.mjs
       - uses: actions/upload-artifact@v4
         with:

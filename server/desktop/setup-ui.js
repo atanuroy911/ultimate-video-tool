@@ -18,19 +18,21 @@ function show(next) {
   $("foot").hidden = page !== "choose";
   if (page !== "install") $("setup").hidden = true;
   $("ai").hidden = page !== "ai";
+  if (page !== "install") window.SetupShow.wait(false);
   nav();
 }
 function drawFacts() {
   const box = $("facts");
   box.textContent = "";
   if (!facts) return;
-  const pill = (text, warn) => { const s = document.createElement("span"); s.className = "pill" + (warn ? " warn" : ""); s.textContent = text; box.appendChild(s); };
-  if (role === "editor") { pill("No large downloads"); return; }
-  pill(facts.card ? facts.card : "No NVIDIA graphics card: videos are made with the processor");
-  if (facts.folder) pill("In " + facts.folder);
-  if (facts.installed) { pill("Already installed"); return; }
-  pill(`About ${facts.download} GB to download`);
-  if (facts.free != null) pill(facts.free >= facts.need ? `${facts.free} GB free` : `Only ${facts.free} GB free, about ${facts.need} GB needed`, facts.free < facts.need);
+  const fact = (name, text, warn) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = name; dd.textContent = text; if (warn) dd.className = "warn"; box.append(dt, dd); };
+  if (role === "editor") return;                          // the card already says it: nothing large to download
+  fact("Graphics card", facts.card || "None from NVIDIA. The processor makes the videos, more slowly.");
+  if (facts.folder) fact("Folder", facts.folder);
+  if (facts.installed) { fact("Download", "Already installed"); return; }
+  const tight = facts.free != null && facts.free < facts.need;
+  fact("Download", `About ${facts.download} GB` + (facts.free == null || tight ? "" : `, ${facts.free} GB free`));
+  if (tight) fact("Space", `Only ${facts.free} GB free, about ${facts.need} GB needed`, true);
 }
 function pick(next) {
   role = next;
@@ -41,9 +43,10 @@ function pick(next) {
 }
 function draw(setup) {
   if (page !== "install") return;
-  if (!window.SetupView.render(setup, document)) { $("setup").hidden = false; $("setup-title").textContent = "Starting"; return; }
+  $("setup-list").hidden = false;
+  if (!window.SetupView.render(setup, document)) waiting("Starting");
 }
-function waiting(title) { show("install"); $("setup").hidden = false; $("setup-title").textContent = title; }
+function waiting(title) { show("install"); $("setup").hidden = false; $("setup-list").hidden = true; $("setup-title").textContent = title; }   // nothing to list yet
 function openAi() { if (page === "ai") return; show("ai"); window.SetupAi.open(); }
 async function failed(message) {
   const state = await api.state().catch(() => null);
@@ -76,7 +79,7 @@ $("setup-stop").onclick = () => api.act("cancel");
 $("setup-report").onclick = async () => { await api.act("report"); $("setup-report").textContent = "Copied"; setTimeout(() => { $("setup-report").textContent = "Copy report"; }, 1500); };
 $("setup-more").onclick = () => {
   const open = $("setup-details").hidden;
-  $("setup-details").hidden = !open;
+  $("setup-details").hidden = !open; document.body.classList.toggle("details", open);
   $("setup-more").setAttribute("aria-expanded", String(open));
   $("setup-more").textContent = open ? "Hide details" : "Show details";
 };
@@ -87,4 +90,4 @@ api.onProgress((value) => {
 });
 show("choose");
 pick("all");
-api.state().then((s) => { facts = s.facts; pick(role); if (s.ai) openAi(); else if (s.starting && page === "choose") { waiting("Starting"); if (s.setup) draw(s.setup); } });
+api.state().then((s) => { facts = s.facts; window.SetupShow.load(facts.films); pick(role); if (s.ai) openAi(); else if (s.starting && page === "choose") { waiting("Starting"); if (s.setup) draw(s.setup); } });

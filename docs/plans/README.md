@@ -1,6 +1,6 @@
 # The plans, and what is left of each
 
-Checked plan by plan against the code on 2026-12-16. "Done" means built and covered by the automatic checks; whether a result *looks* or *sounds*
+Checked plan by plan against the code on 2026-12-16, and again on 2026-12-23 (open boxes of every plan). "Done" means built and covered by the automatic checks; whether a result *looks* or *sounds*
 right is the owner's judgement and is listed separately below.
 
 | Plan | State | What is left |
@@ -28,8 +28,8 @@ right is the owner's judgement and is listed separately below.
 | [Social posting](PLAN-SOCIAL.MD) | Built | The owner's accounts and app keys |
 | [Creator kit](PLAN-CREATOR-KIT.MD) | CK1–CK6 done: channels with their own look and brand pieces; the retention playbook is read and checked; captions follow the script that was read; story series with their own photos, route maps and episode cards; 3D titles in Bangla; 69 sounds of the app's own; Results shows where viewers left and turns it into a note for the channel; each account says what it takes; a deck with a voice-over becomes a video; lines marked `[R]` in the script become a short clip; a talk is rewritten as a script for social media | A real YouTube account for Results |
 | [Effects library](PLAN-EFFECTS.MD) | Done: text looks, motion, cuts, graphics and picture effects in one click, with moving tiles; your own combinations are saved under Yours, starred ones under Favourites | Nothing |
-| [Nothing left to fix](PLAN-PERFECT.MD) | Done except its judging steps | The owner's judgement of finished videos |
-| [Rust](PLAN-RUST.MD) | Measured; the server manager is built and tested | R3–R5 are on hold (owner) |
+| [Nothing left to fix](PLAN-PERFECT.MD) | The building steps are done; about 35 boxes are open, nearly all of them proof on real videos | Never run to the end: every style with Claude and with the local AI (D2–D5, D10), every kind of input (D6), listening (D7), a fast Bangla recording (D8), shorts, retakes and talking heads on real recordings (G1–G3), the ten acceptance videos (I1). Work, not proof: a 10-minute video scrubs at about 100 ms a step (E14); old fixed styles in the editor's code (E13); a real kill of the helper in the middle of a run (F5); growth of snapshots and exports measured (F11) |
+| [Rust](PLAN-RUST.MD) | The memory fixes (R0, R1a) are in; the server manager in Rust is built, tested and published as a preview with every release | Decide whether the preview replaces the server-only app (R2's switch); heavy work in a process of its own (R1b, the largest saving left: about 740 MB down to about 70 MB between jobs); the editor's window in Rust stays on hold (R3), R4 needs a measured case, R5 had its first pass |
 | [Cloud AI](PLAN-CLOUD-AI.MD) | A plan only (owner: "don't implement yet") | Everything |
 
 ## Only the owner can do

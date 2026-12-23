@@ -43,7 +43,7 @@ Tested only on Windows (the owner's decision). Linux installers are built by the
 | python source | files: 317, lines: 58632 |
 | renderer runtime (js+css) lines | 7618 |
 | studio source | files: 385, lines: 47973, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
-| browser suites (studio/e2e, not helpers) | 112 |
+| browser suites (studio/e2e, not helpers) | 113 |
 | pytest files | 235 |
 <!-- facts:end -->
 

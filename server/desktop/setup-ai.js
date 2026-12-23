@@ -33,7 +33,7 @@ window.SetupAi = (() => {
     };
   }
   const model = (id) => {
-    const m = o.models;
+    const m = id === "basics" ? null : o.models;          // the engine's own models have no one name
     const x = m && (id === "comfy" ? m.pictures.find((p) => p.id === config.picture_model) : m.language.find((p) => p.id === config.language_model));
     return x ? x.label : "";
   };
@@ -56,8 +56,8 @@ window.SetupAi = (() => {
     const add = (tag, value, cls) => { const n = document.createElement(tag); n.textContent = value; if (cls) n.className = cls; text.appendChild(n); };
     add("strong", NAME[e.id] || e.label);
     add("span", ABOUT[e.id] || e.about, "small muted");
-    const state = mode === "off" ? OFF[e.id] || "Not now." : mode === "remote" ? "Uses the one already on this computer" : model(e.id) + (plan && !plan.total_gb ? " · installed" : "");
-    add("span", check ? check.text : state, "small" + (check ? (check.ok ? " good" : check.ok === false ? " bad" : " muted") : ""));
+    const state = mode === "off" ? OFF[e.id] || "Not now." : mode === "remote" ? "Uses the one already on this computer" : [model(e.id), plan && !plan.total_gb ? "Installed" : ""].filter(Boolean).join(" · ");
+    if (check || state) add("span", check ? check.text : state, "small" + (check ? (check.ok ? " good" : check.ok === false ? " bad" : " muted") : ""));
     el.append(svg, text);
     if (plan && plan.total_gb) { const s = document.createElement("span"); s.className = "small muted"; s.textContent = gb(plan.total_gb); el.appendChild(s); }
     return el;
@@ -66,6 +66,7 @@ window.SetupAi = (() => {
     $("ai-engines").replaceChildren(...o.engines.map(row));
     $("ai-engines").hidden = false;
     $("ai-progress").hidden = !active();
+    window.SetupShow.wait(active());
     if (!active()) return;
     const pct = Math.round((job.frac || 0) * 100);
     $("ai-title").textContent = "Installing the AI programs";
@@ -150,7 +151,7 @@ window.SetupAi = (() => {
   }
   async function open() {
     $("ai-title").textContent = "AI programs"; $("ai-lead").textContent = "Looking at what fits this computer…"; $("ai-note").textContent = "";
-    $("ai-engines").hidden = true; $("ai-progress").hidden = true;
+    $("ai-engines").hidden = true; $("ai-progress").hidden = true; window.SetupShow.wait(false);
     button("ai-go"); button("ai-stop", "Not now", () => leave(false));
     try {
       o = await api.fetch("GET", "/api/setup");

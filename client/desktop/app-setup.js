@@ -106,7 +106,7 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
   async function serve() {
     let moved = null, problem = "";
     try { moved = await handOver(true); } catch (err) { problem = err.message; }
-    const e = makeEngine("0.0.0.0", !problem); = makeEngine("0.0.0.0");
+    const e = makeEngine("0.0.0.0", !problem);
     const { createServerManager } = part("server-manager");
     manager = createServerManager({
       updates, url: e.url, start: async () => { if (problem) { if ((await handOver(true))?.startsWithWindows) manager.enableAutoStart(); claim(); problem = ""; } return e.start(); }, stop: e.stop, cancelSetup: e.cancel,

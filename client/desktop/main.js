@@ -10,6 +10,14 @@ const home=at.home;
 if(process.argv.includes('--vt-uninstall')){app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'vt-uninstall-')));
   (async()=>{try{await require('./helper-control').stop(home);}catch{}const un=require('./uninstall');const done=un.run(un.plan(process.env,at.library?[home]:[]));
     try{fs.writeFileSync(path.join(os.tmpdir(),'video-tool-uninstall.json'),JSON.stringify(done,null,1));}catch{}app.exit(0);})();return;}
+// "--selftest": the release is not published unless the packed app can load every one of its own files (0.6.25 was, with a line that did not parse, and could not start).
+if(process.argv.includes('--selftest')){app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'vt-selftest-')));
+  app.whenReady().then(()=>{const engine=app.isPackaged?path.join(__dirname,'engine'):path.resolve(__dirname,'../../server/desktop');let n=0;
+    for(const dir of [__dirname,engine])for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js')&&!f.startsWith('test-'))){new (require('vm').Script)(require('module').wrap(fs.readFileSync(path.join(dir,f),'utf8').replace(/^#!.*/,'')),{filename:path.join(dir,f)});n++;}
+    for(const m of ['place','handover','app-setup','updates','helper-control','transport','discover','assistants','server-keys','acp-agents','uninstall'])require('./'+m);
+    for(const m of ['engine','bootstrap','server-manager','setup-films'])require(path.join(engine,m));
+    fs.writeFileSync(path.join(os.tmpdir(),'video-tool-selftest.txt'),`ok ${n}`);app.exit(0);
+  }).catch(e=>{try{fs.writeFileSync(path.join(os.tmpdir(),'video-tool-selftest.txt'),String(e.stack||e));}catch{}app.exit(1);});return;}
 at=place.adopt(at);app.setPath('userData',home);fs.mkdirSync(home,{recursive:true});
 const helper=require('./helper-control'),helperPath=path.join(__dirname,'helper.js'),version=app.getVersion();
 const ensureHelper=()=>helper.ensure({home,helperPath,version});

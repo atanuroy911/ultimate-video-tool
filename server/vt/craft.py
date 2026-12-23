@@ -284,6 +284,7 @@ def _spoken_numbers(tr, beats, language: str) -> list[dict]:
     return out
 
 
+WORKING = {"formula", "graph"}                 # mathematics: a step may hold numbers nobody reads out; changing one would make the working wrong
 PARTS = ((re.compile(r"\b(half|halve[sd]?)\b|অর্ধেক|আধা", re.I), 1, 2), (re.compile(r"\bthirds?\b|তৃতীয়াংশ|তৃতীয়াংশ|তিন ভাগের", re.I), 1, 3), (re.compile(r"\bthree[- ]quarters\b", re.I), 3, 4),
          (re.compile(r"\bquarters?\b|চতুর্থাংশ|চার ভাগের", re.I), 1, 4), (re.compile(r"\bfifths?\b|পঞ্চমাংশ|পাঁচ ভাগের", re.I), 1, 5), (re.compile(r"\btenths?\b|দশমাংশ|দশ ভাগের", re.I), 1, 10),
          (re.compile(r"\btwo[- ]thirds\b", re.I), 2, 3), (re.compile(r"\b(twice|doubl\w*)\b|দ্বিগুণ", re.I), 2, 1), (re.compile(r"\b(thrice|tripl\w*)\b|তিনগুণ|তিন গুণ", re.I), 3, 1))
@@ -506,7 +507,7 @@ def check(project) -> dict[str, Any]:
     spoken = _spoken_numbers(tr, beats, meta.language)
     said = (set().union(*[_forms(n["val"]) for n in spoken]) if spoken else set()) | _spoken_parts(" ".join(w.text for w in tr.kept()))
     for s in shown:
-        for x in s["numbers"]:
+        for x in s["numbers"] if s["type"] not in WORKING else ():
             if x not in said and round(x, 2) not in said and x not in (0.0, 1.0):
                 bad("sync.numbers_true", s["t"], s["t"] + 1.5, f"Scene {s['scene']} shows {x:g}, which was never said.",
                     "Show only the figures the voice says; fix the element or the transcript.", "critical")
@@ -534,7 +535,8 @@ def check(project) -> dict[str, Any]:
     if not any(x["rule"] == "sync.names_shown" for x in v):
         passed.append("sync.names_shown")
     # pacing.change ---------------------------------------------------------------------------------------------------------------------
-    times = sorted({start} | {s["t"] for s in shown} | set(acted) | {end})
+    lines = {words[w].start for sc in sf.scenes for e in sc.elements for w in getattr(e, "line_words", None) or [] if w in words}      # each line of a working is something new
+    times = sorted({start} | {s["t"] for s in shown} | set(acted) | lines | {end})
     for a, b in zip(times, times[1:]):
         if b - a > 3.0:
             bad("pacing.change", a, b, f"Nothing new for {b - a:.1f} s.", "Add the next picture, a number or the key word in type inside this stretch.")
@@ -668,7 +670,7 @@ def fix_numbers(sf, tr, beats, language: str) -> list[str]:
             d = e.model_dump()
             shown = _numbers_in(_strings(d))
             wrong = [x for x in shown if x not in said and round(x, 2) not in said and x not in (0.0, 1.0)]
-            if not wrong or w is None:
+            if not wrong or w is None or d.get("type") in WORKING:
                 keep.append(e)
                 continue
             near = sorted((n for n in spoken if abs(n["t"] - w.start) <= 3.0), key=lambda n: abs(n["t"] - w.start))

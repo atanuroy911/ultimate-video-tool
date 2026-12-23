@@ -18,12 +18,13 @@ Move one piece at a time, and let the viewer see where it went.
 - After an answer the screen holds still for a breath.
 
 ## Moves that belong to this style
-- **Work it out.** A formula with two to five lines; mark the piece to follow, and frame the last line when it is the answer
+- **Work it out.** One formula with two to five lines, each written on the word that says it; the board fills and stays. Mark the piece to follow, and frame the last line when it is the answer
 - **See it.** The graph of the same function, with a dot that stops where the voice is
 - **Slope or area.** The tangent or the shaded area at one x, when that is the point
 
 ## Avoid
 - A line that does not follow from the one above: check every step.
+- One small line alone on an empty board, scene after scene.
 - More than five lines on the screen: start a new scene from the last one.
 - Colour on every letter.
 - Pictures and emoji beside a formula.

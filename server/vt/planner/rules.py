@@ -117,13 +117,58 @@ def _scaled(disp: str, val: float, scale_word: str, language: str) -> tuple[str,
     return f"{disp} {scale_word}", v
 
 
+def _long_number(ws: list[Word], i: int) -> Optional[tuple[int, int]]:
+    """An English number said in several words, from word i: "one hundred and one" 101, "ten thousand one hundred" 10,100, "two hundred thousand" 200,000.
+    (value, its last word), or None when it is not one with hundred or thousand in it. A comma or a full stop ends a number."""
+    toks = [norm_token(w.text) for w in ws[i:i + 12]]
+    ends = [w.text.rstrip().endswith((",", ".", ";", ":", "?", "!")) for w in ws[i:i + 12]]
+
+    def small(j: int) -> tuple[int, int]:                              # 1 to 99: (value, next word), (0, j) when there is none
+        t = toks[j] if j < len(toks) else ""
+        if t in EN_TENS:
+            if j + 1 < len(toks) and not ends[j] and toks[j + 1] in EN_UNITS:
+                return EN_TENS[t] + EN_UNITS[toks[j + 1]], j + 2
+            return EN_TENS[t], j + 1
+        if t in EN_UNITS:
+            return EN_UNITS[t], j + 1
+        if t.isascii() and t in NUM_WORDS and NUM_WORDS[t] < 100:
+            return NUM_WORDS[t], j + 1
+        hy = re.fullmatch(r"([a-z]+)-([a-z]+)", t)
+        if hy and hy.group(1) in EN_TENS and hy.group(2) in EN_UNITS:
+            return EN_TENS[hy.group(1)] + EN_UNITS[hy.group(2)], j + 1
+        return 0, j
+
+    def go_on(j: int, reader) -> tuple[int, int]:                      # what follows hundred or thousand, with or without "and"
+        if j >= len(toks) or ends[j - 1]:
+            return 0, j
+        k = j + 1 if toks[j] == "and" else j
+        v, n = reader(k)
+        return (v, n) if v else (0, j)
+
+    def below_thousand(j: int) -> tuple[int, int]:
+        v, n = small(j)
+        if v and n < len(toks) and not ends[n - 1] and toks[n] == "hundred":
+            rest, m = go_on(n + 1, small)
+            return v * 100 + rest, m
+        return v, n
+
+    v, n = below_thousand(0)
+    if v and n < len(toks) and not ends[n - 1] and toks[n] == "thousand":
+        rest, n = go_on(n + 1, below_thousand)
+        v = v * 1000 + rest
+    return (v, i + n - 1) if v and {"hundred", "thousand"} & set(toks[:n]) else None
+
+
 def _number_items(ws: list[Word], language: str = "bn") -> list[dict]:
     out = []
     skip = set()
     for i, w in enumerate(ws):
         if i in skip:
             continue
-        p = parse_number(w, language)
+        long, first = _long_number(ws, i), i
+        if long:
+            skip.update(range(i + 1, long[1] + 1))
+        p = parse_number(w, language) or (("", 0.0) if long else None)
         tok = norm_token(w.text)
         if not p and tok in SCALES and tok.isascii() and i and norm_token(ws[i - 1].text) in ("a", "the", "one"):
             p = _scaled("1", 1.0, tok, language)          # "the hundred steps", "a thousand times": the number is said (a card showing 100 is true)
@@ -131,7 +176,10 @@ def _number_items(ws: list[Word], language: str = "bn") -> list[dict]:
             continue
         disp, val = p
         t0 = norm_token(w.text)
-        if t0 in EN_TENS and i + 1 < len(ws) and norm_token(ws[i + 1].text) in EN_UNITS and not w.text.rstrip().endswith((",", ".")):
+        if long:
+            val, i = float(long[0]), long[1]
+            disp = localize_digits(f"{long[0]:,}", language)
+        elif t0 in EN_TENS and i + 1 < len(ws) and norm_token(ws[i + 1].text) in EN_UNITS and not w.text.rstrip().endswith((",", ".")):
             val = float(EN_TENS[t0] + EN_UNITS[norm_token(ws[i + 1].text)])            # "eighty four" is 84, not 80 and 4
             disp = localize_digits(str(int(val)), language)
             skip.add(i + 1)
@@ -159,6 +207,7 @@ def _number_items(ws: list[Word], language: str = "bn") -> list[dict]:
                     i_for_next = j - 1
         else:
             i_for_next = i
+        i = first if long else i
         nxt = norm_token(ws[i_for_next + 1].text) if i_for_next + 1 < len(ws) else ""
         prv = norm_token(ws[i - 1].text) if i > 0 else ""
         kind = "plain"

@@ -29,3 +29,26 @@ def test_a_bare_hundred_is_a_number():
     assert [n["val"] for n in _number_items(mk("Ravi ran up the hundred steps."), "en")] == [100.0]
     assert [n["val"] for n in _number_items(mk("one hundred people"), "en")] == [100.0]
     assert [n["val"] for n in _number_items(mk("two hundred and fifty five"), "en")] == [255.0]
+
+
+def test_long_numbers_are_one_number():
+    # the proof film (2026-12-24): 101 and 10,100 were called figures nobody said, and 10,001 was asked for
+    got = lambda text: [n["val"] for n in _number_items(_ws(text), "en")]   # noqa: E731
+    assert got("One plus one hundred is one hundred and one.") [-1] == 101
+    assert got("Both rows make ten thousand one hundred.") == [10100]
+    assert got("take half: five thousand and fifty.") == [5050]
+    assert got("two hundred thousand people") == [200000]
+    assert got("three hundred and twenty five thousand four hundred and six") == [325406]
+    assert got("nineteen hundred and five") == [1905]
+    assert [n["disp"] for n in _number_items(_ws("two hundred million dollars"), "en")] == ["$200 million"]
+    assert got("one hundred, and one more")[0] == 100
+    assert [n["label"] for n in _number_items(_ws("There are one hundred columns"), "en")] == ["columns"]
+
+
+def test_a_working_may_hold_numbers_nobody_reads_out(tmp_path):
+    from vt.craft import WORKING
+    from vt.schema import Formula
+
+    assert "formula" in WORKING
+    f = Formula(at_word="w1", lines=["x^2 - 5x + 6 = 0", "x = 2"], line_words=["w1", "w4"])
+    assert f.line_words == ["w1", "w4"]

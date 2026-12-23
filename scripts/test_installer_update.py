@@ -86,8 +86,11 @@ def forget() -> None:
     import winreg
 
     for base in (r"Software", r"Software\Microsoft\Windows\CurrentVersion\Uninstall"):
-        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, base) as root:
-            names = [winreg.EnumKey(root, i) for i in range(winreg.QueryInfoKey(root)[0])]
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, base) as root:
+                names = [winreg.EnumKey(root, i) for i in range(winreg.QueryInfoKey(root)[0])]
+        except FileNotFoundError:                                      # a new computer: nothing was ever installed for this person
+            continue
         for name in names:
             try:
                 with winreg.OpenKey(winreg.HKEY_CURRENT_USER, f"{base}\\{name}") as key:

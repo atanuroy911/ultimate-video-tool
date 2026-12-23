@@ -102,7 +102,7 @@ USE_WHEN: dict[str, str] = {
     "matrix": "A 2 x 2 grid with axis labels and four quadrants.",
     "pictogram": "A proportion said as 'x out of y' or '1 in 5': a grid of figures with some filled.",
     "route_map": "Where it happened: 1-8 real places in the order they were reached; the route travels between them. Only places the speaker names.",
-    "formula": "Real mathematics: an equation with letters, fractions, powers or roots, worked out line by line as it is explained. For everyday sums in words use equation. Check the working yourself: every line must follow from the one above.",
+    "formula": "Real mathematics: an equation with letters, fractions, powers or roots, worked out line by line as it is explained. For everyday sums in words use equation. Keep one working in one formula with several lines and write each line on its own word (line_words), so the board fills and the viewer sees each step follow; one line per scene is a row of small sums on empty boards. Check the working yourself: every line must follow from the one above.",
     "graph": "How one quantity depends on another when there is a formula for it: y = x^2, a wave, growth. A dot can stop at one x and show its coordinates, the slope or the area. For measured numbers use line_chart.",
     "gauge": "A dial from 0 to 100: a score, a risk level or a rating.",
 }

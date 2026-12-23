@@ -771,6 +771,7 @@ class Formula(_El):
     type: Literal["formula"] = "formula"
     lines: list[Annotated[str, Field(min_length=1, max_length=60)]] = Field(
         min_length=1, max_length=5, description='one line of working each, in plain notation: "x^2 - 5x + 6 = 0", "x = (-b +- sqrt(b^2 - 4ac)) / (2a)", "a_1", "sum_(i=1)^n i", ">=", "pi"; words in quotes: "speed" = d / t')
+    line_words: list[str] = Field(default_factory=list, max_length=5, description="the spoken word (its id) on which each line is written, one per line in order: [\"w34\", \"w38\"]; empty spreads the lines evenly over the scene")
     mark: str = Field(default="", max_length=24, description='a piece to keep in the accent colour on every line, written the same way: "x", "c^2"')
     boxed: bool = Field(default=False, description="a frame round the last line, the answer")
     note: str = Field(default="", max_length=60, description="one short line under it: what the letters mean, or the unit")

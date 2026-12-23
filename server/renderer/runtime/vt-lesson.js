@@ -201,7 +201,7 @@
     const wrap = h("div", "mx"), trees = d.lines.map(parse);
     const want = [];
     if (d.mark) draw(parse(d.mark), want, bn);
-    const size = Math.min(d.lines.length > 3 ? 92 : 112, (ctx.maxW || 900) * 0.94 / Math.max(3, ...trees.map(wide)));
+    const size = Math.min(d.lines.length > 3 ? 92 : d.lines.length > 2 ? 116 : 140, (ctx.maxW || 900) * 0.94 / Math.max(3, ...trees.map(wide)));
     wrap.style.setProperty("--mx", size.toFixed(1));
     const lines = trees.map((tree, i) => {
       const row = h("div", "mx-line" + (d.boxed && i === trees.length - 1 ? " mx-last" : "")), leaves = [];
@@ -219,7 +219,7 @@
       enter(tl, t, M, c, sc) {
         const end = d.until ?? (sc ? sc.end : t + 5), n = lines.length;
         const step = n > 1 ? Math.max(0.7, Math.min(2.4, (end - t - 1.2) / n)) : 0;
-        const at = (i) => t + step * i;
+        const said = d.line_at || [], at = (i) => said[i] != null ? Math.max(t, said[i]) : said.length ? at(i - 1) + 1.2 : t + step * i;
         const show = (els, when, dur) => els.length && tl.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.28, stagger: Math.min(0.06, dur / els.length), ease: "none" }, when);
         show(lines[0].leaves.map((l) => l.el), t, 0.8);
         const pairs = [];

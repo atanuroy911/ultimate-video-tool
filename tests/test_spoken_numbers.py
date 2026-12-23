@@ -52,3 +52,10 @@ def test_a_working_may_hold_numbers_nobody_reads_out(tmp_path):
     assert "formula" in WORKING
     f = Formula(at_word="w1", lines=["x^2 - 5x + 6 = 0", "x = 2"], line_words=["w1", "w4"])
     assert f.line_words == ["w1", "w4"]
+
+
+def test_a_number_is_never_the_topic():
+    from vt.visuals.terms import topic_terms
+
+    said = "Add every number from one to one hundred. One plus one hundred, two plus ninety nine: every column gives one hundred and one. One hundred columns.".split()
+    assert "hundred" not in topic_terms(said, said[:8], 3) and "column" in " ".join(topic_terms(said, said[:8], 3))

@@ -114,6 +114,10 @@ point points number numbers people person someone something everything anything 
 line lines case cases example examples question questions answer reason reasons problem matter area areas level levels type types group""".split())
 
 
+NUMBER_WORDS = frozenset("eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred hundreds "
+                         "thousand thousands million millions billion billions trillion একশো একশ দুইশো তিনশো পাঁচশো শত হাজার লাখ লক্ষ কোটি".split())      # how many, never what about
+
+
 def topic_terms(words: Iterable[str], first: Iterable[str] = (), n: int = 3) -> list[str]:
     """What the video is about, best first, as spoken (not stems): content words scored by how often they are said, whether the first
     sentence says them (where a video states its subject: "Most people think *sleep* is lost time") and how specific they are."""
@@ -121,7 +125,7 @@ def topic_terms(words: Iterable[str], first: Iterable[str] = (), n: int = 3) -> 
     count: Counter = Counter()
     for w in words:
         t = norm(w)
-        if not is_content_word(t):
+        if not is_content_word(t) or t in NUMBER_WORDS:
             continue
         st = _stem(t)
         count[st] += 1

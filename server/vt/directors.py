@@ -470,7 +470,9 @@ def client_scene_prompt(project_id: str) -> str:
         f"Direct Video Tool project {project_id} using only the Video Tool MCP tools. First call get_script_task once for this project. "
         "It includes the timed words, schema and visual choices. Write the complete Video Script yourself and call submit_script immediately. "
         "Cover every beat using facts from the source. Fix any errors returned by submit_script. Do not call another module to plan the script for you. "
-        "After a successful submission, call module_call with module_id craft.check and inputs {}. Look once using preview_frames and frame_facts "
-        "at a moment in each scene. Apply one revision with update_scene for the problems you found, then finish. "
+        "After a successful submission, call module_call with module_id craft.check and inputs {}. Look at the cut using preview_frames and frame_facts: "
+        "each scene about half a second after it starts, and again when everything in it has arrived. A viewer leaves an empty frame, so what the scene is about is there from its start. "
+        "Fix the problems the check, the frames and the facts show with update_scene; keep what works (move a chart that covers something, do not drop it). "
+        "Look again at the scenes you changed, then finish. "
         "Elements take x, y, scale and rotation; cartoon characters take x, y and arrive. Do not render or publish."
     )

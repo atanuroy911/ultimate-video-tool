@@ -9,7 +9,7 @@ from typing import Callable, Optional
 
 from .schema import Scene
 
-TOOLS = ("set", "remove", "focus", "redraw", "caption", "undo", "look", "keep")
+TOOLS = ("set", "add", "remove", "focus", "redraw", "caption", "undo", "look", "keep")
 
 # the brief's tool list: one line and one example each (Anthropic, "Writing effective tools for agents": few clear tools, an example beats a description)
 GUIDE = """Your tools. Each action is one JSON object in `actions` and names the fault it fixes with "fixes": the number of the fault in `faults`, counting from 1 (look and keep: the fault they are about).
@@ -20,6 +20,8 @@ Every action answers on your next look: "done", "refused" (why, and what to do i
   at_word ("w12") is the word it appears on; entrance "none" removes its fade; any other field it shows can be changed too, for example a shorter text.
   On a story element add "item": its number, and set that item's fields (x and y in design units, 0-540 across, 0-960 down).
   On a cartoon, move a character with its own x and y in `cast` (set `cast` to the whole list again), not by moving the set.
+- add: put a new element in the scene, when something is missing (an empty start, a figure with no chart). Give all its fields, as the elements you see have them.
+  {"tool": "add", "fixes": 1, "fields": {"type": "icon", "name": "lucide:car", "label": "Electric", "at_word": "w12", "x": 0.5, "y": 0.5}}
 - remove: take an element away, or one item of a story element. {"tool": "remove", "element": 2, "fixes": 1} or {"tool": "remove", "element": 1, "item": 3, "fixes": 1}
 - focus: where the subject of the scene's picture is, so the crop and the camera keep it in frame. {"tool": "focus", "fixes": 1, "x": 0.5, "y": 0.3}
 - redraw: paint the scene's picture again from a new description, when what it shows is wrong (a second head, a TV that is not in the story,
@@ -48,7 +50,7 @@ class Context:
     before: set = field(default_factory=set)                            # actions of earlier looks at this scene: the same one again is a repeat
 
 
-CHANGES = ("set", "remove", "focus", "redraw", "caption")
+CHANGES = ("set", "add", "remove", "focus", "redraw", "caption")
 CELLS = {c + r: ((i + 0.5) / 3, (j + 0.5) / 3) for i, c in enumerate("ABC") for j, r in enumerate("123")}
 
 
@@ -124,6 +126,8 @@ def _act(sc: Scene, action: dict, ctx: Context) -> tuple[Scene, str]:
             return sc, (f"no change: {target} already has " + ", ".join(f"{k}={v!r}" for k, v in change["set"].items()) +
                         ". If it is still wrong, change something else about it, or another element.")
         return new, (f"done: removed {target} (on your next look the elements after it are numbered one lower)." if tool == "remove" else f"done: {target} now has " + ", ".join(f"{k}={v!r}" for k, v in change["set"].items()) + ".")
+    if tool == "add":
+        return _add(sc, action)
     if tool == "focus":
         if sc.backdrop is None:
             return sc, "refused: this scene has no background picture to focus; move a picture element with set instead."
@@ -191,6 +195,30 @@ def _act(sc: Scene, action: dict, ctx: Context) -> tuple[Scene, str]:
         return sc, 'refused: keep needs "fact" (the measured line, as written) and "why" (why it is right as it is).'
     ctx.kept.append({"fact": fact, "why": why})
     return sc, "done: kept as it is."
+
+
+def _add(sc: Scene, action: dict) -> tuple[Scene, str]:
+    """A new element at the end of the scene, exactly as the director described it; what the plan's schema does not accept is refused with the reason."""
+    fields = dict(action.get("fields") or {})
+    if action.get("cell") is not None:
+        cell = str(action["cell"]).strip().upper()
+        if cell not in CELLS:
+            return sc, f"refused: there is no cell {action['cell']!r}; cells are A1 to C3 (A B C from the left, 1 2 3 from the top)."
+        fields["x"], fields["y"] = (round(v, 3) for v in CELLS[cell])
+    if not fields.get("type") or not fields.get("at_word"):
+        return sc, 'refused: add needs "fields" with at least "type" (for example icon, bar_chart, value_card) and "at_word" (the word it appears on), and what that type shows.'
+    d = sc.model_dump(exclude_none=True)
+    same = [i for i, e in enumerate(d["elements"]) if all(e.get(k) == v for k, v in fields.items())]
+    if same:
+        return sc, f"no change: element {same[0]} is already exactly this."
+    d["elements"].append(fields)
+    try:
+        new = Scene.model_validate(d)
+    except Exception as e:                                              # noqa: BLE001 — the director hears which field is wrong
+        errors = e.errors()[:4] if hasattr(e, "errors") else []
+        what = "; ".join(f"{'.'.join(str(x) for x in er['loc'][2:]) or 'type'}: {er['msg']}" for er in errors) or str(e)[:200]
+        return sc, f"refused: this {fields['type']} is not complete or has a field it cannot have ({what[:400]})."
+    return new, f"done: element {len(d['elements']) - 1} is a new {fields['type']}, on screen from {fields['at_word']}."
 
 
 def _what_shows(sc: Scene) -> str:

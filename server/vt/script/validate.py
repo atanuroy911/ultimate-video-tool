@@ -210,6 +210,18 @@ def _truncate_overlay(o: dict) -> dict:
     return o
 
 
+def _cut_fields(asked: Any, kept: Any, name: str = "") -> str:
+    """Which fields were cut and to how much, so whoever wrote them can write them shorter at once ("the text was too long" cost a second guess, 2026-12-24)."""
+    if isinstance(asked, dict) and isinstance(kept, dict):
+        return "; ".join(x for k in asked if (x := _cut_fields(asked[k], kept.get(k), f"{name}.{k}" if name else str(k))))
+    if isinstance(asked, list) and isinstance(kept, list):
+        gone = [f"{name} may have {len(kept)} entries (you gave {len(asked)})"] if len(kept) < len(asked) else []
+        return "; ".join(gone + [x for n, (a, b) in enumerate(zip(asked, kept)) if (x := _cut_fields(a, b, f"{name}.{n}"))])
+    if isinstance(asked, str) and isinstance(kept, str) and asked != kept:
+        return f'{name} may have {len(kept)} letters (you gave {len(asked)}: "{asked[:60]}")'
+    return ""
+
+
 def repair_script(data: dict, tr: Transcript, beats: Beats, kind: Optional[str] = None, dropped: Optional[list[str]] = None, notes: Optional[list[dict]] = None,
                   frame: Optional[tuple[int, int]] = None, known_shots: Optional[set[str]] = None) -> dict:
     """Fix what is safely fixable: synonyms, wrong word ids, over-long text, missing/misordered beats. Never invents content. An overlay it cannot keep is
@@ -450,7 +462,7 @@ def repair_script(data: dict, tr: Transcript, beats: Beats, kind: Optional[str] 
             asked = copy.deepcopy(o)
             o = _truncate_overlay(o)
             if o != asked:
-                note(f'the text of the {o.get("type")} overlay was longer than it may be, so it was cut short', True, i)
+                note(f'the {o.get("type")} overlay had more than it may hold, so it was cut short: {_cut_fields(asked, o)}', True, i)
             try:
                 _EL.validate_python(o)
             except ValidationError as e:                  # still invalid (e.g. one stat in a stat row): drop it, never invent content

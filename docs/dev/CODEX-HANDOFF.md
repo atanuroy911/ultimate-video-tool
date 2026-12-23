@@ -3,6 +3,9 @@
 > **Current state (2026-12-23).** The notes below are what an agent needs to know about the newest parts; older entries are in
 > [history](../history/CODEX-HANDOFF-2026-11.md).
 > - **2026-12-16: a push to `workbench` publishes a release** (docs-only pushes do not; `[skip release]` skips). The owner installs and tests each one. Never load this PC: idle priority, two cores, big builds on GitHub.
+> - **Updates** (2026-12-24): the NSIS installer is a 32-bit program, so it must call PowerShell through `$WINDIR\Sysnative` or it cannot see the
+>   paths of 64-bit programs. Change `client/desktop/build/installer.nsh` or `close-app.ps1` only together with `scripts/test_installer_update.py`.
+>   `client/desktop/updates.js` and `server/desktop/updates.js` are the same file. The home page hands over to New video through `startWith.ts`.
 > - **AI models run in a process of their own** (2026-12-23): `vt/heavy.py`. In the server a function marked `@heavy.step` runs in a worker that ends
 >   after three idle minutes. A new function that loads torch, ctranslate2, transformers or onnxruntime must be marked (and added to the list in
 >   `tests/test_heavy.py`); its arguments must be picklable, callables come back as calls. Never import such a library in the server to ask whether it

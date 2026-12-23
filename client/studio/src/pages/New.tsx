@@ -24,6 +24,7 @@ import CatalogList from "../review/CatalogList";
 import ElementExample from "../review/ElementExample";
 import PictureChoices from "../components/PictureChoices";
 import TalkToScript from "../components/TalkToScript";
+import { forgetStart, startedWith } from "../startWith";
 import StyleChoices, { tileFor, useStyleTiles } from "../components/StyleChoices";
 import { DirectorChoices, OptionPage, OptionsHub, isDeck, optionDef, type OptionId, type OptionsCtx } from "./NewOptions";
 
@@ -222,9 +223,10 @@ export default function NewPage() {
   const recorder = useRecorder();
 
   /* ---- answers */
-  const [typedText, setTypedText] = useState("");
+  const [given] = useState(startedWith);                             // what the home page already asked for
+  const [typedText, setTypedText] = useState(given?.text ?? "");
   const [fromTalk, setFromTalk] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(given?.file ?? null);
   const [subtitles, setSubtitles] = useState<File | null>(null);       // the recording's own .srt: its words and timing replace speech recognition
   const [readScript, setReadScript] = useState<string | null>(null);  // the script the person read: the captions use its words (vt/stages/script_align.py)
   const subtitlesInput = useRef<HTMLInputElement>(null);
@@ -238,7 +240,7 @@ export default function NewPage() {
   const [inspecting, setInspecting] = useState(false);
   const [keepSpeaker, setKeepSpeaker] = useState(true);
   const [recordingEdit,setRecordingEdit]=useState<'auto'|'subtitles'|'screen'>('auto');
-  const [style, setStyleRaw] = useState<VideoStyle>(rememberedStyle);
+  const [style, setStyleRaw] = useState<VideoStyle>(() => given?.style?.kind ?? rememberedStyle());
   const setStyle = (value: VideoStyle) => {
     setStyleRaw(value);
     try {
@@ -248,7 +250,7 @@ export default function NewPage() {
     }
   };
   const [aspect, setAspect] = useState<"9:16" | "1:1" | "16:9">(settings.default_aspect);
-  const [theme, setTheme] = useState(settings.default_theme);
+  const [theme, setTheme] = useState(given?.style?.theme ?? settings.default_theme);
   const [musicTrack, setMusicTrack] = useState<string>(settings.default_music === null ? "" : settings.default_music ?? "auto");
   const [captions, setCaptions] = useState("auto");
   const [endCard, setEndCard] = useState("");
@@ -346,7 +348,8 @@ export default function NewPage() {
     return ["source", "shape", "ready"];
   }, []);
   const [reviewScript, setReviewScript] = useState(false);
-  const [stepIndex, setStepIndex] = useState(0);
+  const [stepIndex, setStepIndex] = useState(given?.text?.trim() || given?.file ? 1 : 0);
+  useEffect(() => { forgetStart(); if (given?.record) recorder.start(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, []);
   const [detail, setDetail] = useState<OptionId | null>(null);       // the option page that is open on the last screen
   const step = steps[Math.min(stepIndex, steps.length - 1)];
   const scriptTooLong = source === "script" && trimmedText.length > 5000;

@@ -6,6 +6,9 @@ const http = require("http");
 const https = require("https");
 const readline = require("readline");
 
+// while the installer changes the program this must not hold its files; Claude starts it again at once when it is closed (Library\updating, build/installer.nsh)
+try { if (Date.now() - require("fs").statSync(require("path").join(require("path").dirname(process.execPath), "Library", "updating")).mtimeMs < 300000) process.exit(0); } catch { /* no update runs */ }
+
 const url = new URL(process.env.VT_SERVER || "");
 const token = process.env.VT_TOKEN || "";
 const lib = url.protocol === "https:" ? https : http;

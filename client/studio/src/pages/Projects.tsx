@@ -1,4 +1,4 @@
-import { CheckSquare, Film, MoreHorizontal, Plus, Search, Square, Trash2, UserSquare, Mic, Type, Download, Filter } from "lucide-react";
+import { CheckSquare, Film, MoreHorizontal, Search, Square, Trash2, UserSquare, Mic, Type, Download, Filter } from "lucide-react";
 import { openFolder } from "../openFolder";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -10,8 +10,10 @@ import { jobsStore, onChanged, toast, useStore } from "../store";
 import type { ProjectSummary } from "../types";
 import { Modal, ProgressBar, Spinner } from "../ui";
 import RedoModal from "../components/RedoModal";
+import StartHere, { StyleShelf } from "../components/StartHere";
 
-/* The dashboard: always-visible search + filter + batch-select bar, then every video as a cover. */
+/* The home page: start a video right here, then every video as a cover (whole, whatever its shape), then the styles as films. Search and filters
+   come once there is something to search. */
 const LAST_OPENED = "vt-last-project";
 
 const timeAgo = (iso?: string | null) => {
@@ -167,6 +169,7 @@ export default function ProjectsPage() {
       <article key={project.id} className={`dash2-card ${isSelected ? "dash2-selected" : ""}`} aria-label={project.title}>
         <div className="dash2-cover-wrap">
         <button className="dash2-cover" onClick={() => open(project)} aria-label={`Open ${project.title}`} data-shape={project.aspect}>
+          {cover && <img className="dash2-behind" src={cover} alt="" aria-hidden loading="lazy" decoding="async" />}
           {cover ? <img src={cover} alt="" loading="lazy" decoding="async" />
             : project.last_export_url ? <video src={`${project.last_export_url}#t=1`} preload="metadata" muted playsInline aria-hidden />
             : <Film size={28} />}
@@ -223,16 +226,18 @@ export default function ProjectsPage() {
 
   return (
     <div className="page-inner dash2">
-      {/* ── Top bar: title + search ── */}
-      <div className="row" style={{ flexWrap: "wrap", gap: 12 }}>
-        <h1 className="grow" style={{ margin: 0 }}>{t("projects.title")}</h1>
-        {allProjects.length >= 1 && (
+      <StartHere first={!!data && !allProjects.length} />
+
+      {/* ── Your videos: title + search ── */}
+      {allProjects.length >= 1 && <div className="row" style={{ flexWrap: "wrap", gap: 12 }}>
+        <h1 className="grow dash2-heading">{t("projects.title")}</h1>
+        {allProjects.length >= 4 && (
         <div className="dash2-search">
           <Search size={15} />
           <input type="search" placeholder={t("projects.search")} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t("projects.search")} />
         </div>
         )}
-        {allProjects.length >= 1 && <button
+        {allProjects.length >= 2 && <button
           className={`btn sm ${selecting ? "primary" : ""}`}
           onClick={() => { if (selecting) clearSelection(); else setSelecting(true); }}
           aria-pressed={selecting}
@@ -240,16 +245,16 @@ export default function ProjectsPage() {
         >
           <CheckSquare size={14} /> {selecting ? `${selected.size} selected` : "Select"}
         </button>}
-      </div>
+      </div>}
 
       {/* ── Filter bar ── */}
-      {allProjects.length >= 2 && <div className={`dash2-filter-wrap ${filtersOpen?"expanded":"collapsed"}`}>
+      {allProjects.length > 8 && <div className={`dash2-filter-wrap ${filtersOpen?"expanded":"collapsed"}`}>
         <button className="btn ghost dash2-filter-toggle" aria-expanded={filtersOpen} aria-controls="video-filters" onClick={()=>setFiltersOpen(v=>!v)}><Filter size={14}/>Filters</button>
         <div className="dash2-filters-bar" id="video-filters">
         <Filter size={13} style={{ color: "var(--muted)", flexShrink: 0 }} />
         <div className="dash-filters" role="group" aria-label="Filter by status">
-          {filterBtns.map((f) => (
-            <button key={f.key} className={statusFilter === f.key ? "on" : ""} onClick={() => setStatusFilter(f.key)} disabled={statusCounts[f.key] === 0 && f.key !== "all"}>
+          {filterBtns.filter((f) => f.key === "all" || statusFilter === f.key || statusCounts[f.key]).map((f) => (
+            <button key={f.key} className={statusFilter === f.key ? "on" : ""} onClick={() => setStatusFilter(f.key)}>
               {f.label}
               <span className="ds-badge">{statusCounts[f.key] ?? 0}</span>
             </button>
@@ -297,21 +302,13 @@ export default function ProjectsPage() {
       {error && <div className="banner err">Could not load your videos. {error}</div>}
       {loading && !data && <div className="row muted"><Spinner /> Loading…</div>}
 
-      <div className="dash2-grid">
-        {!query && statusFilter === "all" && aspectFilter === "all" && (
-          <button className="dash2-new" onClick={() => nav("/new")} aria-label={t("projects.new")}>
-            <span className="dash2-plus"><Plus size={30} /></span>
-            <strong>{t("projects.new")}</strong>
-            <span className="small muted">{t("dash.new.about")}</span>
-          </button>
-        )}
+      {shownProjects.length > 0 && <div className="dash2-grid">
         {shownProjects.map(card)}
-      </div>
-      {data && shownProjects.length === 0 && (
-        <div className="empty">
-          {query ? `No videos match "${query}".` : statusFilter !== "all" || aspectFilter !== "all" ? "No videos match the current filters." : "No videos yet."}
-        </div>
+      </div>}
+      {allProjects.length > 0 && shownProjects.length === 0 && (
+        <div className="empty">{query ? `No videos match "${query}".` : "No videos match the current filters."}</div>
       )}
+      <StyleShelf />
 
       {toDelete && (
         <Modal title="Delete this video?" onClose={() => setToDelete(null)}

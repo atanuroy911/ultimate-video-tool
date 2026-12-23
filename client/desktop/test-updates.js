@@ -27,8 +27,18 @@ function fake() { const u = new EventEmitter(); u.checks = 0; u.installed = null
   u.emit("update-downloaded", { version: "0.6.1" });
   assert.deepEqual([up.state().status, up.state().next], ["ready", "0.6.1"]);
   assert.equal(up.install(), true);
+  assert.equal(up.install(), false, "a second click does not start it twice");
   await new Promise((r) => setImmediate(r));
-  assert.deepEqual(u.installed, [true, true], "a quiet install that starts the app again");
+  assert.deepEqual(u.installed, [false, true], "an install that shows its progress and starts the app again");
+  const w = fake(); let answer = false;
+  const asks = createUpdates({ app, updater: w, prepare: async (next) => { assert.equal(next, "0.6.2"); if (answer === "broken") throw new Error("busy"); return answer; } });
+  w.emit("update-downloaded", { version: "0.6.2" });
+  assert.equal(asks.install(), true);
+  await new Promise((r) => setImmediate(r));
+  assert.equal(w.installed, null, "a video is still being made: not now");
+  answer = true; asks.install();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(w.installed, [false, true]);
   assert.deepEqual(seen.slice(0, 2), ["checking", "downloading"]);
 
   const v = fake();

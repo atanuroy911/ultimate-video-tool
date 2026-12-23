@@ -32,10 +32,10 @@ jobs:
           uv run --project server python scripts/make_assets.py
       - name: Studio build (a few tests and the doctor look for studio/dist)
         run: cd client/studio && npm ci --no-audit --no-fund && npm run build
-      - name: Tests (the slow ones need a GPU machine and are skipped)
-        run: uv run --project server pytest -m "not slow"
       - name: Measured documentation facts (with processing dependencies and generated assets)
         run: uv run --project server python scripts/check_docs.py
+      - name: Tests (the slow ones need a GPU machine and are skipped)
+        run: uv run --project server pytest -m "not slow"
 
   studio:
     name: Studio (types and build)

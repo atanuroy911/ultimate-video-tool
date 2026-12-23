@@ -50,4 +50,11 @@ function adopt(at, env = process.env, platform = process.platform) {
   return !here && inUse ? { ...at, engineHome: oldEngine } : at;
 }
 
-module.exports = { places, adopt, roaming, LIBRARY };
+/** The installer is changing the program right now (build/installer.nsh writes Library\updating). Starting would hold the files it moves. A file older
+ *  than five minutes is from an installer that was stopped. */
+function updating(exe = process.execPath, platform = process.platform) {
+  if (platform !== "win32") return false;
+  try { return Date.now() - fs.statSync(path.join(path.dirname(exe), LIBRARY, "updating")).mtimeMs < 5 * 60 * 1000; } catch { return false; }
+}
+
+module.exports = { places, adopt, roaming, updating, LIBRARY };

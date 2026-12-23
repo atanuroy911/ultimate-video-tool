@@ -39,11 +39,11 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | MCP tools / prompts | 52, 4 |
 | REST API | api routes: 327, methods: 331 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 319, lines: 59248 |
-| renderer runtime (js+css) lines | 7640 |
-| studio source | files: 386, lines: 48034, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| python source | files: 319, lines: 59345 |
+| renderer runtime (js+css) lines | 7652 |
+| studio source | files: 388, lines: 48117, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 115 |
-| pytest files | 237 |
+| pytest files | 238 |
 <!-- facts:end -->
 
 ## Known gaps (honest list)

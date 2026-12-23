@@ -1713,3 +1713,13 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - The one app takes over from it (`client/desktop/handover.js`); its last version says where to go; releases no longer build it or the Rust preview, which also makes them shorter.
 - Old installs keep finding that last version: checked with electron-updater's own address code against a pretend newest release.
 - **Not run:** a real move on a computer that has the old app.
+
+## 2026-12-24: the app that could not start, updates that could not install, a new home page (Claude)
+
+- **0.6.24 and 0.6.25 could not start** ("Unexpected token '='"): a half-replaced line in `client/desktop/app-setup.js`, and no test opened that file. Repaired; every program file of both desktop folders is now parsed by `test-packaging.js`, and the packed app runs `--selftest` (loads all of its files) before anything is published.
+- **Updates close what they need to** (PLAN-SETUP S11): the installer closes every program that runs from the app's folder, under any name (`client/desktop/build/close-app.ps1`), names a program it cannot close, and puts the old version back if you cancel. The app asks before it updates while a video is being made, says on the next start when an update did not go in, and does not start in the middle of one.
+- **Rehearsed** with a stand-in app on this computer (`scripts/test_installer_update.py`): before, the update hung for 2.5 minutes and failed, as on the owner's computer; now 16 s with everything still open. A file held by another program: refused, old version whole, next try installs. The workflow "Installer update rehearsal" repeats it.
+- **The check of the writing AI** gave the model eight tokens while thinking was on, so Gemma answered nothing. It now asks the way real videos do and, if the chosen model fails, tries up to two other installed ones and names one that works.
+- **New home page:** start right there (script, link, recording, file), then your videos with whole covers, then eight styles as films that start a video in that style. Filters only from nine videos. `client/studio/e2e/_home.mjs` 14/14, `dashboard.mjs` 10/10, `flow.mjs` passes.
+- **From the test films** (Sonnet 5.6; lighthouse story 99, electric or petrol 75, Bangla explainer 92): letter size in a wide frame is measured on the short side; a heading alone on an empty frame is reported; the director can add an element with `scene.act`; "a third" counts as the number 1/3; a cut text says how long it may be.
+- **Not run:** a real Gemma answer or another real model; the update of the owner's own installation; the films made again with these fixes.

@@ -397,7 +397,6 @@ const en: Record<string, string> = {
   "tf.mode.video.graphics": "Video, made into graphics only",
   "tf.mode.script": "Script: an AI voice reads it, graphics show it",
   "tf.mode.audio": "Voice only: the whole picture is made for you",
-  "dash.new.about": "Talk, upload, paste a link or a script",
   "dash.making": "Making…",
   "dash.error": "Something went wrong",
   "dash.ready": "Ready",

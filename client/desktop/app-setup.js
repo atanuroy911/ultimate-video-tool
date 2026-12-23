@@ -151,6 +151,20 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
     askAi = false;
   });
 
+  /* before an update: a video that is still being made is asked about, then everything this app runs here is stopped, so the installer finds the files free */
+  let leaving = false;
+  async function readyToUpdate(next) {
+    if (await busy()) {
+      const r = await dialog.showMessageBox({ type: "question", title: "A video is still being made", message: "A video is still being made.",
+        detail: `Version ${next} can wait until it is finished. Updating now stops the video.`, buttons: ["Update when it is finished", "Update now", "Cancel"], defaultId: 0, cancelId: 2 });
+      if (r.response === 2) return false;
+      if (r.response === 0) while (await busy()) await new Promise((done) => setTimeout(done, 5000));
+    }
+    leaving = true;
+    engine?.stopNow();
+    return true;
+  }
+
   /* closing the editor stops the engine: ask first while a video is still being made */
   async function busy() {
     if (!engine?.url()) return false;
@@ -160,7 +174,7 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
   function guard(window) {
     let sure = false;
     window.on("close", (event) => {
-      if (sure || !engine?.url()) return;
+      if (sure || leaving || !engine?.url()) return;
       event.preventDefault();
       busy().then(async (yes) => {
         if (yes) {
@@ -183,6 +197,7 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
     serving: () => !!manager,
     showManager: () => manager?.show(),
     notify: (update) => manager?.progress({ update }),
+    readyToUpdate,
     stop: () => engine?.stopNow(),
   };
 }

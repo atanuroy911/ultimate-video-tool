@@ -284,6 +284,21 @@ def _spoken_numbers(tr, beats, language: str) -> list[dict]:
     return out
 
 
+PARTS = ((re.compile(r"\b(half|halve[sd]?)\b|অর্ধেক|আধা", re.I), 1, 2), (re.compile(r"\bthirds?\b|তৃতীয়াংশ|তৃতীয়াংশ|তিন ভাগের", re.I), 1, 3), (re.compile(r"\bthree[- ]quarters\b", re.I), 3, 4),
+         (re.compile(r"\bquarters?\b|চতুর্থাংশ|চার ভাগের", re.I), 1, 4), (re.compile(r"\bfifths?\b|পঞ্চমাংশ|পাঁচ ভাগের", re.I), 1, 5), (re.compile(r"\btenths?\b|দশমাংশ|দশ ভাগের", re.I), 1, 10),
+         (re.compile(r"\btwo[- ]thirds\b", re.I), 2, 3), (re.compile(r"\b(twice|doubl\w*)\b|দ্বিগুণ", re.I), 2, 1), (re.compile(r"\b(thrice|tripl\w*)\b|তিনগুণ|তিন গুণ", re.I), 3, 1))
+
+
+def _spoken_parts(text: str) -> set[float]:
+    """The figures behind parts said in words: "a third" may be shown as 1/3, 33 % or 0.33 (a chart of "a third of petrol" was called invented, film test 2026-12-24)."""
+    out: set[float] = set()
+    for pattern, a, b in PARTS:
+        if pattern.search(text):
+            share = a / b
+            out |= {float(a), float(b), round(share, 2), round(share, 1), float(int(share * 100)), float(round(share * 100)), round(share * 100, 1), round(share * 100, 2), 100.0}
+    return out
+
+
 def _forms(v: float) -> set[float]:
     """A number can be shown scaled: 47 billion as 47, 47,000,000,000 or 47.0; 84 % as 84 or 0.84."""
     s = {v, round(v, 2)}
@@ -489,7 +504,7 @@ def check(project) -> dict[str, Any]:
         passed.append("hook.topic")
     # sync.numbers_true / sync.numbers_shown -------------------------------------------------------------------------------------------
     spoken = _spoken_numbers(tr, beats, meta.language)
-    said = set().union(*[_forms(n["val"]) for n in spoken]) if spoken else set()
+    said = (set().union(*[_forms(n["val"]) for n in spoken]) if spoken else set()) | _spoken_parts(" ".join(w.text for w in tr.kept()))
     for s in shown:
         for x in s["numbers"]:
             if x not in said and round(x, 2) not in said and x not in (0.0, 1.0):
@@ -640,7 +655,7 @@ def fix_numbers(sf, tr, beats, language: str) -> list[str]:
 
     words = {w.id: w for w in tr.kept()}
     spoken = _spoken_numbers(tr, beats, language)
-    said = set().union(*[_forms(n["val"]) for n in spoken]) if spoken else set()
+    said = (set().union(*[_forms(n["val"]) for n in spoken]) if spoken else set()) | _spoken_parts(" ".join(w.text for w in tr.kept()))
     changed: list[str] = []
 
     def fmt(v: float) -> str:

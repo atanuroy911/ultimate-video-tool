@@ -36,7 +36,7 @@ def full_sets(s: dict) -> None:
 # (name, how the script is spoiled, whether the repair changes what the director wrote, a piece of the note, the scene it is about)
 CASES = [
     # ---- changes of meaning: told to the director as errors
-    ("an overlay text is cut short", lambda s: scene(s, 1)["overlays"][0].update(text="G" * 60), True, "was longer than it may be, so it was cut short", 1),
+    ("an overlay text is cut short", lambda s: scene(s, 1)["overlays"][0].update(text="G" * 60), True, "had more than it may hold, so it was cut short: text may have", 1),
     ("a bubble is cut short", lambda s: scene(s, 1)["actions"].append({"at_word": "w3", "who": "maya", "do": "say", "bubble": "B" * 90}), True, 'the bubble of "say" was longer than 70 letters', 1),
     ("an action starts at a word the scene does not have", lambda s: scene(s, 1)["actions"][1].update(at_word="w99"), True, "starts at w99, which is not a word of this scene", 1),
     ("an overlay starts at a word the scene does not have", lambda s: scene(s, 1)["overlays"][0].update(at_word="w99"), True, "overlay starts at w99, which is not a word of this scene", 1),
@@ -138,7 +138,7 @@ def test_a_director_that_can_answer_is_told_what_would_have_changed(ref):
     res = service.apply_script(ref, _script_for(ref, lambda s, w: s["scenes"][0]["overlays"][0].update(text="T" * 80, at_word="w999")), planner="claude", strict=True)
     assert res["ok"] is False
     assert any("starts at w999, which is not a word of this scene" in e for e in res["errors"]), res
-    assert any("was longer than it may be, so it was cut short" in e for e in res["errors"]), res
+    assert any("had more than it may hold, so it was cut short: text may have" in e for e in res["errors"]), res
     assert ref.scenes().model_dump() == before, "nothing was applied: the director fixes its own script and submits again"
 
 
@@ -157,10 +157,10 @@ def test_the_local_ai_script_is_used_as_repaired_and_the_person_sees_what_change
     from vt.script import service
 
     res = service.apply_script(ref, _script_for(ref, lambda s, w: s["scenes"][0]["overlays"][0].update(text="T" * 80)), planner="llm")
-    assert res["ok"] and any("was longer than it may be" in r for r in res["repairs"]), res
+    assert res["ok"] and any("had more than it may hold" in r for r in res["repairs"]), res
     problems = read_calls(ref.dir, level="warn,error")
     assert len(problems) == 1 and problems[0]["module"] == "script.repair" and problems[0]["caller"]["kind"] == "rules"
-    assert problems[0]["plain"].startswith("Scene 1: the text of the title overlay was longer than it may be, so it was cut short") and "edit the scene" in problems[0]["fix"]
+    assert problems[0]["plain"].startswith("Scene 1: the title overlay had more than it may hold, so it was cut short: text may have") and "edit the scene" in problems[0]["fix"]
 
 
 def test_the_mcp_tool_tells_the_director(ref):
@@ -187,7 +187,7 @@ def test_the_ai_script_path_keeps_the_notes_of_the_script_it_used(ref, monkeypat
     monkeypatch.setattr(planner, "revise", lambda script, *a, **k: script)
     notes: list[dict] = []
     script = planner.ai_script(tr, beats, kind="explainer", notes=notes)
-    assert script.scenes and [n["says"] for n in notes if n["meaning"]] == ["scene 1: the text of the title overlay was longer than it may be, so it was cut short"]
+    assert script.scenes and [n["says"] for n in notes if n["meaning"]] == ["scene 1: the title overlay had more than it may hold, so it was cut short: text may have 40 letters (you gave 80: \"" + "T" * 60 + "\")"]
     from vt.modules.calls import read_calls
 
     REPAIRS.record(ref, notes, "the AI")

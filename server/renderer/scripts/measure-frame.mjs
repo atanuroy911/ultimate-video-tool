@@ -117,7 +117,9 @@ for(const e of [...els,...caps]) {
     const node=text.parentElement;if(!shown(node))continue;
     const s=getComputedStyle(node),rect=node.getBoundingClientRect();
     const own=node.offsetHeight||rect.height,scale=own?rect.height/own:1;
-    if(parseFloat(s.fontSize)*scale < 34*W/1080)small=true;
+    // the short side is what a phone shows full width: measured on the long side, a 16:9 video needed 60 px letters, every label was "too small"
+    // and a director threw its chart away for two cards (film test 2026-12-24)
+    if(parseFloat(s.fontSize)*scale < 34*Math.min(W,H)/1080)small=true;
     if(H>W && (rect.right>W*.88 || rect.bottom>H*.84))platform=true;
     let bg=null;
     // a box drawn behind the text inside the same element (a look's highlight block is a sibling, not a parent: yellow words on a yellow
@@ -136,7 +138,7 @@ for(const e of [...els,...caps]) {
     const fg=rgba(s.color);
     if(bg&&fg&&(fg.length<4||fg[3]===1)){const a=lum(fg),b=lum(bg),ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(ratio<4.5)low=true;if(ratio<1.6&&!unseen)unseen=text.textContent.trim().slice(0,40);}
   }
-  if(small)add(`${e.label} has letters smaller than the phone reading target (34 px at 1080 wide).`);
+  if(small)add(`${e.label} has letters smaller than the phone reading target (${Math.round(34*Math.min(W,H)/1080)} px in this frame).`);
   if(unseen)add(`${e.label}'s text "${unseen}" is the same colour as the box behind it: it cannot be seen.`);
   else if(low)add(`${e.label} has low text contrast on a solid background (below 4.5:1).`);
   if(platform)add(`${e.label} has text in the platform button or bottom-caption zone (right 12% or bottom 16% of a portrait frame).`);

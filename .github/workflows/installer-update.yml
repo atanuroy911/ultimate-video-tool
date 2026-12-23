@@ -1,0 +1,41 @@
+# Rehearses an update on a clean Windows computer with a stand-in app: programs still open, a file held by somebody else, uninstall
+# (scripts/test_installer_update.py). Runs when the installer script or one of its helpers changes.
+name: Installer update rehearsal
+on:
+  push:
+    branches: [workbench, main]
+    paths:
+      - "client/desktop/build/**"
+      - "scripts/test_installer_update.py"
+      - ".github/workflows/installer-update.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-update-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rehearse:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - shell: bash
+        run: cd client/desktop && npm ci --no-audit --no-fund
+      # 0.6.23: the uninstaller of installed apps from before the closing step
+      - shell: bash
+        run: |
+          git show v0.6.23:client/desktop/build/installer.nsh > "$RUNNER_TEMP/old-installer.nsh"
+          python -X utf8 -u scripts/test_installer_update.py --old-script "$RUNNER_TEMP/old-installer.nsh" 2>&1 | tee rehearsal.txt
+          grep -q "ALL OK" rehearsal.txt

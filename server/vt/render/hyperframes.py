@@ -196,7 +196,8 @@ def frame_facts(comp_dir: Path, times: list[float]) -> dict[float, list[str]]:
     return facts
 
 
-BARE_OPENING = 1.5          # seconds a scene may show only its caption before something arrives
+BARE_OPENING = 1.5          # seconds a scene may show only its caption, or only a heading, before something arrives
+HEADINGS = ("title", "tag")     # words that name the scene: not yet the thing it is about
 
 
 def _bare_openings(comp_dir: Path, times: list[float]) -> dict[float, str]:
@@ -216,6 +217,16 @@ def _bare_openings(comp_dir: Path, times: list[float]) -> dict[float, str]:
             continue
         first = min(els, key=lambda e: e["at"])
         lead = first["at"] - sc["start"]
+        later = [e for e in els if e.get("type") not in HEADINGS]
+        behind = sc.get("backdrop") or sc.get("stick") or sc.get("shot")
+        if later and len(later) < len(els) and not behind and lead < BARE_OPENING:
+            # a lone heading counted as a picture: an infographic showed a title and nothing else for 2 to 3 s in five of its seven scenes (film test 2026-12-24)
+            body = min(later, key=lambda e: e["at"])
+            wait = body["at"] - sc["start"]
+            if wait >= BARE_OPENING:
+                out[t] = (f"For the first {wait:.1f} s of this scene ({sc['start']:.1f} to {body['at']:.1f} s) only its heading is on screen, on an empty frame: "
+                          f"element {body.get('_i', 0)} ({body.get('type', 'element')}) is the first thing to look at. Show what the scene is about from its first word: "
+                          "bring that element forward (at_word), or, when a figure must wait for its word, add an icon or a picture of the subject that is there from the start.")
         if lead >= BARE_OPENING:
             opening = next((w for w in words if w.get("start", -1) >= sc["start"] - 0.05), None)
             # the word to name: "set at_word" alone was answered with a cartoon's `arrive`, which a compare card does not have (style films round 4)

@@ -17,10 +17,10 @@ const shot = (name) => page.screenshot({ path: `${outDir}/${name}.png` });
 const question = () => page.locator(".tf-question").innerText();
 
 await page.goto(base + "/");
-await page.waitForSelector(".dash2-new");
+await page.waitForSelector(".start-box");
 await page.waitForFunction(() => !document.body.innerText.includes("Loading…"));
 await shot("00-dashboard");
-await page.click(".dash2-new");
+await page.locator(".topbar").getByText("New video").first().click();
 await page.waitForSelector(".tf-question");
 await shot("01-source");
 
@@ -56,7 +56,7 @@ if (videoPath) {
 // phone width
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(base + "/");
-await page.waitForSelector(".dash2-new");
+await page.waitForSelector(".start-box");
 await page.waitForFunction(() => !document.body.innerText.includes("Loading…"));
 await shot("05-dashboard-phone");
 const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);

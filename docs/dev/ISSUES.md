@@ -2,6 +2,14 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-24 (updates, the first start, films)
+
+- **Fixed: 0.6.24 and 0.6.25 could not start.** They cannot update themselves either: install the next version by hand over the old one; videos and models stay.
+- **Fixed: "Failed to uninstall old application files".** A program under another name in the app's folder (the Claude part) kept files open; the installer only closed the app itself and tried again without saying so.
+- **Fixed: the writing AI's check showed an empty answer** (Gemma spent its eight tokens on thinking).
+- **Fixed: in a wide film the letters had to be far larger than needed**, so the director shrank its texts to a few words and lost the numbers.
+- Open: a drawn figure has no lying pose of its own; drawn elements in a tall film are often small, with the bottom third empty (Bangla explainer).
+
 ## 2026-12-23 (long videos and updates)
 
 - **Fixed: an update kept the old renderer packages.** The installer skipped them when the folder existed, even if the update brought newer versions (`packagesCurrent` in `server/desktop/bootstrap.js`).

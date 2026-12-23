@@ -66,6 +66,100 @@
 !macroend
 !endif
 
+; ---- closing the app. electron-builder ends the programs with the app's own file name, once. That missed programs of other names inside the folder and
+; a Claude Code that starts its Video Tool connection again at once: the update then retried for two and a half minutes with no window and gave up
+; (0.6.20 to 0.6.23, 2026-12-24). close-app.ps1 ends everything that runs from the folder and waits until it stays quiet.
+; This installer is a 32-bit program: its $SYSDIR holds the 32-bit PowerShell, which cannot see where 64-bit programs run from, so it finds nothing to close.
+!macro VTPowerShell VAR
+  StrCpy ${VAR} "$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
+  ${IfNot} ${FileExists} "${VAR}"
+    StrCpy ${VAR} "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe"
+  ${EndIf}
+!macroend
+
+!macro VTCloseApp MODE GRACE
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\close-app.ps1" "${BUILD_RESOURCES_DIR}\close-app.ps1"
+  System::Call 'Kernel32::SetEnvironmentVariable(t "VT_APP_DIR", t "$INSTDIR")i'
+  System::Call 'Kernel32::SetEnvironmentVariable(t "VT_MODE", t "${MODE}")i'
+  System::Call 'Kernel32::SetEnvironmentVariable(t "VT_GRACE", t "${GRACE}")i'
+  System::Call 'Kernel32::SetEnvironmentVariable(t "VT_SCRIPT", t "$PLUGINSDIR\close-app.ps1")i'
+  !insertmacro VTPowerShell $0
+  nsExec::ExecToStack `"$0" -NoProfile -NonInteractive -Command "& ([scriptblock]::Create([IO.File]::ReadAllText($$env:VT_SCRIPT)))"`
+  Pop $0                                                          ; the exit code
+  Pop $1                                                          ; what it printed
+!macroend
+
+!macro customCheckAppRunning
+  !ifndef BUILD_UNINSTALLER
+    ${If} ${FileExists} "$INSTDIR\${VT_LIBRARY}\*.*"
+      ; the app and its background parts do not start while this file is new (place.js): a click on the icon would hold the files again
+      FileOpen $0 "$INSTDIR\${VT_LIBRARY}\updating" w
+      FileWrite $0 "The installer is changing the program."
+      FileClose $0
+    ${EndIf}
+    ${IfNot} ${isUpdated}
+    ${AndIfNot} ${Silent}
+      !insertmacro VTCloseApp "open" "0"
+      ${If} $0 == 1
+        MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "Ultimate Video Tool is open. It is closed now so that it can be updated. A video it is making stops." IDOK +3
+        Delete "$INSTDIR\${VT_LIBRARY}\updating"
+        Quit
+      ${EndIf}
+    ${EndIf}
+  !endif
+  DetailPrint "Closing Ultimate Video Tool..."
+  ${If} ${isUpdated}
+    !insertmacro VTCloseApp "close" "5"
+  ${Else}
+    !insertmacro VTCloseApp "close" "0"
+  ${EndIf}
+!macroend
+
+; The old version's uninstaller could not move its files. Do it here, with everything closed again; what still holds a file is named and the
+; person can try again. Giving up leaves the old version whole and starts it.
+!macro customUnInstallCheck
+  ${If} $R0 != 0
+    vt_try:
+    !insertmacro VTCloseApp "close" "0"
+    Call VTProgramAside
+    ${If} $VTFailed != ""
+      !insertmacro VTCloseApp "who" "0"
+      ${If} $1 == ""
+        StrCpy $1 "Another program"
+      ${EndIf}
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "$1 is using a file of Ultimate Video Tool ($VTFailed).$\r$\n$\r$\nClose it and choose Retry. Cancel keeps the version you have." /SD IDCANCEL IDRETRY vt_try
+      Delete "$INSTDIR\${VT_LIBRARY}\updating"
+      ${If} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+        ${StdUtils.ExecShellAsUser} $0 "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "open" ""
+      ${EndIf}
+      SetErrorLevel 2
+      Quit
+    ${EndIf}
+  ${EndIf}
+  ClearErrors
+!macroend
+
+!macro customInstall
+  !insertmacro VTRemoveDir "$INSTDIR\.old"
+  Delete "$INSTDIR\${VT_LIBRARY}\updating"
+  ${If} ${isUpdated}
+  ${AndIf} ${isForceRun}
+  ${AndIfNot} ${Silent}                                           ; an update shows its progress; there is nothing to click at the end
+    ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "--updated"
+  ${EndIf}
+!macroend
+
+!macro customFinishPage
+  !insertmacro skipPageIfUpdated
+  Function VTStart
+    ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" ""
+  FunctionEnd
+  !define MUI_FINISHPAGE_RUN
+  !define MUI_FINISHPAGE_RUN_FUNCTION "VTStart"
+  !insertmacro MUI_PAGE_FINISH
+!macroend
+
 ; Every entry of $INSTDIR except Library, from the program's folder into .old (or back). Renames on one drive: instant, nothing is copied.
 !macro VTMoveProgram FROM TO
   StrCpy $VTFailed ""
@@ -87,20 +181,9 @@
   FindClose $VTFind
 !macroend
 
-!macro customHeader
-!ifdef BUILD_UNINSTALLER
-Var VTDialog
-Var VTKeep
-Var VTAll
-Var VTRemoveAll
-Var VTDataRoot
-Var VTFind
-Var VTName
-Var VTVideos
-
-!ifndef VT_SERVER
-Var VTFailed
-Function un.VTProgramAside
+; Move the program into .old, or put everything back: $VTFailed says what stayed in use.
+!macro VTProgramAsideFunction NAME
+Function ${NAME}
   !insertmacro VTRemoveDir "$INSTDIR\.old"
   CreateDirectory "$INSTDIR\.old"
   StrCpy $1 0
@@ -118,6 +201,30 @@ Function un.VTProgramAside
       StrCpy $VTFailed $2
     ${EndIf}
 FunctionEnd
+!macroend
+
+!macro customHeader
+!ifndef BUILD_UNINSTALLER
+!ifndef VT_SERVER
+Var VTFind
+Var VTName
+Var VTFailed
+!insertmacro VTProgramAsideFunction VTProgramAside
+!endif
+!endif
+!ifdef BUILD_UNINSTALLER
+Var VTDialog
+Var VTKeep
+Var VTAll
+Var VTRemoveAll
+Var VTDataRoot
+Var VTFind
+Var VTName
+Var VTVideos
+
+!ifndef VT_SERVER
+Var VTFailed
+!insertmacro VTProgramAsideFunction un.VTProgramAside
 !endif
 
 Function un.VTChoices
@@ -182,7 +289,8 @@ FunctionEnd
 !macro VTRemoveEngine
         ; the engine, the writing AI and the picture AI outlive the window: stop what runs from this folder, or its files cannot be removed
         System::Call 'Kernel32::SetEnvironmentVariable(t "VT_STOP_IN", t "$VTDataRoot\")i'
-        nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Process | Where-Object { $$_.Path -and $$_.Path.StartsWith($$env:VT_STOP_IN, 'OrdinalIgnoreCase') } | Stop-Process -Force"`
+        !insertmacro VTPowerShell $0
+        nsExec::Exec `"$0" -NoProfile -NonInteractive -Command "Get-Process | Where-Object { $$_.Path -and $$_.Path.StartsWith($$env:VT_STOP_IN, 'OrdinalIgnoreCase') } | Stop-Process -Force"`
         Pop $0
         ; Video Tool's own list of what it put on this computer, run with its own Python: models, engines, caches, tasks, assistant entries.
         ${If} ${FileExists} "$VTDataRoot\runtime\.venv\Scripts\python.exe"

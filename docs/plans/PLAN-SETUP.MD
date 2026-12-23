@@ -50,6 +50,10 @@ a progress card, a failure that names itself.
   what is missing and offers one button: *Download* with its size, or *Repair*, which runs the installer's own steps again. Nothing is fetched
   without that press. `client/studio/e2e/update_check.mjs` draws every state from pretend answers. **Not run: a real update of an installed app.**
 
+- S11 (2026-12-24) Updates that go in. The installer closes everything that runs from the app's folder, names what it cannot close, and keeps the
+  old version whole on Cancel; the app asks first while a video is being made and tells you when an update did not go in. Rehearsed with a
+  stand-in app (`scripts/test_installer_update.py`, also on GitHub). **Not run: the update of a real installation.**
+
 - S6 (2026-12-24) One download. The server-only app is retired; the headless engine (`video-tool-engine-*`, Docker) stays. Its last version
   says so in its window and opens the download page. Where it is installed, this app asks once, runs its silent uninstaller (which keeps
   the folder), stops the engine it may leave behind, and goes on in that folder with the videos and models, and with *start with Windows* if it was

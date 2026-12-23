@@ -326,21 +326,47 @@ def try_it(engine_id: str) -> dict[str, Any]:
     if not h.ok:
         return {"ok": False, "says": f"{registry.spec(engine_id).label} does not answer: {h.why_not or 'not connected'}"}
     if engine_id == "ollama":
-        import httpx
-
-        ep = registry.endpoint("ollama")
-        try:
-            model = next(m["id"] for m in h.models)
-            r = httpx.post(ep.url + "/api/generate", json={"model": model, "prompt": "Reply with the single word OK.", "stream": False, "options": {"num_predict": 8}}, timeout=180).json()
-            return {"ok": bool(str(r.get("response", "")).strip()), "says": f"{model} answered: {str(r.get('response', '')).strip()[:60]}"}
-        except StopIteration:
-            return {"ok": False, "says": "It is running but has no model yet. Install one in Engines."}
-        except Exception as e:                                                       # noqa: BLE001
-            return {"ok": False, "says": f"It is running but could not answer: {str(e)[:120]}"}
+        return _try_writing([str(m["id"]) for m in h.models])
     if engine_id == "comfy":
         return _try_picture()
     ready = [m for m in h.models if m.get("ready")]
     return {"ok": True, "says": f"Connected. {len(h.capabilities)} thing(s) it can do for you: {', '.join(h.capabilities) or 'none yet'}." + (f" {len(ready)} workflow(s) ready." if ready else "")}
+
+
+OTHERS = 2                   # when the chosen model fails, how many of the other installed ones are asked, so the person hears which one works
+
+
+def _try_writing(installed: list[str]) -> dict[str, Any]:
+    """Ask the model the videos will use, the way the videos ask it (vt/ai/providers.py). The check had its own request with room for 8 tokens and thinking left on:
+    gemma4 spent them all on thinking, so a model that works was shown as "gemma4:e2b answered:" and nothing after it (owner's setup, 2026-12-24)."""
+    from .. import llm
+    from ..ai.providers import AIUnavailable, OllamaProvider, parse_json
+
+    chosen = llm.model_name()
+    if not installed:
+        return {"ok": False, "says": "It is running but has no model yet. Install one on the Server page."}
+
+    def ask(model: str) -> str:
+        """Empty when it answers, otherwise why not."""
+        schema = {"type": "object", "properties": {"title": {"type": "string"}}, "required": ["title"]}
+        try:
+            text = OllamaProvider(model).complete("Answer only with JSON.", "Give a short title for a video about a lighthouse.", schema, (), 200, 240, 0.2)
+            return "" if str(parse_json(text).get("title") or "").strip() else "gave an empty answer"
+        except AIUnavailable as e:
+            return f"could not answer ({str(e)[:120]})"
+        except Exception:                                                            # noqa: BLE001 — not JSON, or not an object
+            return "gave an answer that cannot be used"
+
+    if chosen not in installed and f"{chosen}:latest" not in installed:
+        why = "is not installed"
+    else:
+        why = ask(chosen)
+        if not why:
+            return {"ok": True, "says": f"{chosen} works."}
+    for other in [m for m in installed if m.split(":latest")[0] != chosen.split(":latest")[0] and not any(k in m for k in ("embed", "bge-", "minilm"))][:OTHERS]:
+        if not ask(other):
+            return {"ok": False, "says": f"{chosen} {why}. {other} works: choose it on the Server page."}
+    return {"ok": False, "says": f"{chosen} {why}. Check again, or choose another model on the Server page."}
 
 
 TEST_PICTURE = "a red apple on a wooden kitchen table by a window, soft morning light, close-up"

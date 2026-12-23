@@ -1,4 +1,4 @@
-// The dashboard: a New video card first, then every video as a cover with one status line; rename, duplicate and delete
+// The dashboard: the start box first, then every video as a cover with one status line; rename, duplicate and delete
 // through the card menu. Works on copies it makes itself and deletes them again. Run against a scratch server (see README).
 import { chromium } from "playwright-core";
 import fs from "node:fs";
@@ -9,6 +9,7 @@ const out = process.argv[2] || path.join(repo, "studio", "e2e", "out");
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
 const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+page.setDefaultTimeout(10000);
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
 page.on("response", (r) => r.status() >= 500 && errors.push(r.status() + " " + r.url()));
@@ -23,19 +24,19 @@ for (const p of (await api("/api/projects")).filter((x) => /\(copy\)|Dashboard t
 await page.goto(base + "/", { waitUntil: "networkidle" });
 await page.waitForSelector(".dash2-card");
 const total = (await api("/api/projects")).length;
-check("one card per video, plus the New video card", (await page.locator(".dash2-card").count()) === total && (await page.locator(".dash2-new").count()) === 1);
-check("filters by status and by format, and no stats strip or tiles", (await page.locator(".dash-filters").count()) === 2 && (await page.locator(".dash-stats, .dash-tiles").count()) === 0);
+check("one card per video, below the start box", (await page.locator(".dash2-card").count()) === total && (await page.locator(".start-box").count()) === 1);
+check("filters only once there are many videos, and no stats strip or tiles", (await page.locator(".dash-filters").count()) === (total > 8 ? 2 : 0) && (await page.locator(".dash-stats, .dash-tiles").count()) === 0);
 check("every card has one status line", (await page.locator(".dash2-status").count()) === total);
 check("the list has a search box", (await page.getByPlaceholder("Search videos").count()) === 1);
-await page.locator(".dash2-new").click();
+await page.locator(".topbar").getByRole("link", { name: "New video" }).or(page.locator(".topbar").getByRole("button", { name: "New video" })).first().click();
 await page.waitForURL(/\/new$/);
 check("New video opens the first question", (await page.locator(".tf-question").innerText()).includes("What are we working with"));
 await page.goBack();
 await page.waitForSelector(".dash2-card");
 
 // duplicate, rename, delete through the card menu
-const titles = (await api("/api/projects")).map((p) => p.title);
-const firstTitle = titles.find((t) => titles.filter((x) => x === t).length === 1);          // any video with a title of its own (the old demo project is gone)
+const videos = await api("/api/projects"), titles = videos.map((p) => p.title);
+const firstTitle = videos.filter((p) => !p.active_job && p.status !== "processing").map((p) => p.title).find((t) => titles.filter((x) => x === t).length === 1);          // any video with a title of its own (the old demo project is gone)
 const card = page.locator("article.dash2-card", { hasText: firstTitle }).first();
 await card.getByRole("button", { name: /Actions for/ }).click();
 await page.getByRole("menuitem", { name: "Duplicate" }).click();

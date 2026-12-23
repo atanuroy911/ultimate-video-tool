@@ -7,7 +7,7 @@ const HOURS = 6;
 // --prepackaged), which does not write that file.
 const FEED = { provider: "github", owner: "atanuroy911", repo: "ultimate-video-tool", releaseType: "release" };
 
-function createUpdates({ app, log = () => {}, channel = "latest", notify = () => {}, updater = null }) {
+function createUpdates({ app, log = () => {}, channel = "latest", notify = () => {}, updater = null, prepare = async () => true }) {
   let state = { status: "idle", version: app.getVersion(), next: null, percent: 0, message: "", checkedAt: null };
   const set = (patch) => { state = { ...state, ...patch }; try { notify(state); } catch {} };
   if (!updater && (!app.isPackaged || process.env.VT_NO_UPDATES === "1")) {
@@ -33,7 +33,7 @@ function createUpdates({ app, log = () => {}, channel = "latest", notify = () =>
     if (/\.yml|404|Cannot find|No published versions/i.test(m)) set({ status: "current", next: null, message: "", checkedAt: new Date().toISOString() });
     else set({ status: "error", message: "The update check did not work: " + m.split("\n")[0].slice(0, 200) });
   });
-  let timer = null;
+  let timer = null, installing = false;
   const check = async () => {
     if (state.status === "downloading" || state.status === "ready") return state;
     try { await u.checkForUpdates(); } catch (e) { u.emit ? u.emit("error", e) : set({ status: "error", message: String(e.message || e) }); }
@@ -42,7 +42,15 @@ function createUpdates({ app, log = () => {}, channel = "latest", notify = () =>
   return {
     state: () => state,
     check,
-    install: () => { if (state.status !== "ready") return false; setImmediate(() => u.quitAndInstall(true, true)); return true; },   // quiet install, then start again
+    // prepare: the app asks about a video still being made and closes its background parts; false is "not now". The installer shows its progress
+    // (a silent one looked like nothing was happening, and a click on the icon meanwhile held the files), then starts the app again.
+    install: () => {
+      if (state.status !== "ready" || installing) return false;
+      installing = true;
+      Promise.resolve().then(() => prepare(state.next)).then((ok) => { if (ok === false) { installing = false; return; } u.quitAndInstall(false, true); })
+        .catch((e) => { installing = false; set({ status: "error", message: "The update could not start: " + String((e && e.message) || e).slice(0, 200) }); });
+      return true;
+    },
     start: (firstDelayMs = 30000) => {
       if (timer) return;
       setTimeout(check, firstDelayMs);

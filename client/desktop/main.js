@@ -18,6 +18,7 @@ if(process.argv.includes('--selftest')){app.setPath('userData',fs.mkdtempSync(pa
     for(const m of ['engine','bootstrap','server-manager','setup-films'])require(path.join(engine,m));
     fs.writeFileSync(path.join(os.tmpdir(),'video-tool-selftest.txt'),`ok ${n}`);app.exit(0);
   }).catch(e=>{try{fs.writeFileSync(path.join(os.tmpdir(),'video-tool-selftest.txt'),String(e.stack||e));}catch{}app.exit(1);});return;}
+if(app.isPackaged&&place.updating()){if(!process.argv.includes('--helper'))app.whenReady().then(()=>dialog.showMessageBox({type:'info',title:'Ultimate Video Tool',message:'An update is being installed.',detail:'The app opens by itself when it is done.',buttons:['OK']})).finally(()=>app.exit(0));else app.exit(0);return;}
 at=place.adopt(at);app.setPath('userData',home);fs.mkdirSync(home,{recursive:true});
 const helper=require('./helper-control'),helperPath=path.join(__dirname,'helper.js'),version=app.getVersion();
 const ensureHelper=()=>helper.ensure({home,helperPath,version});
@@ -124,7 +125,20 @@ const fromApp=event=>!!win&&!win.isDestroyed()&&event.sender===win.webContents;
 const onlyApp=handler=>async(event,...args)=>{if(!fromApp(event))throw new Error('Only the app window can use the helper.');return handler(...args);};
 const stopped=async()=>{for(let i=0;i<25&&await helper.status(home);i++)await new Promise(r=>setTimeout(r,120));};
 // ---- updates from the GitHub releases (updates.js): checked after start and every few hours, downloaded in the background, installed on "Restart to update" or quit
-const updates=require('./updates').createUpdates({app,log,channel:'latest',notify:s=>{if(win&&!win.isDestroyed())win.webContents.send('vt-updates',s);setup?.notify(s);}});
+const updates=require('./updates').createUpdates({app,log,channel:'latest',notify:s=>{if(win&&!win.isDestroyed())win.webContents.send('vt-updates',s);setup?.notify(s);},prepare:async next=>{
+  if(setup&&!await setup.readyToUpdate(next))return false;
+  try{agents?.closeAll();}catch{}
+  await helper.stop(home).catch(()=>{});                    // it runs from the program's own files
+  fs.writeFileSync(attemptFile,JSON.stringify({from:version,to:next}));return true;}});
+// the version that was to be installed, written before the app closes: when the old one starts instead, the person is told and can try again
+const attemptFile=path.join(home,'update-attempt.json');
+async function lastUpdate(){let a=null;try{a=JSON.parse(fs.readFileSync(attemptFile,'utf8'));}catch{return;}
+  fs.rmSync(attemptFile,{force:true});if(a.from!==version||a.to===version)return;
+  log(`The update to ${a.to} was not installed.`);
+  const r=await dialog.showMessageBox({type:'warning',title:'Ultimate Video Tool',message:`Version ${a.to} was not installed.`,detail:'This version still works, and your videos are untouched. Another program was using the app\'s files. Close other programs that use Video Tool, such as Claude Code, and try again.',buttons:['Try again','Later'],defaultId:0,cancelId:1});
+  if(r.response!==0)return;
+  await updates.check();for(let i=0;i<600&&updates.state().status==='downloading';i++)await new Promise(done=>setTimeout(done,1000));
+  updates.install();}
 async function checkUpdatesFromMenu(){const s=await updates.check();const opts={type:'info',buttons:['OK'],title:'Updates'};
   if(s.status==='ready'){const r=await dialog.showMessageBox({...opts,buttons:['Restart to update','Later'],message:`Version ${s.next} is ready.`,detail:'It installs when the app restarts.'});if(r.response===0)updates.install();return;}
   dialog.showMessageBox({...opts,message:s.status==='downloading'?`Version ${s.next} is downloading (${s.percent} %).`:s.status==='current'?`Ultimate Video Tool ${s.version} is the newest version.`:s.status==='off'?s.message:(s.message||'Checking…')});}
@@ -160,7 +174,7 @@ ipcMain.handle('helper-remove-server',onlyApp(async address=>{await helper.reque
 ipcMain.handle('helper-autostart',onlyApp(async on=>{setAutostart(!!on);return helperState();}));
 app.whenReady().then(async()=>{
   buildMenu();
-  updates.start();
+  updates.start();lastUpdate().catch(e=>log(e.message));
   const decided=path.join(home,'login-item-decided');      // an installed app starts its helper with the computer unless the person turns that off (Settings)
   // installed again in another folder (C: to E:, 2026-11-08): the entry still started the old, removed program. Point it at this one.
   if(app.isPackaged&&fs.existsSync(decided)&&!fs.existsSync(path.join(home,'login-item-off'))&&!autostartOn()){try{setAutostart(true);log('The helper start-with-computer entry now points at this copy of the app.');}catch(e){log('Could not update the start-with-computer entry: '+e.message);}}

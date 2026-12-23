@@ -18,7 +18,7 @@ class EmptyIn(BaseModel):
 
 class ActIn(BaseModel):
     scene: str = Field(min_length=1, max_length=40, description="The scene id, for example s3.")
-    action: dict[str, Any] = Field(description='One action: {"tool": "set"|"remove"|"focus"|"redraw"|"look"|"keep", ...}, as in the director\'s tool guide '
+    action: dict[str, Any] = Field(description='One action: {"tool": "set"|"add"|"remove"|"focus"|"redraw"|"look"|"keep", ...}, as in the director\'s tool guide '
                                                '(for example {"tool": "set", "element": 0, "cell": "B1"} or {"tool": "redraw", "draw": "a phone on a hot dashboard, close-up"}).')
 
 
@@ -28,7 +28,7 @@ class ActOut(BaseModel):
 
 
 @module(
-    id="scene.act", version=1, summary="Fix one thing in a scene: move, resize, retime, remove, refocus or redraw its picture; answers done or why not.",
+    id="scene.act", version=1, summary="Fix one thing in a scene: move, resize, retime, add, remove, refocus or redraw its picture; answers done or why not.",
     when_to_use="You looked at a frame of the cut (preview_frames, frame_facts) and something in it is wrong.",
     when_not_to_use="To plan a whole video or to write new scenes: use the planning tools.",
     inputs=ActIn, outputs=ActOut, requires=("scenes", "transcript", "beats"), produces=("scenes",),

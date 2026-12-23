@@ -116,7 +116,7 @@ def test_client_prompts_name_real_mcp_tools():
     assert "get_reel_plan" in reel and "check_reel_plan" in reel and "module_call_tool" in reel
     assert "call module_call with module_id craft.check" in scenes
     assert scenes.index("get_script_task") < scenes.index("submit_script") < scenes.index("preview_frames")
-    assert "Look once" in scenes and "one revision" in scenes
+    assert "half a second after it starts" in scenes and "Look again at the scenes you changed" in scenes
 
 
 def test_reel_plan_mcp_tools_return_prompts_and_actionable_checks(ref):

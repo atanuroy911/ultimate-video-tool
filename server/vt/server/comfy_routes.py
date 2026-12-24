@@ -51,9 +51,13 @@ class GenerateClip(BaseModel):
 @router.get("/comfy/status")
 def comfy_status(check: bool = False) -> dict:
     """Is ComfyUI reachable, what GPU and queue does it have, and (check=true) can each workflow run there right now?"""
-    client = ComfyClient(comfy_url())
+    from ..engines import registry
+
+    client = ComfyClient(comfy_url(), wake=False)
     try:
         status = client.status()
+        if not status["ok"] and (h := registry.health("comfy")).asleep:            # ours, only not started: the first clip or picture starts it
+            return {**status, "asleep": True, "error": h.why_not, "workflows": [w.public() for w in list_workflows()]}
         workflows = []
         info = client.object_info() if (check and status["ok"]) else None
         for wf in list_workflows():

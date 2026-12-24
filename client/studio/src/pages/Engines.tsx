@@ -10,7 +10,7 @@ import FindEngines from "../components/FindEngines";
 
 /* Settings → Engines: the programs that power the videos (language AI, pictures and clips, voices). Each one runs on this computer, on another computer, or not at all.
    Plain words, no ports; the address and key live behind a Step 1-2-3 sheet. */
-interface Health { ok: boolean; why_not: string; version: string; gpu: string; capabilities: string[]; models: { id: string; label?: string; ready?: boolean; why?: string; worker?: string }[]; note: string }
+interface Health { ok: boolean; why_not: string; version: string; gpu: string; capabilities: string[]; models: { id: string; label?: string; ready?: boolean; why?: string; worker?: string }[]; asleep?: boolean; note: string }
 interface Card {
   id: string; kind: string; label: string; about: string; needs_key: boolean; default_url: string; local_install: string;
   endpoint: { mode: "local" | "remote" | "off"; url: string; has_key: boolean; workers: string[] };
@@ -39,6 +39,12 @@ export default function Engines() {
   const [editing, setEditing] = useState<Card | null>(null);
   const [wizard, setWizard] = useState(false);
   const server=useFetch<{name:string;computer?:string}>("/api/server");
+  const starting = (list.data ?? []).some((c) => c.health?.asleep && c.health.why_not.startsWith("Starting"));
+  useEffect(() => {                                                                    // one is on its way up: the page follows it until it is ready
+    if (!starting) return;
+    const t = setInterval(() => list.refetch(), 4000);
+    return () => clearInterval(t);
+  }, [starting]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section className="card card-pad col" style={{ gap: 14 }} aria-label="AI programs" data-testid="engines">
       <div className="row wrap" style={{ gap: 8, alignItems: "center" }}>
@@ -56,10 +62,10 @@ export default function Engines() {
               <strong>{c.label}</strong>
               <span className="small muted">{where(c)}{c.health?.gpu ? ` · ${c.health.gpu}` : ""}{c.health?.version ? ` · ${c.health.version}` : ""}</span>
               {c.health?.ok && c.health.capabilities.length > 0 && <span className="small">{c.health.capabilities.map((k) => WORDS[k] || k).join(", ")}</span>}
-              {c.health && !c.health.ok && c.endpoint.mode !== "off" && <span className="small" style={{ color: "var(--err)" }}>{c.health.why_not}</span>}
+              {c.health && !c.health.ok && c.endpoint.mode !== "off" && <span className={`small${c.health.asleep ? " muted" : ""}`} style={c.health.asleep ? undefined : { color: "var(--err)" }}>{c.health.why_not}</span>}
               {c.health?.ok && c.health.note && <span className="small" style={{ color: "var(--warn)" }}>{c.health.note}</span>}
             </div>
-            {c.endpoint.mode !== "off" && <span className={`chip ${c.health?.ok ? "ok" : "warn"}`}>{c.health?.ok ? <><Check size={12} /> Ready</> : "Not answering"}</span>}
+            {c.endpoint.mode !== "off" && <span className={`chip ${c.health?.ok ? "ok" : c.health?.asleep ? "" : "warn"}`}>{c.health?.ok ? <><Check size={12} /> Ready</> : c.health?.asleep ? (c.health.why_not.startsWith("Starting") ? "Starting" : "Resting") : "Not answering"}</span>}
             <button className={`btn sm${c.endpoint.mode === "off" ? " primary" : ""}`} onClick={() => setEditing(c)} aria-label={`${c.endpoint.mode === "off" ? "Set up" : "Change"} ${c.label}`}>{c.endpoint.mode === "off" ? "Set up" : "Change"}</button>
           </div>
         ))}

@@ -7,7 +7,7 @@ import { Field, Spinner } from "../ui";
 
 /* Settings → ComfyUI: where the video-generation server is, whether it answers, what GPU it has, and which engines can run there. */
 interface ComfyWorkflow { id: string; label: string; status: string; ready?: boolean; problems?: string[]; notes: string }
-interface ComfyStatus { ok: boolean; url: string; error?: string; version?: string; devices?: { name: string; vram_total: number; vram_free: number }[]; queue_running?: number; queue_pending?: number; workflows: ComfyWorkflow[] }
+interface ComfyStatus { ok: boolean; asleep?: boolean; url: string; error?: string; version?: string; devices?: { name: string; vram_total: number; vram_free: number }[]; queue_running?: number; queue_pending?: number; workflows: ComfyWorkflow[] }
 
 export default function ComfySettings() {
   const status = useFetch<ComfyStatus>("/api/comfy/status?check=true");
@@ -36,7 +36,7 @@ export default function ComfySettings() {
     <section className="card card-pad col" style={{ gap: 12 }} aria-label="ComfyUI settings">
       <div className="row wrap">
         <h2 className="grow"><Clapperboard size={18} style={{ verticalAlign: -3 }} /> ComfyUI settings</h2>
-        {status.loading && !data ? <Spinner /> : <span className={`chip ${data?.ok ? "ok" : "warn"}`}>{data?.ok ? <><Check size={12} /> Connected{data.version ? ` · ${data.version}` : ""}</> : "Not reachable"}</span>}
+        {status.loading && !data ? <Spinner /> : <span className={`chip ${data?.ok ? "ok" : data?.asleep ? "" : "warn"}`}>{data?.ok ? <><Check size={12} /> Connected{data.version ? ` · ${data.version}` : ""}</> : data?.asleep ? (data.error?.startsWith("Starting") ? "Starting" : "Resting") : "Not reachable"}</span>}
       </div>
       <p className="muted" style={{ margin: 0 }}>
         ComfyUI draws pictures and turns them into short clips. Only the picture and its description are sent to it.
@@ -47,7 +47,7 @@ export default function ComfySettings() {
         </Field>
         <button className="btn" disabled={saving || status.loading} onClick={() => status.refetch()}>{saving || status.loading ? <Spinner /> : <RefreshCw size={14} />} Check connection</button>
       </div>
-      {data && !data.ok && <div className="banner warn small">{data.error}</div>}
+      {data && !data.ok && (data.asleep ? <span className="small muted">{data.error}</span> : <div className="banner warn small">{data.error}</div>)}
       {data?.ok && (
         <>
           <span className="small muted">

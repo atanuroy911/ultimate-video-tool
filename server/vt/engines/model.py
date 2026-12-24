@@ -34,10 +34,11 @@ class Health:
     models: list[dict] = field(default_factory=list)
     capabilities: list[str] = field(default_factory=list)
     note: str = ""
+    asleep: bool = False                                  # our own copy, not started yet: the first step that needs it starts it
 
     def public(self) -> dict:
         return {"ok": self.ok, "why_not": self.why_not, "version": self.version, "seconds": round(self.seconds, 2), "gpu": self.gpu,
-                "models": self.models[:60], "capabilities": self.capabilities, "note": self.note}
+                "models": self.models[:60], "capabilities": self.capabilities, "note": self.note, "asleep": self.asleep}
 
 
 @dataclass(frozen=True)

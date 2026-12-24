@@ -28,9 +28,27 @@ class ComfyError(RuntimeError):
 
 
 class ComfyClient:
-    def __init__(self, url: str):
+    def __init__(self, url: str, wake: bool = True):
+        """`wake`: when the server is Video Tool's own copy and is not running, the first call starts it and waits (False for a quick look)."""
+        self._open(url)
+        self.wake = wake
+
+    def _open(self, url: str) -> None:
         self.url = url.rstrip("/")
         self._http = httpx.Client(base_url=self.url, timeout=httpx.Timeout(REQUEST_TIMEOUT, connect=CONNECT_TIMEOUT))
+
+    def _woken(self) -> bool:
+        """Once per client: our own ComfyUI is started; its address may have changed with it."""
+        if not self.wake:
+            return False
+        self.wake = False
+        from ..engines import placement
+
+        at = placement.wake("comfy", self.url)
+        if at and at != self.url:
+            self._http.close()
+            self._open(at)
+        return bool(at)
 
     def close(self) -> None:
         self._http.close()
@@ -39,8 +57,12 @@ class ComfyClient:
         try:
             return self._http.request(method, path, **kw)
         except httpx.TimeoutException as e:
+            if isinstance(e, httpx.ConnectTimeout) and self._woken():                    # Windows waits instead of refusing now and then
+                return self._call(method, path, **kw)
             raise ComfyError(f"ComfyUI at {self.url} did not answer in time.", kind="unreachable") from e
         except httpx.HTTPError as e:
+            if isinstance(e, httpx.ConnectError) and self._woken():
+                return self._call(method, path, **kw)
             raise ComfyError(f"ComfyUI at {self.url} is not reachable ({type(e).__name__}).", kind="unreachable") from e
 
     # ------------------------------------------------------------------ what the server is and has
@@ -58,19 +80,25 @@ class ComfyClient:
 
     def free_memory(self) -> None:
         """Ask ComfyUI to unload its cached models and free GPU memory (best effort): the next run starts from a known state."""
+        waking, self.wake = self.wake, False                                             # not running: nothing to free, and no reason to start it
         try:
             self._call("POST", "/free", json={"unload_models": True, "free_memory": True})
         except ComfyError:
             pass
+        finally:
+            self.wake = waking
 
     def relieve_memory(self, min_free_gb: float = 10.0) -> bool:
         """Unload ComfyUI's cached models when the server's own RAM runs low. A model too big for the card is parked in system RAM between
         runs; on a 30 GB machine that left 3 GB free and the box swapped until it fell over (the owner's GPU server, 2026-11-01).
         Reloading costs seconds; a crash costs the whole video. Returns True when it asked for memory back."""
+        waking, self.wake = self.wake, False
         try:
             ram_free = float(self.system_stats().get("system", {}).get("ram_free", 0)) / 1e9
         except (ComfyError, ValueError, TypeError):
             return False
+        finally:
+            self.wake = waking
         if 0 < ram_free < min_free_gb:
             self.free_memory()
             return True

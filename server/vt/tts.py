@@ -416,7 +416,7 @@ def _comfy_voice_servers() -> dict[str, str]:
     capable: dict[str, list[str]] = {}
     for url in ep.all_urls():
         try:
-            nodes = ComfyClient(url).object_info()
+            nodes = ComfyClient(url, wake=False).object_info()        # our own copy only draws: it is not started to look for voices
         except Exception:                                         # noqa: BLE001 - a worker that is down is skipped
             continue
         for w in list_workflows("audio"):

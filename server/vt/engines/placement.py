@@ -10,6 +10,7 @@ The choice is written to the engines block of settings.json, so the pipeline, th
 from __future__ import annotations
 
 import socket
+import threading
 import time
 from dataclasses import dataclass, field
 from typing import Literal, Optional
@@ -118,13 +119,61 @@ def own_dirs():
     return Path(s.get("install_dir") or paths.DATA / "engines") / "ollama", Path(s.get("models_dir") or paths.DATA / "models") / "ollama"
 
 
+def is_own(engine: str, url: str = "") -> bool:
+    """Whether this address (or, without one, the engine in use) is Video Tool's own copy on this computer."""
+    port = (read_json(paths.DATA / PORTS_FILE, {}) or {}).get(engine)
+    ep = store.load(engine)
+    return bool(port) and ep.mode == "local" and (url or ep.url).rstrip("/") in (f"http://127.0.0.1:{port}", f"http://localhost:{port}") and own_installed(engine)
+
+
+_waking = {e: threading.Lock() for e in OWN_BASE}
+
+
+def wake(engine: str, url: str = "", wait: float = 180.0) -> str:
+    """Our own copy is not started with the app (it would hold memory all day): the first step that needs it starts it here and waits until it answers.
+    Returns its address, or "" when this is not our copy or it did not start. A server the person runs themselves is never started."""
+    from . import pids, registry
+
+    if not is_own(engine, url):
+        return ""
+    with _waking[engine]:                                          # two steps at once: the second finds it running
+        at = own_url(engine)
+        if hub.reachable(engine, at, 2.0):
+            return at
+        at = start(Placement(engine, "own", "own", at), lambda *_: None).url
+        until = time.monotonic() + wait
+        while time.monotonic() < until:
+            if hub.reachable(engine, at, 2.0):
+                registry.forget(engine)
+                return at
+            if pids.running(engine) is None and pids.running(engine, fresh=True) is None:      # it ended instead of starting
+                return ""
+            time.sleep(1.0)
+    return ""
+
+
+def _move(p: Placement) -> Placement:
+    """Another program took our port (a second copy of Video Tool, for example): take the next free one and remember it."""
+    f = paths.DATA / PORTS_FILE
+    ports = {k: v for k, v in (read_json(f, {}) or {}).items() if k != p.engine}
+    write_json(f, ports)
+    p.url = own_url(p.engine)
+    save(p)
+    return p
+
+
 def start(p: Placement, say=print) -> Placement:
     """Start our own copy when that is the choice, on the card its job has (vt/gpuassign.py: "ai" for Ollama, "pictures" for ComfyUI). An existing server is never touched."""
     if p.source != "own" or hub.reachable(p.engine, p.url, 1.0):
         return p
     from .. import llm
+    from . import pids
     from .installers import ComfyInstaller
 
+    if not _free(int(p.url.rsplit(":", 1)[1])) and pids.running(p.engine, fresh=True) is None:
+        p = _move(p)
+    elif pids.running(p.engine) is not None:                       # already on its way up
+        return p
     port = int(p.url.rsplit(":", 1)[1])
     if p.engine == "ollama":
         program, models = own_dirs()

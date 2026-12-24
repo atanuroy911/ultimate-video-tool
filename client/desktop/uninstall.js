@@ -10,6 +10,7 @@ const assistants = require("./assistants");
 
 const WIN = process.platform === "win32";
 const RUN_NAMES = ["Ultimate Video Tool Helper"];
+const TEMP = ["vt-codex-", "vt-director-", "vt-ask-", "vt-selftest-"];
 
 function dataDir(env = process.env) {
   if (WIN) return path.join(env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), "Video Tool");
@@ -29,6 +30,10 @@ function plan(env = process.env, extra = []) {
   const local = env.LOCALAPPDATA;
   if (local) for (const d of ["video-tool-updater", "video-tool-desktop-updater"])       // the second is the real one: electron-updater names it after package.json
     if (fs.existsSync(path.join(local, d))) items.push({ kind: "dir", where: path.join(local, d), what: "update downloads" });
+  // working folders of a session with an assistant that was cut off
+  try {
+    for (const name of fs.readdirSync(os.tmpdir())) if (TEMP.some((p) => name.startsWith(p))) items.push({ kind: "dir", where: path.join(os.tmpdir(), name), what: "a temporary folder" });
+  } catch { /* no temporary folder to read */ }
   for (const data of [...new Set([dataDir(env), ...extra])]) if (fs.existsSync(data)) items.push({ kind: "dir", where: data, what: "settings, keys and logs" });
   return items;
 }

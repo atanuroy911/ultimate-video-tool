@@ -121,3 +121,73 @@ def test_the_engines_page_uses_the_same_placement(machine):
     assert r["source"] == "existing" and r["workers"] == ["http://127.0.0.1:8189"]
     r = c.post("/api/engines/ollama/place", json={"choice": "existing"})
     assert r.status_code == 409 and "usual ports" in r.json()["detail"]
+
+
+# ----------------------------------------------------------------------------- our own copy starts when it is needed (owner, 2026-12-24: "ConnectError: [WinError 10061]")
+@pytest.fixture()
+def asleep(machine, monkeypatch):
+    from vt.engines import installers, pids, registry
+
+    machine["installed"] = ("comfy",)
+    root = paths.DATA / "engines" / "comfyui"
+    root.mkdir(parents=True)
+    (root / "main.py").write_text("", encoding="utf-8")
+    p = placement.place({"comfy": "own"}, say=lambda *_: None, run=False)["comfy"]
+    alive = {}
+
+    def begin(self):
+        url = f"http://127.0.0.1:{self.port}"
+        machine["started"].append(url)
+        machine["up"].add(url)
+        alive["comfy"] = 1
+
+    monkeypatch.setattr(installers.ComfyInstaller, "start", begin)
+    monkeypatch.setattr(pids, "running", lambda e, fresh=False: alive.get(e))
+    registry.forget()
+    yield machine, p
+    registry.forget()
+
+
+def test_our_own_picture_program_that_is_not_started_says_so_in_plain_words(asleep):
+    from vt.engines import registry
+
+    h = registry.health("comfy", fresh=True)
+    assert h.asleep and not h.ok and h.why_not == "Starts by itself when a video needs it."
+
+
+def test_the_first_step_that_needs_it_starts_it_once(asleep):
+    machine, p = asleep
+    assert placement.wake("comfy", p.url) == p.url
+    assert placement.wake("comfy", p.url) == p.url
+    assert machine["started"] == [p.url]
+
+
+def test_a_picture_server_of_the_person_is_never_started(asleep):
+    machine, _ = asleep
+    assert placement.wake("comfy", "http://192.168.1.20:8188") == "" and machine["started"] == []
+
+
+def test_a_port_another_program_took_is_left_to_it(asleep):
+    machine, p = asleep
+    port = int(p.url.rsplit(":", 1)[1])
+    machine["busy"].add(port)
+    at = placement.wake("comfy", p.url)
+    assert at == f"http://127.0.0.1:{port + 1}" and store.load("comfy").url == at
+
+
+def test_a_call_to_the_sleeping_picture_program_wakes_it_and_a_quick_look_does_not(asleep, monkeypatch):
+    import httpx
+
+    from vt.comfy import client as C
+
+    machine, p = asleep
+    c = C.ComfyClient(p.url)
+
+    def request(self, method, path, **kw):
+        if str(self.base_url).rstrip("/") not in machine["up"]:
+            raise httpx.ConnectError("[WinError 10061]")
+        return httpx.Response(200, json={"system": {}})
+
+    monkeypatch.setattr(httpx.Client, "request", request)
+    assert C.ComfyClient(p.url, wake=False).status()["ok"] is False and machine["started"] == []
+    assert c.system_stats() == {"system": {}} and machine["started"] == [p.url]

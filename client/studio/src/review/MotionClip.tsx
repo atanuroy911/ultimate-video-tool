@@ -9,7 +9,7 @@ import { Seg, Spinner } from "../ui";
 /* Generate motion clip: a still from the media bin becomes a few seconds of silent B-roll made by the ComfyUI server.
    The result lands in the media bin like any other clip (marked "generated"); nothing is placed in the video until the person says so. */
 interface ComfyWorkflow { id: string; label: string; status: string; sizes: Record<string, number[]>; fps: number; notes: string; ready?: boolean; problems?: string[] }
-interface ComfyStatus { ok: boolean; url: string; error?: string; version?: string; devices?: { name: string; vram_total: number; vram_free: number }[]; queue_running?: number; queue_pending?: number; workflows: ComfyWorkflow[] }
+interface ComfyStatus { ok: boolean; asleep?: boolean; url: string; error?: string; version?: string; devices?: { name: string; vram_total: number; vram_free: number }[]; queue_running?: number; queue_pending?: number; workflows: ComfyWorkflow[] }
 interface ClipRecord { key: string; media: string; source_media?: string | null; prompt: string; seed: number; workflow: string; aspect: string; seconds_taken: number; frames: number }
 
 const SECONDS = [2, 3, 4, 5] as const;
@@ -92,7 +92,7 @@ export default function MotionClip({ projectId, media, onChange, onAddToTimeline
   const cancel = () => jobId && post(`/api/jobs/${jobId}/cancel`).catch(() => {});
 
   if (status.loading && !status.data) return null;
-  if (!status.data?.ok) {
+  if (!status.data?.ok && !status.data?.asleep) {
     return (
       <div className="group" style={{ gap: 6 }}>
         <h3>Generate motion clip</h3>

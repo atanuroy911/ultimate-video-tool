@@ -10,14 +10,16 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import stat
 import subprocess
 import tempfile
 import threading
+import time
 from pathlib import Path
 from typing import Any, Optional
 
 FILE = "footprint.json"
-TEMP_PREFIXES = ("vt_claude_", "vt_review_", "vt-engine-", "vt-cutout-")
+TEMP_PREFIXES = ("vt_claude_", "vt_review_", "vt_agent_", "vt-engine-", "vt-cutout-", "vt-shot-", "vt-stage-")
 UPDATERS = ("video-tool-updater", "video-tool-desktop-updater", "ultimate-video-tool-server-updater")     # electron-updater names them after each package.json
 _lock = threading.Lock()
 
@@ -198,9 +200,58 @@ def _empty(folder: Path, keep: Path) -> None:
         if keep.is_relative_to(c):
             _empty(c, keep)
         elif child.is_dir() and not child.is_symlink():
-            shutil.rmtree(child, ignore_errors=True)
+            try:
+                _remove_tree(child)
+            except OSError:                                                     # the Python that runs this is in here when it is the installed one: the uninstaller takes it
+                pass
         else:
             child.unlink(missing_ok=True)
+
+
+def _stop_programs(items: list[dict]) -> None:
+    """The writing AI and the picture AI outlive the app and hold their files: stop our own copies, wherever the person put them. On Windows also
+    whatever else still runs from a folder that goes. Never this process, and nothing outside those folders."""
+    from .engines import pids
+
+    for engine in pids.MARKERS:
+        try:
+            pids.stop(engine)
+        except Exception:                                                       # noqa: BLE001  the folder's own check below still gets it
+            pass
+    folders = [str(Path(i["where"]).resolve()).rstrip("\\") + "\\" for i in items if i["kind"] == "dir" and i["action"] in ("remove", "empty") and safe(Path(i["where"]))]
+    if os.name != "nt" or not folders:
+        return
+    script = ("$in = $env:VT_STOP_IN -split '\\|'; Get-Process | Where-Object { $p = $_.Path; $p -and $_.Id -ne $env:VT_NOT_PID -and "
+              "($in | Where-Object { $p.StartsWith($_, 'OrdinalIgnoreCase') }) } | Stop-Process -Force -Confirm:$false")
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True, timeout=60, stdin=subprocess.DEVNULL,
+                       env={**os.environ, "VT_STOP_IN": "|".join(folders), "VT_NOT_PID": str(os.getpid())}, creationflags=0x08000000)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def _remove_tree(p: Path) -> None:
+    """The whole folder, with paths longer than Windows usually allows (a picture engine has them) and write-protected files. One file that
+    stays does not keep the rest: what could be removed is, and the first that could not is named."""
+    root = "\\\\?\\" + str(p.resolve()) if os.name == "nt" and not str(p).startswith("\\\\") else str(p)
+    stuck: list[str] = []
+
+    def again(func, path, _info) -> None:
+        for wait in (0, 0.5, 2):                                                # a program that was just stopped lets go of its files a moment later
+            time.sleep(wait if not stuck else 0)
+            try:
+                os.chmod(path, stat.S_IWRITE | stat.S_IREAD | (stat.S_IEXEC if os.name != "nt" else 0))
+                func(path)
+                return
+            except FileNotFoundError:
+                return
+            except OSError:
+                continue
+        stuck.append(str(path).removeprefix("\\\\?\\"))
+
+    shutil.rmtree(root, onerror=again)
+    if stuck:
+        raise PermissionError(f"{stuck[0]} is in use" + (f", and {len(stuck) - 1} more" if len(stuck) > 1 else ""))
 
 
 def run(items: list[dict]) -> list[dict]:
@@ -208,6 +259,7 @@ def run(items: list[dict]) -> list[dict]:
     from . import assistants, paths
 
     projects = paths.PROJECTS.resolve()
+    _stop_programs(items)
     for it in items:
         try:
             if it["action"] == "keep":
@@ -225,7 +277,8 @@ def run(items: list[dict]) -> list[dict]:
                 p = Path(it["where"])
                 if not safe(p):
                     raise PermissionError("not a folder Video Tool may remove")
-                shutil.rmtree(p, ignore_errors=False)
+                if p.exists():                                                  # it went with the folder it was in
+                    _remove_tree(p)
             it["done"] = True
         except Exception as e:                                                  # noqa: BLE001  one stuck file does not stop the rest
             it["done"] = f"{type(e).__name__}: {str(e)[:160]}"

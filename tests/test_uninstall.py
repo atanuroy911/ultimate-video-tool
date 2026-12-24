@@ -35,7 +35,8 @@ def home(tmp_path, monkeypatch):
 
 
 def _leftovers(h: Path) -> list[str]:
-    return sorted(str(p.relative_to(h)).replace("\\", "/") for p in h.rglob("*") if p.is_file())
+    # PowerShell keeps a start-up file of its own in the pretend home
+    return sorted(s for p in h.rglob("*") if p.is_file() and "/Windows/PowerShell/" not in (s := str(p.relative_to(h)).replace("\\", "/")))
 
 
 def _everything(home):
@@ -61,7 +62,7 @@ def _everything(home):
     cache = h / ".cache" / "hyperframes" / "chrome"
     cache.mkdir(parents=True)
     (cache / "chrome.exe").write_bytes(b"x")
-    for d in (home["local"] / "VideoTool", home["local"] / "ultimate-video-tool-server-updater", home["temp"] / "vt_claude_abc"):
+    for d in (home["temp"] / "vt-shot-abc", home["temp"] / "vt_agent_abc", home["local"] / "VideoTool", home["local"] / "ultimate-video-tool-server-updater", home["temp"] / "vt_claude_abc"):
         d.mkdir(parents=True)
         (d / "f").write_text("", encoding="utf-8")
     (home["temp"] / "someone-elses").mkdir()
@@ -142,3 +143,38 @@ def test_nothing_is_recorded_into_a_code_checkout(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "DATA", tmp_path / "server")
     footprint.record("file", str(tmp_path / "x.cmd"))
     assert not (tmp_path / "server" / footprint.FILE).exists()
+
+
+def test_engines_on_another_drive_go_even_while_they_run_and_with_files_that_resist(home):
+    # The person chose a folder of their own in setup. The picture AI there still runs, has paths longer than Windows usually allows and a write-protected file.
+    import os
+    import shutil
+    import stat
+    import subprocess
+    import time
+
+    from vt import footprint
+
+    engines = home["home"] / "AI on another drive" / "comfyui"
+    footprint.record_dir(engines, "the picture engine (ComfyUI)")
+    deep = engines / ".venv" / ("a" * 80) / ("b" * 80) / ("c" * 80)
+    prefix = "\\\\?\\" if os.name == "nt" else ""
+    os.makedirs(prefix + str(deep))
+    with open(prefix + str(deep / "weights.bin"), "wb") as f:
+        f.write(b"x")
+    locked = engines / "locked.idx"
+    locked.write_bytes(b"x")
+    locked.chmod(stat.S_IREAD)
+    proc = None
+    if os.name == "nt":
+        shutil.copy(Path(os.environ["SystemRoot"]) / "System32" / "PING.EXE", engines / "engine.exe")
+        proc = subprocess.Popen([str(engines / "engine.exe"), "-n", "120", "127.0.0.1"], stdout=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+        time.sleep(0.5)
+    try:
+        items = footprint.run(footprint.plan(keep_videos=True))
+    finally:
+        if proc:
+            proc.kill()
+            proc.wait()
+    assert [i for i in items if i["action"] != "keep" and i.get("done") is not True] == []
+    assert not (home["home"] / "AI on another drive").exists()

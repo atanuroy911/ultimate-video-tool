@@ -389,6 +389,14 @@ FunctionEnd
     ${AndIf} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
       nsExec::Exec '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --vt-uninstall'
       Pop $0
+      Delete "$TEMP\video-tool-uninstall.json"                    ; what the app itself wrote while it cleaned
+      Delete "$TEMP\video-tool-selftest.txt"
+      FindFirst $VTFind $VTName "$TEMP\vt-uninstall-*"
+      ${DoWhile} $VTName != ""
+        !insertmacro VTRemoveDir "$TEMP\$VTName"
+        FindNext $VTFind $VTName
+      ${Loop}
+      FindClose $VTFind
     ${EndIf}
   !endif
   !ifndef VT_SERVER

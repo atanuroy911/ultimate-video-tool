@@ -27,7 +27,7 @@ def _installed(info: dict) -> set[str]:
 
     have: set[str] = set()
     try:
-        oi = ComfyClient(info["url"]).object_info()
+        oi = ComfyClient(info["url"], wake=False).object_info()
     except Exception:                                                   # noqa: BLE001
         return have
     for cls, field in (("UNETLoader", "unet_name"), ("CLIPLoader", "clip_name"), ("VAELoader", "vae_name"), ("UnetLoaderGGUF", "unet_name"), ("CLIPLoaderGGUF", "clip_name")):
@@ -40,7 +40,7 @@ def _installed(info: dict) -> set[str]:
 def _has_nodes(info: dict, names: list[str]) -> bool:
     from ..comfy import ComfyClient
     try:
-        oi = ComfyClient(info["url"]).object_info()
+        oi = ComfyClient(info["url"], wake=False).object_info()
     except Exception:                                                   # noqa: BLE001
         return False
     return all(n in oi for n in names)

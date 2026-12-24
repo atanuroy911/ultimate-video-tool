@@ -89,11 +89,57 @@ def test_nothing_the_director_half_made_is_left(ref, monkeypatch):
     _watch_the_other_minds(monkeypatch)
     _choose(ref, "claude@laptop")
     first = ref.scenes().scenes[0].id if ref.scenes() else "s1"
-    Failing(directors, half_done=lambda: _scene_plan(ref, "claude"))             # it saved a plan marked as its own, then ran out
+    def part():                                                              # a plan marked as its own that leaves sentences out, then it ran out
+        _scene_plan(ref, "claude")
+        sf = ref.scenes()
+        ref.save_scenes(sf.model_copy(update={"scenes": sf.scenes[:1]}))
+
+    Failing(directors, half_done=part)
     Pipeline(ref).stage_plan(force=True)
     sf = ref.scenes()
     assert sf.planner == "rules", f"the half-made plan was taken back (it was {sf.planner})"
     assert ref.meta().director["who"] == "rules"
+
+
+def test_a_whole_plan_that_was_handed_in_is_the_film_even_when_the_session_then_ends(ref, monkeypatch):
+    """Film test 2026-12-24: twelve drawn scenes were thrown away for the rule draft, because the director's last look took too long."""
+    from vt import directors
+    from vt.pipeline import Pipeline
+    from vt.util import read_json
+
+    _no_plan(ref)
+    _watch_the_other_minds(monkeypatch)
+    _choose(ref, "claude@laptop")
+    Failing(directors, half_done=lambda: _scene_plan(ref, "claude"))
+    pl = Pipeline(ref)
+    pl.stage_plan(force=True)
+    assert ref.scenes().planner == "claude" and ref.meta().director["who"] == "claude@laptop" and pl._failed == {}
+    said = read_json(ref.dir / "ai_notice.json")["message"]
+    assert "usage limit was reached" in said and "is kept" in said
+
+
+def test_a_session_that_keeps_working_is_not_cut_off_and_a_silent_one_is(monkeypatch):
+    import threading
+    import time
+
+    from vt import directors
+
+    monkeypatch.setattr(directors, "QUIET_SECONDS", 0.3)
+    broker = directors.DirectorBroker()
+    run = directors.PendingRun("r1", "laptop", "film")
+    broker._runs["r1"] = run
+    began = time.time()
+    assert broker._wait_while_working(run, 0.2) is False and time.time() - began < 1.0, "nobody works: given up on after its allowance"
+
+    def works():
+        broker.tool_began("film")
+        time.sleep(0.45)                                                       # one long tool call
+        broker.tool_ended("film")
+        run.event.set()
+
+    threading.Thread(target=works).start()
+    time.sleep(0.05)
+    assert broker._wait_while_working(run, 0.2) is True
 
 
 def test_a_director_that_did_finish_leaves_no_failure_behind(ref, monkeypatch):

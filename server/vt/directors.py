@@ -77,6 +77,10 @@ class ConnectedDirector:
         return f"{self.assistant}@{self.device_id}"
 
 
+WORKING_LIMIT = 3           # a planning session that keeps working may take this many times its allowance
+QUIET_SECONDS = 300.0       # past its allowance, a session that has used none of our tools for this long is given up on
+
+
 @dataclass
 class PendingRun:
     id: str
@@ -89,6 +93,8 @@ class PendingRun:
     message: dict[str, Any] = field(default_factory=dict, repr=False)          # what was sent, to send again when the computer comes back
     resend: bool = False
     mcp_token: str = field(default="", repr=False)
+    busy: int = 0                              # tool calls of this session that are running now
+    touched: float = 0.0                       # when it last used one of our tools: a session that is working is not cut short
 
 
 class DirectorBroker:
@@ -200,7 +206,37 @@ class DirectorBroker:
     def who_directing(self, project: str) -> str:
         """The conversation name of the director now running a planning session for this project (the tools it calls are recorded under it), or ''."""
         with self._lock:
-            return next((who_asked(r.assistant) for r in self._runs.values() if r.kind == "direct" and r.project == project), "")
+            run = next((r for r in self._runs.values() if r.kind == "direct" and r.project == project), None)
+            if run is None:
+                return ""
+            run.touched = time.time()
+            return who_asked(run.assistant)
+
+    def tool_ended(self, project: str) -> None:
+        """A tool call of this project's session is over (drawing twelve scenes takes minutes, and that time is ours, not the director's)."""
+        with self._lock:
+            for r in self._runs.values():
+                if r.kind == "direct" and r.project == project:
+                    r.touched, r.busy = time.time(), max(0, r.busy - 1)
+
+    def tool_began(self, project: str) -> None:
+        with self._lock:
+            for r in self._runs.values():
+                if r.kind == "direct" and r.project == project:
+                    r.touched, r.busy = time.time(), r.busy + 1
+
+    @staticmethod
+    def _wait_while_working(run: PendingRun, timeout: Optional[float]) -> bool:
+        """Wait for the answer. Past `timeout` a session goes on for as long as it keeps using our tools (at most WORKING_LIMIT times as long)."""
+        if timeout is None:
+            return run.event.wait(None)
+        began = time.time()
+        if run.event.wait(timeout):
+            return True
+        while time.time() - began < timeout * WORKING_LIMIT and (run.busy or time.time() - run.touched < min(QUIET_SECONDS, timeout)):
+            if run.event.wait(min(5.0, max(0.02, timeout / 10))):
+                return True
+        return run.event.is_set()
 
     def _cancel(self, device_id: str, assistant: str, request: str) -> None:
         """Tell the helper this task is no longer wanted, so it stops spending the person's Claude or Codex on it."""
@@ -221,7 +257,7 @@ class DirectorBroker:
             if not device or not device.logged_in or device.send is None:
                 return {"ok": False, "reason": "Claude on that device is not connected and logged in."}
             run = PendingRun(uuid.uuid4().hex[:12], device_id, project, "direct", assistant)
-            run.mcp_token = issue(project, ttl=86400 if timeout is None else timeout + ASK_EXTRA_WAIT + self.grace)
+            run.mcp_token = issue(project, ttl=86400 if timeout is None else timeout * WORKING_LIMIT + ASK_EXTRA_WAIT + self.grace)
             run.message = {"type": "direct", "request": run.id, "project": project, "task": "plan", "prompt": prompt, 'assistant': assistant,
                            "model": task_model(assistant), "director_token": run.mcp_token}
             self._runs[run.id] = run
@@ -239,7 +275,7 @@ class DirectorBroker:
         who = who_asked(assistant)
         talk.record(who, "", prompt=prompt, kind="sent", folder=folder)
         try:
-            answered = run.event.wait(timeout)
+            answered = self._wait_while_working(run, timeout)
         finally:
             revoke(run.mcp_token)
         with self._lock:

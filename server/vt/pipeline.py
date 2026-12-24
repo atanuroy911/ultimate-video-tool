@@ -845,7 +845,14 @@ class Pipeline:
                 self._say("plan", 0.1, f"Waiting for {available[chosen].get('label', 'Claude on this PC')}")
                 result = directors.broker.request(chosen.split("@", 1)[1], p.id, directors.client_scene_prompt(p.id), directors.direct_timeout(), assistant=chosen.split('@',1)[0])
                 returned = p.scenes()
-                if result.get("ok") and returned is not None and returned.planner in ("claude", "assistant"):
+                handed_in = returned is not None and returned.planner in ("claude", "assistant") and not validate_scenes(returned, tr, beats, icons)
+                if handed_in and not result.get("ok"):
+                    # it had handed in a whole plan and was still improving it when its time, its limit or its connection ended: that plan is the film.
+                    # Until 2026-12-24 it was thrown away: twelve drawn scenes gave way to the rule draft, because the last look took too long.
+                    label = (available.get(chosen) or {}).get("label") or chosen
+                    why = f"{label} ran out of time" if result.get("timeout") else directors.failure_line(chosen, result, label)
+                    notice = f"{why}, after it had handed in the whole video. That version is kept; its last improvements may be missing."
+                if handed_in:
                     sf = returned
                     ai_directed = True
                     fell = after_failure((available.get(chosen) or {}).get("label") or chosen)

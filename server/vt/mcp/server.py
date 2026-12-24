@@ -101,11 +101,14 @@ def tool(fn):
         except Exception:                                      # noqa: BLE001  a help, never a reason for a tool to fail
             pass
         asked = {"tool": fn.__name__.removesuffix("_tool"), "arguments": arguments}
+        directors.broker.tool_began(str(project))
         try:
             out = fn(*a, **kw)
         except Exception as e:
+            directors.broker.tool_ended(str(project))
             talk.record(who, "", kind="tool", prompt=asked, seconds=time.time() - began, error=f"{type(e).__name__}: {e}", folder=folder)
             raise
+        directors.broker.tool_ended(str(project))
         talk.record(who, "", kind="tool", prompt=asked, answer=out, seconds=time.time() - began, folder=folder)
         return out
 

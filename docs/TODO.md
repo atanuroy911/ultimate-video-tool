@@ -5,7 +5,7 @@ One list of what is left, in order. The plan behind each line is linked; how far
 ## Next (needs nobody)
 
 - [ ] **Old fixed styling in the editor's code** moved to the shared tokens. PLAN-PERFECT E13
-- [ ] **Old browser suites**: 55 run on GitHub at every change to the editor (`editor-browser.yml`); the 40 in its `OLD` line describe the editor as it
+- [ ] **Old browser suites**: 57 run on GitHub at every change to the editor (`editor-browser.yml`); the 40 in its `OLD` line describe the editor as it
   was in November or need special sample data. Bring each up to date or remove it.
 - [ ] **The editor page's own memory**, second pass. PLAN-RUST R5
 - [ ] **Very long videos, the rest**: in an 11-minute film a quarter of the frames are late while zooming the timeline, and the picture takes about 2 seconds to rebuild after an edit. PLAN-PERFECT E14

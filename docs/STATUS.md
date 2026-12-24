@@ -51,7 +51,7 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 - **Video quality is not proven on enough real films.** No whole film has been made in the newest styles, and the ten acceptance videos were never judged by a person.
 - **The installed app has not been taken through a real install, a first video and an uninstall** by a person on a clean computer.
 - **Real recordings**: shorts, retakes and talking heads have few real tests; a real song in Lyric Video has none.
-- **Browser suites** (about 110) run by hand, not on GitHub, except the first-launch window. Last full sweep 2026-11-08: 56 of 71 passed, the rest needed a graphics server.
+- **Browser suites**: 57 run on GitHub at every change to the editor (54 passed on 2026-12-24; the 3 that failed were faults in the checks, now corrected). 40 older ones are out of date and do not run ([TODO](TODO.md)).
 - **Picture and clip models** are tested against stand-ins; real pictures need a computer with a picture engine.
 - **Linux** installers are built and started on GitHub, never used by a person. The installers are not signed.
 - **Never run for real**: posting to social accounts, numbers from a YouTube account, ElevenLabs.

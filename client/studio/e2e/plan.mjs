@@ -75,11 +75,12 @@ console.log("Plan review");
   const after = (await api("/api/projects/reference/plan")).plan;
   check("a punchier pace is saved on the plan", after.idea.pace === "punchy" && after.moments.length >= before, `${before} -> ${after.moments.length}`);
 
+  // the plan once it is as expected, or as it is after 15 s (a slow machine saves late)
+  const planWhen = async (ok) => { const t0 = Date.now(); let v; do { await page.waitForTimeout(400); v = (await api("/api/projects/reference/plan")).plan; } while (!ok(v) && Date.now() - t0 < 15000); await page.waitForTimeout(500); return v; };
   // ask the director in words
   await sheet.getByTestId("ask-director").fill("fewer pictures");
   await sheet.getByRole("button", { name: "Ask", exact: true }).click();
-  await page.waitForTimeout(900);
-  const asked = (await api("/api/projects/reference/plan")).plan;
+  const asked = await planWhen((x) => x.estimate.made < x.moments.length);
   check("asking for fewer pictures lowers how many are made", asked.estimate.made < asked.moments.length, `${asked.estimate.made}/${asked.moments.length}`);
   await page.getByRole("button", { name: "Continue" }).click();
 
@@ -100,8 +101,7 @@ console.log("Plan review");
   const pick = (await api("/api/projects/reference/plan")).plan.moments.find((m, i) => i > 0 && m.medium === "made").id;
   await sheet.getByTestId(`moment-${pick}`).waitFor();
   await sheet.getByTestId(`moment-${pick}`).getByRole("radio", { name: /Word card/ }).click();
-  await page.waitForTimeout(700);
-  const p3 = (await api("/api/projects/reference/plan")).plan;
+  const p3 = await planWhen((x) => x.moments.find((m) => m.id === pick).medium === "card" && x.estimate.made === asked.estimate.made - 1);
   check("choosing a word card changes the medium and takes the time away", p3.moments.find((m) => m.id === pick).medium === "card" && p3.estimate.made === asked.estimate.made - 1);
   await sheet.getByTestId("lock-s3").click();
   await page.waitForTimeout(600);
@@ -208,7 +208,7 @@ console.log("From the editor");
   await sheet.waitFor({ timeout: 15000 });
   const fresh = (await api("/api/projects/reference/plan")).plan;
   check("the editor opens a fresh plan to change the look or the pictures", fresh.state === "draft" && (await sheet.getByRole("button", { name: "Cinematic photo" }).isVisible()));
-  await page.getByRole("button", { name: "Later" }).click();
+  await sheet.getByRole("button", { name: "Later", exact: true }).click();   // in the sheet: a timeline button also has "later" in its name
   check("closing it leaves the video as it is", (await api("/api/projects/reference")).status === "planned");
   await ctx.close();
 }

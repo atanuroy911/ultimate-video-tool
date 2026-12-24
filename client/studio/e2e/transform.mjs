@@ -70,6 +70,8 @@ async function pick(page) {
 }
 /** The checks look at the picture near the end of scene 1; after a change the editor draws it at its own playhead, so go back there first. */
 const back = async (page) => { const fr = frameOf(page); await fr.evaluate((t) => window.__vt.seek(t), Math.max(0.5, (await api(`/api/projects/${pid}/scenes`)).timing.scenes[0].end - 0.4)); await page.waitForTimeout(300); };
+/** Reads the picture until it shows what is expected (a slow machine redraws it seconds after the save), at most 20 s; gives back the last reading. */
+const seen = async (page, read, ok) => { const t0 = Date.now(); let v; do { await back(page); v = await read(); if (ok(v)) break; await page.waitForTimeout(400); } while (Date.now() - t0 < 20000); return v; };
 const saved = async (page) => { await page.waitForTimeout(1200); await page.keyboard.press("Escape").catch(() => {}); };
 
 console.log("Per-element transform controls");
@@ -92,7 +94,7 @@ console.log("Per-element transform controls");
   const data = await api(`/media/${pid}/composition/9x16/data.json`);
   const composed = data.scenes.flatMap((s) => s.elements).find((e) => e._i === index);
   check("the composition has it as a hand-placed element", composed && composed.free === true && near(composed.transform.stretch_x, 2));
-  const after = await fr.evaluate((i) => { const b = document.querySelector(`.scene[data-scene='s1'] .el[data-el='${i}']`).getBoundingClientRect(); return [b.width, b.height]; }, index);
+  const after = await seen(page, () => frameOf(page).evaluate((i) => { const b = document.querySelector(`.scene[data-scene='s1'] .el[data-el='${i}']`)?.getBoundingClientRect(); return b ? [b.width, b.height] : [0, 0]; }, index), (v) => v[0] > before[0] * 1.8);
   check("the picture is twice as wide", after[0] > before[0] * 1.8 && near(after[1] / before[1], 1, 0.15), `${before} -> ${after}`);
   await page.screenshot({ path: `${out}/position-wide.png` });
 
@@ -130,8 +132,8 @@ console.log("Per-element transform controls");
   await page.waitForTimeout(1500);
   const many = (await element(0, index)).transform;
   check("tilt, crop, rounded corners, blur and blend are saved together", many.tilt_x === 40 && near(many.crop[0], 0.1) && near(many.crop_radius, 0.5) && many.blur === 6 && many.blend === "multiply", JSON.stringify(many));
-  await back(page);
-  const look = await fr.evaluate((i) => { const w = document.querySelector(`.scene[data-scene='s1'] .el[data-el='${i}']`); const p = w.closest(".free-position"), s = w.parentElement; return { filter: getComputedStyle(p).filter, blend: getComputedStyle(p).mixBlendMode, clip: getComputedStyle(s).clipPath }; }, index);
+  // the crop is on the shape around the picture, or on the picture itself while it is selected (HfCanvas.tsx: its crop handles work there)
+  const look = await seen(page, () => frameOf(page).evaluate((i) => { const w = document.querySelector(`.scene[data-scene='s1'] .el[data-el='${i}']`); const p = w?.closest(".free-position"), s = w?.parentElement; return p ? { filter: getComputedStyle(p).filter, blend: getComputedStyle(p).mixBlendMode, clip: [s, w].map((e) => getComputedStyle(e).clipPath).find((c) => c !== "none") ?? "none" } : { filter: "", blend: "", clip: "" }; }, index), (v) => v.clip.startsWith("inset(") && v.filter.includes("blur(6px)"));
   check("the picture is blurred, blended and cropped", look.filter.includes("blur(6px)") && look.blend === "multiply" && look.clip.startsWith("inset("), JSON.stringify(look));
 
   await page.getByRole("button", { name: "Reset stretch, tilt, crop, corners and effects" }).click();

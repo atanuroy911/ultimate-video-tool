@@ -20,7 +20,11 @@ const putBack = () => fetch(`${base}/api/projects/${pid}/scenes/${before[1].id}/
 
 const drag = async () => {
   // the boundary between scenes 2 and 3 is scene 2's end edge on the timeline (an 8 px handle)
-  const clip = await page.locator(`.ed-timeline .cc-timeline-clip[data-item-id="scene:${before[1].id}"]`).boundingBox();
+  const row = page.locator(`.ed-timeline .cc-timeline-clip[data-item-id="scene:${before[1].id}"]`);
+  for (let i = 0; i < 10; i++) { try { await row.scrollIntoViewIfNeeded({ timeout: 5000 }); break; } catch { await page.waitForTimeout(500); } }   // (it may be redrawn just then)
+                                        // the scenes' row is under the rows of the elements: below the window here
+  await page.waitForTimeout(300);
+  const clip = await row.boundingBox();
   const pps = clip.width / (before[1].end - before[1].start);
   const x = clip.x + clip.width - 3, y = clip.y + clip.height / 2;
   await page.mouse.move(x, y);

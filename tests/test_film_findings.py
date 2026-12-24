@@ -186,8 +186,10 @@ def test_the_brief_asks_for_pictures_before_elements():
     beats = Beats.model_validate({"beats": [{"id": "b1", "text": "Battery", "start": 0.0, "end": 0.5, "word_ids": ["w1"]}]})
     _, full = build_prompt(tr, beats, kind="infographic", aspect="16:9", with_examples=False)
     assert full.index("PICTURES BEFORE ELEMENTS") < full.index("OVERLAYS (") and "overlays and shots." in full and "SHOTS (optional)" not in full
-    _, small = build_prompt(tr, beats, kind="infographic", aspect="16:9", with_examples=False, compact=True)
-    assert "SHOTS (optional)" in small and "PICTURES BEFORE ELEMENTS" not in small           # a small local model draws poor pages
+    _, agent = build_prompt(tr, beats, kind="infographic", aspect="16:9", with_examples=False, compact=True)       # what Claude gets through the tools
+    assert "PICTURES BEFORE ELEMENTS" in agent and "SHOTS (optional)" not in agent
+    _, small = build_prompt(tr, beats, kind="infographic", aspect="16:9", with_examples=False, local=True)
+    assert "SHOTS (optional)" in small                                                       # the model on this computer draws poor pages
     _, emoji = build_prompt(tr, beats, kind="emoji", with_examples=False)
     assert "SHOTS:" not in emoji
     assert not any("new application code" in r["rule"] for r in RULES)

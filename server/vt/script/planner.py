@@ -30,7 +30,7 @@ def ai_script(tr: Transcript, beats: Beats, *, kind: str = "stick", language: st
     frame = (FORMATS[aspect]['width'], FORMATS[aspect]['height']) if aspect in FORMATS else None
     base = rules_script(tr, beats, draft, kind=kind, language=language, aspect=aspect).model_dump(by_alias=True, exclude_none=True) if draft else None
     system, user = build_prompt(tr, beats, kind=kind, language=language, audience=audience, tone=tone, aspect=aspect, draft=base, hint=hint, schema=schema,
-                                look_ahead=look_ahead, style=style)
+                                look_ahead=look_ahead, style=style, local=isinstance(provider or ai.current_provider(), ai.OllamaProvider))
     say(0.1, "Asking the AI to direct the video")
     # A director that can rewrite (Claude, an API model) is told once what the repair would change in what it wrote (a label cut short, an
     # overlay left out) and gets one try to write it right; after that the repaired script is used, as for the local AI (2026-11-22: "Follow the

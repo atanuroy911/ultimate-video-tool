@@ -68,14 +68,6 @@ function liftCrop(el: HTMLElement) {
   const round = m[2] ? ` round ${((parseFloat(m[2]) / 100) * Math.min(w, h)).toFixed(2)}px` : "";
   el.style.clipPath = `inset(${px}${round})`;
   shape.style.clipPath = "";
-  shape.dataset.lifted = el.style.clipPath;
-}
-
-/** The lifted crop lives only in the element's own style, which an entrance ("clearProps") or a cancelled gesture may put back as it was: then the
- *  crop is on neither, so put it back. A crop taken off with the handles is "none", not empty, and stays off. */
-function keepCrop(el: HTMLElement) {
-  const lifted = el.parentElement?.dataset.lifted;
-  if (lifted && !el.style.clipPath) el.style.clipPath = lifted;
 }
 
 /** The centre of an element on our page, in the page's own pixels (the picture's), as drawn: every transform around it counted. */
@@ -142,10 +134,7 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
   useEffect(() => {                                                       // the page was built again after a save: the same element, new node
     if (!selection) return;
     const t = window.setInterval(() => { if (!selection.element.isConnected) setRebuilt((n) => n + 1); }, 250);
-    const el = selection.element as HTMLElement, crop = new MutationObserver(() => keepCrop(el));      // at once, before the next picture is painted
-    crop.observe(el, { attributes: true, attributeFilter: ["style"] });
-    keepCrop(el);
-    return () => { window.clearInterval(t); crop.disconnect(); };
+    return () => window.clearInterval(t);
   }, [selection]);
 
   const keep = (el: HTMLElement) => { if (!saved.current || saved.current.el !== el) saved.current = { el, style: el.getAttribute("style"), centre: centreOf(el) }; };

@@ -138,8 +138,9 @@ def examples_text() -> str:
 
 def build_prompt(tr: Transcript, beats: Beats, *, kind: str = "stick", language: str = "en", audience: str = "", tone: str = "", aspect: str = "9:16",
                  draft: Optional[dict] = None, hint: str = "", schema: Optional[dict] = None, with_examples: bool = True,
-                 compact: bool = False, look_ahead: str = "", style: str = "") -> tuple[str, str]:
-    """(system, user) for complete_json. `look_ahead`: the outline of a long talk (vt/talk_outline.py), when there is one. `style`: the film style's whole guide (styles.guide)."""
+                 compact: bool = False, look_ahead: str = "", style: str = "", local: bool = False) -> tuple[str, str]:
+    """(system, user) for complete_json. `look_ahead`: the outline of a long talk (vt/talk_outline.py), when there is one. `style`: the film style's whole guide (styles.guide).
+    `compact`: for an assistant that directs through the tools (Claude, Codex, the local agent). `local`: the model on this computer writes the script itself."""
     system = ROLE.format(kind_text=KIND_TEXT.get(kind, "explainer")) + "\n\n" + CRAFT_RULES
     from ..visuals.choices import prompt as visual_choices
 
@@ -164,9 +165,8 @@ def build_prompt(tr: Transcript, beats: Beats, *, kind: str = "stick", language:
                         "and the bubble. Keep one person looking the same in every scene.")
     if kind in SHOT_KINDS:
         w, h = SHOT_SIZES.get(aspect, SHOT_SIZES["9:16"])
-        user.append("\n" + SHOT_RULES.format(w=w, h=h, lead=SHOT_LEAD_SMALL if compact else SHOT_LEAD))
-        if not compact:
-            user.insert(1, PICTURES_FIRST)
+        user.append("\n" + SHOT_RULES.format(w=w, h=h, lead=SHOT_LEAD_SMALL if local else SHOT_LEAD))
+        user.insert(1, PICTURES_FIRST)
     if draft:
         user.append("\nDRAFT from the rule planner (improve it, keep what is good):\n" + json.dumps(draft, ensure_ascii=False)[:6000])
     if look_ahead:

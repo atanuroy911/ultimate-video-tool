@@ -39,7 +39,7 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | MCP tools / prompts | 52, 4 |
 | REST API | api routes: 327, methods: 331 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 319, lines: 59440 |
+| python source | files: 319, lines: 59485 |
 | renderer runtime (js+css) lines | 7697 |
 | studio source | files: 388, lines: 48124, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 115 |

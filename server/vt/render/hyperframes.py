@@ -193,7 +193,52 @@ def frame_facts(comp_dir: Path, times: list[float]) -> dict[float, list[str]]:
     facts = _frame_measurements(comp_dir, times)
     for t, lead in _bare_openings(comp_dir, times).items():
         facts.setdefault(t, []).append(lead)
+    for t, waits in _waits(comp_dir, times).items():
+        facts.setdefault(t, []).extend(waits)
     return facts
+
+
+WAIT = 2.5                  # seconds a half-built scene may stand still before its next element arrives
+
+
+def _changes(e: dict) -> list[float]:
+    """Every moment this element changes the picture: it arrives, a part of it arrives, it is moved by its keyframes, it leaves."""
+    out = [float(v) for v in (e.get("at"), e.get("until")) if isinstance(v, (int, float))]
+    keys = e.get("keyframes") or []
+    look = [{k: v for k, v in f.items() if k not in ("time", "ease", "curve")} for f in keys]
+    out += [float(keys[i]["time"]) for i in range(1, len(keys)) if look[i] != look[i - 1]]
+    for v in e.values():
+        if isinstance(v, list):
+            out += [float(x["at"]) for x in v if isinstance(x, dict) and isinstance(x.get("at"), (int, float))]
+    return out
+
+
+def _waits(comp_dir: Path, times: list[float]) -> dict[float, list[str]]:
+    """Stretches of a scene that stand still, half built, until its next element comes. A look is taken once everything has arrived, so the director
+    never saw them: in the tall battery film (2026-12-24) a small car stood alone at the left for 4.3 s, and six scenes waited like that."""
+    try:
+        data = json.loads((Path(comp_dir) / "data.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out: dict[float, list[str]] = {}
+    for t in times:
+        sc = next((s for s in data.get("scenes", []) if s.get("start", 0) <= t < s.get("end", 0)), None)
+        if not sc or sc.get("backdrop") or sc.get("stick") or sc.get("shot"):       # a picture or a story behind it is not a half-empty frame
+            continue
+        els = [e for e in sc.get("elements", []) if isinstance(e.get("at"), (int, float))]
+        moments = sorted({round(m, 2) for e in els for m in _changes(e) if sc["start"] <= m < sc["end"]})
+        for a, b in zip(moments, moments[1:]):
+            on = [e for e in els if e["at"] <= a + 0.05 and (e.get("until") or sc["end"]) > a + 0.05]
+            coming = [e for e in els if a + 0.05 < e["at"] <= b + 0.05]
+            if b - a < WAIT or not coming or not any(e.get("type") not in HEADINGS for e in on):       # only a heading: _bare_openings says that
+                continue
+            name = lambda e: f"element {e.get('_i', 0)} ({e.get('type', 'element')})"                    # noqa: E731
+            out.setdefault(t, []).append(
+                f"For {b - a:.1f} s of this scene ({a:.1f} to {b:.1f} s) nothing changes: only {' and '.join(name(e) for e in on)} "
+                f"{'is' if len(on) == 1 else 'are'} on screen, with the place of {name(coming[0])} still empty. The finished frame does not show this: look at the scene "
+                f"{(a + b) / 2 - sc['start']:.1f} s in. That picture has to hold on its own: let what is there fill the frame and make room when the next one comes "
+                "(keyframes), bring the next one forward to an earlier word (at_word), or add something the voice names in between.")
+    return out
 
 
 BARE_OPENING = 1.5          # seconds a scene may show only its caption, or only a heading, before something arrives

@@ -125,6 +125,27 @@ def test_a_placed_element_takes_part_in_the_change_of_scene():
     assert "e.at-sc.start<=.1 ? sc.start" in js                 # no blank frames at a plain cut
 
 
+def test_a_scene_that_waits_half_built_is_told_to_the_director(tmp_path):
+    """A look is taken once everything has arrived: nobody told the director that a small car stood alone at the left for four seconds."""
+    import json
+
+    from vt.render.hyperframes import _waits
+
+    def told(els, **scene):
+        (tmp_path / "data.json").write_text(json.dumps({"scenes": [{"id": "s1", "start": 10.0, "end": 18.0, "elements": els, **scene}]}), encoding="utf-8")
+        return _waits(tmp_path, [17.0]).get(17.0, [])
+
+    title, car = {"type": "title", "at": 10.0, "_i": 0}, {"type": "sticker", "at": 10.1, "_i": 1}
+    desk = {"type": "sticker", "at": 14.4, "_i": 2}
+    (said,) = told([title, car, desk])
+    assert "For 4.3 s" in said and "only element 0 (title) and element 1 (sticker) are" in said and "place of element 2 (sticker)" in said and "2.2 s in" in said
+    assert not told([title, car, {**desk, "at": 12.0}])                                     # soon enough
+    assert not told([title, desk])                                                          # a heading alone is told by the bare opening
+    assert not told([title, car, desk], backdrop={"src": "a.png"})                          # a picture fills the frame behind it
+    move = [{"time": 10.1, "x": 0.5}, {"time": 12.4, "x": 0.5}, {"time": 12.8, "x": 0.3}]
+    assert not told([title, {**car, "keyframes": move}, desk])                              # it moves in between
+
+
 def test_a_small_picture_under_a_wide_heading_is_told_to_the_director(tmp_path):
     """The tall battery film: a title as wide as the frame hid that the picture under it was a third of the width, scene after scene."""
     import pytest

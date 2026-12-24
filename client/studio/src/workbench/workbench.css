@@ -212,4 +212,4 @@
 .snd-len { color: var(--text-muted); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
 
 /* a phone-sized window (Workbench.tsx): the side panes lie over the lower part at full width; as columns they were 170 px and their tabs ran into each other */
-.wb-pane.wb-sheet { z-index: 70; border-radius: 14px 14px 0 0; box-shadow: 0 -6px 24px rgb(0 0 0 / 0.18); }
+.wb-pane.wb-sheet { z-index: 70; border-radius: 14px 14px 0 0; box-shadow: var(--shadow-lg); }

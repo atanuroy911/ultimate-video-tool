@@ -34,7 +34,8 @@ try {
     const shared = (A, B) => A.reduce((n, a) => n + B.reduce((m, b) => m + meet(a, b), 0), 0);
     const total = (A) => A.reduce((n, a) => n + area(a), 0);
     const seen = (e) => strength(e) > 0.5 && letters(e).some((b) => area(b) > 20 && meet(b, { x0: 0, x1: W, y0: 0, y1: H }) > area(b) * 0.5);
-    const rgb = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return null; const p = m[1].split(/[ ,/]+/).map(Number); return { c: p.slice(0, 3), a: p[3] === undefined ? 1 : p[3] }; };
+    const rgb = (c) => { const k = /color\(srgb ([^)]+)\)/.exec(c); if (k) { const p = k[1].split(/[ /]+/).map(Number); return { c: p.slice(0, 3).map((v) => v * 255), a: p[3] === undefined ? 1 : p[3] }; }
+      const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return null; const p = m[1].split(/[ ,/]+/).map(Number); return { c: p.slice(0, 3), a: p[3] === undefined ? 1 : p[3] }; };
     const light = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
     const contrast = (a, b) => { const x = light(a), y = light(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
     const state = () => all.map((e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e);

@@ -83,6 +83,11 @@ will change your shot afterwards without code (select, move, recolour, retype), 
 - Offline: no web address, @import, fetch or font link other than <link rel="stylesheet" href="fonts/fonts.css"> (Inter, Fraunces, Hind Siliguri, Noto Sans Bengali and
   the theme's fonts are there). Pictures are inline SVG or CSS.
 - Keep text inside the frame and clear of the bottom fifth (the captions), large enough to read on a phone, and not more than a short line or two.
+- Fill the frame: the subject is large (a third of the height or more) and the picture reaches from side to side down to the captions; never a row of small
+  shapes in an empty field. A text stands wholly beside a shape or wholly inside it, never across its edge.
+- Draw the thing itself, not a sign for it: a car has windows, lights and wheels with rims, an engine has pistons and a belt. Give each main shape two or three
+  tones of its colour (light, base, shade: color-mix(in srgb, var(--vt-accent) 70%, black)) and set it somewhere (a road, a wall, a table), so it reads as an illustration and not as an icon.
+- Keep it alive while a sentence runs: wheels turn, a needle trembles, steam rises, the view moves in a little. Small, never competing with the word that matters.
 """
 
 OUTPUT = """\

@@ -1,13 +1,13 @@
 # To do
 
-One list of what is left, in order. The plan behind each line is linked; how far every plan is: [plans/README.md](plans/README.md). Updated 2026-12-23.
+One list of what is left, in order. The plan behind each line is linked; how far every plan is: [plans/README.md](plans/README.md). Updated 2026-12-24.
 
 ## Next (needs nobody)
 
 - [ ] **Old fixed styling in the editor's code** moved to the shared tokens. PLAN-PERFECT E13
 - [ ] **Old browser suites**: 57 run on GitHub at every change to the editor (`editor-browser.yml`); the 40 in its `OLD` line describe the editor as it
   was in November or need special sample data. Bring each up to date or remove it.
-- [ ] **Drawn scenes in a second shape**: a drawing made for a tall video is shown whole but small in the wide export. The director can write a version for that shape (`price--16x9`); it should be asked to when a second shape is exported.
+- [ ] **Drawn scenes in a second shape, by itself**: the Export page says how many scenes were drawn for another shape and gives the words to ask the Assistant; it does not ask by itself.
 - [ ] **The editor page's own memory**, second pass. PLAN-RUST R5
 - [ ] **Very long videos, the rest**: in an 11-minute film a quarter of the frames are late while zooming the timeline, and the picture takes about 2 seconds to rebuild after an edit. PLAN-PERFECT E14
 

@@ -1072,6 +1072,13 @@
 "delete_sound"
 ],
 [
+"/api/projects/{pid}/drawn-shapes",
+[
+"GET"
+],
+"drawn_shapes"
+],
+[
 "/api/projects/{pid}/export",
 [
 "POST"

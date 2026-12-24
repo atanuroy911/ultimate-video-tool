@@ -4,6 +4,9 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-24 (updates, the first start, films)
 
+- **Fixed: the picture AI stayed off after every restart of the app** and the Engines page showed "ConnectError: [WinError 10061]". It starts when a picture is needed.
+- **Fixed: a finished film was thrown away when the director's time ran out** while it was still improving it; the automatic draft was exported instead.
+- **Fixed: the uninstall could leave engines behind** that were installed in a folder of the person's own and still running, or whose paths were too long.
 - **Fixed: a third of a second of empty frame before some elements** (entrances Glowing line and Corner brackets): their light was drawn inside the element that was still hidden. In every wide battery film.
 - **Fixed: in a phone-sized window the inspector was 170 px wide** and its tab names lay over each other.
 - **Fixed: the sliders of the Position tab were knobs without a track** in the right panel: too narrow a column.

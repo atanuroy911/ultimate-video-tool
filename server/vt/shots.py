@@ -234,6 +234,14 @@ def for_shape(project, shot_id: str, aspect: str) -> str:
     return own if ID.match(own) and (shot_dir(project, own) / "index.html").exists() else shot_id
 
 
+def without_shape(project, aspect: str) -> list[str]:
+    """The drawn scenes of this video that have no drawing of their own for this shape: they are shown whole, on the style's ground."""
+    p = project.scenes()
+    if not p or aspect == project.meta().aspect:
+        return []
+    return [s.shot for s in p.scenes if getattr(s, "shot", None) and for_shape(project, s.shot, aspect) == s.shot]
+
+
 def problems(shot_id: str, html: str, *, aspect_size: Optional[tuple[int, int]] = None) -> list[str]:
     """What a director must fix before a shot can be used, in words it can act on. Empty when the shot is good."""
     out: list[str] = []

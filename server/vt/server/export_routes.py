@@ -38,6 +38,15 @@ class ExportBody(BaseModel):
     clean_voice: bool = False             # noise reduction, presence and level evening on the voice
 
 
+@router.get("/api/projects/{pid}/drawn-shapes")
+def drawn_shapes(pid: str) -> dict:
+    """{shape: how many drawn scenes have no drawing of their own for it}, for the line on the Export page."""
+    from .. import shots
+
+    p = proj(pid)
+    return {a: len(shots.without_shape(p, a)) for a in FORMATS}
+
+
 @router.post("/api/projects/{pid}/export")
 def start_export(pid: str, body: ExportBody) -> dict:
     p = proj(pid)

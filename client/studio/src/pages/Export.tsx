@@ -46,6 +46,7 @@ export default function ExportPage() {
   const [preset, setPreset] = useState<Preset>("social");
   const kit = useFetch<{ kit: Kit | null }>(`/api/projects/${id}/publish`);
   const gpuInfo = useFetch<{ available: boolean; name: string | null; cuda_version: string | null; vram_mb: number | null; nvenc_available: boolean }>("/api/gpu");
+  const drawn = useFetch<Record<string, number>>(`/api/projects/${id}/drawn-shapes`);
   const [kitBusy, setKitBusy] = useState(false);
   const [redoOpen, setRedoOpen] = useState(false);
   const [more, setMore] = useState(false);
@@ -119,6 +120,7 @@ export default function ExportPage() {
   const elapsed = started && running ? (Date.now() - started) / 1000 : 0;
   const eta = running && job.frac > 0.05 ? Math.max(0, elapsed / job.frac - elapsed) : null;
   const latest = files.data?.[0];
+  const otherShapes = (aspects === "both" ? ["9:16", "1:1", "16:9"] : [aspects]).filter((a) => (drawn.data?.[a] ?? 0) > 0);
 
   return (
     <div className="page-inner">
@@ -135,6 +137,12 @@ export default function ExportPage() {
             <Seg<Preset> value={preset} onChange={pick} wrap label="Export preset" options={(Object.keys(PRESETS) as Preset[]).map((k) => ({ value: k, label: PRESETS[k].label }))} />
             <span className="small muted">{PRESETS[preset].hint}</span>
           </div>
+          {otherShapes.length > 0 && (
+            <div className="row wrap" style={{ gap: 8 }} data-testid="drawn-shapes">
+              <span className="small muted grow">Its drawn scenes were made for {p?.aspect}. In {otherShapes.join(" and ")} they are shown whole, so smaller. The Assistant can draw them for that shape too.</span>
+              <button className="btn sm" onClick={() => navigator.clipboard.writeText(`Draw the drawn scenes of this video for ${otherShapes.join(" and ")} too.`).then(() => toast("Copied. Paste it to the Assistant in the editor.", "ok"), () => toast("The text could not be copied", "err"))}>Copy the request</button>
+            </div>
+          )}
           <button className="btn" onClick={() => setMore(true)} data-testid="export-more">More options…</button>
           {more && (
             <Steps label="Export options" onClose={() => setMore(false)} start={0}

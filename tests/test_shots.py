@@ -153,6 +153,7 @@ def test_a_shape_of_the_video_can_have_its_own_drawing_of_the_same_shot(ref, mon
     assert any("1920x1080" in e for e in shots.problems("intro--16x9", _shot_html(), aspect_size=(1080, 1920)))
     sf, media = shots.place_on_scenes(ref, ref.scenes(), "16:9", render_fn=lambda d, theme=None: d / "x.mp4")
     assert "shot:intro--16x9" in media and "shot:intro" not in media
+    assert (shots.without_shape(ref, "9:16"), shots.without_shape(ref, "16:9"), shots.without_shape(ref, "1:1")) == ([], [], ["intro"])
 
 
 def test_a_scene_naming_a_missing_shot_says_which(ref):

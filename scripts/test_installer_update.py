@@ -6,7 +6,8 @@ is the one that runs when a person updates.
 
 1. Update while the app, a background part under another name and a program that starts the app again at once (as Claude Code does) hold the files.
 2. Update while a program outside the folder holds a file: refused, and the old version stays whole.
-3. Uninstall."""
+3. Uninstall.
+4. Only on GitHub (it clears the real app's folders under AppData): the uninstall as a person clicks through it, once keeping the videos and once with everything."""
 from __future__ import annotations
 
 import argparse
@@ -32,6 +33,7 @@ class P { static void Main(string[] a) {
     while (DateTime.Now < end) { if (File.Exists(a[2])) return;
       try { if ((p == null || p.HasExited) && File.Exists(a[1])) p = Process.Start(new ProcessStartInfo(a[1], "bridge") { UseShellExecute = false }); } catch {}
       Thread.Sleep(400); } return; }
+  if (a.Length > 0 && a[0] == "--vt-uninstall") return;
   string root = dir; while (root != null && !Directory.Exists(Path.Combine(root, "Library"))) root = Path.GetDirectoryName(root);
   if (a.Length > 0 && a[0] == "bridge" && root != null && File.Exists(Path.Combine(root, @"Library\updating"))) return;     // what mcp-bridge.js does
   if (a.Length > 0 && a[0] == "--updated" && root != null) File.WriteAllText(Path.Combine(root, @"Library\started.txt"), File.ReadAllText(Path.Combine(root, "version.txt")));
@@ -79,6 +81,72 @@ def setup(exe: Path, args: str, timeout: float = 150) -> tuple[int, float]:
         subprocess.run(["taskkill", "/pid", str(p.pid), "/t", "/f"], capture_output=True)
         code = -99                                                    # it waits for a click
     return code, time.time() - began
+
+
+def click_through(title: str, all_: bool, done, timeout: float = 90) -> bool:
+    """Press Next in the uninstaller's window until `done()`; with `all_` the choice "Remove my videos too" and its question first."""
+    import ctypes
+    from ctypes import wintypes
+
+    u = ctypes.windll.user32
+    found = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+    def text(h) -> str:
+        b = ctypes.create_unicode_buffer(300)
+        u.GetWindowTextW(h, b, 300)
+        return b.value
+
+    def collect(walk) -> list:
+        got: list = []
+        walk(found(lambda h, _: got.append(h) or True))
+        return got
+
+    press = lambda h: u.PostMessageW(h, 0x00F5, 0, 0)                 # BM_CLICK
+    until, chosen = time.time() + timeout, False
+    while time.time() < until:
+        windows = [h for h in collect(lambda f: u.EnumWindows(f, 0)) if u.IsWindowVisible(h) and title in text(h)]
+        if done() and not windows:
+            return True
+        for w in windows:
+            yes, next_ = u.GetDlgItem(w, 6), u.GetDlgItem(w, 1)
+            radio = [c for c in collect(lambda f: u.EnumChildWindows(w, f, 0)) if u.IsWindowVisible(c) and text(c) == "Remove my videos too"]
+            if yes:
+                press(yes)
+            elif all_ and radio and not chosen:
+                press(radio[0])
+                chosen = True
+                break                                                  # Next only after the choice was taken in
+            elif next_ and u.IsWindowEnabled(next_):
+                press(next_)
+        time.sleep(0.7)
+    print("      windows: " + repr([text(h) for h in collect(lambda f: u.EnumWindows(f, 0)) if u.IsWindowVisible(h) and text(h)]))
+    return False
+
+
+def by_hand(work: Path, home: Path, installer: Path, check) -> None:
+    """The whole uninstall with its question, on a Library as a person has it: models, engines (one still running), a path longer than 260 characters."""
+    for all_ in (False, True):
+        setup(installer, f'/S "/D={home}"')
+        lib = home / "Library"
+        for f in ("app/Preferences", "cache/tmp/x", "tools/uv/uv.exe", "runtime/vt/cli.py", "data/settings.json", "data/models/comfyui/unet/model.safetensors",
+                  "data/models/ollama/blobs/sha256-1", "data/projects/film/video.mp4", "installed-by-app", "desktop.log"):
+            (lib / f).parent.mkdir(parents=True, exist_ok=True)
+            (lib / f).write_text("x")
+        deep = "\\\\?\\" + str(lib / "data/engines/comfyui/.venv" / ("a" * 90) / ("b" * 90) / ("c" * 90))
+        os.makedirs(deep)
+        Path(deep + "\\weights.bin").write_text("x")
+        shutil.copy(work / "standin.exe", lib / "data/engines/comfyui/engine.exe")
+        engine = subprocess.Popen([str(lib / "data/engines/comfyui/engine.exe")])
+        time.sleep(1)
+        left = lambda: sorted(p.relative_to(home).as_posix() for p in home.rglob("*") if p.is_file()) if home.exists() else []
+        want = [] if all_ else ["Library/data/projects/film/video.mp4"]
+        subprocess.Popen([str(home / f"Uninstall {NAME}.exe"), "/currentuser"])
+        ended = click_through(NAME, all_, lambda: left() == want)
+        check("a person removes everything: nothing stays" if all_ else "a person keeps the videos: only they stay", ended and left() == want and (not all_ or not home.exists()),
+              ", ".join(left()[:8]) or ("the folder is still there" if home.exists() else "gone"))
+        check("the running engine was stopped", engine.poll() is not None)
+        engine.kill()
+        shutil.rmtree("\\\\?\\" + str(home), ignore_errors=True)
 
 
 def forget() -> None:
@@ -167,6 +235,9 @@ def main() -> None:
             check("it uninstalls", not (home / f"{NAME}.exe").exists())
         time.sleep(1)
         forget()
+        if os.environ.get("GITHUB_ACTIONS") and not fails:
+            shutil.rmtree(home, ignore_errors=True)
+            by_hand(work, home, third, check)
         shutil.rmtree(work, ignore_errors=True)
     print("ALL OK" if not fails else f"{len(fails)} FAILED")
     sys.exit(1 if fails else 0)

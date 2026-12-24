@@ -36,6 +36,16 @@ def test_thumbnails_are_shrunk_to_640_on_the_long_side(projects_dir, tmp_path, m
             assert im.format == "JPEG" and im.size == (360, 640)
     assert thumbs.make_thumbnails(p, "9:16") == m                                    # unchanged scenes: the cached ones
 
+    data = comp / "data.json"                                                        # the film changes twice while an editor is open
+    folder = thumbs.thumbs_dir(p, "9:16")
+    seen = [m]
+    for end in ("5", "6"):
+        data.write_text(data.read_text(encoding="utf-8").replace('"end": ' + str(int(end) - 1), '"end": ' + end), encoding="utf-8")
+        seen.append(thumbs.make_thumbnails(p, "9:16"))
+    first, second, third = [set(x["scenes"].values()) for x in seen]
+    assert len({*first, *second, *third}) == 6
+    assert {f.name for f in folder.glob("*.jpg")} == second | third                  # the ones still on screen stay, older ones go
+
 
 def test_a_big_picture_gets_a_small_card_copy_once(tmp_path):
     import os

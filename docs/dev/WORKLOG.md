@@ -1765,3 +1765,5 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - **A first install crashed about once in three on GitHub** (System.dll, 0xC0000005): electron-builder's template reads past the end of an answer from Windows. `client/desktop/fix-installer.js` takes that step out after `npm install`; the rehearsal installs twelve times in a row.
 - **The picture AI with the small set was seen as unable to draw** (`specs.py`): only the large files were looked for. A live test woke the sleeping ComfyUI in 31 s.
 - **A tall drawing in a wide video:** the captions go under it.
+- **Two browser suites were red on GitHub** (`a11y`, `transform`): the zoom slider had only a hover title, and scene pictures were deleted while the editor still showed them (`vt/thumbs.py`). Both fixed.
+- **The renderer's own folders:** in an installed copy its cache, history and settings are inside the app's folder (`ownFolders` in `server/desktop/bootstrap.js`), so the uninstall takes them along. Only a copy run from source writes to `~/.cache/hyperframes`.

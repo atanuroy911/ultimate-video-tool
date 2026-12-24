@@ -209,7 +209,7 @@ export function TimelineToolbar({
       <div className="cc-timeline-view-controls">
       <TB icon="zoomOut" title={t('缩小时间轴 (⌘−)')} tipRight onClick={() => invokeAction('zoom-out', undefined, 'toolbar')} />
       <input type="range" min={MIN_TIME_ZOOM} max={6} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))}
-        title={t('缩放时间轴')} className="cc-timeline-zoom" />
+        title={t('缩放时间轴')} aria-label={t('缩放时间轴')} className="cc-timeline-zoom" />
       <TB icon="zoomIn" title={t('放大时间轴 (⌘＋)')} tipRight onClick={() => invokeAction('zoom-in', undefined, 'toolbar')} />
       <TB icon="fit" title={t('适配视图 (⇧Z)')} tipRight onClick={() => invokeAction('zoom-fit', undefined, 'toolbar')} />
       <TimelineFrameRateControl fps={state.fps} lock={frameRateLock} onChange={commands.setProjectFps} />

@@ -59,11 +59,12 @@ def make_thumbnails(project: Project, aspect: str) -> dict:
         _shrink(Path(f), out / name)
         mapping[sc["id"]] = name
     shutil.rmtree(tmp, ignore_errors=True)
-    for old in [*out.glob("*.png"), *out.glob("*.jpg")]:
-        if old.name not in mapping.values():
-            old.unlink()
+    before = set((manifest or {}).get("scenes", {}).values())      # an open editor still shows these until it asks for the new list
     manifest = {"hash": sig, "scenes": mapping}
     write_json(out / "manifest.json", manifest)
+    for old in [*out.glob("*.png"), *out.glob("*.jpg")]:
+        if old.name not in mapping.values() and old.name not in before:
+            old.unlink(missing_ok=True)
     return manifest
 
 

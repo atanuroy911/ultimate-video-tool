@@ -4,6 +4,8 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-24 (updates, the first start, films)
 
+- **Fixed: scene pictures could be broken for a moment in an open editor.** The old ones were deleted while the page still pointed at them; they now stay until the set after that.
+- **Fixed: the timeline's zoom slider had no name** for a screen reader.
 - **Fixed: the uninstaller of 0.6.29 and before keeps all models and engines** ("Its folder was left in place because it could not be checked safely"). Update first, then uninstall.
 - **Fixed: the installer sometimes crashed on a first install** without showing a window.
 - **Fixed: with the small picture set the app thought it could not draw.**

@@ -153,6 +153,11 @@ def test_a_shape_of_the_video_can_have_its_own_drawing_of_the_same_shot(ref, mon
     assert any("1920x1080" in e for e in shots.problems("intro--16x9", _shot_html(), aspect_size=(1080, 1920)))
     sf, media = shots.place_on_scenes(ref, ref.scenes(), "16:9", render_fn=lambda d, theme=None: d / "x.mp4")
     assert "shot:intro--16x9" in media and "shot:intro" not in media
+    (ref.dir / "shots" / "intro" / "index.html").write_text(_shot_html(), encoding="utf-8")
+    (ref.dir / "shots" / "intro" / "shot.json").write_text('{"title": "Intro", "width": 1080, "height": 1920}', encoding="utf-8")
+    square, _ = shots.place_on_scenes(ref, ref.scenes(), "1:1", render_fn=lambda d, theme=None: d / "x.mp4")
+    at = lambda s: next(x.caption.y for x in s.scenes if x.shot)
+    assert at(square) == 0.96 and at(sf) == at(ref.scenes()), "a drawing made for another shape keeps the captions off it"
     assert (shots.without_shape(ref, "9:16"), shots.without_shape(ref, "16:9"), shots.without_shape(ref, "1:1")) == ([], [], ["intro"])
 
 

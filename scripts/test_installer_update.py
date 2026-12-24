@@ -119,7 +119,7 @@ def click_through(title: str, all_: bool, done, timeout: float = 90) -> bool:
             elif next_ and u.IsWindowEnabled(next_):
                 press(next_)
         time.sleep(0.7)
-    print("      windows: " + repr([text(h) for h in collect(lambda f: u.EnumWindows(f, 0)) if u.IsWindowVisible(h) and text(h)]))
+    print("      windows: " + repr([[text(h)] + [text(c) for c in collect(lambda f: u.EnumChildWindows(h, f, 0)) if text(c)] for h in windows]))
     return False
 
 
@@ -127,7 +127,9 @@ def by_hand(work: Path, home: Path, installer: Path, check) -> None:
     """The whole uninstall with its question, on a Library as a person has it: models, engines (one still running), a path longer than 260 characters."""
     for all_ in (False, True):
         code, _ = setup(installer, f'/S "/D={home}"')
-        check("this version installs on its own", code == 0 and (home / f"{NAME}.exe").exists(), f"code {code}")
+        check("this version installs on its own", code == 0 and (home / f"{NAME}.exe").exists(), f"code {code}{crash_of(code)}")
+        if not home.exists():
+            continue
         lib = home / "Library"
         for f in ("app/Preferences", "cache/tmp/x", "tools/uv/uv.exe", "runtime/vt/cli.py", "data/settings.json", "data/models/comfyui/unet/model.safetensors",
                   "data/models/ollama/blobs/sha256-1", "data/projects/film/video.mp4", "installed-by-app", "desktop.log"):
@@ -148,6 +150,15 @@ def by_hand(work: Path, home: Path, installer: Path, check) -> None:
         check("the running engine was stopped", engine.poll() is not None)
         engine.kill()
         shutil.rmtree("\\\\?\\" + str(home), ignore_errors=True)
+
+
+def crash_of(code: int) -> str:
+    """What Windows wrote down about an installer that crashed: the module and the place in it."""
+    if code != 3221225477:
+        return ""
+    time.sleep(4)
+    got = subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000} -MaxEvents 1).Message"], capture_output=True, text=True).stdout
+    return " | " + " ".join(got.split())[:500]
 
 
 def forget() -> None:
@@ -198,7 +209,7 @@ def main() -> None:
         for again in range(3):                                       # seen on GitHub, 2026-12-24: the old installer itself crashed (0xC0000005) before it wrote anything
             if code != 3221225477:
                 break
-            print(f"      the old installer crashed; try {again + 2}", flush=True)
+            print(f"      the old installer crashed; try {again + 2}{crash_of(code)}", flush=True)
             time.sleep(5)
             code, _ = setup(old, f'/S "/D={home}"')
         check("the old version installs", code == 0 and version() == "1.0.0", f"code {code}")

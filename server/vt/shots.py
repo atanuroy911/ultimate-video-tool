@@ -635,6 +635,10 @@ def place_on_scenes(project, sf, aspect: str, *, render_fn=None):
                 bg = facts(d, its).get("background") if whole else None
                 media[key] = {"src": f"media/shot-{sid}-{mp4.stem}.mp4", "kind": "video", "fx": 0.5, "fy": 0.5, "w": i["width"], "h": i["height"],
                               "role": "shot", "faces": [], "textBand": None, "shots": [], "trim": 0, "loop": False, "_abs": str(mp4), **({"bg": bg} if bg else {})}
-            sc = sc.model_copy(update={"backdrop": Backdrop(media=key, motion="none")})
+            m, f = media[key], FORMATS[aspect]
+            up = {"backdrop": Backdrop(media=key, motion="none")}
+            if m["w"] / m["h"] < 0.98 * f["width"] / f["height"]:                          # a tall drawing shown whole in a wide frame: the captions go under it, not across it
+                up["caption"] = sc.caption.model_copy(update={"y": 0.96})
+            sc = sc.model_copy(update=up)
         scenes.append(sc)
     return sf.model_copy(update={"scenes": scenes}), media

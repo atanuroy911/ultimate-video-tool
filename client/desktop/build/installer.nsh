@@ -349,8 +349,10 @@ FunctionEnd
   ${IfNot} ${Silent}
   ${AndIfNot} ${isUpdated}
     SetShellVarContext current
-    GetFullPathName $VTDataRoot "$APPDATA\${VT_DATA_NAME}"
-    ${If} $VTDataRoot != "$APPDATA\${VT_DATA_NAME}"
+    ; not GetFullPathName: it gives nothing for a folder that is not there, and the app's own steps have just removed this one. Until 0.6.29
+    ; that ended the uninstall here, with the Library and its models still on the disk.
+    StrCpy $VTDataRoot "$APPDATA\${VT_DATA_NAME}"
+    ${If} $APPDATA == ""
       MessageBox MB_OK|MB_ICONEXCLAMATION "The app was removed. Its folder was left in place because it could not be checked safely."
     ${Else}
       !ifdef VT_SERVER

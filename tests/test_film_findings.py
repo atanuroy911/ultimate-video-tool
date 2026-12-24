@@ -122,3 +122,4 @@ def test_a_placed_element_takes_part_in_the_change_of_scene():
     """It lives on its own layer, so nothing of the change reached it: it was gone in one frame, and the new one stood on the old from the first."""
     js = (ROOT / "server/renderer/runtime/vt.js").read_text(encoding="utf-8")
     assert "end + leaveWithScene(" in js and "at + arriveWithScene(" in js
+    assert "e.at-sc.start<=.1 ? sc.start" in js                 # no blank frames at a plain cut

@@ -27,7 +27,7 @@ const total = (await api("/api/projects")).length;
 check("one card per video, below the start box", (await page.locator(".dash2-card").count()) === total && (await page.locator(".start-box").count()) === 1);
 check("filters only once there are many videos, and no stats strip or tiles", (await page.locator(".dash-filters").count()) === (total > 8 ? 2 : 0) && (await page.locator(".dash-stats, .dash-tiles").count()) === 0);
 check("every card has one status line", (await page.locator(".dash2-status").count()) === total);
-check("the list has a search box", (await page.getByPlaceholder("Search videos").count()) === 1);
+check("a search box once there are many videos", (await page.getByPlaceholder("Search videos").count()) === (total > 8 ? 1 : 0));
 await page.locator(".topbar").getByRole("link", { name: "New video" }).or(page.locator(".topbar").getByRole("button", { name: "New video" })).first().click();
 await page.waitForURL(/\/new$/);
 check("New video opens the first question", (await page.locator(".tf-question").innerText()).includes("What are we working with"));

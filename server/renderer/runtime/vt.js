@@ -1383,7 +1383,9 @@
       }
       wrap.appendChild(inst.el); shape.appendChild(wrap); position.appendChild(shape); host.appendChild(position); root.appendChild(host);
       if(!inst.backdrop) Object.assign(free,{host,wrap});
-      const at=Math.max(0,e.at), end=Math.min(D.duration,e.until ?? D.duration);
+      // one that is simply there from its scene's first word starts with the scene: the word comes 0.06 s after the cut, and the frame was blank for
+      // two frames at every cut (electric or petrol film 2026-12-24)
+      const at=e.entrance==="none" && e.at>sc.start && e.at-sc.start<=.1 ? sc.start : Math.max(0,e.at), end=Math.min(D.duration,e.until ?? D.duration);
       gsap.set(host,{visibility:"hidden"});
       tl.set(host,{visibility:"visible"},at + arriveWithScene(host, free, at, !!inst.backdrop));
       const known=new Set(tl.getChildren(false,true,false));

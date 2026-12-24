@@ -33,7 +33,21 @@ try {
     const meet = (a, b) => area({ x0: Math.max(a.x0, b.x0), x1: Math.min(a.x1, b.x1), y0: Math.max(a.y0, b.y0), y1: Math.min(a.y1, b.y1) });
     const shared = (A, B) => A.reduce((n, a) => n + B.reduce((m, b) => m + meet(a, b), 0), 0);
     const total = (A) => A.reduce((n, a) => n + area(a), 0);
-    const seen = (e) => strength(e) > 0.5 && letters(e).some((b) => area(b) > 20 && meet(b, { x0: 0, x1: W, y0: 0, y1: H }) > area(b) * 0.5);
+    // how much of an element a clip (a text written on from the left) or a closed mask around it lets through, 0 to 1
+    const open = (e) => {
+      const me = e.getBoundingClientRect(); let b = { x0: me.left, x1: me.right, y0: me.top, y1: me.bottom }; const whole = area(b);
+      const cut = (r) => { b = { x0: Math.max(b.x0, r.x0), x1: Math.min(b.x1, r.x1), y0: Math.max(b.y0, r.y0), y1: Math.min(b.y1, r.y1) }; };
+      for (let n = e; n && n !== root.parentElement; n = n.parentElement) {
+        const s = getComputedStyle(n), r = n.getBoundingClientRect(), m = /^inset\(([^)]*)\)/.exec(s.clipPath);
+        if (m) {
+          const v = m[1].split(" round ")[0].trim().split(/\s+/), side = [v[0], v[1] ?? v[0], v[2] ?? v[0], v[3] ?? v[1] ?? v[0]].map((x, i) => x.endsWith("%") ? parseFloat(x) / 100 * (i % 2 ? r.width : r.height) : parseFloat(x));
+          cut({ x0: r.left + side[3], x1: r.right - side[1], y0: r.top + side[0], y1: r.bottom - side[2] });
+        }
+        if (n !== e && s.overflowX !== "visible") cut({ x0: r.left, x1: r.right, y0: r.top, y1: r.bottom });
+      }
+      return whole > 0 ? area(b) / whole : 1;
+    };
+    const seen = (e) => strength(e) > 0.5 && open(e) > 0.6 && letters(e).some((b) => area(b) > 20 && meet(b, { x0: 0, x1: W, y0: 0, y1: H }) > area(b) * 0.5);
     const rgb = (c) => { const k = /color\(srgb ([^)]+)\)/.exec(c); if (k) { const p = k[1].split(/[ /]+/).map(Number); return { c: p.slice(0, 3).map((v) => v * 255), a: p[3] === undefined ? 1 : p[3] }; }
       const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return null; const p = m[1].split(/[ ,/]+/).map(Number); return { c: p.slice(0, 3), a: p[3] === undefined ? 1 : p[3] }; };
     const light = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
@@ -42,13 +56,20 @@ try {
       return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height), Math.round(s.opacity * 50), s.strokeDashoffset, s.fill, s.backgroundColor, s.clipPath, s.transform.slice(0, 40), e.children.length ? "" : e.textContent].join(); }).join("|");
 
     const spans = new Map(texts.map((e) => [e, { id: id(e), text: textOf(e).slice(0, 200), at: null, until: null }]));
-    const changes = [], still = [];
+    const changes = [], still = [], bare = [];
+    const leaves = named.filter((e) => !named.some((o) => o !== e && e.contains(o)));
+    // a line that is drawn stroke by stroke is not there yet while its dash is pushed off its whole length
+    const inked = (e) => { const g = (e instanceof SVGGeometryElement ? [e] : []).concat(Array.from(e.querySelectorAll("path,line,polyline,polygon,rect,circle,ellipse")));
+      return !g.length || g.some((x) => { const s = getComputedStyle(x), dash = parseFloat(s.strokeDasharray); return strength(x) >= 0.25 && !(dash > 0 && (s.fill === "none" || Number(s.fillOpacity) === 0) && Math.abs(parseFloat(s.strokeDashoffset)) >= dash * 0.93); }); };
+    const shows = (e) => { if (strength(e) < 0.25 || !inked(e)) return false; if (texts.includes(e)) return seen(e); const r = e.getBoundingClientRect();
+      return Math.max(r.width, r.height) > 8 && r.right > 0 && r.bottom > 0 && r.left < W && r.top < H && !(r.width >= W * 0.98 && r.height >= H * 0.98) && open(e) > 0.05; };
     let before = null, moving = false, since = 0;
     const steps = Math.min(1200, Math.floor((D - 0.02) / STEP));
     for (let i = 0; i <= steps; i++) {
       const t = i * STEP; tl.time(t);
       const now = state();
       for (const [e, s] of spans) { const on = seen(e); if (on && s.at === null) { s.at = t; s.text = textOf(e).slice(0, 200); } if (on) { s.until = t; if (/\d/.test(textOf(e))) s.text = textOf(e).slice(0, 200); } }
+      if (!leaves.some(shows)) { const last = bare[bare.length - 1]; if (last && t - last[1] < STEP * 1.5) last[1] = t; else bare.push([t, t]); }
       const change = before !== null && now !== before;
       if (change && !moving) { changes.push(t - STEP); if (i > 1) still.push(t - STEP); since = t - STEP; }
       else if (change && t - since >= 1) { changes.push(t); since = t; }          // a long move is something to look at all the way
@@ -58,6 +79,7 @@ try {
 
     const faults = [], told = new Set();
     const say = (t, key, says) => { if (!told.has(key)) { told.add(key); faults.push({ t: Math.round(t * 100) / 100, says }); } };
+    for (const [a, b] of bare) if (b - a >= 0.3) say(a, "bare" + a, `the frame is empty for ${(b - a + STEP).toFixed(1)} s (${a.toFixed(1)} to ${(b + STEP).toFixed(1)} s): let the next thing arrive while the last one leaves`);
     for (const t of still) {
       tl.time(t);
       const on = texts.filter(seen).map((e) => ({ e, id: id(e), b: letters(e) }));

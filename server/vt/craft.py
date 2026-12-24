@@ -544,6 +544,10 @@ def check(project) -> dict[str, Any]:
     keys = {T._stem(T.norm(x)) for x in topic + names}
     early = [s for s in shown if s["t"] - start <= 1.2]
     about = any(T._stem(T.norm(w)) in keys for s in early for t in s["texts"] for w in t.split())
+    if not about and sf.scenes[0].shot:
+        # a drawing says what it is by the names of its shapes: "phone" while the voice says "your phone battery" is the subject, whatever the most frequent words are
+        first_words = {T._stem(T.norm(w)) for w in opening if len(T.norm(w)) >= 4 and T.norm(w) not in FUNCTION_WORDS}
+        about = any(T._stem(T.norm(w)) in first_words for s in early if s["type"] == "shot" for t in s["texts"] for w in t.split())
     if topic and not about:
         bad("hook.topic", 0.0, 1.2, f"The first picture is not about the topic ({', '.join(topic)}).",
             f"Open on '{topic[0]}': its picture, or the word in big type, from the first frame.", "critical")

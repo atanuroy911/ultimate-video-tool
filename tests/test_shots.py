@@ -600,6 +600,16 @@ def test_what_a_drawn_scene_shows_and_when_is_measured_on_its_page(tmp_path):
     assert good["faults"] == [] and good["shapes"] == ["petrol-bar", "electric-bar"]
     amount = next(t for t in good["texts"] if t["id"] == "amount")
     assert amount["text"] == "$10,000" and 1.0 <= amount["at"] <= 1.4 and good["changes"] == [1.0]
+    d = tmp_path / "written"
+    d.mkdir()
+    (d / "index.html").write_text(_price_page(220).replace('tl.from("#a",{opacity:0,duration:0.3},1)', 'tl.fromTo("#a",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:0.4},1.5)'), encoding="utf-8")
+    e = tmp_path / "gap"
+    e.mkdir()
+    gone = 'tl.to("[data-vt-id]",{opacity:0,duration:0.1},1.5);tl.to("[data-vt-id]",{opacity:1,duration:0.1},2.3);tl.to({}'
+    (e / "index.html").write_text(_price_page(220).replace("tl.to({}", gone, 1), encoding="utf-8")
+    assert any("empty for" in f["says"] for f in shots.facts(e)["faults"])
+    written = next(t for t in shots.facts(d)["texts"] if t["id"] == "amount")
+    assert 1.6 <= written["at"] <= 1.9, "a text written on from the left is there once most of it is"
     assert any("amount" in f["says"] and "edge" in f["says"] for f in facts(300)["faults"])
 
 

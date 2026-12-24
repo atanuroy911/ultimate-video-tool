@@ -1,13 +1,17 @@
 import { Suspense } from "react";
-import { Film, Moon, Tv, MoreHorizontal, Palette, Play, Scissors, Server as ServerIcon, Settings as Cog, Share2, Sun, X } from "lucide-react";
+import { Film, MoreHorizontal, Palette, Scissors, Server as ServerIcon, Settings as Cog, Share2, Tv } from "lucide-react";
 import { Sheet } from "./ds";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { EXPECTED_API, get } from "./api";
 import { useT } from "./i18n";
-import { connStore, settingsStore, startRealtime, useStore } from "./store";
+import { connStore, jobsStore, settingsStore, startRealtime, useStore } from "./store";
 import { BusyLayer } from "./busy";
-import { ChoiceDot, ServerDot, SystemPill } from "./components/SystemStats";
+import { ChoiceDot } from "./components/SystemStats";
+import FindBox from "./components/FindBox";
+import Sidebar from "./components/Sidebar";
+import TitleBar from "./components/TitleBar";
+import { nativeWindow, useNativeJobs } from "./native";
 import { Toasts } from "./ui";
 import UpdateNotice from "./components/UpdateNotice";
 import UpdateCheck from "./components/UpdateCheck";
@@ -23,6 +27,7 @@ function useDark() {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     localStorage.setItem("vt-theme", dark ? "dark" : "light");
+    nativeWindow?.theme(dark ? "dark" : "light");                          // the system's own buttons and menus follow
   }, [dark]);
   return [dark, setDark] as const;
 }
@@ -54,11 +59,20 @@ export default function Shell() {
   // Subscribe to settings changes — used for lang and to re-fetch AI status so the pill stays in sync
   const settings = useStore(settingsStore);
   const [dark, setDark] = useDark();
+  const flipDark = useCallback(() => setDark((d) => !d), [setDark]);
   useEffect(() => {                                               // the editor's top bar asks for the other theme from its app menu
-    const flip = () => setDark((d) => !d);
-    window.addEventListener("vt-theme-toggle", flip);
-    return () => window.removeEventListener("vt-theme-toggle", flip);
-  }, [setDark]);
+    window.addEventListener("vt-theme-toggle", flipDark);
+    return () => window.removeEventListener("vt-theme-toggle", flipDark);
+  }, [flipDark]);
+  useNativeJobs(useStore(jobsStore));
+  useEffect(() => nativeWindow?.onGo((to) => nav(to)), [nav]);        // the app's own menu and its notifications open a page
+  const [finding, setFinding] = useState(false);
+  useEffect(() => {
+    if (editing) return;                                          // the editor's Ctrl+K has its own commands
+    const key = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); setFinding((v) => !v); } };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [editing]);
   useEffect(() => {
     startRealtime();
   }, []);
@@ -82,54 +96,10 @@ export default function Shell() {
   return (
     <div className={`shell ${editing ? "shell-editor" : ""} ${menuOpen ? "menu-open" : ""}`}>
       {editing && menuOpen && <button className="shell-menu-backdrop" aria-label="Close app navigation" onClick={() => setMenuOpen(false)} />}
-      <header className="topbar">
-        {editing && <button className="btn ghost" onClick={() => setMenuOpen(false)}><X size={16} /> Back to editing</button>}
-        <button className="brand" onClick={() => nav("/")} aria-label="Ultimate Video Tool home">
-          <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f26a1f" /><path d="M12 8l11 7-11 7z" fill="#fff" /><rect x="9" y="24" width="14" height="2.4" rx="1.2" fill="#ffc83a" /></svg>
-          Ultimate Video Tool
-        </button>
-        <button className="btn primary shell-create" onClick={() => nav("/new")}>New video</button>
-        <nav className="nav" aria-label="Main">
-          <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}>
-            <Film size={18} /> Your videos
-          </NavLink>
-          <NavLink to="/themes" className={({ isActive }) => (isActive ? "active" : "")}>
-            <Palette size={18} /> Look
-          </NavLink>
-          <NavLink to="/channels" className={({ isActive }) => (isActive ? "active" : "")}>
-            <Tv size={18} /> Channels
-          </NavLink>
-          <NavLink to="/shorts" className={({ isActive }) => (isActive ? "active" : "")}>
-            <Scissors size={18} /> Make short clips
-          </NavLink>
-          <NavLink to="/social" className={({ isActive }) => (isActive ? "active" : "")}><Share2 size={18} /> Share videos</NavLink>
-          <NavLink to="/server" className={({ isActive }) => (isActive ? "active" : "")}><ServerIcon size={18} /> Server <ServerDot /><ChoiceDot /></NavLink>
-          <NavLink to="/settings" className={({ isActive }) => (isActive ? "active" : "")}>
-            <Cog size={18} /> Settings
-          </NavLink>
-        </nav>
-        <div className="spacer" />
-        <SystemPill />
-        <button
-          className="pill"
-          style={{ cursor: "pointer" }}
-          onClick={() => nav("/settings?s=directors")}
-          title={`Decisions are made by: ${aiName}.${mcp?.connected ? ` Claude Code also connected (${mcp.seconds_ago}s ago).` : ""} Change it in Settings.`}
-        >
-          <span className={`dot ${ai?.available ? "ok" : ""}`} />
-          <span className="hide-sm">Director: </span>{firstDirector?.label ?? aiName}
-          {mcp && mcp.pending > 0 ? ` · ${mcp.pending} waiting` : ""}
-        </button>
-        {!conn.ws && (
-          <span className="pill" title="Reconnecting to the Studio server…">
-            <span className="dot err" />
-            Offline
-          </span>
-        )}
-        <button className="btn ghost icon" onClick={() => setDark(!dark)} aria-label="Toggle dark mode">
-          {dark ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
-      </header>
+      {!editing && <TitleBar />}
+      <Sidebar dark={dark} onDark={flipDark} onFind={() => setFinding(true)} offline={!conn.ws}
+        director={{ name: firstDirector?.label ?? aiName, ready: !!ai?.available, waiting: mcp?.pending ?? 0, title: `Decisions are made by: ${aiName}.${mcp?.connected ? ` Claude Code also connected (${mcp.seconds_ago}s ago).` : ""} Change it in Settings.` }} />
+      {finding && <FindBox onClose={() => setFinding(false)} onDark={flipDark} />}
       {stale && (
         <div className="banner err" role="alert" style={{ margin: "8px 18px 0" }}>
           <div className="grow"><strong>This Studio server is older than the page you are looking at.</strong>
@@ -148,7 +118,7 @@ export default function Shell() {
       <main className="page" id="main">
         {!editing&&serverSetup&&!serverSetup.done&&!setupLater&&<div className="banner" style={{margin:'12px 18px'}} role="status"><div className="grow"><strong>Finish setting up {serverSetup.server?.name||'your server'}</strong><div className="small muted">{Object.values(serverSetup.existing||{}).some(urls=>urls.length)?'AI programs were found on it. Choose which ones to use.':"Its AI programs aren't set up yet. Videos still work, with simpler pictures and text."}</div></div><button className="btn sm primary" onClick={()=>setSetupOpen(true)}>Set up</button><button className="btn ghost sm" onClick={()=>setSetupLater(true)}>Not now</button></div>}
         {!editing && <UpdateCheck />}
-        <Suspense fallback={<div className="page-inner muted">Loading…</div>}>
+        <Suspense fallback={<div className="page-inner muted page-wait">Loading…</div>}>
           <Outlet />
         </Suspense>
         {setupOpen&&<SetupWizard onClose={()=>{setSetupOpen(false);get<any>('/api/setup').then(setServerSetup).catch(()=>{});}}/>}

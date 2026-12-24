@@ -1,6 +1,6 @@
 # Status: what exists, what is proven, what is not
 
-**Ultimate Video Tool 0.6 (beta). Updated 2026-12-24.** How to work here: [the handoff](dev/CODEX-HANDOFF.md). What is left: [TODO.md](TODO.md) and,
+**Ultimate Video Tool 0.6 (beta). Updated 2026-12-25.** How to work here: [the handoff](dev/CODEX-HANDOFF.md). What is left: [TODO.md](TODO.md) and,
 plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) is in [history](history/STATUS-2026-10-26.md).
 
 ## What is proven, and how
@@ -13,6 +13,7 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | The app's first-launch window | 15 states, light, dark and narrow: 274 checks, from pretend data | `client/studio/e2e/setup_window.mjs` |
 | Styles | all 79 looked at in 16:9 and 9:16; every one has a moving preview | [PLAN-STYLES.MD](plans/PLAN-STYLES.MD) |
 | Memory | with real models (voice, listening, word meanings, sounds, cut-out): 2.3 GB held afterwards before, **85 MB now**; graphics card back to its starting level | [PLAN-RUST.MD](plans/PLAN-RUST.MD) R1b |
+| The app's window | no menu row, own title bar, back/forward, native menus, remembered place: 15 checks in the real window | `client/studio/e2e/desktop-window.mjs` (this computer only) |
 | Uninstall | clicked through on a clean Windows with an engine running: only the videos stay, or nothing; and a real library of 22 GB on the development computer | `scripts/test_installer_update.py`, `tests/test_uninstall.py` |
 
 ## The measured facts
@@ -39,11 +40,11 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | MCP tools / prompts | 52, 4 |
 | REST API | api routes: 328, methods: 332 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 319, lines: 59928 |
+| python source | files: 320, lines: 60082 |
 | renderer runtime (js+css) lines | 7704 |
-| studio source | files: 388, lines: 48138, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
-| browser suites (studio/e2e, not helpers) | 115 |
-| pytest files | 238 |
+| studio source | files: 394, lines: 48409, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| browser suites (studio/e2e, not helpers) | 116 |
+| pytest files | 239 |
 <!-- facts:end -->
 
 ## Known gaps (honest list)

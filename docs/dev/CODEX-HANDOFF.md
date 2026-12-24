@@ -2,6 +2,8 @@
 
 > **Current state (2026-12-23).** The notes below are what an agent needs to know about the newest parts; older entries are in
 > [history](../history/CODEX-HANDOFF-2026-11.md).
+> - **The desktop window** (2026-12-25): `client/desktop/window.js` makes every window (no menu row; the menu opens from the app's mark), and remembers its place in `window.json`.
+>   The page's frame is `Sidebar.tsx`, `TitleBar.tsx`, `FindBox.tsx`, `shell.css`; places are listed once in `places.ts`, the list of videos once in `projects.ts`. New windows go through `createWindowCare`.
 > - **2026-12-16: a push to `workbench` publishes a release** (docs-only pushes do not; `[skip release]` skips). The owner installs and tests each one. Never load this PC: idle priority, two cores, big builds on GitHub.
 > - **Updates** (2026-12-24): the NSIS installer is a 32-bit program, so it must call PowerShell through `$WINDIR\Sysnative` or it cannot see the
 >   paths of 64-bit programs. Change `client/desktop/build/installer.nsh` or `close-app.ps1` only together with `scripts/test_installer_update.py`.

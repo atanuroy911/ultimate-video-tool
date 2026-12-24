@@ -43,7 +43,7 @@ export async function closeDesktop(app, home) {
   try {
     const { createRequire } = await import("node:module");
     const { call, readJson } = createRequire(import.meta.url)(path.join(repo, "desktop", "helper.js"));
-    await call(readJson(path.join(home, "helper-run.json"), null), "POST", "/stop", {});
+    for (const at of [home, path.join(home, "client")]) { const run = readJson(path.join(at, "helper-run.json"), null); if (run) await call(run, "POST", "/stop", {}); }   // UVT_DEV_HOME keeps the client in a folder of its own
   } catch {}
 }
 

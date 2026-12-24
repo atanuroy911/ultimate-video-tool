@@ -70,7 +70,9 @@ def service_urls(only: Optional[list[str]] = None) -> dict[str, str]:
 def reachable(name: str, url: str, timeout: float = 1.5) -> bool:
     probe = {"ollama": "/api/version", "comfy": "/system_stats"}.get(name, "/")
     try:
-        return httpx.get(url + probe, timeout=timeout).status_code == 200
+        from ..llm import patience
+
+        return httpx.get(url + probe, timeout=patience(url, timeout)).status_code == 200
     except Exception:                                                                   # noqa: BLE001
         return False
 

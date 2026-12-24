@@ -3,10 +3,10 @@ import { openFolder } from "../openFolder";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { del, fmtTime, patch, post } from "../api";
-import { MenuItem, MenuSep, Popover } from "../ds";
-import { useFetch } from "../hooks";
+import { ContextMenu, MenuItem, MenuSep, Popover } from "../ds";
+import { isBeingMade, newestFirst, projectPath, rememberProject, useProjects } from "../projects";
 import { useT } from "../i18n";
-import { jobsStore, onChanged, toast, useStore } from "../store";
+import { jobsStore, toast, useStore } from "../store";
 import type { ProjectSummary } from "../types";
 import { Modal, ProgressBar, Spinner } from "../ui";
 import RedoModal from "../components/RedoModal";
@@ -14,7 +14,6 @@ import StartHere, { StyleShelf } from "../components/StartHere";
 
 /* The home page: start a video right here, then every video as a cover (whole, whatever its shape), then the styles as films. Search and filters
    come once there is something to search. */
-const LAST_OPENED = "vt-last-project";
 
 const timeAgo = (iso?: string | null) => {
   if (!iso) return "";
@@ -26,8 +25,6 @@ const timeAgo = (iso?: string | null) => {
   return iso.slice(0, 10);
 };
 const isBusy = (project: ProjectSummary) => project.status === "processing" || !!project.active_job;
-/** The video is still being made (not just a download being rendered): only then does opening it show progress. A finished video that is exporting opens in the editor. */
-export const isBeingMade = (project: ProjectSummary) => ["processing", "interrupted", "cancelled"].includes(project.status) || (!!project.active_job && project.active_job.kind !== "export");
 const MODE_ICON: Record<string, React.ReactNode> = { talking_head: <UserSquare size={12} />, audio: <Mic size={12} />, script: <Type size={12} /> };
 
 function statusLine(project: ProjectSummary, jobFraction: number | null, t: (key: string) => string): { text: string; tone: "" | "ok" | "warn" | "err" } {
@@ -41,13 +38,16 @@ function statusLine(project: ProjectSummary, jobFraction: number | null, t: (key
   return { text: `Added ${timeAgo(project.created_at)}`, tone: "" };
 }
 
+/** Soft light at the top of the page, from the cover of the newest video. */
+const Glow = ({ src }: { src?: string | null }) => (src ? <div className="dash2-glow" aria-hidden><img src={src} alt="" decoding="async" /></div> : null);
+
 type StatusFilter = "all" | "ready" | "processing" | "error" | "draft";
 type AspectFilter = "all" | "9:16" | "16:9" | "1:1";
 
 export default function ProjectsPage() {
   const t = useT();
   const nav = useNavigate();
-  const { data, loading, error, refetch } = useFetch<ProjectSummary[]>("/api/projects");
+  const { data, loading, error, refetch } = useProjects();
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [aspectFilter, setAspectFilter] = useState<AspectFilter>("all");
@@ -60,7 +60,7 @@ export default function ProjectsPage() {
   const [newName, setNewName] = useState("");
   const [redoProject, setRedoProject] = useState<ProjectSummary | null>(null);
   const jobs = useStore(jobsStore);
-  useEffect(() => onChanged(() => refetch()), [refetch]);
+  const [menuAt, setMenuAt] = useState<{ project: ProjectSummary; x: number; y: number } | null>(null);
 
   // "n" starts a new video
   useEffect(() => {
@@ -114,8 +114,8 @@ export default function ProjectsPage() {
 
   const open = (project: ProjectSummary) => {
     if (selecting) { toggleSelect(project.id); return; }
-    localStorage.setItem(LAST_OPENED, project.id);
-    nav(isBeingMade(project) ? `/p/${project.id}/progress` : `/p/${project.id}`);
+    rememberProject(project.id);
+    nav(projectPath(project));
   };
   const duplicate = async (project: ProjectSummary) => {
     try {
@@ -159,6 +159,21 @@ export default function ProjectsPage() {
     refetch();
   };
 
+  /** What can be done with a video: the same menu behind its ⋯ and a right-click. */
+  const actions = (project: ProjectSummary) => <>
+    <MenuItem onClick={() => open(project)}>Open</MenuItem>
+    <MenuItem onClick={() => nav(`/p/${project.id}/export`)} disabled={isBusy(project) || !project.scene_count}>Download…</MenuItem>
+    <MenuItem onClick={() => setRedoProject(project)} disabled={isBusy(project)}>Direct again…</MenuItem>
+    <MenuSep />
+    <MenuItem onClick={() => { setToRename(project); setNewName(project.title); }}>Rename…</MenuItem>
+    <MenuItem onClick={() => duplicate(project)} disabled={isBusy(project)}>Duplicate</MenuItem>
+    <MenuItem onClick={() => openFolder(project.id)}>Show in folder</MenuItem>
+    <MenuSep />
+    <MenuItem onClick={() => { toggleSelect(project.id); setSelecting(true); }}>Select</MenuItem>
+    <MenuSep />
+    <MenuItem onClick={() => setToDelete(project)}>Delete…</MenuItem>
+  </>;
+
   const card = (project: ProjectSummary) => {
     const job = Object.values(jobs).find((j) => j.project === project.id && (j.status === "running" || j.status === "queued"));
     const status = statusLine(project, job ? job.frac : null, t);
@@ -166,7 +181,8 @@ export default function ProjectsPage() {
     const mode = project.source_mode === "talking_head" ? "talking_head" : project.source === "script" ? "script" : "audio";
     const isSelected = selected.has(project.id);
     return (
-      <article key={project.id} className={`dash2-card ${isSelected ? "dash2-selected" : ""}`} aria-label={project.title}>
+      <article key={project.id} className={`dash2-card ${isSelected ? "dash2-selected" : ""}`} aria-label={project.title}
+        onContextMenu={(e) => { e.preventDefault(); setMenuAt({ project, x: e.clientX, y: e.clientY }); }}>
         <div className="dash2-cover-wrap">
         <button className="dash2-cover" onClick={() => open(project)} aria-label={`Open ${project.title}`} data-shape={project.aspect}>
           {cover && <img className="dash2-behind" src={cover} alt="" aria-hidden loading="lazy" decoding="async" />}
@@ -193,17 +209,7 @@ export default function ProjectsPage() {
             <span className={`small dash2-status ${status.tone}`}>{MODE_ICON[mode]} {status.text}</span>
           </div>
           <Popover label={`Actions for ${project.title}`} align="right" trigger={<MoreHorizontal size={16} aria-label={`Actions for ${project.title}`} />}>
-            <MenuItem onClick={() => open(project)}>Open</MenuItem>
-            <MenuItem onClick={() => nav(`/p/${project.id}/export`)} disabled={isBusy(project) || !project.scene_count}>Download…</MenuItem>
-            <MenuItem onClick={() => setRedoProject(project)} disabled={isBusy(project)}>Direct again…</MenuItem>
-            <MenuSep />
-            <MenuItem onClick={() => { setToRename(project); setNewName(project.title); }}>Rename…</MenuItem>
-            <MenuItem onClick={() => duplicate(project)} disabled={isBusy(project)}>Duplicate</MenuItem>
-            <MenuItem onClick={() => openFolder(project.id)}>Show in folder</MenuItem>
-            <MenuSep />
-            <MenuItem onClick={() => { toggleSelect(project.id); setSelecting(true); }}>Select</MenuItem>
-            <MenuSep />
-            <MenuItem onClick={() => setToDelete(project)}>Delete…</MenuItem>
+            {actions(project)}
           </Popover>
         </div>
       </article>
@@ -226,12 +232,13 @@ export default function ProjectsPage() {
 
   return (
     <div className="page-inner dash2">
+      <Glow src={newestFirst(allProjects).map((p) => p.cover_url || p.thumb).find(Boolean)} />
       <StartHere first={!!data && !allProjects.length} />
 
       {/* ── Your videos: title + search ── */}
       {allProjects.length >= 1 && <div className="row" style={{ flexWrap: "wrap", gap: 12 }}>
         <h1 className="grow dash2-heading">{t("projects.title")}</h1>
-        {allProjects.length >= 4 && (
+        {allProjects.length > 8 && (
         <div className="dash2-search">
           <Search size={15} />
           <input type="search" placeholder={t("projects.search")} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t("projects.search")} />
@@ -309,6 +316,7 @@ export default function ProjectsPage() {
         <div className="empty">{query ? `No videos match "${query}".` : "No videos match the current filters."}</div>
       )}
       <StyleShelf />
+      {menuAt && <ContextMenu at={menuAt} label={`Actions for ${menuAt.project.title}`} onClose={() => setMenuAt(null)}>{actions(menuAt.project)}</ContextMenu>}
 
       {toDelete && (
         <Modal title="Delete this video?" onClose={() => setToDelete(null)}

@@ -2,6 +2,13 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-25 (the window)
+
+- **Fixed: asking which AI is ready took 4 seconds** on Windows when no Ollama runs (every page load, the Assistant).
+- **Fixed: the status numbers started `nvidia-smi` three times every 2 seconds.**
+- **Fixed: a screen reader did not hear that a graphics card choice is waiting** in the new sidebar (never released).
+- Open: `gpu_card.mjs` (in the OLD list): its "no banner" check needs a server whose setup is finished.
+
 ## 2026-12-24 (updates, the first start, films)
 
 - **Fixed: scene pictures could be broken for a moment in an open editor.** The old ones were deleted while the page still pointed at them; they now stay until the set after that.

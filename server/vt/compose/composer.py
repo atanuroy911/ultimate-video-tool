@@ -766,11 +766,25 @@ def layers_for_composition(project, duration: float, frame_ratio: float = 9 / 16
 # --------------------------------------------------------------------------- write
 
 
+_same: dict[tuple[Path, Path], tuple[int, int, int, int]] = {}
+
+
 def _sync(src: Path, dst: Path) -> None:
     """Copy only when the content differs. Rewriting unchanged files while the browser is downloading them
-    produced truncated responses (ERR_CONTENT_LENGTH_MISMATCH)."""
+    produced truncated responses (ERR_CONTENT_LENGTH_MISMATCH). An edit composes the video again with about 120 such files (fonts, the runtime);
+    a pair that was found equal is only looked at again when the size or time of either file has changed."""
+    try:
+        a, b = src.stat(), dst.stat()
+        now = (a.st_size, a.st_mtime_ns, b.st_size, b.st_mtime_ns)
+        if _same.get((src, dst)) == now:
+            return
+    except FileNotFoundError:
+        now = None                                                      # the source missing is an error below, as before
     data = src.read_bytes()
-    if dst.exists() and dst.stat().st_size == len(data) and dst.read_bytes() == data:
+    if now and now[2] == len(data) and dst.read_bytes() == data:
+        if len(_same) > 20000:                                          # some 150 videos' worth
+            _same.clear()
+        _same[(src, dst)] = now
         return
     _put(dst, data)
 

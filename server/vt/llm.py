@@ -51,6 +51,11 @@ def settings() -> dict[str, Any]:
 
 
 def gpu_memory_mb() -> int:
+    from . import nvml
+
+    cards = nvml.cards()
+    if cards:
+        return int(max(c["total_mb"] for c in cards))
     try:
         out = subprocess.run(["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"], capture_output=True, text=True,
                              timeout=8, creationflags=CREATE_NO_WINDOW).stdout
@@ -132,16 +137,24 @@ def is_local(url: str) -> bool:
 
 
 # --------------------------------------------------------------------------- server
+def patience(url: str, timeout: float) -> httpx.Timeout:
+    """How long to wait for a program at `url`. On this computer a running one takes the call at once, but Windows tries a closed port for two
+    seconds before it says so, so there the call itself gets a third of a second and only the answer gets the full time."""
+    return httpx.Timeout(timeout, connect=min(timeout, 0.35) if is_local(url) else timeout)
+
+
 def reachable(url: Optional[str] = None, timeout: float = 1.5) -> bool:
+    url = url or settings()["ollama_url"]
     try:
-        return httpx.get((url or settings()["ollama_url"]) + "/api/version", timeout=timeout).status_code == 200
+        return httpx.get(url + "/api/version", timeout=patience(url, timeout)).status_code == 200
     except Exception:
         return False
 
 
 def installed_models(url: Optional[str] = None) -> list[str]:
+    url = url or settings()["ollama_url"]
     try:
-        r = httpx.get((url or settings()["ollama_url"]) + "/api/tags", timeout=5)
+        r = httpx.get(url + "/api/tags", timeout=patience(url, 5))
         return [m["name"] for m in r.json().get("models", [])]
     except Exception:
         return []

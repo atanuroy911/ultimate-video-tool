@@ -88,6 +88,30 @@ R5 is our own page.
   source (vt-media.js `syncVideos`; the export, a top-level page, is untouched): editor 338-377 MB; the gain grows with the number of
   video clips in a video.)
 
+## What to move next (measured 2026-12-25)
+
+The owner asked for an app that feels native, "like Discord", and which further parts could be Rust. Discord itself is Electron with native modules: the feel
+comes from the window, so that was done in the window (`client/desktop/window.js`, `client/studio/src/shell.css`). What the measurements say about Rust:
+
+| What | Before | Now | How |
+|---|---|---|---|
+| The status numbers the page asks for every 2 s | ~520 ms (three starts of `nvidia-smi`) | **~11 ms** | NVIDIA's library asked directly (`server/vt/nvml.py`) |
+| "Which AI is ready", when no Ollama runs on this computer | 3.8 s | **0.8 s** | Windows tries a closed port for 2 s; the call gets 0.35 s (`llm.patience`) |
+| Building the video again after an edit | 139 ms | **~95 ms** | ~240 unchanged files are no longer read again (`composer._sync`) |
+| Waveform | 16 ms | 16 ms | nothing to gain |
+
+None of these needed Rust: our own Python was waiting for programs, ports and files, not calculating. The heavy work (Chrome, ffmpeg, torch) is native already.
+So R4 has no candidate today. Memory of the desktop app, private: main process 82 to 88 MB, graphics 159 (home) to 228 (editor), page 51 to 159, helper 57.
+
+In this order:
+
+- [ ] **R6 The helper in Rust.** It is the one part that keeps running with the window closed (~57 MB private, measured in Electron's Node mode; the 24 MB in R3's
+  note is from 2026-12-05 and was not explained). Small and without a window: about 1,400 lines of JavaScript with its runners. Expected: a few MB, as
+  `server/desktop-rs` holds 6 MB with its window closed. An estimate until it is built. Claude's own program and the ACP bridge stay as they are; the helper only
+  starts them. Keep the JavaScript one until the Rust one passes the same tests (`npm test` in `client/desktop`).
+- [ ] **R3 The window**: still about 110 MB while the app is open, still the price named above. After R6, which gives most of its groundwork.
+- [ ] **R4**: only when a profile shows our own code calculating for long. The first place to look is the 2 s an 11-minute film takes to rebuild after an edit.
+
 ## Not doing
 
 - Rewriting the Python server in Rust: the AI work needs Python's libraries, and R0 + R1 bring the server down to ~70 MB anyway.

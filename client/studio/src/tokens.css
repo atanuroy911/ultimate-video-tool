@@ -159,6 +159,8 @@
   --scrim: rgb(0 0 0 / 0.72);       /* a dark chip over a picture (a clip's length on a media tile) */
   --on-clip: #ffffff;              /* words on a timeline clip, either theme: check_contrast tests it on every --clip-* */
   --h-topbar: 40px;
+  --h-title: 0px;                 /* the desktop window's own bar (shell.css: 40px there); layers over the whole window leave it free */
+  --w-side: 0px;                  /* the sidebar, where there is one (shell.css) */
   --h-pane-header: 36px;
 
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);

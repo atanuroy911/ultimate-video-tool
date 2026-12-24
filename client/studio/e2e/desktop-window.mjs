@@ -1,0 +1,88 @@
+// The desktop window behaves like a program of its own system, not like a page in a frame (client/desktop/window.js, src/shell.css): no menu row, one bar
+// that moves the window, back and forward, right-click menus, Ctrl+K, and a size that is remembered. Needs a built page and a scratch server (Windows or Linux).
+//   VT_SERVER=http://127.0.0.1:8795 [VT_SHOTS=<folder>] node e2e/desktop-window.mjs
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { _electron as electron } from "playwright-core";
+import { closeDesktop, repo } from "./common.mjs";
+
+const server = process.env.VT_SERVER || "http://127.0.0.1:8795", desktop = path.join(repo, "desktop");
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "vt-desktop-window-"));
+let bad = 0;
+const check = (name, ok, extra = "") => { if (!ok) bad++; console.log(`${ok ? "ok  " : "FAIL"} ${name}  ${ok ? "" : extra}`); };
+const env = { ...process.env, UVT_DEV_HOME: home };
+delete env.ELECTRON_RUN_AS_NODE;
+const app = await electron.launch({ executablePath: createRequire(path.join(desktop, "package.json"))("electron"), args: [desktop, "--server", server], env });
+try {
+  const page = await app.firstWindow();
+  await page.waitForLoadState("load");
+  await page.evaluate(() => localStorage.setItem("vt-setup-later", "1"));
+  const bw = await app.browserWindow(page);
+  const shot = async (name) => { if (process.env.VT_SHOTS) await page.screenshot({ path: path.join(process.env.VT_SHOTS, `${name}.png`) }); };
+  const o=new URL(page.url()).origin;
+  const W=f=>bw.evaluate(f);
+  check("no menu row",!(await W(w=>w.isMenuBarVisible())));
+  check("page is marked as a desktop window",await page.evaluate(()=>["win32","linux"].includes(document.documentElement.dataset.desktop)));
+  const reg=await page.evaluate(()=>({bar:getComputedStyle(document.querySelector(".titlebar")).webkitAppRegion,btn:getComputedStyle(document.querySelector(".titlebar-btn")).webkitAppRegion,h:document.querySelector(".titlebar").offsetHeight,free:innerWidth-(navigator.windowControlsOverlay?.getTitlebarAreaRect().right??0)}));
+  check("the bar moves the window, its buttons do not",reg.bar==="drag"&&reg.btn==="no-drag",JSON.stringify(reg));
+  await page.waitForSelector(".dash2-card");
+  check("no sideways scroll on the home page",await page.evaluate(()=>{const p=document.querySelector("#main");p.scrollLeft=50;return p.scrollLeft===0&&p.clientHeight===p.offsetHeight-1;}));
+  check("nothing back at the start",await page.getByRole("button",{name:"Back",exact:true}).isDisabled());
+  await page.getByRole("link",{name:"Look"}).click();
+  await page.waitForURL(/themes/);
+  await page.getByRole("button",{name:"Back",exact:true}).click();
+  await page.waitForURL(o+"/");
+  await page.waitForTimeout(300);
+  check("forward is offered after back",await page.getByRole("button",{name:"Forward",exact:true}).isEnabled());
+  await page.waitForSelector(".dash2-card");
+  await page.locator(".dash2-card").first().click({button:"right"});
+  check("right-click opens the video's menu",await page.getByRole("menuitem",{name:"Show in folder"}).isVisible());
+  await page.keyboard.press("ArrowDown");
+  check("arrow keys move in it",await page.evaluate(()=>document.activeElement.textContent==="Open"));
+  await page.keyboard.press("Escape");
+  check("Escape closes it",!(await page.getByRole("menu").count()));
+  await page.keyboard.press("Control+k");
+  await page.getByLabel("Search commands").fill("channels");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/channels/);
+  check("Ctrl+K goes to a page",true);
+  await app.evaluate(({Menu})=>{const f=(m)=>{for(const i of m.items){if(i.label==="New video")return i;if(i.submenu){const r=f(i.submenu);if(r)return r;}}};f(Menu.getApplicationMenu()).click();});
+  await page.waitForURL(/new$/);
+  check("the app menu's New video opens inside the app",true);
+  await page.getByRole("button",{name:"Toggle dark mode"}).click();
+  await page.waitForTimeout(700);
+  const t=await app.evaluate(({nativeTheme})=>nativeTheme.themeSource);
+  check("the system's parts follow the theme",["light","dark"].includes(t),t);
+  await W(w=>w.setBounds({x:120,y:90,width:1100,height:760}));
+  await page.waitForTimeout(900);
+  const kept=JSON.parse(fs.readFileSync(home+"/client/window.json","utf8"));
+  check("size and place are kept",kept.bounds.width===1100&&kept.theme===t,JSON.stringify(kept));
+  await page.goto(o+"/p/reference");
+  await page.waitForSelector(".wb-topbar");
+  await page.waitForTimeout(1500);
+  const b=await page.evaluate(()=>{const e=[...document.querySelectorAll(".wb-topbar button")].at(-1).getBoundingClientRect();return [e.right,navigator.windowControlsOverlay.getTitlebarAreaRect().right,document.querySelectorAll(".titlebar").length];});
+  check("Export stays clear of the window's buttons",b[0]<=b[1]&&b[2]===0,JSON.stringify(b));
+  await page.getByRole("button",{name:"App menu"}).click();
+  await shot("b-editor-menu");
+  await page.keyboard.press("Escape");
+  await W(w=>w.setBounds({x:120,y:90,width:700,height:700}));
+  await page.waitForTimeout(700);
+  await shot("b-editor-narrow");
+  await page.goto(o+"/");
+  await page.waitForTimeout(1200);
+  await shot("b-home-narrow");
+  await W(w=>w.setBounds({x:120,y:90,width:860,height:640}));
+  await page.waitForTimeout(700);
+  await shot("b-home-mid");
+  await W(w=>w.maximize());
+  await page.waitForTimeout(900);
+  check("maximised: the bar is still inside",await page.evaluate(()=>document.querySelector(".titlebar").getBoundingClientRect().top===0));
+  await shot("b-max");
+  await W(w=>w.unmaximize());
+} finally {
+  await closeDesktop(app, home);
+  fs.rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
+process.exit(bad ? 1 : 0);

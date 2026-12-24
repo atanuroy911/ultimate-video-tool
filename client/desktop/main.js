@@ -14,7 +14,7 @@ if(process.argv.includes('--vt-uninstall')){app.setPath('userData',fs.mkdtempSyn
 if(process.argv.includes('--selftest')){app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'vt-selftest-')));
   app.whenReady().then(()=>{const engine=app.isPackaged?path.join(__dirname,'engine'):path.resolve(__dirname,'../../server/desktop');let n=0;
     for(const dir of [__dirname,engine])for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js')&&!f.startsWith('test-'))){new (require('vm').Script)(require('module').wrap(fs.readFileSync(path.join(dir,f),'utf8').replace(/^#!.*/,'')),{filename:path.join(dir,f)});n++;}
-    for(const m of ['place','handover','app-setup','updates','helper-control','transport','discover','assistants','server-keys','acp-agents','uninstall'])require('./'+m);
+    for(const m of ['place','handover','app-setup','updates','helper-control','transport','discover','assistants','server-keys','acp-agents','uninstall','window'])require('./'+m);
     for(const m of ['engine','bootstrap','server-manager','setup-films'])require(path.join(engine,m));
     fs.writeFileSync(path.join(os.tmpdir(),'video-tool-selftest.txt'),`ok ${n}`);app.exit(0);
   }).catch(e=>{try{fs.writeFileSync(path.join(os.tmpdir(),'video-tool-selftest.txt'),String(e.stack||e));}catch{}app.exit(1);});return;}
@@ -26,6 +26,7 @@ const ensureHelper=()=>helper.ensure({home,helperPath,version});let stopWatching
 if(process.argv.includes('--helper')){app.whenReady().then(ensureHelper).catch(()=>{}).finally(()=>app.quit());return;}
 const discover=require('./discover'),assistants=require('./assistants'),keys=require('./server-keys'),acpAgents=require('./acp-agents');
 const {createTransport,serverURL}=require('./transport');
+const {createWindowCare,frame,showWhenReady}=require('./window');let care=null;
 let win=null,chooser=null,transport=null,selected='',selectedSession=null,changing=false,setup=null;
 const connectionFile=path.join(home,'connection.json'),keysFile=path.join(home,'keys.json');
 const log=message=>place.addLine(path.join(home,'desktop.log'),message);
@@ -37,8 +38,8 @@ async function applyCli(argv){const o=cliOptions(argv);if(!o.server)return false
 app.on('second-instance',(_event,argv)=>{if(cliOptions(argv||[]).server){applyCli(argv).catch(e=>{log(e.message);dialog.showErrorBox('Could not connect',e.message);});return;}if(setup?.serving()){setup.showManager();return;}const window=win||chooser;if(window){window.show();window.focus();}});
 function chooseServer(){
   if(chooser&&!chooser.isDestroyed()){chooser.show();chooser.focus();return;}
-  chooser=new BrowserWindow({width:580,height:700,resizable:true,minWidth:500,minHeight:580,title:'Choose a server',icon:appIcon(),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,sandbox:true}});
-  chooser.setMenu(null);chooser.loadFile(path.join(__dirname,'connect.html'));chooser.on('closed',()=>{chooser=null;if(!win&&!changing)app.quit();});
+  chooser=new BrowserWindow({width:580,height:700,resizable:true,minWidth:500,minHeight:580,title:'Choose a server',icon:appIcon(),...frame(care.dark()),webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,sandbox:true}});
+  chooser.setMenu(null);showWhenReady(chooser);chooser.loadFile(path.join(__dirname,'connect.html'));chooser.on('closed',()=>{chooser=null;if(!win&&!changing)app.quit();});
 }
 function appIcon(){const f=app.isPackaged?path.join(process.resourcesPath,'icon.png'):path.join(__dirname,'build','icon.png');return require('fs').existsSync(f)?f:undefined;}
 // ---- the helper: it calls the server itself, so the app only tells it which servers to reach
@@ -109,7 +110,8 @@ async function connect(address,typedKey){
     const studioTidy=`(()=>{if(window.__vtTidy)return;window.__vtTidy=1;const hide=()=>document.querySelectorAll('button,a').forEach(b=>{const t=(b.textContent||'').trim();if(t==='Share'||t==='Install the desktop app'||t==='Export'){b.style.display='none';b.setAttribute('aria-hidden','true');}});hide();new MutationObserver(hide).observe(document.documentElement,{childList:true,subtree:true});const ask=()=>window.parent.postMessage({vt:'studio-ask'},'*');const isAsk=n=>{for(let i=0;n&&i<5;i++,n=n.parentElement){const t=(n.textContent||'').trim();if(t.length<60&&/^[^A-Za-z]*(Ask agent about this element|Describe a change to the agent)/.test(t))return true;}return false;};['pointerdown','mousedown','click'].forEach(k=>document.addEventListener(k,e=>{if(isAsk(e.target)){e.preventDefault();e.stopImmediatePropagation();if(k==='click')ask();}},true));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();ask();}},true);})();`; /* O6: the Studio's own agent box opens the docked Claude Code instead */
     const tidyFrames=(contents)=>contents.on('did-frame-finish-load',(_e,isMain,pid,rid)=>{if(isMain)return;try{const f=require('electron').webFrameMain.fromId(pid,rid);if(f&&isStudio(f.url)&&f.parent&&String(f.parent.url||'').startsWith(transport.origin+'/'))f.executeJavaScript(studioTidy).catch(()=>{});}catch{}});
     await selectedSession.cookies.set({url:transport.origin,name:'uvt_local_session',value:transport.secret,httpOnly:true,sameSite:'strict',path:'/'});
-    win=new BrowserWindow({width:1360,height:880,minWidth:640,minHeight:540,title:'Ultimate Video Tool',icon:appIcon(),backgroundColor:'#f5f5f7',webPreferences:{partition,preload:path.join(__dirname,'main-preload.js'),contextIsolation:true,sandbox:true}});
+    win=new BrowserWindow({...care.options(),title:'Ultimate Video Tool',icon:appIcon(),webPreferences:{partition,preload:path.join(__dirname,'main-preload.js'),contextIsolation:true,sandbox:true,additionalArguments:care.material()?['--vt-material']:[]}});
+    win.setMenuBarVisibility(false);care.care(win,{appMenu});
     const current=win;current.on('closed',()=>{if(win===current)win=null;});setup?.guard(current);tidyFrames(current.webContents);
     current.webContents.setWindowOpenHandler(({url})=>{if(isStudio(url)&&/\/(\?vt_ticket=[\w-]+)?#project\/(studio(-(9x16|1x1|16x9))?|[\w-]+)$/.test(url))return {action:'allow',overrideBrowserWindowOptions:{width:1560,height:980,title:'HyperFrames Studio',autoHideMenuBar:true,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}}};/* O2: the HyperFrames Studio the server started on this computer opens as an app window */if(/^https?:/.test(url)&&!url.startsWith(transport.origin+'/'))shell.openExternal(url);return {action:'deny'};});
     current.webContents.on('will-navigate',(event,url)=>{if(new URL(url).origin!==transport.origin){event.preventDefault();if(/^https?:/.test(url))shell.openExternal(url);}});
@@ -119,7 +121,12 @@ async function connect(address,typedKey){
     await attach();buildMenu();log('Client UI is local; processing server: '+target);
   }finally{changing=false;}
 }
-function buildMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'File',submenu:[{label:'New video',accelerator:'CmdOrCtrl+N',click:()=>win?.loadURL(transport.origin+'/new')},{label:'Switch Server…',click:chooseServer},{label:'What This Computer Does…',click:()=>setup?.change()},{type:'separator'},{role:'quit'}]},{role:'editMenu'},{label:'View',submenu:app.isPackaged?[{role:'reload'},{type:'separator'},{role:'togglefullscreen'}]:[{role:'reload'},{role:'forceReload'},{role:'togglefullscreen'},{role:'toggleDevTools'}]},{label:'Help',submenu:[{label:'Check for Updates…',click:checkUpdatesFromMenu},{type:'separator'},...(at.library?[{label:'Show the Video Tool Folder',click:()=>shell.openPath(at.library)}]:[]),{label:'Show App Log',click:()=>shell.openPath(path.join(home,'desktop.log'))},{label:'Show Helper Log',click:()=>shell.openPath(path.join(home,'helper.log'))}]}]));}
+// The window has no menu row. Its bar has one button that opens this menu; the keys (Ctrl+N, F11, copy and paste) come from the application menu, which stays unseen.
+function appMenu(){return [{label:'New video',accelerator:'CmdOrCtrl+N',click:()=>win?.webContents.send('vt-window:go','/new')},{type:'separator'},
+  {label:'Switch server…',click:chooseServer},{label:'What this computer does…',click:()=>setup?.change()},{type:'separator'},
+  ...(at.library?[{label:'Show the Video Tool folder',click:()=>shell.openPath(at.library)}]:[]),{label:'Logs',submenu:[{label:'App log',click:()=>shell.openPath(path.join(home,'desktop.log'))},{label:'Helper log',click:()=>shell.openPath(path.join(home,'helper.log'))}]},
+  {label:'Check for updates…',click:checkUpdatesFromMenu},{type:'separator'},{role:'togglefullscreen',label:'Full screen'},{role:'quit',label:'Quit'}];}
+function buildMenu(){Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'File',submenu:appMenu()},{role:'editMenu'},{label:'View',submenu:[{role:'reload'},...(app.isPackaged?[]:[{role:'forceReload'},{role:'toggleDevTools'}])]}]));}
 // only the app's own window may use these
 const fromApp=event=>!!win&&!win.isDestroyed()&&event.sender===win.webContents;
 const onlyApp=handler=>async(event,...args)=>{if(!fromApp(event))throw new Error('Only the app window can use the helper.');return handler(...args);};
@@ -173,7 +180,8 @@ ipcMain.handle('helper-refresh',onlyApp(async()=>{await helper.request(home,'POS
 ipcMain.handle('helper-remove-server',onlyApp(async address=>{await helper.request(home,'DELETE','/servers',{server:String(address)});return helperState();}));
 ipcMain.handle('helper-autostart',onlyApp(async on=>{setAutostart(!!on);return helperState();}));
 app.whenReady().then(async()=>{
-  buildMenu();
+  if(process.platform==='win32')app.setAppUserModelId('app.videotool.studio');     // the name and icon on its notifications
+  care=createWindowCare({home,log});buildMenu();
   stopWatching=helper.watch({home,helperPath,version},log);
   updates.start();lastUpdate().catch(e=>log(e.message));
   const decided=path.join(home,'login-item-decided');      // an installed app starts its helper with the computer unless the person turns that off (Settings)

@@ -64,8 +64,13 @@ def _cards() -> list[dict[str, Any]]:
 
 
 def _read_cards() -> list[dict[str, Any]]:
+    from . import nvml
     from .sysstats import _num, _smi
 
+    direct = nvml.cards()
+    if direct is not None:
+        return [{"index": c["index"], "name": c["name"], "uuid": c["uuid"], "free_gb": round(c["free_mb"] / 1024, 1), "total_gb": round(c["total_mb"] / 1024, 1),
+                 "load": float(c["percent"] or 0)} for c in direct]
     out = []
     for r in _smi(["--query-gpu=index,name,uuid,memory.free,memory.total,utilization.gpu"]):
         if len(r) >= 6 and r[0].isdigit():

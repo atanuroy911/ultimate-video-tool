@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronLeft, Menu, MessageSquare, MoreHorizontal, PanelBottom, PanelLeft, PanelRight, Redo2, Undo2, Download } from "lucide-react";
+import { Mark } from "../components/TitleBar";
+import { nativeWindow } from "../native";
 import { Button, MenuItem, MenuLabel, MenuSep, Popover, Tooltip } from "../ds";
 
 export type TogglePane = "library" | "timeline" | "inspector" | "assistant";
@@ -38,7 +40,7 @@ export default function TopBar(p: TopBarProps) {
   return (
     <header className="wb-topbar" data-testid="topbar">
       <div className="wb-topbar-left">
-        <Popover label="App menu" buttonLabel="App menu" buttonClass="btn ghost icon sm" trigger={<Menu size={16} />}>
+        <Popover label="App menu" buttonLabel="App menu" buttonClass={`btn ghost icon sm ${nativeWindow ? "app-mark" : ""}`} trigger={nativeWindow ? <Mark /> : <Menu size={16} />}>
           <MenuItem onClick={() => nav("/")}>Your videos</MenuItem>
           <MenuItem onClick={() => nav("/new")}>New video</MenuItem>
           <MenuItem onClick={() => nav("/themes")}>Look</MenuItem>
@@ -52,6 +54,7 @@ export default function TopBar(p: TopBarProps) {
           <MenuSep />
           <MenuItem onClick={() => window.dispatchEvent(new Event("vt-theme-toggle"))}>Light or dark</MenuItem>
           <MenuItem onClick={() => window.dispatchEvent(new Event("vt-app-menu"))}>Server and AI status…</MenuItem>
+          {nativeWindow && <MenuItem onClick={() => nativeWindow!.menu(10, 40)}>App and updates…</MenuItem>}
         </Popover>
         <Tooltip text="Your videos"><Button icon variant="ghost" size="sm" aria-label="Your videos" onClick={() => nav("/")}><ChevronLeft size={18} /></Button></Tooltip>
         <Title title={p.title} onRename={p.onRename} />

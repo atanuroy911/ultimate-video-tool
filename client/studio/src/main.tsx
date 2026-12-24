@@ -37,8 +37,11 @@ const SocialPage = lazyScreen(() => import("./pages/SocialHub"));
 import "@fontsource-variable/inter";
 import "./tokens.css";
 import "./styles.css";
+import "./shell.css";
+import { markNative } from "./native";
 import ErrorBoundary from "./components/ErrorBoundary";
 
+markNative();
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ReachGate>

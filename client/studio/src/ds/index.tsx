@@ -78,6 +78,49 @@ export function Slider({ value, min, max, step = 1, onChange, label }: { value: 
 /* ---------- Popover + Menu ---------- */
 const PopCtx = createContext<() => void>(() => {});
 
+const items = (menu: HTMLElement | null) => [...(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [])];
+const firstItem = (menu: HTMLElement | null) => items(menu)[0]?.focus();
+/** Up, Down, Home and End move through a menu, as in any menu of the system. */
+function menuKeys(e: React.KeyboardEvent<HTMLElement>) {
+  const all = items(e.currentTarget), at = all.indexOf(document.activeElement as HTMLElement);
+  const to = { ArrowDown: at + 1, ArrowUp: at < 0 ? all.length - 1 : at - 1, Home: 0, End: all.length - 1 }[e.key];
+  if (to === undefined || !all.length) return;
+  e.preventDefault(); e.stopPropagation();
+  all[(to + all.length) % all.length].focus();
+}
+
+/** The same kind of menu at the pointer: a right-click. `at` is where; it closes by itself like any menu. */
+export function ContextMenu({ at, onClose, label, children }: { at: { x: number; y: number }; onClose: () => void; label: string; children: ReactNode }) {
+  const menu = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ left: -9999, top: -9999 });
+  useLayoutEffect(() => {
+    const m = menu.current;
+    if (!m) return;
+    const w = m.offsetWidth, h = m.offsetHeight;
+    setPos({ left: at.x + w > window.innerWidth - 8 ? Math.max(8, at.x - w) : at.x, top: at.y + h > window.innerHeight - 8 ? Math.max(8, window.innerHeight - h - 8) : at.y });
+    m.focus({ preventScroll: true });
+  }, [at.x, at.y]);
+  const shut = useRef(onClose);
+  shut.current = onClose;
+  useEffect(() => {
+    const down = (e: MouseEvent) => { if (!menu.current?.contains(e.target as Node)) shut.current(); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); shut.current(); } };
+    const away = () => shut.current();
+    window.addEventListener("mousedown", down); window.addEventListener("keydown", key, true);
+    for (const e of ["resize", "blur"]) window.addEventListener(e, away);
+    window.addEventListener("scroll", away, true);
+    return () => {
+      window.removeEventListener("mousedown", down); window.removeEventListener("keydown", key, true);
+      for (const e of ["resize", "blur"]) window.removeEventListener(e, away);
+      window.removeEventListener("scroll", away, true);
+    };
+  }, []);
+  return createPortal(
+    <div ref={menu} className="ds-menu fixed" role="menu" aria-label={label} tabIndex={-1} style={{ ...pos, outline: "none" }} onKeyDown={menuKeys} onContextMenu={(e) => e.preventDefault()}>
+      <PopCtx.Provider value={onClose}>{children}</PopCtx.Provider>
+    </div>, document.body);
+}
+
 export function Popover({ trigger, children, align = "left", label, buttonLabel, buttonClass = "btn ghost sm" }: { trigger: ReactNode; children: ReactNode; align?: "left" | "right"; label: string; buttonLabel?: string; buttonClass?: string }) {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ left: number; top: number; up: boolean } | null>(null);
@@ -101,7 +144,7 @@ export function Popover({ trigger, children, align = "left", label, buttonLabel,
     if (!open) return;
     const inside = (t: EventTarget | null) => (ref.current?.contains(t as Node) || menu.current?.contains(t as Node)) ?? false;
     const down = (e: MouseEvent) => !inside(e.target) && setOpen(false);
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); else if (e.key === "ArrowDown" && !menu.current?.contains(document.activeElement)) { e.preventDefault(); firstItem(menu.current); } };
     const away = () => setOpen(false);
     window.addEventListener("mousedown", down);
     window.addEventListener("keydown", key);
@@ -121,7 +164,7 @@ export function Popover({ trigger, children, align = "left", label, buttonLabel,
       </button>
       {open &&
         createPortal(
-          <div ref={menu} className={`ds-menu fixed ${pos?.up ? "up" : ""}`} role="menu" aria-label={label}
+          <div ref={menu} className={`ds-menu fixed ${pos?.up ? "up" : ""}`} role="menu" aria-label={label} onKeyDown={menuKeys}
             style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999 }}>
             <PopCtx.Provider value={close}>{children}</PopCtx.Provider>
           </div>,

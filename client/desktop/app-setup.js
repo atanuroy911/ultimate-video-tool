@@ -1,10 +1,11 @@
 /* One app, three jobs (docs/plans/PLAN-SETUP.MD): everything on this computer, the editor for another computer, or the computer that makes
  * videos for others. This file asks which (server/desktop/setup.html), installs and runs the engine here, and shows the server window.
  * The engine's code is server/desktop, carried in the installed app as engine/. */
-const { app, BrowserWindow, ipcMain, dialog, clipboard } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, clipboard, nativeTheme } = require("electron");
 const fs = require("fs"), os = require("os"), path = require("path");
 const { pathToFileURL } = require("url");
 const { spawnSync } = require("child_process");
+const { frame, showWhenReady } = require("./window");
 
 const ENGINE = app.isPackaged ? path.join(__dirname, "engine") : path.resolve(__dirname, "../../server/desktop");
 const part = (name) => require(path.join(ENGINE, name));
@@ -57,8 +58,8 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
   function show() {
     if (win && !win.isDestroyed()) { win.show(); win.focus(); return; }
     win = new BrowserWindow({ width: 980, height: 690, minWidth: 560, minHeight: 560, title: "Ultimate Video Tool", icon: path.join(ENGINE, "server-icon.png"),
-      backgroundColor: "#161618", webPreferences: { preload: path.join(ENGINE, "setup-preload.js"), contextIsolation: true, sandbox: true } });
-    win.setMenu(null);
+      ...frame(nativeTheme.shouldUseDarkColors), webPreferences: { preload: path.join(ENGINE, "setup-preload.js"), contextIsolation: true, sandbox: true } });
+    win.setMenu(null); showWhenReady(win);
     win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     win.webContents.on("will-navigate", (event) => event.preventDefault());
     win.loadFile(path.join(ENGINE, "setup.html"));

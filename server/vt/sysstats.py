@@ -3,7 +3,8 @@
 One function, `snapshot()`, behind the Studio's System panel (`GET /api/system/stats`), `vt system` and the MCP tool `system_stats`. The same
 code runs on a processing server and on a computer that has everything installed locally.
 
-No extra packages: Linux reads /proc, Windows asks the system through ctypes, graphics cards come from `nvidia-smi` (when there is one).
+No extra packages: Linux reads /proc, Windows asks the system through ctypes, graphics cards come from NVIDIA's
+library (nvml.py), or from `nvidia-smi` where that does not answer.
 Every part is optional: a number that cannot be read is None, never an error. Cards are read at most once a second, however many windows ask.
 """
 from __future__ import annotations
@@ -22,12 +23,14 @@ from typing import Any, Optional
 
 import httpx
 
+from . import nvml
 from .util import CREATE_NO_WINDOW
 
 _lock = threading.Lock()
 _cpu = {"idle": 0, "total": 0, "wall": 0.0, "proc": 0.0, "percent": 0.0, "proc_percent": 0.0}
 _gpu_cache: dict[str, Any] = {"at": 0.0, "value": None}
 _engine_cache: dict[str, Any] = {"at": 0.0, "value": None}
+_silent: dict[str, Any] = {"until": 0.0, "cards": []}
 GB = 1e9
 
 
@@ -233,9 +236,21 @@ def _cmdline(pid: int) -> str:
     return ""
 
 
-def _pmon() -> Optional[dict[int, list[dict[str, Any]]]]:
+def _programs_now(indexes: list[str]) -> Optional[dict[int, list[dict[str, Any]]]]:
+    """`_pmon()`, but a computer whose driver gives no numbers per program (every card there drives a display on Windows) is asked once a minute: the
+    answer is the same empty one each time, and asking means starting a program."""
+    if _silent["until"] > time.monotonic() and _silent["cards"] == indexes:
+        return {}
+    said: set[str] = set()
+    pm = _pmon(said)
+    if pm == {} and indexes and said == {f"{i} -" for i in indexes}:
+        _silent.update(until=time.monotonic() + 60, cards=indexes)
+    return pm
+
+
+def _pmon(said: Optional[set[str]] = None) -> Optional[dict[int, list[dict[str, Any]]]]:
     """Per-program load on each card: `nvidia-smi pmon` lists graphics programs (the render browser) as well as compute ones, each with its own load.
-    None where the driver cannot report it (Windows display cards); the compute list is used then."""
+    `said` collects, per card, whether any numbers came. None where the driver cannot report it (Windows display cards); the compute list is used then."""
     exe = shutil.which("nvidia-smi")
     if not exe:
         return None
@@ -257,6 +272,8 @@ def _pmon() -> Optional[dict[int, list[dict[str, Any]]]]:
         name = " ".join(p[11:])
         fb = _num(p[9]) or 0.0
         sm = _num(p[3])
+        if said is not None:
+            said.add(f"{p[0]} {'-' if sm is None and not fb else 'numbers'}")
         if name in ("Xorg", "gnome-shell", "Xwayland") or (fb < 100 and not sm):
             continue
         rows.setdefault(int(p[0]), []).append({"pid": int(p[1]), "name": name, "type": p[2], "percent": sm, "gb": round(fb / 1024, 2)})
@@ -267,10 +284,11 @@ def _gpus() -> list[dict[str, Any]]:
     with _lock:
         if _gpu_cache["value"] is not None and time.time() - _gpu_cache["at"] < 1.0:
             return _gpu_cache["value"]
-    rows = _smi(["--query-gpu=index,name,uuid,utilization.gpu,utilization.memory,memory.used,memory.total,temperature.gpu,power.draw,power.limit,clocks.sm,encoder.stats.sessionCount"]) \
-        or _smi(["--query-gpu=index,name,uuid,utilization.gpu,utilization.memory,memory.used,memory.total,temperature.gpu,power.draw,power.limit,clocks.sm"])
-    apps = _smi(["--query-compute-apps=gpu_uuid,pid,process_name,used_memory"])
-    pm = _pmon()
+    direct = nvml.cards()
+    rows = [[str(c[k]) for k in ("index", "name", "uuid", "percent", "memory_percent", "used_mb", "total_mb", "temperature", "power", "power_limit", "clock")] for c in direct] \
+        if direct is not None else _smi(["--query-gpu=index,name,uuid,utilization.gpu,utilization.memory,memory.used,memory.total,temperature.gpu,power.draw,power.limit,clocks.sm"])
+    pm = _programs_now([r[0] for r in rows])
+    apps = [] if pm is not None else _smi(["--query-compute-apps=gpu_uuid,pid,process_name,used_memory"])
     mine = _descendants(os.getpid())
     out = []
     for r in rows:

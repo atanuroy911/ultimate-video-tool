@@ -1767,3 +1767,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - **A tall drawing in a wide video:** the captions go under it.
 - **Two browser suites were red on GitHub** (`a11y`, `transform`): the zoom slider had only a hover title, and scene pictures were deleted while the editor still showed them (`vt/thumbs.py`). Both fixed.
 - **The renderer's own folders:** in an installed copy its cache, history and settings are inside the app's folder (`ownFolders` in `server/desktop/bootstrap.js`), so the uninstall takes them along. Only a copy run from source writes to `~/.cache/hyperframes`.
+
+## 2026-12-25: an app window instead of a web page in a frame
+
+- **The window:** no File / Edit / View / Help row and no system frame. One bar with the app's mark (its menu), back and forward, the page's name and Windows' own buttons; Windows 11's material behind the sidebar. Place and size are remembered, the taskbar shows the progress, texts have a real right-click menu, the mouse's back button works. Same frame for the setup window.
+- **The sidebar:** Find anything (Ctrl+K on every page), New video, the places, the last twelve videos, and the computer with its load at the foot. Right-click on a video opens its menu.
+- **Faster:** status numbers 520 to 11 ms, "which AI is ready" 3.8 to 0.8 s without Ollama, rebuilding after an edit 139 to 95 ms. `dashboard.mjs` had failed here because of the second one.
+- **Rust:** measured; nothing of our own is slow enough to need it, the helper is the best next part (PLAN-RUST, "What to move next").
+- Checked here: desktop tests, 15 checks in the real window, types, colours, contrast, the Python tests of the touched parts, seven browser suites. The rest runs on GitHub.

@@ -1,6 +1,5 @@
 import { Cpu, Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { get } from "../api";
 import { useT } from "../i18n";
 
@@ -82,7 +81,7 @@ function Line({ label, value, detail, note }: { label: string; value: number | n
 export function ServerDot() {
   const { stats, failed } = useSystemReading();
   const cls = stats && !failed ? "ok" : failed ? "warn" : "";
-  return <span className={`dot ${cls}`} aria-hidden style={{ marginLeft: 6 }} />;
+  return <span className={`dot ${cls}`} aria-hidden />;
 }
 
 /** A small dot on the Server item while two or more graphics cards still wait for the person's choice (never a banner). Read from the numbers the page already polls. */
@@ -92,18 +91,15 @@ export function ChoiceDot({ className = "" }: { className?: string }) {
   return waiting ? <span className={`choice-dot ${className}`} data-testid="gpu-choice-dot" role="img" aria-label={t("nav.server.choice")} /> : null;
 }
 
-/** A compact line for the sidebar: GPU, processor and memory at a glance. Opens the Server page when pressed. */
-export function SystemPill() {
+/** The sidebar's line for the computer that does the work: its name, and how busy it is. The numbers in full are on the Server page. */
+export function MachineLine() {
   const s = useSystemStats();
-  const nav = useNavigate();
-  if (!s) return null;
-  const busiest = s.gpus.find((g) => g.index === s.assignment?.render) ?? s.gpus.filter((g) => g.usable_by_video_tool).sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0))[0] ?? s.gpus[0];   // the card Video Tool renders on
-  const text = [busiest ? `GPU ${pct(busiest.percent)}` : null, `CPU ${pct(s.cpu.percent)}`, `RAM ${pct(s.memory.percent)}`].filter(Boolean).join(" · ");
-  const title = `${s.host.name}: ${s.cpu.model}, ${s.memory.used_gb} of ${s.memory.total_gb} GB memory${busiest ? `, ${busiest.name} (${busiest.memory_used_gb} of ${busiest.memory_total_gb} GB)` : ""}. Press for details.`;
+  const busiest = s && (s.gpus.find((g) => g.index === s.assignment?.render) ?? s.gpus.filter((g) => g.usable_by_video_tool).sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0))[0] ?? s.gpus[0]);   // the card Video Tool renders on
   return (
-    <button className="pill sys-pill" style={{ cursor: "pointer" }} onClick={() => nav("/server")} title={title} aria-label={`${s.host.name}: ${text}. Open the Server page.`} data-testid="system-pill">
-      <Cpu size={13} aria-hidden /> <span className="hide-sm sys-stats" aria-hidden>{[busiest ? ["GPU", busiest.percent] as const : null, ["CPU", s.cpu.percent] as const, ["RAM", s.memory.percent] as const].filter((x) => !!x).map((x) => <span key={x![0]}><b>{pct(x![1])}</b><small>{x![0]}</small></span>)}</span>
-    </button>
+    <span className="side-machine-words" data-testid="system-pill" aria-hidden>
+      <b>{s?.host.name || "Server"}</b>
+      {s && <small>{busiest ? `GPU ${pct(busiest.percent)} · ` : ""}CPU {pct(s.cpu.percent)}</small>}
+    </span>
   );
 }
 

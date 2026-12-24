@@ -62,7 +62,7 @@ jobs:
           AXE: ${{ runner.temp }}/axe/node_modules/axe-core/axe.min.js
           # written for the editor as it was in November, or for sample data this one lacks: each needs a look (docs/TODO.md)
           OLD: account_rules,agent-toast,ask-drag,away-change,behind,cartoon_vocabulary,connect,connection,crawl,director,drag_smooth,editor,editor_cleanup,effects,effects_sheet,follow,frame_measurements,gpu_card,hf-canvas,hf-design,hf-motion,job_recovery,marked_short,motion,navigation_dashboard,occ_director_chat,one-editor,plan_undo,quality,results,scene-pictures,server_restart,setup_audit,shorts_swipe,shot-editor,simple,states,stick,talk,timeline-words
-          SKIP: desktop-agent,desktop-agent-media,desktop-agent-shot,setup_window,journey,comfy,comfy_place,perf_timeline,preview_same,declutter-shots,shots,shots_all,shots_extra,w11-timeline-shots,w6-controls-shots,w8-inspector-shots,w8-library-shots,w8-topbar-shots
+          SKIP: desktop-window,desktop-agent,desktop-agent-media,desktop-agent-shot,setup_window,journey,comfy,comfy_place,perf_timeline,preview_same,declutter-shots,shots,shots_all,shots_extra,w11-timeline-shots,w6-controls-shots,w8-inspector-shots,w8-library-shots,w8-topbar-shots
         run: |
           export VT_CHROME="$(command -v google-chrome || command -v google-chrome-stable)"
           uv run --project server python scripts/lab/run_e2e.py "$VT_URL" result.md --part ${{ matrix.part }}/4 --timeout 240 --again --skip "$SKIP,$OLD" || code=$?

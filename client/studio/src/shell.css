@@ -1,0 +1,142 @@
+/* The frame around every page: the sidebar, and in the desktop app the window's one bar (components/TitleBar.tsx, client/desktop/window.js).
+   Bottom layer: bar and sidebar on --bg-app (on Windows 11 the system's own material shows through). On it lies the page, one sheet with a rounded corner. */
+
+.shell { height: 100%; display: flex; flex-direction: column; }
+.brand { display: flex; align-items: center; gap: 9px; border: 0; background: none; color: inherit; font: 650 15px/1.2 var(--font); letter-spacing: -0.02em; text-align: left; cursor: pointer; }
+.brand-mark { width: 24px; height: 24px; flex: none; display: block; }   /* the app icon itself (public/favicon.svg), the same mark as the client and the installers */
+.shell-menu-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--scrim) 50%, transparent); border: 0; z-index: 79; }
+.shell > .page { background: var(--bg-panel); }
+.page:has(> .page-inner > .dash2-glow) { overflow-x: hidden; }
+.page-wait { animation: page-in .2s .25s both; }       /* a page that opens at once never says "Loading" */
+.page > * { animation: page-in .22s var(--ease); }
+@keyframes page-in { from { opacity: 0; } }
+
+/* ---- the sidebar's rows, wherever it is */
+.nav a, .side-recent a { display: flex; align-items: center; gap: 11px; min-height: 34px; padding: 0 10px; border-radius: var(--r-md); color: var(--text-muted); font-weight: 500; white-space: nowrap; transition: background-color var(--t-fast), color var(--t-fast); }
+.nav a svg { flex: none; }
+:is(.nav, .side-recent, .side-foot) a:hover, .side-icon:hover, .side-director:hover { background: var(--bg-hover); color: var(--text); }
+:is(.nav, .side-recent, .side-foot) a.active { background: var(--bg-pressed); color: var(--text); }
+.nav a.active svg { color: var(--accent-text); }
+.side-find { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 10px; border: 0; border-radius: var(--r-md); background: var(--bg-field); color: var(--text-muted); font: 500 var(--fs-13)/1 var(--font); cursor: pointer; text-align: left; }
+.side-find:hover { background: var(--bg-pressed); color: var(--text); }
+.side-find span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-find kbd { font: 500 var(--fs-11)/1 var(--font); color: inherit; padding: 4px 6px; }
+.side-cover { flex: none; width: 26px; height: 26px; border-radius: 7px; overflow: hidden; display: grid; place-items: center; background: var(--bg-pressed); }
+.side-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.side-director { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 0 10px; border: 0; border-radius: var(--r-md); background: none; color: var(--text-muted); font: 500 var(--fs-12)/1.3 var(--font); text-align: left; cursor: pointer; }
+.side-foot { display: flex; align-items: center; gap: 2px; }
+.side-icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: var(--r-md); background: none; color: var(--text-muted); cursor: pointer; }
+.side-machine { flex: 1; min-width: 0; display: flex; align-items: center; gap: 9px; padding: 5px 7px; border-radius: var(--r-md); }
+.side-machine-icon { position: relative; flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: var(--bg-pressed); color: var(--text); }
+.side-machine-icon .dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border: 2px solid var(--foot); box-sizing: content-box; width: 7px; height: 7px; }
+.side-machine-words { flex: 1; min-width: 0; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.side-machine-words :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-machine-words b { font-size: var(--fs-12); font-weight: 600; color: var(--text); }
+.side-machine-words small { font-size: 10.5px; color: var(--text-muted); }
+.side-foot, .side-machine { --foot: var(--bg-raised); }
+
+@media (min-width: 901px) {
+  :root { --w-side: 256px; }
+  .shell { padding: var(--h-title) 0 0 var(--w-side); background: var(--bg-app); }
+  .topbar { position: fixed; inset: var(--h-title) auto 0 0; width: var(--w-side); z-index: 40; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 10px 10px; background: var(--bg-app); }
+  .topbar .brand { padding: 2px 8px 4px; }
+  .shell-create { height: 34px; border-radius: var(--r-md); font-weight: 600; flex: none; }
+  .nav { display: flex; flex-direction: column; gap: 1px; margin-top: 4px; }
+  .side-recent { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: 6px; }
+  .side-recent h2 { padding: 0 10px 6px; font-size: var(--fs-12); font-weight: 600; letter-spacing: 0; color: var(--text-muted); }
+  .side-recent-list { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; margin-right: -8px; scrollbar-gutter: stable; }
+  .side-recent a { flex: none; min-height: 36px; padding: 0 8px; font-size: var(--fs-13); }
+  .side-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .side-time, .side-job { flex: none; font-size: var(--fs-11); font-variant-numeric: tabular-nums; color: var(--text-muted); }
+  .side-recent a.active :is(.side-time, .side-job) { color: inherit; }
+  .side-job { color: var(--accent-text); font-weight: 600; }
+  .side-foot { flex: none; padding: 5px; border-radius: var(--r-lg); background: var(--bg-raised); box-shadow: var(--shadow-sm), 0 0 0 .5px var(--border); }
+  .topbar .pill { align-self: flex-start; }
+  /* the page: one sheet over the frame */
+  .shell > .page { border: 1px solid var(--border); border-width: 1px 0 0 1px; border-top-left-radius: var(--r-lg); }
+  html:not([data-desktop]) .shell > .page { border-top: 0; border-top-left-radius: 0; }
+  .shell > .banner { flex: none; margin-bottom: 8px !important; }
+}
+@media (max-width: 900px) {
+  .topbar { display: flex; align-items: center; gap: 10px; padding: 0 12px; height: 52px; flex: 0 0 auto; position: relative; z-index: 20; background: var(--glass); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); border-bottom: .5px solid var(--border); }
+  .shell { padding-top: var(--h-title); }
+  .nav { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .nav a { padding: 0 9px; font-size: var(--fs-13); }
+  .nav a svg, .side-recent, .side-find :is(span, kbd), .side-machine-words, .side-director .hide-sm { display: none; }
+  .side-find { padding: 0 9px; flex: none; }
+  .side-machine { flex: none; padding: 1px; }
+  .side-director > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side-director { min-width: 0; }
+  .shell-create { flex: none; white-space: nowrap; }
+}
+@media (max-width: 760px) {
+  .topbar { gap: 8px; }
+  .topbar .brand { font-size: 0; gap: 0; padding: 0; }
+  .topbar .nav, .side-machine { display: none; }
+  .side-director { padding: 0 6px; min-width: 0; overflow: hidden; }
+  .side-icon, .side-find { width: 40px; height: 40px; justify-content: center; padding: 0; }
+  .shell-create svg { display: none; }
+}
+
+/* ---- the editor fills the window; its app menu can call the sidebar in */
+.shell.shell-editor { padding: 0; }
+.shell.shell-editor > :is(.topbar, .tabbar) { display: none; }
+.shell.shell-editor > .page { background: none; border: 0; border-radius: 0; }
+.shell.shell-editor.menu-open > .topbar { display: flex; z-index: 80; box-shadow: var(--shadow-pop); animation: side-in .24s var(--ease); }
+@keyframes side-in { from { transform: translateX(-100%); } }
+@media (max-width: 900px) { .shell.shell-editor.menu-open > .topbar { position: fixed; inset: 0 0 auto 0; } }
+
+/* ---- the desktop window ---- */
+[data-desktop] { --h-title: 40px; --title-end: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw)); }
+[data-desktop="darwin"] { --title-start: 76px; }
+.titlebar { position: fixed; inset: 0 0 auto 0; height: var(--h-title); z-index: 45; display: flex; align-items: center; gap: 2px; padding: 0 calc(var(--title-end, 0px) + 8px) 0 var(--title-start, 10px); -webkit-app-region: drag; background: var(--bg-app); }
+.titlebar-btn, .titlebar-app { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-muted); -webkit-app-region: no-drag; }
+.titlebar-app { width: 34px; margin-right: 4px; }
+.titlebar-app .brand-mark, .app-mark .brand-mark { width: 20px; height: 20px; }
+.btn.app-mark { width: 34px; height: 30px; margin-right: 4px; }
+.titlebar-btn:hover:not(:disabled), .titlebar-app:hover { background: var(--bg-hover); color: var(--text); }
+.titlebar-btn:active:not(:disabled), .titlebar-app:active { background: var(--bg-pressed); }
+.titlebar-btn:disabled { opacity: .35; }
+.titlebar-here { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; font-size: var(--fs-12); font-weight: 600; color: var(--text-muted); pointer-events: none; }
+[data-desktop] .topbar { padding-top: 4px; }
+
+/* the editor's top bar is the window's bar */
+[data-desktop] .wb-topbar { -webkit-app-region: drag; padding-left: var(--title-start, 10px); padding-right: calc(var(--title-end, 0px) + 8px); }
+[data-desktop] .wb-topbar :is(button, input, .ds-tip, .ds-pop) { -webkit-app-region: no-drag; }
+
+/* layers over the whole window: under them the bar must not catch the click; they leave its height free and still let the window be moved */
+[data-desktop] :is(.modal-back, .ds-sheet-back, .ios-back, .busy-layer, .scene-pics, .studio, .shell-menu-backdrop, .cmdk-back) { -webkit-app-region: no-drag; }
+[data-desktop] :is(.ds-sheet-back, .scene-pics, .studio) { padding-top: var(--h-title); }
+[data-desktop] :is(.modal-back, .ios-back) { padding-top: calc(var(--h-title) + 8px); }
+[data-desktop] :is(.modal-back, .ds-sheet-back, .ios-back, .scene-pics, .studio)::before { content: ""; position: absolute; inset: 0 0 auto 0; height: var(--h-title); -webkit-app-region: drag; }
+[data-desktop] .ds-menu { -webkit-app-region: no-drag; }
+
+/* a program's words and buttons are not a web page's: nothing is selected by accident, the pointer stays an arrow */
+[data-desktop] body { user-select: none; cursor: default; }
+[data-desktop] :is(input, textarea, [contenteditable="true"], pre, code, [role="alert"], .agent-chat, .talk-body, .log-list, .cm-editor, .selectable) { user-select: text; }
+[data-desktop] :is(button, a, summary, label, select, [role="button"], [role="option"], [role="tab"]) { cursor: default; }
+[data-desktop] :is(.btn, .side-find, .side-icon, .side-director, .dash2-cover, .shelf-card, .start-go, .ds-item, .tf-choice, .cmdk li button, .settings-nav button) { cursor: default; }
+[data-desktop] :is(img, a) { -webkit-user-drag: none; }
+
+/* Windows 11: the system's material behind the bar and the sidebar */
+[data-material], [data-material] body { background: transparent; }
+[data-material] .shell { background: none; }
+[data-material] .shell:not(.menu-open) > .topbar { background: none; }
+[data-material] .titlebar { background: none; }
+[data-material] .shell-editor { background: var(--bg-app); }
+
+.cmdk-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmdk li button svg { flex: none; color: var(--text-muted); }
+.cmdk li button:has(.side-cover) { min-height: 38px; }
+
+/* thin scroll bars that belong to the panel, not to a browser */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb { min-height: 36px; min-width: 36px; border: 3px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--text) 20%, transparent) content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text) 38%, transparent); }
+.side-recent-list::-webkit-scrollbar { width: 8px; }
+.side-recent-list::-webkit-scrollbar-thumb { border-width: 2px; background-color: transparent; }
+.side-recent-list:hover::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--text) 20%, transparent); }
+
+@media (prefers-reduced-motion: reduce) { .page > *, .page-wait, .shell.shell-editor.menu-open > .topbar { animation: none; } }

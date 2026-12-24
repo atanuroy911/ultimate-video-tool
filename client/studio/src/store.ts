@@ -5,7 +5,7 @@ import type { JobInfo, McpStatus, Settings } from "./types";
 type Listener = () => void;
 
 /** A tiny observable store (no state library needed for this app). */
-class Store<T> {
+export class Store<T> {
   private v: T;
   private ls = new Set<Listener>();
   constructor(init: T) {

@@ -260,7 +260,7 @@ console.log("The answer screen: one button installs what fits");
   check("the details wait behind 'Choose myself'", (await sheet.locator(".choice-pills").count()) === 0 && await (async () => { await sheet.getByRole("button", { name: /Choose myself/ }).click(); return (await sheet.locator(".choice-pills").count()) === 2; })());
   await go.click();
   await sheet.getByTestId("setup-progress").waitFor();
-  check("one press installs both and shows it happening on the next screen", seen.installs.length === 1 && JSON.stringify(seen.installs[0].engines.sort()) === JSON.stringify(["comfy", "ollama"]) && /Step 2 of 3/.test(await sheet.locator(".ios-nav-title").innerText()));
+  check("one press installs both and shows it happening on the next screen", seen.installs.length === 1 && JSON.stringify(seen.installs[0].engines.sort()) === JSON.stringify(["basics", "comfy", "ollama"]) && /Step 2 of 3/.test(await sheet.locator(".ios-nav-title").innerText()));
   await page.waitForFunction(() => /All installed/.test(document.querySelector("[data-testid=setup-progress]")?.textContent || ""), null, { timeout: 8000 });
   check("when it finishes the screen says so", /All installed/.test(await sheet.getByTestId("setup-progress").innerText()));
   await ctx.close();

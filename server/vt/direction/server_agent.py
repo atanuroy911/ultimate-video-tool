@@ -69,7 +69,7 @@ def run_claude(project, prompt: str, tools: tuple[str, ...], timeout: float, *, 
 def plan_prompt(project_id: str) -> str:
     return (
         f"Direct Video Tool project {project_id} using only the Video Tool MCP tools. First call get_script_task once for this project. "
-        "It includes the timed words, schema and visual choices. Write the complete Video Script yourself and call submit_script. "
+        "It includes the timed words, schema and visual choices. First settle for each scene what the viewer sees happen. Then write the complete Video Script yourself and call submit_script. "
         "Cover every beat using facts from the source. Fix any errors returned by submit_script and submit again. The answer to an accepted script holds an "
         "editor's notes: decide which are right, and submit a better script if some are. Then call module_call with module_id craft.check and inputs {} and "
         "fix what you agree with, once. Do not call another module to plan the script for you, and do not render, compose or publish: "

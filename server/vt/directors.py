@@ -468,7 +468,7 @@ def client_story_prompt(project_id: str) -> str:
 def client_scene_prompt(project_id: str) -> str:
     return (
         f"Direct Video Tool project {project_id} using only the Video Tool MCP tools. First call get_script_task once for this project. "
-        "It includes the timed words, schema and visual choices. Write the complete Video Script yourself and call submit_script immediately. "
+        "It includes the timed words, schema and visual choices. First settle for each scene what the viewer sees happen, and draw the ones that carry the film as shots. Then write the complete Video Script yourself and call submit_script. "
         "Cover every beat using facts from the source. Fix any errors returned by submit_script. Do not call another module to plan the script for you. "
         "After a successful submission, call module_call with module_id craft.check and inputs {}. Look at the cut using preview_frames and frame_facts: "
         "each scene about half a second after it starts, and again when everything in it has arrived. A viewer leaves an empty frame, so what the scene is about is there from its start. "

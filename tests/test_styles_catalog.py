@@ -69,18 +69,17 @@ def test_a_preview_is_listed_and_served(tmp_path, monkeypatch):
         styles.index.cache_clear()
 
 
-def test_every_kind_the_gallery_offers_can_be_asked_for_by_name(tmp_path, monkeypatch):
+def test_every_kind_the_gallery_offers_can_be_asked_for_by_name(projects_dir):
     """Style films 2026-12-06: kind "story" and "reel" sent to /api/projects/from-script were silently dropped (the editor sends them as
     options.look), so both films came out as explainers. All eight kinds are accepted now; story and reel set the look; a wrong kind is refused."""
     from vt.project import Project
     from vt.server import new_project_routes as R
 
-    monkeypatch.setenv("VT_PROJECTS", str(tmp_path))
     for kind in styles.KIND_ORDER:
         R._check_kind(kind)
     p = Project.create_from_script("Look test", "Hello there.", voice_engine="kokoro", voice="am_michael", rate=1.0, language="en", aspect="9:16")
     R._set_kind(p, "reel")
-    assert p.meta().options.look == "reel"
+    assert p.dir.parent == projects_dir and p.meta().options.look == "reel"
     import pytest
     from fastapi import HTTPException
     with pytest.raises(HTTPException):

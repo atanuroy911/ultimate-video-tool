@@ -4,6 +4,9 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-24 (updates, the first start, films)
 
+- **Fixed: the uninstaller of 0.6.29 and before keeps all models and engines** ("Its folder was left in place because it could not be checked safely"). Update first, then uninstall.
+- **Fixed: the installer sometimes crashed on a first install** without showing a window.
+- **Fixed: with the small picture set the app thought it could not draw.**
 - **Fixed: the picture AI stayed off after every restart of the app** and the Engines page showed "ConnectError: [WinError 10061]". It starts when a picture is needed.
 - **Fixed: a finished film was thrown away when the director's time ran out** while it was still improving it; the automatic draft was exported instead.
 - **Fixed: the uninstall could leave engines behind** that were installed in a folder of the person's own and still running, or whose paths were too long.

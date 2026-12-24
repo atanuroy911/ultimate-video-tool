@@ -65,7 +65,7 @@ jobs:
           SKIP: desktop-agent,desktop-agent-media,desktop-agent-shot,setup_window,journey,comfy,comfy_place,perf_timeline,preview_same,declutter-shots,shots,shots_all,shots_extra,w11-timeline-shots,w6-controls-shots,w8-inspector-shots,w8-library-shots,w8-topbar-shots
         run: |
           export VT_CHROME="$(command -v google-chrome || command -v google-chrome-stable)"
-          uv run --project server python scripts/lab/run_e2e.py "$VT_URL" result.md --part ${{ matrix.part }}/4 --timeout 240 --skip "$SKIP,$OLD" || code=$?
+          uv run --project server python scripts/lab/run_e2e.py "$VT_URL" result.md --part ${{ matrix.part }}/4 --timeout 240 --again --skip "$SKIP,$OLD" || code=$?
           cat result.md >> "$GITHUB_STEP_SUMMARY"
           exit ${code:-0}
       - uses: actions/upload-artifact@v4

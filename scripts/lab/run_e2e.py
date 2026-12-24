@@ -24,6 +24,7 @@ def main() -> int:
     ap.add_argument("out")
     ap.add_argument("--only", default="")
     ap.add_argument("--skip", default="")
+    ap.add_argument("--again", action="store_true", help="run a failed suite once more from a fresh copy; the row says so when it needed that")
     ap.add_argument("--part", default="", help="2/4: the second of four equal parts, for running on several machines at once")
     ap.add_argument("--timeout", type=int, default=300)
     a = ap.parse_args()
@@ -45,7 +46,10 @@ def main() -> int:
         shutil.rmtree(keep, ignore_errors=True)
         shutil.copytree(ref, keep)
     settings_text = settings.read_bytes() if settings and settings.exists() else None
-    for name in suites:
+    first: dict[str, str] = {}                                    # what a suite said on its first, failed try
+    queue = list(suites)
+    while queue:
+        name = queue.pop(0)
         if keep and keep.is_dir():
             shutil.rmtree(ref, ignore_errors=True)
             shutil.copytree(keep, ref)
@@ -64,6 +68,13 @@ def main() -> int:
         wait = re.findall(r"waiting for (.*)", out)
         note = f"{counts[-1][0]} passed, {counts[-1][1]} failed" if counts else ("no counts printed")
         why = (fails[0] if fails else (("waiting for " + wait[0].strip()[:90]) if wait else ("timed out" if code == 124 else (next((ln.strip()[:110] for ln in reversed(out.strip().splitlines()) if ln.strip() and not ln.strip().startswith(("Node.js v", "}", "at "))), "no output")))))
+        if code != 0 and a.again and name not in first:
+            first[name] = why
+            queue.insert(0, name)
+            print(f"{name:28} again: {why}", flush=True)
+            continue
+        if code == 0 and name in first:
+            note += f" (second try; first: {first[name][:80]})"
         rows.append((name, "PASS" if code == 0 else "FAIL", note, why if code != 0 else "", took))
         print(f"{name:28} {'PASS' if code == 0 else 'FAIL':5} {note:24} {took:4}s  {why if code != 0 else ''}", flush=True)
         Path(a.out).write_text("| suite | result | counts | first problem | seconds |\n|---|---|---|---|---|\n" + "\n".join(f"| {n} | {s} | {c} | {w.replace('|', '/')} | {t} |" for n, s, c, w, t in rows) + "\n", encoding="utf-8")

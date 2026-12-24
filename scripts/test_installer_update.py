@@ -126,7 +126,8 @@ def click_through(title: str, all_: bool, done, timeout: float = 90) -> bool:
 def by_hand(work: Path, home: Path, installer: Path, check) -> None:
     """The whole uninstall with its question, on a Library as a person has it: models, engines (one still running), a path longer than 260 characters."""
     for all_ in (False, True):
-        setup(installer, f'/S "/D={home}"')
+        code, _ = setup(installer, f'/S "/D={home}"')
+        check("this version installs on its own", code == 0 and (home / f"{NAME}.exe").exists(), f"code {code}")
         lib = home / "Library"
         for f in ("app/Preferences", "cache/tmp/x", "tools/uv/uv.exe", "runtime/vt/cli.py", "data/settings.json", "data/models/comfyui/unet/model.safetensors",
                   "data/models/ollama/blobs/sha256-1", "data/projects/film/video.mp4", "installed-by-app", "desktop.log"):
@@ -194,6 +195,12 @@ def main() -> None:
         third = build(work, "1.2.0", DESKTOP / "build" / "installer.nsh")
         version = lambda: (home / "version.txt").read_text() if (home / "version.txt").exists() else ""
         code, _ = setup(old, f'/S "/D={home}"')
+        for again in range(3):                                       # seen on GitHub, 2026-12-24: the old installer itself crashed (0xC0000005) before it wrote anything
+            if code != 3221225477:
+                break
+            print(f"      the old installer crashed; try {again + 2}", flush=True)
+            time.sleep(5)
+            code, _ = setup(old, f'/S "/D={home}"')
         check("the old version installs", code == 0 and version() == "1.0.0", f"code {code}")
         (home / "Library" / "data").mkdir(parents=True)
         (home / "Library" / "data" / "video.txt").write_text("mine")
@@ -235,7 +242,7 @@ def main() -> None:
             check("it uninstalls", not (home / f"{NAME}.exe").exists())
         time.sleep(1)
         forget()
-        if os.environ.get("GITHUB_ACTIONS") and not fails:
+        if os.environ.get("GITHUB_ACTIONS"):
             shutil.rmtree(home, ignore_errors=True)
             by_hand(work, home, third, check)
         shutil.rmtree(work, ignore_errors=True)

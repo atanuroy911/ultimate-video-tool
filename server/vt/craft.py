@@ -21,11 +21,11 @@ from .util import read_json
 # area, id, rule, why, measured (a check below) or not (a rule for the director's judgement), source
 RULES: list[dict[str, Any]] = [
     {"area":"motion","id":"motion.editable_points","measured":False,"source":"HyperFrames deterministic timeline techniques; original editor integration",
-     "rule":"Use style.motion_kit to discover implemented motion. Apply named entrance, transition_effect and camera_move choices or ordered keyframes through timeline.edit_scene and timeline.layers. Keyframes use video-clock seconds and remain editable. Reuse components rather than writing new code per video. Inspect the start, midpoint and end of every important move.",
+     "rule":"Use style.motion_kit to discover implemented motion. Apply named entrance, transition_effect and camera_move choices or ordered keyframes through timeline.edit_scene and timeline.layers. Keyframes use video-clock seconds and remain editable. Reuse components for the scenes built from elements; a scene that needs its own picture is drawn as a shot. Inspect the start, midpoint and end of every important move.",
      "why":"The Director and the person must control exactly the same animation that preview and export render."},
     {"area": "motion", "id": "motion.reusable_story", "measured": False,
      "source": "mromidev/claude-animated-shorts (technique study; original local implementation)",
-     "rule": "Build animated stories using the editable cartoon component: reuse named characters across scenes, choose classic/ink/paper, one of ten sets, day/sunset/night and still/push/pull/pan. Use labels for sign/chalk/paint/neon text and artifacts for existing generated image props with exact x/y/width/height. Generate missing images with the configured image engine, then use their media IDs. Never generate or execute new application code per video.",
+     "rule": "Build animated stories using the editable cartoon component: reuse named characters across scenes, choose classic/ink/paper, one of ten sets, day/sunset/night and still/push/pull/pan. Use labels for sign/chalk/paint/neon text and artifacts for existing generated image props with exact x/y/width/height. Generate missing images with the configured image engine, then use their media IDs. A cartoon needs no code of its own.",
      "why": "Consistent reusable characters and environments keep every part editable and make repeatable videos without code generation."},
     # the script: how the words are written (owner's reference script, 2026-11-01: "the entire script should be easy")
     {"area": "script", "id": "script.title_first", "measured": True, "source": "owner's reference script, 2026-11-01",

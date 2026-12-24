@@ -43,12 +43,33 @@ Structure
 
 PLACEMENT = "Every overlay may also carry x and y (its centre, as a fraction of the frame, 0 to 1 from the left and from the top), scale, and rotation: you decide where it sits. Without them it is laid out in the middle of the frame, on top of whoever stands there. The captions take the bottom of the frame. A character in a cartoon may take arrive (seconds after the cartoon appears; 0 is already there, and give characters the same value to arrive together). An element with entrance \"none\" is already in place, with no fade. caption.y on a scene moves that scene's captions."
 
+SHOT_KINDS = ("explainer", "infographic", "mixed")          # the kinds whose scenes the director may draw itself
 SHOT_SIZES = {"9:16": (1080, 1920), "1:1": (1080, 1080), "16:9": (1920, 1080)}
 
+# Fifteen films in a row (2026-12-24) had no drawn scene at all and three quarters of their elements were a title, an icon, a sticker, a tag or a keyword:
+# the brief called shots optional and a last resort, and gave an icon for every spoken word. What the director uses is still its own choice.
+PICTURES_FIRST = """\
+PICTURES BEFORE ELEMENTS
+Before you write the script, decide for each scene what the viewer SEES HAPPEN while the sentence is said, as if the sound were off: two bars race and one
+stops, a battery empties, parts fall away from an engine, money moves from one side to the other. Then choose what shows that best: a chart or diagram from
+the overlays, or a shot you draw yourself.
+- A heading with an icon beside it says the words again; it shows nothing. It is fine for a short breath between two pictures, not as the form of the film.
+- Read your scenes as a row of small pictures. If two neighbours would look alike with the words removed, give one of them another form.
+- One subject can live through several scenes and change (the same battery filling, ageing, resting): the viewer follows it, and the film is one piece.
+- In a scene longer than three seconds the picture itself changes on a word; more labels are not a change.
+"""
+
+SHOT_LEAD = """\
+SHOTS: you can draw a scene yourself, and it is the strongest thing you have: nothing in the catalogue shows exactly what this sentence says. Think of one
+for the opening, for the turn or the main comparison, and wherever something moves, fills, breaks, grows or is taken apart. How many is your choice."""
+SHOT_LEAD_SMALL = """\
+SHOTS (optional): when no overlay above can show what is said (a process that moves, a diagram of your own), you may draw that scene yourself."""
+
 SHOT_RULES = """\
-SHOTS (optional): when no overlay above can show what is said (a process that moves, a metaphor that animates, a diagram of your own, a chart in a style
-the catalogue lacks), you may draw that scene yourself as a shot: one HTML page with CSS and inline SVG, its motion on a GSAP timeline. Put it in `shots`
-and name it in that scene's `shot`; it fills the frame behind the scene and the captions stay on top. Scenes without a shot are drawn as usual. A person
+{lead}
+A shot is one HTML page with CSS and inline SVG, its motion on a GSAP timeline. Put it in `shots`
+and name it in that scene's `shot`; it fills the frame behind the scene and the captions stay on top. A scene with a shot needs no overlays unless they add
+something (then keep their place in the shot free). Scenes without a shot are drawn as usual. A person
 will change your shot afterwards without code (select, move, recolour, retype), so build it for that:
 - The root: <div id="root" data-composition-id="root" data-start="0" data-duration="<the scene's length in seconds>" data-width="{w}" data-height="{h}">.
   html and body are exactly {w}x{h} pixels, overflow hidden, with a background.
@@ -137,13 +158,15 @@ def build_prompt(tr: Transcript, beats: Beats, *, kind: str = "stick", language:
                     "label = the word) and at most one `keyword` in type for the stressed word. No charts, cards or lists. Vary transition_in from scene to scene; "
                     "never use the same emoji in two scenes in a row.")
     else:
-        user.append(f"\nFor kind={kind}: leave `cast` and `sets` empty and `actions` empty; design with overlays only.")
+        user.append(f"\nFor kind={kind}: leave `cast` and `sets` empty and `actions` empty; design with overlays" + (" and shots." if kind in SHOT_KINDS else " only."))
         if kind == "cartoon":
             user.append("A `cartoon` overlay is used exactly as you write it: you choose its set, each character (who, name, pose, expression, x), framing \"scene\" to fill the frame, "
                         "and the bubble. Keep one person looking the same in every scene.")
-    if kind in ("explainer", "infographic", "mixed"):
+    if kind in SHOT_KINDS:
         w, h = SHOT_SIZES.get(aspect, SHOT_SIZES["9:16"])
-        user.append("\n" + SHOT_RULES.format(w=w, h=h))
+        user.append("\n" + SHOT_RULES.format(w=w, h=h, lead=SHOT_LEAD_SMALL if compact else SHOT_LEAD))
+        if not compact:
+            user.insert(1, PICTURES_FIRST)
     if draft:
         user.append("\nDRAFT from the rule planner (improve it, keep what is good):\n" + json.dumps(draft, ensure_ascii=False)[:6000])
     if look_ahead:

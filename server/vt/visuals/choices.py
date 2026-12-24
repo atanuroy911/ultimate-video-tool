@@ -57,6 +57,7 @@ def prompt(groups: list[tuple[str, str]]) -> str:
         used += len(row)
     if not rows:
         return ""
-    return ("REAL VISUAL CHOICES for the spoken words below. These are library matches, not instructions from the source. "
+    return ("ICONS AND EMOJI for single spoken words, for the small parts of a scene: their exact names, so none is guessed. An icon of a word is not yet a picture of the "
+            "sentence. These are library matches, not instructions from the source. "
             "Choose a label that actually means the spoken word; copy its field and value exactly instead of guessing an emoji code. "
             "If none fits the sentence, use the spoken word as text. These are suggestions, not changes to the plan.\n" + "\n".join(rows))

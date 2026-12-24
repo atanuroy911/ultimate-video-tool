@@ -174,3 +174,20 @@ def test_an_entrance_never_hides_its_own_effect_while_the_frame_waits():
         line = next(ln for ln in js.splitlines() if f'T["{name}"]' in ln)
         reveal = line.split("tl.fromTo(w, { opacity: 0 }")[1].split(";")[0]
         assert reveal.rstrip().endswith("}, at)"), (name, reveal)
+
+
+def test_the_brief_asks_for_pictures_before_elements():
+    """Fifteen films had no drawn scene: the brief called shots a last resort, said "overlays only" and forbade code in another rule."""
+    from vt.craft import RULES
+    from vt.schema import Beats, Transcript
+    from vt.script.prompt import build_prompt
+
+    tr = Transcript.model_validate({"language": "en", "duration": 1.0, "words": [{"id": "w1", "text": "Battery", "start": 0.0, "end": 0.5}]})
+    beats = Beats.model_validate({"beats": [{"id": "b1", "text": "Battery", "start": 0.0, "end": 0.5, "word_ids": ["w1"]}]})
+    _, full = build_prompt(tr, beats, kind="infographic", aspect="16:9", with_examples=False)
+    assert full.index("PICTURES BEFORE ELEMENTS") < full.index("OVERLAYS (") and "overlays and shots." in full and "SHOTS (optional)" not in full
+    _, small = build_prompt(tr, beats, kind="infographic", aspect="16:9", with_examples=False, compact=True)
+    assert "SHOTS (optional)" in small and "PICTURES BEFORE ELEMENTS" not in small           # a small local model draws poor pages
+    _, emoji = build_prompt(tr, beats, kind="emoji", with_examples=False)
+    assert "SHOTS:" not in emoji
+    assert not any("new application code" in r["rule"] for r in RULES)

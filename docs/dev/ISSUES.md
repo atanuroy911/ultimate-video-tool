@@ -4,6 +4,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-24 (updates, the first start, films)
 
+- Open: on GitHub the crop of a selected picture reads as gone just after the playhead jumps (`transform`), and is there a moment later. Not repeated on this PC; the export is not affected.
 - **Fixed: a third of a second of empty frame before some elements** (entrances Glowing line and Corner brackets): their light was drawn inside the element that was still hidden. In every wide battery film.
 - **Fixed: in a phone-sized window the inspector was 170 px wide** and its tab names lay over each other.
 - **Fixed: the sliders of the Position tab were knobs without a track** in the right panel: too narrow a column.

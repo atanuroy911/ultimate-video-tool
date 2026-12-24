@@ -58,4 +58,4 @@ def test_planning_and_single_revision_receive_the_same_real_choices(ref, library
         assert '"value": "1fa99"' in prompt and '"label": "coin"' in prompt
         assert '"value": "1f3ea"' in prompt and '"label": "shop"' in prompt
         assert "instead of guessing an emoji code" in prompt
-    assert review.index(fact) < review.index("REAL VISUAL CHOICES")
+    assert review.index(fact) < review.index("ICONS AND EMOJI")

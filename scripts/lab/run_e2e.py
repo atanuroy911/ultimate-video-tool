@@ -24,12 +24,16 @@ def main() -> int:
     ap.add_argument("out")
     ap.add_argument("--only", default="")
     ap.add_argument("--skip", default="")
+    ap.add_argument("--part", default="", help="2/4: the second of four equal parts, for running on several machines at once")
     ap.add_argument("--timeout", type=int, default=300)
     a = ap.parse_args()
     suites = sorted(p.stem for p in E2E.glob("*.mjs") if not p.stem.startswith("_") and p.stem != "common")
     if a.only:
         suites = [s for s in suites if s in a.only.split(",")]
     suites = [s for s in suites if s not in a.skip.split(",")]
+    if a.part:
+        i, n = (int(x) for x in a.part.split("/"))
+        suites = suites[i - 1::n]
     rows = []
     # Suites change the project and settings they run on. With VT_DATA (the scratch server's data folder) each suite starts from the same
     # `reference` project and settings: they are copied before it runs and put back after, so a result never depends on the order.

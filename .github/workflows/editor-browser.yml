@@ -1,0 +1,77 @@
+# Every browser suite of the editor (client/studio/e2e) against a sample video, on four machines at once, whenever the editor or a suite changes.
+# Each suite starts from the same sample video and settings (scripts/lab/run_e2e.py). Left out: suites that need the desktop app, a graphics card,
+# a speech model or a picture server, and the ones that only take pictures.
+name: Editor in a browser
+on:
+  push:
+    branches: [workbench, main]
+    paths:
+      - "client/studio/**"
+      - "scripts/lab/run_e2e.py"
+      - ".github/workflows/editor-browser.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editor-browser-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suites:
+    name: Part ${{ matrix.part }} of 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    env:
+      VT_URL: http://localhost:5177
+      VT_PROJECT: reference
+    steps:
+      - run: echo "VT_DATA=$RUNNER_TEMP/vt-data" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { enable-cache: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Packages (the locked set)
+        run: uv sync --project server --frozen --extra dev --extra cpu --python 3.11
+      - name: Generated assets (fonts, icons, texture, sounds)
+        run: |
+          cd server/renderer && npm ci --no-audit --no-fund && node scripts/build-fonts.mjs && node scripts/build-icons.mjs && cd ../..
+          uv run --project server python scripts/make_texture.py
+          uv run --project server python scripts/make_assets.py
+      - name: The editor's packages and axe-core (the accessibility checker)
+        run: |
+          npm --prefix client/studio ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/axe" axe-core
+      - name: A sample video, the server and the editor
+        run: |
+          mkdir -p "$VT_DATA"
+          uv run --project server python samples/build_reference.py
+          nohup uv run --project server vt server --host 127.0.0.1 --port 8795 > server.log 2>&1 &
+          (cd client/studio && VT_SERVER_URL=http://127.0.0.1:8795 nohup npx vite --port 5177 --strictPort > ../../vite.log 2>&1 &)
+          for i in $(seq 90); do curl -sf http://127.0.0.1:8795/api/projects >/dev/null && curl -sf "$VT_URL" >/dev/null && break; sleep 2; done
+          curl -sf http://127.0.0.1:8795/api/projects | grep -q '"reference"'
+      - name: Browser suites
+        env:
+          AXE: ${{ runner.temp }}/axe/node_modules/axe-core/axe.min.js
+          SKIP: desktop-agent,desktop-agent-media,desktop-agent-shot,setup_window,journey,comfy,comfy_place,perf_timeline,preview_same,declutter-shots,shots,shots_all,shots_extra,w11-timeline-shots,w6-controls-shots,w8-inspector-shots,w8-library-shots,w8-topbar-shots
+        run: |
+          export VT_CHROME="$(command -v google-chrome || command -v google-chrome-stable)"
+          uv run --project server python scripts/lab/run_e2e.py "$VT_URL" result.md --part ${{ matrix.part }}/4 --timeout 240 --skip "$SKIP" || code=$?
+          cat result.md >> "$GITHUB_STEP_SUMMARY"
+          exit ${code:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: editor-browser-${{ matrix.part }}
+          path: |
+            result.md
+            server.log
+            vite.log
+          retention-days: 14

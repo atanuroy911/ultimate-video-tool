@@ -18,6 +18,18 @@ ROOT = Path(__file__).resolve().parents[2]
 E2E = ROOT / "client" / "studio" / "e2e"
 
 
+def put_back(keep: Path, ref: Path) -> None:
+    """The sample video as it was. The server may still be writing into it for the suite that just ended, so a folder that comes back is removed again."""
+    for _ in range(20):
+        shutil.rmtree(ref, ignore_errors=True)
+        try:
+            shutil.copytree(keep, ref)
+            return
+        except FileExistsError:
+            time.sleep(0.5)
+    raise SystemExit(f"{ref} is still being written to after 10 seconds")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
@@ -51,8 +63,7 @@ def main() -> int:
     while queue:
         name = queue.pop(0)
         if keep and keep.is_dir():
-            shutil.rmtree(ref, ignore_errors=True)
-            shutil.copytree(keep, ref)
+            put_back(keep, ref)
         if settings_text is not None:
             settings.write_bytes(settings_text)
         t0 = time.time()
@@ -81,8 +92,7 @@ def main() -> int:
             print("\n".join("    | " + ln[:1500] for ln in out.splitlines()[-60:]), flush=True)
         Path(a.out).write_text("| suite | result | counts | first problem | seconds |\n|---|---|---|---|---|\n" + "\n".join(f"| {n} | {s} | {c} | {w.replace('|', '/')} | {t} |" for n, s, c, w, t in rows) + "\n", encoding="utf-8")
     if keep and keep.is_dir():
-        shutil.rmtree(ref, ignore_errors=True)
-        shutil.copytree(keep, ref)
+        put_back(keep, ref)
         shutil.rmtree(keep, ignore_errors=True)
     if settings_text is not None:
         settings.write_bytes(settings_text)

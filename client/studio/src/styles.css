@@ -808,8 +808,8 @@ select, select option, select optgroup, .menu, .ds-menu, [role="listbox"] { back
 .joblog-body { max-height: 340px; overflow: auto; padding: 10px 12px; border-radius: 12px; background: #0f1115; color: #d7dae0; font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 12px; line-height: 1.5; }
 .joblog-empty { margin: 0; color: #8b919c; font-family: inherit; }
 .jl { display: grid; grid-template-columns: auto 52px minmax(0, 1fr); gap: 0 10px; align-items: baseline; padding: 1px 0; }
-.jl time { color: #6d7380; font-variant-numeric: tabular-nums; }
-.jl-level { color: #6d7380; text-transform: uppercase; font-size: 10px; letter-spacing: .05em; }
+.jl time { color: #9aa1ae; font-variant-numeric: tabular-nums; }
+.jl-level { color: #9aa1ae; text-transform: uppercase; font-size: 10px; letter-spacing: .05em; }
 .jl pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 .jl.step pre { color: #7fb4ff; }
 .jl.warning pre, .jl.warning .jl-level { color: #ffd479; }

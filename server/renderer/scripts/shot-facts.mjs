@@ -87,8 +87,11 @@ try {
       const w = (Math.min(W, Math.max(...parts.map((b) => b.x1))) - Math.max(0, Math.min(...parts.map((b) => b.x0)))) / W, h = (Math.min(H, Math.max(...parts.map((b) => b.y1))) - Math.max(0, Math.min(...parts.map((b) => b.y0)))) / (H * CAPTIONS);
       if (w * h < 0.42) say(steps * STEP, "tiny", `the whole drawing uses only ${Math.round(w * 100)}% of the width and ${Math.round(Math.min(1, h) * 100)}% of the height above the captions: draw it larger`);
     }
+    // the colour the drawing stands on, when it is its own and not the style's ground
+    const ground = [root, document.body, document.documentElement].map((e) => getComputedStyle(e)).find((s) => s.backgroundImage !== "none" || (rgb(s.backgroundColor) || { a: 0 }).a > 0);
+    const background = ground && !ground.backgroundImage.includes("stage-") ? ground.backgroundColor : null;
     const r2 = (n) => n === null ? null : Math.round(n * 100) / 100;
-    return { duration: D, texts: Array.from(spans.values()).filter((s) => s.at !== null).map((s) => ({ ...s, at: r2(s.at), until: r2(s.until) })), shapes: named.filter((e) => !texts.includes(e)).map(id),
+    return { duration: D, background, texts: Array.from(spans.values()).filter((s) => s.at !== null).map((s) => ({ ...s, at: r2(s.at), until: r2(s.until) })), shapes: named.filter((e) => !texts.includes(e)).map(id),
       changes: Array.from(new Set(changes.map(r2))), faults };
   });
   console.log(JSON.stringify(out));

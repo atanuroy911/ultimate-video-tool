@@ -614,3 +614,25 @@ def test_the_quality_check_sees_inside_a_drawn_scene(ref, monkeypatch):
     assert [d["texts"] for d in drawn] == [["cow"], ["77 cows"]] and 77.0 in drawn[1]["numbers"] and drawn[1]["t"] == pytest.approx(drawn[0]["t"] + 0.5)
     assert len(moments) == 1 and faults[0]["shot"] == "intro"
     assert any(v["rule"] == "shot.layout" and "intro" in v["says"] for v in craft.check(ref)["violations"])
+
+
+def test_a_drawn_scene_stands_on_the_styles_own_ground_unless_it_has_its_own(tmp_path):
+    name = "stage-0123456789abcdef.png"
+    folder = tmp_path / "shots"
+    (folder / ".stage").mkdir(parents=True)
+    from PIL import Image
+
+    Image.new("RGB", (1920, 1080), "#3050a0").save(folder / ".stage" / name)
+    theme = {"--vt-bg": "#ffffff", "--vt-stage": f"url({name})"}
+
+    def ground(sid, colour):
+        d = folder / sid
+        d.mkdir()
+        (d / "index.html").write_text(_price_page(220).replace("background:#fff", f"background:{colour}"), encoding="utf-8")
+        frame = shots.frames(d, tmp_path / f"{sid}-frames", [2.0], theme=theme)[0]
+        return Image.open(frame).convert("RGB").getpixel((30, 1050)), shots.facts(d, theme)["background"]
+
+    assert ground("plain", "var(--vt-bg)") == ((0x30, 0x50, 0xA0), None)
+    assert ground("own", "#ffeeaa") == ((0xFF, 0xEE, 0xAA), "rgb(255, 238, 170)")
+    page = shots.build(folder / "plain", tmp_path / "editor", editor=True, theme=theme)
+    assert "url(data:image/png" in (page / "index.html").read_text(encoding="utf-8"), "the editor's page carries the ground inside it"

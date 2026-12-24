@@ -76,7 +76,8 @@ will change your shot afterwards without code (select, move, recolour, retype), 
 - Every text and every main shape has its own data-vt-id ("title", "arrow", "step-2" ...) and position: absolute. A text element holds only text (no child elements).
 - Colours and sizes you may want changed are CSS variables on :root (--bg, --accent, --title-size ...); list them in the shot's `knobs` with a label.
   The video's theme is available as var(--vt-bg), var(--vt-ink), var(--vt-accent), var(--vt-accent2), var(--vt-card), var(--vt-font-headline), var(--vt-font-body):
-  start from them so the shot matches the other scenes.
+  start from them so the shot matches the other scenes. With var(--vt-bg) as the background of html and body, the style's own ground (its grid, paper, rays, board)
+  is drawn there for you; a colour or a sky of your own replaces it.
 - Motion: <script src="runtime/gsap.min.js"></script>, then one paused timeline: const tl = gsap.timeline({{paused: true}}); ... window.__timelines = {{root: tl}};
   Animate transform (x, y, scale, rotation) and opacity; time things to the words (seconds from the scene start). Use tl.addLabel('name', t) for the beats.
   No setTimeout, setInterval, requestAnimationFrame, Date or Math.random: every frame must come out the same each time.

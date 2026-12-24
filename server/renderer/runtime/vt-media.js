@@ -124,7 +124,12 @@
     const bd = h("div", "bd");
     const protectedSource=!!D.screen_recording && mn.m.role==='a_roll';
     if(protectedSource){mn.node.style.objectFit='contain';}
-    if (mn.m.role === "shot" && mn.m.w && mn.m.h && Math.abs(mn.m.w / mn.m.h / (D.format.width / D.format.height) - 1) > 0.02)
+    const drawn = mn.m.role === "shot";         // the director's own drawing, already on the style's ground and in its colours: not a photograph to frame, filter or put white words on
+    if (drawn) {
+      ["filter", "mask", "-webkit-mask"].forEach((p) => mn.node.style.setProperty(p, "none", "important"));
+      bd.style.background = mn.m.bg || "transparent";
+    }
+    if (drawn && mn.m.w && mn.m.h && Math.abs(mn.m.w / mn.m.h / (D.format.width / D.format.height) - 1) > 0.02)
       mn.node.style.objectFit = "contain";       // a drawn scene is a layout: in another shape it is shown whole, never cropped
     if (D.theme && D.theme.caption && D.theme.caption.style === "paper" && mn.m.kind !== "video")
       bd.classList.add("bd-paperfit");                   // a painting sits on the sheet: it fades into the paper below, where the caption lives (never over the subject)
@@ -166,8 +171,8 @@
       }
     }
     const later = typeof b.from === "number" && b.from > sc.start;
-    sceneEl.classList.add("has-backdrop");
-    if (!later && !s.own) sceneEl.classList.add("ink-" + (s.ink || "light"));   // a card that leaves before its picture arrives keeps its own ink (white on paper is unreadable)
+    sceneEl.classList.add(drawn ? "has-shot" : "has-backdrop");
+    if (!later && !s.own && !drawn) sceneEl.classList.add("ink-" + (s.ink || "light"));   // a card that leaves before its picture arrives keeps its own ink (white on paper is unreadable)
     if (later) {                                                    // a card said its line: the picture comes back under it (composer _hand_cards_back)
       tl.set(sheets, { opacity: 0 }, sc.start);
       tl.to(sheets, { opacity: 1, duration: 0.45, ease: "power1.out" }, b.from);

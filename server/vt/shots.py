@@ -21,6 +21,7 @@ import math
 import re
 import threading
 import shutil
+import zlib
 from pathlib import Path
 from typing import Any, Optional
 
@@ -261,8 +262,10 @@ def ids_in(html: str) -> list[str]:
     return list(dict.fromkeys(re.findall(r"data-vt-id=\"([A-Za-z0-9_-]+)\"", html)))
 
 
-def theme_vars(project) -> dict[str, str]:
+def theme_vars(project, size: Optional[tuple[int, int]] = None, *, with_stage: bool = True) -> dict[str, str]:
     """The video's look as CSS variables every shot can use (--vt-bg, --vt-ink, --vt-accent, --vt-font-headline ...), so a theme change restyles the shots too."""
+    from .compose.composer import FORMATS
+
     try:
         t = project.theme(project.meta().theme)
     except Exception:                                   # noqa: BLE001  a shot still draws with its own colours
@@ -271,7 +274,58 @@ def theme_vars(project) -> dict[str, str]:
     fam = lambda names: ", ".join(f"'{n}'" for n in (names or [])) + ", sans-serif"
     out = {"--vt-bg": c.bg, "--vt-bg2": c.bg2 or c.bg, "--vt-ink": c.ink, "--vt-muted": c.muted, "--vt-accent": c.accent, "--vt-accent2": c.accent2,
            "--vt-card": c.card, "--vt-card-border": c.card_border, "--vt-font-headline": fam(t.font.headline), "--vt-font-body": fam(t.font.body)}
+    if with_stage:
+        f = FORMATS.get(project.meta().aspect)
+        out["--vt-stage"] = stage(project, t, size or (f["width"], f["height"])) if f else ""
     return {k: v for k, v in out.items() if isinstance(v, str) and SAFE_CSS_VALUE.match(v)}
+
+
+STAGE = re.compile(r"url\((stage-[0-9a-f]{16}\.png)\)")
+_STAGE_LOCK = threading.Lock()
+
+
+def stage(project, theme, size: tuple[int, int]) -> str:
+    """The ground every other scene of this video stands on (the style's grid, paper, rays, board ...), as a picture for the drawn ones: the value of
+    --vt-stage. Drawn once per look and frame. Empty when it cannot be drawn: the shot then has the plain colour."""
+    import hashlib
+
+    try:
+        data = theme.model_dump()
+        code = b"".join((paths.RUNTIME / n).read_bytes() for n in ("vt-looks.css", "vt.css"))
+        name = "stage-" + hashlib.sha1(json.dumps([data, size], sort_keys=True, default=str).encode() + code).hexdigest()[:16] + ".png"
+        out = project.dir / "shots" / ".stage" / name
+        with _STAGE_LOCK:
+            if not out.exists():
+                _draw_stage(theme, size, out)
+        return f"url({name})"
+    except Exception as e:                                          # noqa: BLE001
+        _log.warning("the style's ground could not be drawn for the shots: %s", str(e)[:300])
+        return ""
+
+
+def _draw_stage(theme, size: tuple[int, int], out: Path) -> None:
+    import tempfile
+
+    from .compose.composer import FORMATS, resolve_composition, write_composition
+    from .render.hyperframes import probe
+    from .schema import Beat, Beats, Scene, ScenesFile, Transcript, Word
+
+    aspect = next(a for a, f in FORMATS.items() if (f["width"], f["height"]) == size)
+    tr = Transcript(language="en", words=[Word(id="w1", text="x", start=0.1, end=3.5)])
+    beats = Beats(beats=[Beat(id="b1", word_ids=["w1"], start=0.1, end=3.5, text="x")])
+    data = resolve_composition(ScenesFile(scenes=[Scene(id="ground", beats=["b1"], elements=[])]), tr, beats, theme, aspect, 4)
+    data["captions_enabled"] = False
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="vt-stage-") as tmp:
+        write_composition(Path(tmp), data, theme, "ground")
+        # only the ground itself: grain, frames and other things the look lays over every scene are drawn over the shots too
+        only = "(() => { const b = document.querySelector('.bg'); if (!b) return false; Array.from(b.parentElement.children).forEach((e) => { if (e !== b) e.style.visibility = 'hidden'; }); return true; })()"
+        part = out.with_suffix(".part.png")
+        if not probe(Path(tmp), only, 2.0, part):
+            raise ShotError("the page has no ground of its own")
+        part.replace(out)
+    for old in sorted(out.parent.glob("stage-*.png"), key=lambda p: p.stat().st_mtime, reverse=True)[4:]:
+        old.unlink(missing_ok=True)
 
 
 def build(shot_dir: Path, out_dir: Path, overrides: Optional[dict] = None, *, editor: bool = False, theme: Optional[dict] = None) -> Path:
@@ -297,6 +351,18 @@ def build(shot_dir: Path, out_dir: Path, overrides: Optional[dict] = None, *, ed
         first = re.search(r"<script\b", html[start:], re.I)
         at = start + first.start() if first else (re.search(r"</body>", html, re.I) or re.search(r"$", html)).start()
         html = html[:at] + text + "\n" + html[at:]
+    ground = STAGE.search((theme or {}).get("--vt-stage", ""))
+    ground_file = shot_dir.parent / ".stage" / ground.group(1) if ground else None
+    if ground_file and ground_file.exists():
+        # a shot that leaves its ground in the theme's own colour stands on the style's real ground; one with a colour of its own keeps it
+        put = _script("(function(){var s=getComputedStyle,p=document.createElement('i');p.style.cssText='position:absolute;background:var(--vt-bg)';document.body.appendChild(p);"
+                      "var c=s(p).backgroundColor;p.remove();var r=document.querySelector('[data-composition-id]'),b=document.body,g='rgba(0, 0, 0, 0)';"
+                      "var own=[r,b,document.documentElement].filter(function(e){return e&&(s(e).backgroundImage!=='none'||s(e).backgroundColor!==g)});"
+                      "if(own.some(function(e){return s(e).backgroundImage!=='none'||s(e).backgroundColor!==c}))return;"
+                      "if(r)r.style.background='transparent';b.style.background='transparent';"
+                      f"document.documentElement.style.background='url(runtime/{ground.group(1)}) 0 0 / '+r.dataset.width+'px '+r.dataset.height+'px no-repeat';}})();")
+        end = re.search(r"</body>", html, re.I)
+        html = html[:end.start()] + put + "\n" + html[end.start():] if end else html + put
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
@@ -307,6 +373,8 @@ def build(shot_dir: Path, out_dir: Path, overrides: Optional[dict] = None, *, ed
     gsap = paths.RENDERER / "node_modules" / "gsap" / "dist" / "gsap.min.js"
     if gsap.exists():
         shutil.copy(gsap, rt / "gsap.min.js")
+    if ground_file and ground_file.exists():
+        shutil.copy(ground_file, rt / ground_file.name)
     fonts = paths.FONTS
     if fonts.is_dir():
         shutil.copytree(fonts, out_dir / "fonts", dirs_exist_ok=True)
@@ -348,6 +416,10 @@ def self_contained(html: str, shot_dir: Path) -> str:
             if fam and src and fam.group(1).lower() in named and (paths.FONTS / src.group(1)).is_file():
                 faces.append(block.replace(src.group(0), "url(" + _data_uri(paths.FONTS / src.group(1)) + ")"))
         html = re.sub(r'<link[^>]+href="fonts/fonts\.css"[^>]*>', lambda m: "<style>" + "\n".join(faces) + "</style>", html, flags=re.I)
+    def inline_stage(m):
+        f = shot_dir.parent / ".stage" / m.group(1)
+        return "url(" + (_data_uri(f) if f.is_file() else "") + ")"
+    html = re.sub(r"url\(runtime/(stage-[0-9a-f]{16}\.png)\)", inline_stage, html)
     assets = shot_dir / "assets"
 
     def inline_asset(m):
@@ -376,7 +448,8 @@ def facts(shot_dir_: Path, theme: Optional[dict] = None) -> dict:
     from .render.hyperframes import _browser
     from .util import find_tool, run
 
-    kept = shot_dir_ / "render" / f"{fingerprint(shot_dir_, 30, theme)}.facts.json"
+    script = paths.RENDERER / "scripts" / "shot-facts.mjs"
+    kept = shot_dir_ / "render" / f"{fingerprint(shot_dir_, 30, theme)}.facts-{zlib.crc32(script.read_bytes()):08x}.json"
     if kept.exists():
         return read_json(kept, {})
     import tempfile
@@ -384,7 +457,7 @@ def facts(shot_dir_: Path, theme: Optional[dict] = None) -> dict:
     try:
         with tempfile.TemporaryDirectory(prefix="vt-shot-") as tmp:
             page = build(shot_dir_, Path(tmp) / "shot", theme=theme)
-            out = run([find_tool("node"), str(paths.RENDERER / "scripts" / "shot-facts.mjs"), _browser(), str(page)])
+            out = run([find_tool("node"), str(script), _browser(), str(page)])
         got = json.loads(out.strip().splitlines()[-1])
         kept.parent.mkdir(parents=True, exist_ok=True)
         kept.write_text(json.dumps(got, ensure_ascii=False), encoding="utf-8")
@@ -528,6 +601,7 @@ def _ready_or_last(d: Path, theme: Optional[dict], after) -> Path:
 def place_on_scenes(project, sf, aspect: str, *, render_fn=None):
     """Each scene with a `shot` gets that shot, rendered, as a full-frame video behind it (no camera move, no scrim); returns (scenes, media items).
     A missing or broken shot fails here with the shot's name, never as a blank scene."""
+    from .compose.composer import FORMATS
     from .schema import Backdrop
 
     after = _NO_WAIT.get()
@@ -546,9 +620,13 @@ def place_on_scenes(project, sf, aspect: str, *, render_fn=None):
                 if not (d / "index.html").exists():
                     raise ShotError(f"scene {sc.id} uses shot '{sc.shot}', which has no index.html in shots/{sc.shot}/")
                 i = info(d)
-                mp4 = render_fn(d, theme=theme)
+                its = theme if sid == sc.shot else theme_vars(project, (i["width"], i["height"]))
+                mp4 = render_fn(d, theme=its)
+                f = FORMATS[aspect]
+                whole = abs(i["width"] / i["height"] / (f["width"] / f["height"]) - 1) > 0.02          # shown whole in another shape: its own colour goes on beside it
+                bg = facts(d, its).get("background") if whole else None
                 media[key] = {"src": f"media/shot-{sid}-{mp4.stem}.mp4", "kind": "video", "fx": 0.5, "fy": 0.5, "w": i["width"], "h": i["height"],
-                              "role": "shot", "faces": [], "textBand": None, "shots": [], "trim": 0, "loop": False, "_abs": str(mp4)}
+                              "role": "shot", "faces": [], "textBand": None, "shots": [], "trim": 0, "loop": False, "_abs": str(mp4), **({"bg": bg} if bg else {})}
             sc = sc.model_copy(update={"backdrop": Backdrop(media=key, motion="none")})
         scenes.append(sc)
     return sf.model_copy(update={"scenes": scenes}), media

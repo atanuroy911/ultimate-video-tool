@@ -1,10 +1,13 @@
 """What the film tests with a real director showed (2026-12-24): signals that sent it the wrong way, and what it could not do."""
 import json
+from pathlib import Path
 
 from vt import craft
 from vt.director_tools import Context, act
 from vt.render.hyperframes import _bare_openings
 from vt.script.validate import _cut_fields
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def _comp(tmp_path, elements, **scene):
@@ -105,3 +108,17 @@ def test_things_that_touch_are_reported_and_things_with_space_are_not(tmp_path):
     facts = H.frame_facts(tmp_path, [1.0])[1.0]
     close = [f for f in facts if "touches" in f or "runs into" in f]
     assert close == ["element 0 (formula) touches element 1 (icon): leave some space between them."], facts
+
+
+def test_an_icon_code_is_never_shown_as_words():
+    from vt.schema import Keyword
+
+    k = Keyword(text="lucide:truck-electric", at_word="w1")
+    assert (k.text, k.icon) == ("truck electric", "lucide:truck-electric")
+    assert Keyword(text="Ratio 3:1", at_word="w1").text == "Ratio 3:1"
+
+
+def test_a_placed_element_takes_part_in_the_change_of_scene():
+    """It lives on its own layer, so nothing of the change reached it: it was gone in one frame, and the new one stood on the old from the first."""
+    js = (ROOT / "server/renderer/runtime/vt.js").read_text(encoding="utf-8")
+    assert "end + leaveWithScene(" in js and "at + arriveWithScene(" in js

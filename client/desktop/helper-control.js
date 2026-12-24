@@ -1,4 +1,5 @@
 /* How the app starts and talks to the helper (helper.js). The app never runs Claude or Codex itself: the helper does, and it stays when the app closes. */
+const fs = require("fs");
 const path = require("path");
 const { spawn } = require("child_process");
 const { call, readJson } = require("./helper");
@@ -34,6 +35,30 @@ async function ensure({ home, helperPath, version, execPath = process.execPath, 
   throw new Error("The helper did not start.");
 }
 
+/** Bring a helper back that died. One that was told to stop takes its run file away; one that crashed or was ended from outside leaves it, and until now
+ *  nobody started it again before the app was: the server waits 90 seconds for it and then gives the video to another AI. True when it was brought back. */
+async function revive(options, again = 1500) {
+  for (let i = 0; i < 2; i++) {                                   // asked twice: a helper on a busy computer may miss one question
+    if (!fs.existsSync(runFile(options.home)) || (await status(options.home))) return false;
+    if (!i) await pause(again);
+  }
+  await ensure(options);
+  return true;
+}
+
+/** Look after the helper while the app is open. Returns a function that ends it. */
+function watch(options, told = () => {}, every = 15000) {
+  let busy = false;
+  const timer = setInterval(async () => {
+    if (busy) return;
+    busy = true;
+    try { if (await revive(options)) told("The helper had stopped by itself and was started again."); }
+    catch (e) { told("The helper could not be started again: " + e.message); }
+    busy = false;
+  }, every);
+  return () => clearInterval(timer);
+}
+
 /** One call to the running helper; throws with its own words when it refuses. */
 async function request(home, method, route, body) {
   const have = await status(home);
@@ -53,4 +78,4 @@ async function stop(home, wait = 5000) {
   return true;
 }
 
-module.exports = { status, ensure, request, stop };
+module.exports = { status, ensure, revive, watch, request, stop };

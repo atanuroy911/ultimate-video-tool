@@ -161,6 +161,9 @@ def finish(c: httpx.Client, style: str, pid: str, kind: str, theme: str, directo
         if not f:
             row["files"][aspect] = "missing"
             continue
+        note = f.parent.parent / "ai_notice.json"                        # another AI took over (a usage limit): the film says nothing about this director
+        if note.exists():
+            row["took_over"] = json.loads(note.read_text(encoding="utf-8")).get("message", "")
         dest = OUT / f"{style}-{tag}.mp4"
         shutil.copyfile(f, dest)
         sheets(dest)
@@ -169,7 +172,7 @@ def finish(c: httpx.Client, style: str, pid: str, kind: str, theme: str, directo
                                 "retention": json.loads(card.read_text(encoding="utf-8")) if card.exists() else None}
     row["plan"] = [{k: s.get(k) for k in ("id", "start", "end", "say", "archetype", "theme")} for s in c.get(f"/api/projects/{pid}/scenes").json().get("scenes", [])]
     (OUT / f"{style}.json").write_text(json.dumps(row, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"{style}: done in {row['make_s']} s + {row['render_s']} s render", flush=True)
+    print(f"{style}: done in {row['make_s']} s + {row['render_s']} s render{'  NOT THIS DIRECTOR: ' + row['took_over'] if row.get('took_over') else ''}", flush=True)
 
 
 def main() -> int:

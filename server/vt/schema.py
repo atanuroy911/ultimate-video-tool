@@ -1,6 +1,7 @@
 """Data contracts shared by every stage, the planner, the composer, the server and the MCP tools."""
 from __future__ import annotations
 
+import re
 from typing import Annotated, Any, Literal, Optional, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -342,6 +343,13 @@ class Keyword(_El, TextLook):
     icon: Optional[str] = Field(default=None, description="optional line icon id (see Icon.name)")
     emoji: Optional[str] = Field(default=None, description="optional colour sticker: emoji character or hex code, e.g. '1f4b0'")
     style: Literal["underline", "highlight", "stamp"] = "underline"
+
+    @model_validator(mode="before")
+    @classmethod
+    def _an_icon_is_not_a_word(cls, d):
+        """'lucide:truck-electric' given as the word stood on screen as those letters (electric or petrol film 2026-12-24): it is the icon, and its name the word."""
+        m = re.fullmatch(r"\s*((?:lucide|tabler):([a-z0-9-]+))\s*", str(d.get("text") or "")) if isinstance(d, dict) else None
+        return {**d, "icon": d.get("icon") or m[1], "text": m[2].replace("-", " ")[:30]} if m else d
 
 
 class Sticker(_El):

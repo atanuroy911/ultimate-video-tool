@@ -32,7 +32,7 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
     if (own) claim();
     engine = part("engine").createEngine({
       home: engineHome, source, version: app.getVersion(), host,
-      log: (line) => fs.appendFileSync(engineLog, `[${new Date().toISOString()}] ${line}\n`),
+      log: (line) => require("./place").addLine(engineLog, line),
       progress: (value) => {
         if (value.setup) progress = value.setup;
         manager?.progress(value);

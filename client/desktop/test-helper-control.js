@@ -45,10 +45,21 @@ const wait = async (predicate, what, ms = 8000) => {
     await wait(async () => (await control.request(home, "GET", "/status")).servers[0]?.connected === true, "the new helper to reach the saved server");
     assert.equal(connections, 2);
 
+    // a real kill: it is started again and reaches the saved server by itself
+    const killed = (await control.status(home)).info.pid;
+    assert.equal(await control.revive({ home, helperPath }, 50), false, "a helper that runs is left alone");
+    process.kill(killed, "SIGKILL");
+    await wait(() => !alive(killed), "the helper to die");
+    const ends = control.watch({ home, helperPath }, () => {}, 200);
+    await wait(async () => (await control.status(home))?.info.pid > 0 && (await control.request(home, "GET", "/status")).servers[0]?.connected === true, "the helper to come back after a kill");
+    ends();
+    assert.equal(connections, 3);
+
     // it keeps running when the one who started it is gone, and stops when told
     await control.request(home, "POST", "/stop", {});
     await wait(async () => (await control.status(home)) === null, "the helper to stop");
     assert(!fs.existsSync(path.join(home, "helper-run.json")));
+    assert.equal(await control.revive({ home, helperPath }, 50), false, "one that was told to stop stays stopped");
     console.log("helper control: started once, reused, replaced when older, saved servers kept, stopped on request.");
   } finally {
     try { await control.request(home, "POST", "/stop", {}); } catch { /* already stopped */ }

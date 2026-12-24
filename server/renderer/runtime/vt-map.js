@@ -37,7 +37,7 @@
       const n = legs.length, first = map.stops[0];
       if (!first) return;
       const lead = Math.min(0.5, secs * 0.12), per = n ? Math.max(0.35, Math.min(1.5, (secs * 0.82 - lead) / n)) : 0, said = when || [];
-      const come = [t0 + lead];                         // when each stop is reached: on its word, or at an even pace
+      const come = [Math.max(t0 + lead, said[0] ?? 0)];                         // when each stop is reached: on its word, or at an even pace
       legs.forEach((_, i) => come.push(said[i + 1] != null ? Math.max(come[i] + 0.4, said[i + 1]) : come[i] + per));
       const end = come[n] - t0;
       const pin = (i, t) => {
@@ -48,7 +48,7 @@
       const z = n ? 1.7 : 1.28, x0 = map.w / 2 - first.x * z, y0 = map.h * 0.45 - first.y * z, lim = (v, size) => Math.min(0, Math.max(size - size * z, v));
       const view = (x, y, q) => ({ transform: `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${q})` });       // the plain attribute: GSAP moves the origin of an SVG group on its own
       tl.fromTo(cam, { attr: view(lim(x0, map.w), lim(y0, map.h), z) }, { attr: view(0, 0, 1), duration: n ? Math.max(0.6, end * (said.length ? 0.55 : 0.9)) : Math.max(1, secs * 0.9), ease: n ? "power2.inOut" : "sine.out" }, t0);
-      pin(0, t0 + lead * 0.4);
+      pin(0, said[0] != null ? Math.max(t0 + lead * 0.4, said[0]) : t0 + lead * 0.4);
       legs.forEach((l, i) => {
         const gap = come[i + 1] - come[i], d = Math.min(3.2, gap * 0.88), a = said.length ? come[i + 1] - d : come[i];      // on a word: the line arrives with it
         l.paths.forEach((p) => tl.fromTo(p, { attr: { "stroke-dashoffset": l.off } }, { attr: { "stroke-dashoffset": 0 }, duration: d, ease: "none" }, a));
@@ -56,7 +56,7 @@
         for (let s = 0; s < steps; s++) { const p = at(l.g, s / steps), q = at(l.g, (s + 1) / steps); tl.fromTo(dot, { attr: { cx: p[0], cy: p[1] } }, { attr: { cx: q[0], cy: q[1] }, duration: d / steps, ease: "none", immediateRender: false }, a + (d * s) / steps); }
         pin(i + 1, a + d * 0.94);
       });
-      if (dot) { tl.set(dot, { opacity: 1 }, t0 + lead); tl.to(dot, { opacity: 0, duration: 0.25 }, t0 + end); }
+      if (dot) { tl.set(dot, { opacity: 1 }, come[0]); tl.to(dot, { opacity: 0, duration: 0.25 }, t0 + end); }
     };
   };
 

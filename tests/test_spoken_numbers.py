@@ -79,3 +79,10 @@ def test_a_places_position_is_not_a_figure_and_its_stops_have_their_moments():
     el = RouteMap(at_word="w1", stops=["Fuzhou", "Cape of Good Hope | -34.36, 18.47", "London"], stop_words=["w1", "w4", "w8"])
     seen = _shown(N(scenes=[N(id="s1", elements=[el])]), words)
     assert [(s["t"], s["texts"][-1], s["numbers"]) for s in seen] == [(1.0, "Fuzhou", set()), (4.0, "Cape of Good Hope", set()), (8.0, "London", set())]
+
+
+def test_a_year_on_a_card_is_a_shown_number():
+    from vt.craft import _numbers_in, _strings
+
+    assert _numbers_in(_strings({"type": "big_number", "value": "1866", "label": "the year"})) == {1866.0}      # it was taken for an emoji's code
+    assert _strings({"type": "sticker", "text": "1f50b"}) == []

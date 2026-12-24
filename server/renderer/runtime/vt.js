@@ -1219,6 +1219,7 @@
 
     const flowInfo = [];
     const freeVisuals = [];
+    const arrivals = new Map();                                // how each scene comes in: what stood in the scene before it leaves the same way
     const freeActors = [];
     const sceneEls = window.VTX.sceneEls = [];                 // [{sc, el, stage}], for layers that go behind the person in a scene (vt-layers.js)
     D.scenes.forEach((sc, si) => {
@@ -1288,12 +1289,17 @@
         own = sc.tx && window.VTX.motionTrans ? window.VTX.motionTrans(sc.tx, tl, el, scenesLayer.children[si - 1], sc.start, W, H, si, sc.id) : null;   // a shot recipe (vt-motion.js)
         ownTouchesPrev = !!scenesLayer.children[si - 1] && gsap.getTweensOf(scenesLayer.children[si - 1]).length > before;
         tdur = own != null ? own : sceneIn(tl, el, kind, sc.start, W, H, wipeEl);
+        arrivals.set(si, { own, tdur, kind, moves: ownTouchesPrev, seed: sc.id });
       }
       // previous scene fades out while the new one comes in
       if (si > 0 && own != null) {                // the recipe animates the old scene itself: hide it only once the recipe is over (else its end state wins)
         const prev = scenesLayer.children[si - 1];
         // a cut-like recipe that leaves the old scene alone (Beat cut, Streak slide, a flash) cuts it at once: on a see-through ground (paper, a board)
         // the old scene's cards stayed under the new ones for 0.6 s (Kino Montage check 2026-12-06)
+        // and one that brings the new scene in slowly over cards on the same see-through ground (a dissolve, a soft wipe): the old cards leave in the first
+        // half, or a big "99" stood on the old map for half a second (tea race film 2026-12-24)
+        if (!ownTouchesPrev && own > 0.2 && !prev.classList.contains("has-backdrop") && !el.classList.contains("has-backdrop"))
+          tl.fromTo(prev, { opacity: 1 }, { opacity: 0, duration: own * 0.45, ease: "power1.out", immediateRender: false }, sc.start);
         tl.set(prev, { opacity: 0 }, sc.start + (!ownTouchesPrev && own <= 0.2 ? own : Math.max(own, 0.6) + 0.02));
       } else if (si > 0) {
         const prev = scenesLayer.children[si - 1];
@@ -1379,7 +1385,7 @@
       if(!inst.backdrop) Object.assign(free,{host,wrap});
       const at=Math.max(0,e.at), end=Math.min(D.duration,e.until ?? D.duration);
       gsap.set(host,{visibility:"hidden"});
-      tl.set(host,{visibility:"visible"},at);
+      tl.set(host,{visibility:"visible"},at + arriveWithScene(host, free, at, !!inst.backdrop));
       const known=new Set(tl.getChildren(false,true,false));
       inst.enter(tl,at,M,ctxBase,{...sc,start:at,end});
       // the very first frame is the thumbnail feeds show: a picture placed by hand (or by the director) that comes in during the first 0.8 s is already
@@ -1392,8 +1398,42 @@
       else if(e.fx && e.entrance!=="none" && !opening && window.VTX.motionEnter) window.VTX.motionEnter(e.fx,tl,wrap,at,sc.id+":"+i);
       if(e.keyframes?.length) window.VTX.keyframes(tl,position,e.keyframes,W,H,{x:!!(e.transform&&e.transform.flip_x),y:!!(e.transform&&e.transform.flip_y)});
       if(inst.hideInit) inst.hideInit.forEach(x=>x && gsap.set(x,{opacity:0}));
-      tl.set(host,{visibility:"hidden"},end);
+      tl.set(host,{visibility:"hidden"},end + leaveWithScene(host, free, end, !!inst.backdrop));
     });
+    /** The same thing in the same place on both sides of a change of scene (a title that stays, a card kept up): it holds still, no blink. */
+    function sameThing(a, b) {
+      const key = (e) => JSON.stringify(e, (k, v) => ["at", "until", "_i", "at_word", "until_word", "entrance", "fx", "edited", "id"].includes(k) ? undefined : v);
+      return key(a) === key(b);
+    }
+    function staysOver(free, next, at) {
+      return freeVisuals.some((o) => o.sc === next && Math.abs(Math.max(0, o.e.at) - at) <= 0.1 && sameThing(o.e, free.e));
+    }
+    /** ... and one that is there from the scene's first moment without a move of its own waits until the old scene is on its way out: it stood on top of it,
+        solid, from the first frame. Returns how long it waits. */
+    function arriveWithScene(host, free, at, whole) {
+      const {e, sc} = free, si = D.scenes.indexOf(sc), way = arrivals.get(si), prev = D.scenes[si - 1];
+      if (e.entrance !== "none" || !way || !prev || Math.abs(at - sc.start) > 0.1 || !(way.tdur > 0.2)) return 0;
+      if (freeVisuals.some((o) => o.sc === prev && Math.abs(Math.min(D.duration, o.e.until ?? D.duration) - sc.start) <= 0.1 && sameThing(o.e, e))) return 0;
+      const wait = whole ? 0 : way.tdur * 0.25;
+      tl.fromTo(host, { opacity: 0 }, { opacity: 1, duration: way.tdur * 0.4, ease: "power1.out", immediateRender: false }, at + wait);
+      return wait;
+    }
+    /** A placed element lives on its own layer, so the change of scene did not touch it: it stood there and was gone in one frame, in every film a director
+        placed (tea race film 2026-12-24). It now leaves the way its scene does. Returns how long it stays into the next scene. */
+    function leaveWithScene(host, free, end, whole) {
+      const sc = free.sc, si = D.scenes.indexOf(sc), way = arrivals.get(si + 1), next = D.scenes[si + 1];
+      if (!way || !next || Math.abs(end - next.start) > 0.06 || !(way.tdur > 0.2)) return 0;      // it left earlier, or the change is a cut
+      if (staysOver(free, next, end)) return 0;
+      if (way.own != null && way.moves) {                      // the recipe moves the old scene away: the same move for this layer, with a stand-in for the new scene
+        const over = h("div"), layer = h("div"), stand = h("div");
+        over.appendChild(layer); layer.appendChild(host.cloneNode(false)); layer.appendChild(stand);
+        window.VTX.motionTrans(next.tx, tl, stand, host, next.start, W, H, si + 1, way.seed);
+        return Math.max(way.own, 0.6);
+      }
+      const out = way.tdur * (whole ? 1 : 0.45);               // a picture that fills the frame stays under the new one until that one is in
+      tl.fromTo(host, { opacity: 1 }, { opacity: 0, duration: out, ease: "power1.out", immediateRender: false }, next.start);
+      return out + 0.02;
+    }
     /* what the editor's hand needs while it drags (Studio: Preview.tsx):
        natural(scene, index): how big an element that automatic layout placed would be once it is hand-placed at size 1, so taking it over keeps its size;
        look(scene, index, e): move a hand-placed element to the new position, size and turn at once, without building the whole video again. */

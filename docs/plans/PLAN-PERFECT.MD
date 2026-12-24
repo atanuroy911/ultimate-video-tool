@@ -608,7 +608,7 @@ Each step: force the failure, see the message, confirm the person can recover, a
 - [ ] **F9. Prove which card is used.** With the V100 not allowed, sample `nvidia-smi` every 2 s during a real render, a real speech run, a gemma video and a ComfyUI picture. Record each process and its card. The owner's own programs on the V100 are not Video Tool's: tell them apart by process. **Check:** everything Video Tool started or asked ran on an allowed card. Then allow a different set on a fake two-card test and confirm the choice is followed.
 - [ ] **F10. Progress is honest.** Each stage moves smoothly and never backward, on a real run and a failed one. **Check:** a test, and a sample of real values.
   Implementation — Done by codex: bounded monotonic progress and stale heartbeat suppression; a real-run sample stays open. Evidence: docs/evidence/perfect/CODEX-IMPLEMENTATION-2026-11-06.md.
-- [ ] **F11. Files do not grow without limit:** `ai_talk.jsonl`, snapshots, `exports`, caches. **Check:** a measured long run, with limits added where needed.
+- [x] (2026-12-24: measured on 11 films, 77 MB each; old versions now also limited to 100 MB per kind, the app's logs to 2 MB; the talk log, its pictures and uploads already had limits; exports are yours and are never removed) **F11. Files do not grow without limit:** `ai_talk.jsonl`, snapshots, `exports`, caches. **Check:** a measured long run, with limits added where needed.
 
 ---
 

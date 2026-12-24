@@ -21,14 +21,14 @@ if(process.argv.includes('--selftest')){app.setPath('userData',fs.mkdtempSync(pa
 if(app.isPackaged&&place.updating()){if(!process.argv.includes('--helper'))app.whenReady().then(()=>dialog.showMessageBox({type:'info',title:'Ultimate Video Tool',message:'An update is being installed.',detail:'The app opens by itself when it is done.',buttons:['OK']})).finally(()=>app.exit(0));else app.exit(0);return;}
 at=place.adopt(at);app.setPath('userData',home);fs.mkdirSync(home,{recursive:true});
 const helper=require('./helper-control'),helperPath=path.join(__dirname,'helper.js'),version=app.getVersion();
-const ensureHelper=()=>helper.ensure({home,helperPath,version});
+const ensureHelper=()=>helper.ensure({home,helperPath,version});let stopWatching=()=>{};
 // "--helper" is what the start-with-the-computer entry runs: make sure the helper runs, then leave, before anything else loads (no window, no server connection).
 if(process.argv.includes('--helper')){app.whenReady().then(ensureHelper).catch(()=>{}).finally(()=>app.quit());return;}
 const discover=require('./discover'),assistants=require('./assistants'),keys=require('./server-keys'),acpAgents=require('./acp-agents');
 const {createTransport,serverURL}=require('./transport');
 let win=null,chooser=null,transport=null,selected='',selectedSession=null,changing=false,setup=null;
 const connectionFile=path.join(home,'connection.json'),keysFile=path.join(home,'keys.json');
-const log=message=>fs.appendFileSync(path.join(home,'desktop.log'),`[${new Date().toISOString()}] ${message}\n`);
+const log=message=>place.addLine(path.join(home,'desktop.log'),message);
 if(!app.requestSingleInstanceLock()){app.quit();process.exit(0);}
 // Command line, the same thing the connect window does:  "Ultimate Video Tool.exe" --server 192.168.1.20
 // (the address is all a server on the person's network needs). Works when the app is already running too: the second launch hands its arguments to the first.
@@ -174,6 +174,7 @@ ipcMain.handle('helper-remove-server',onlyApp(async address=>{await helper.reque
 ipcMain.handle('helper-autostart',onlyApp(async on=>{setAutostart(!!on);return helperState();}));
 app.whenReady().then(async()=>{
   buildMenu();
+  stopWatching=helper.watch({home,helperPath,version},log);
   updates.start();lastUpdate().catch(e=>log(e.message));
   const decided=path.join(home,'login-item-decided');      // an installed app starts its helper with the computer unless the person turns that off (Settings)
   // installed again in another folder (C: to E:, 2026-11-08): the entry still started the old, removed program. Point it at this one.
@@ -189,6 +190,6 @@ app.whenReady().then(async()=>{
   if(saved&&saved!=='here'){try{const r=await connect(saved);if(!(r&&r.needsKey))return;log('The saved server now asks for its key.');}catch(e){log(e.message);}}
   chooseServer();
 }).catch(e=>{log(e.stack||e);dialog.showErrorBox('Client could not start',e.message);app.quit();});
-app.on('before-quit',()=>{transport?.close();agents?.closeAll();setup?.stop();});     // the helper is not stopped: it keeps Claude and Codex ready when the window is closed
+app.on('before-quit',()=>{stopWatching();transport?.close();agents?.closeAll();setup?.stop();});     // the helper is not stopped: it keeps Claude and Codex ready when the window is closed
 process.once('exit',()=>{try{agents?.closeAll();}catch{}});
 app.on('window-all-closed',()=>{if(!changing&&!setup?.serving())app.quit();});

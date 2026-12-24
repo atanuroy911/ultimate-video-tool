@@ -123,6 +123,19 @@ def _atomic_json(path: Path, value: Any) -> None:
         temp.unlink(missing_ok=True)
 
 
+KEEP_VERSIONS, KEEP_VERSION_BYTES = 20, 100 * 1024 * 1024
+
+
+def _limit_versions(versions: Path, newest: Path) -> None:
+    """At most 20 old versions of one thing and 100 MB of them: 20 copies of a drawn video or a sound file would be gigabytes. The one just saved
+    always stays, so one step back is always possible."""
+    total = 0                                                   # by name first: a version that came back through undo keeps its old date
+    for i, old in enumerate(sorted(versions.iterdir(), key=lambda item: (item.name == newest.name, item.stat().st_mtime), reverse=True)):
+        total += _bytes(old)
+        if i and (i >= KEEP_VERSIONS or total > KEEP_VERSION_BYTES):
+            shutil.rmtree(old) if old.is_dir() else old.unlink()
+
+
 class Workspace:
     def __init__(self, project_dir: Path):
         self.root = Path(project_dir).resolve()
@@ -185,8 +198,7 @@ class Workspace:
             saved = versions / f"{previous}.json"
             if not saved.exists():
                 shutil.copy2(path, saved)
-            for old in sorted(versions.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[20:]:
-                old.unlink()
+            _limit_versions(versions, saved)
         _atomic_json(path, value)
         ref = self.ref(artifact_type)
         assert ref is not None
@@ -275,8 +287,7 @@ class Workspace:
         saved = versions / f"{ref['hash']}{'.dir' if path.is_dir() else path.suffix}"
         if not saved.exists():
             shutil.copytree(path, saved) if path.is_dir() else shutil.copy2(path, saved)
-        for old in sorted(versions.iterdir(), key=lambda item: item.stat().st_mtime, reverse=True)[20:]:
-            shutil.rmtree(old) if old.is_dir() else old.unlink()
+        _limit_versions(versions, saved)
 
     def record_existing(self, artifact_type: str, *, call_id: str,
                         inputs: dict[str, str] | None = None) -> dict[str, Any]:

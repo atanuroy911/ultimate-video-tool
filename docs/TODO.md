@@ -5,7 +5,6 @@ One list of what is left, in order. The plan behind each line is linked; how far
 ## Next (needs nobody)
 
 - [ ] **The helper dying in the middle of a run**: one real kill, one restart. PLAN-PERFECT F5
-- [ ] **Files that grow**: measure old versions, exports and caches over a long run, and limit what needs it. PLAN-PERFECT F11
 - [ ] **Old fixed styling in the editor's code** moved to the shared tokens. PLAN-PERFECT E13
 - [ ] **Browser suites on GitHub**, so they run without this computer.
 - [ ] **The editor page's own memory**, second pass. PLAN-RUST R5

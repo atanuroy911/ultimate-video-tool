@@ -215,7 +215,7 @@ CODE = re.compile(r"^[0-9a-f]{4,6}(-[0-9a-f]{4,6})*$")                          
 def _strings(obj: Any, key: str = "") -> list[str]:
     """The text an element shows (layout numbers such as x or scale, emoji codes and props are not shown text)."""
     if isinstance(obj, str):
-        return [] if CODE.match(obj) else [obj]
+        return [] if CODE.match(obj) and not obj.isdigit() else [obj]                    # "1866" on a card is a year, not an emoji
     if isinstance(obj, dict):
         return [s for k, v in obj.items() if k not in HIDDEN for s in _strings(v, k)]
     if isinstance(obj, list):
@@ -250,9 +250,9 @@ def _shown(sf, words: dict) -> list[dict]:
             field = {"formula": "lines", "route_map": "stops"}.get(d.get("type", ""))
             timed = d.pop(TIMED[field], None) if field else None
             if timed:                                                                    # each line or stop is on screen from its own word
-                for i, wid in list(enumerate(timed))[1:]:
-                    if i < len(d[field]) and wid in words:
-                        out.append({"t": words[wid].start, "scene": sc.id, "type": d["type"], "texts": [d[field][i]], "numbers": _numbers_in([d[field][i]])})
+                for i, wid in enumerate(timed):
+                    if i < len(d[field]) and wid in words and (i or words[wid].start - w.start > 0.35):
+                        out.append({"t": words[wid].start, "scene": sc.id, "type": d["type"], "texts": [d[field][i]], "numbers": _numbers_in([d[field][i]]), "part": True})
                 d[field] = d[field][:1] + d[field][len(timed):]
             texts = _strings(d)
             out.append({"t": w.start, "scene": sc.id, "type": d.get("type", ""), "texts": texts, "numbers": _numbers_in(texts)})
@@ -553,7 +553,7 @@ def check(project) -> dict[str, Any]:
         passed.append("pacing.change")
     # pacing.one_at_a_time ----------------------------------------------------------------------------------------------------------------
     for a, b in zip(shown, shown[1:]):
-        if 0 <= b["t"] - a["t"] < 0.35 and a["scene"] == b["scene"]:
+        if 0 <= b["t"] - a["t"] < 0.35 and a["scene"] == b["scene"] and not (a.get("part") or b.get("part")):      # the stops of one route may follow quickly
             bad("pacing.one_at_a_time", a["t"], b["t"], f"Two things arrive together at {a['t']:.1f} s.", "Move the second to the next word.", "minor")
     if not any(x["rule"] == "pacing.one_at_a_time" for x in v):
         passed.append("pacing.one_at_a_time")

@@ -1,7 +1,7 @@
 /* One folder on Windows (place.js): the app and the engine live in Library beside the program; what an older version knew comes along once. */
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
-const { places, adopt } = require("./place");
+const { places, adopt, addLine } = require("./place");
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "vt-place-"));
 const program = path.join(root, "Ultimate Video Tool"), exe = path.join(program, "Ultimate Video Tool.exe"), roaming = path.join(root, "Roaming");
@@ -31,5 +31,9 @@ fs.rmSync(path.join(lib, "app"), { recursive: true });
 write(path.join(roaming, "Video Tool", "connection.json"), { server: "http://192.168.1.9:8790" });
 adopt(find(), env, "win32");
 assert.ok(fs.existsSync(path.join(lib, "app", "connection.json")), "a server on another computer is kept");
+// a log does not grow without limit
+const logFile = path.join(root, "desktop.log");
+for (let i = 0; i < 30; i++) addLine(logFile, "x".repeat(50), 500);
+assert.ok(fs.statSync(logFile).size < 700 && fs.statSync(logFile + ".1").size < 700);
 fs.rmSync(root, { recursive: true, force: true });
 console.log("one folder: ok");

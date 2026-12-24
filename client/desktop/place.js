@@ -57,4 +57,12 @@ function updating(exe = process.execPath, platform = process.platform) {
   try { return Date.now() - fs.statSync(path.join(path.dirname(exe), LIBRARY, "updating")).mtimeMs < 5 * 60 * 1000; } catch { return false; }
 }
 
-module.exports = { places, adopt, roaming, updating, LIBRARY };
+/** One line in a log that never grows past `limit`: the full one becomes ".1" (the one before it goes), as the helper does with its own. */
+function addLine(file, line, limit = 2_000_000) {
+  try {
+    if (fs.existsSync(file) && fs.statSync(file).size > limit) fs.renameSync(file, file + ".1");
+    fs.appendFileSync(file, `[${new Date().toISOString()}] ${line}\n`);
+  } catch { /* a log must never stop the app */ }
+}
+
+module.exports = { places, adopt, roaming, updating, addLine, LIBRARY };

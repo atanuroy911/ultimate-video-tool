@@ -4,6 +4,10 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-24 (updates, the first start, films)
 
+- **Fixed: a helper that crashed while the app was open was not started again**, so after 90 seconds the video went to another AI.
+- **Fixed: elements placed by hand ignored every change of scene**, in all films a director placed: they stayed solid and then vanished in one frame.
+- **Fixed: an icon's code could stand on screen as words** (the small local model wrote one as a keyword).
+- Open: films directed by the small local model (Gemma 4 E2B) score 36 to 61; it repeats the same refused change on every look.
 - **Fixed: 0.6.24 and 0.6.25 could not start.** They cannot update themselves either: install the next version by hand over the old one; videos and models stay.
 - **Fixed: "Failed to uninstall old application files".** A program under another name in the app's folder (the Claude part) kept files open; the installer only closed the app itself and tried again without saying so.
 - **Fixed: the writing AI's check showed an empty answer** (Gemma spent its eight tokens on thinking).

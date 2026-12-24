@@ -21,3 +21,22 @@ def test_audio_input_does_not_count_as_source_video(tmp_path):
     assert not ws.exists("source.video")
     (tmp_path / "input.mp4").write_bytes(b"video")
     assert ws.path_for("source.video").name == "input.mp4"
+
+
+def test_old_versions_are_limited_by_size_and_the_last_one_stays(tmp_path, monkeypatch):
+    import os
+
+    from vt.modules import workspace
+
+    box = tmp_path / "versions"
+    box.mkdir()
+    monkeypatch.setattr(workspace, "KEEP_VERSION_BYTES", 250)
+    for i in range(5):
+        file = box / f"v{i}.json"
+        file.write_text("x" * 100, encoding="utf-8")
+        os.utime(file, (1000 + i, 1000 + i))
+    workspace._limit_versions(box, box / "v4.json")
+    assert sorted(f.name for f in box.iterdir()) == ["v3.json", "v4.json"]
+    monkeypatch.setattr(workspace, "KEEP_VERSION_BYTES", 10)
+    workspace._limit_versions(box, box / "v3.json")                 # just saved, though its date is older (it came back through undo)
+    assert [f.name for f in box.iterdir()] == ["v3.json"]

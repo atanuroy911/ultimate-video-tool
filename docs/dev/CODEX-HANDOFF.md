@@ -111,3 +111,5 @@ It works from the editor, the commands and MCP; the related tests pass; what it 
 - FLUX.2 Klein draws a person twice now and then and garbles any lettering; `picture.drawable` flags it.
 - On Windows, a library that looks at its standard input while loading waits for ever if a thread is reading that pipe (see `_serve` in `vt/heavy.py`).
 - What is open and what was fixed lately: [ISSUES.md](ISSUES.md).
+
+**Placed elements and scene changes (2026-12-24).** A placed ("free") element has its own `.scene.vt-free-visual` layer on `#root`, outside `scenesLayer`. A new transition must work there too: `leaveWithScene` runs the same recipe on that layer with a stand-in for the new scene, or fades it; `arriveWithScene` lets a still one wait. Do not run the recipe with the layer as the new scene: its flash and cover sheets would be drawn once per element.

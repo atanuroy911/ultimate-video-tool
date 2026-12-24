@@ -1781,3 +1781,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - **The window opens before its server** (every start after the first; `app-setup.js` atOnce, `engine.js` open, `transport.js` ready). A server that cannot start brings the setup window with the reason and Start (`e2e/swift-fails.mjs`; it found that a very fast failure left an empty editor open).
 - Launch to videos 7 s to 1 s, pages 330 to 25 ms, opening a video 0.5 to 0.18 s. The table and the causes are in PLAN-RUST, "Swift". `e2e/swift.mjs` measures it in the real window and fails above generous limits; both need a screen, so they are run by hand.
 - Theme list and catalogue are made once and again only when a file changed (`theme_routes.py`, `meta_routes.py`); a closed port on this computer costs 0.1 s (`llm.patience`).
+
+## 2026-12-25: the helper in Rust
+
+- **`client/helper-rs`** is the part that stays when the window is closed: 7 MB idle instead of 61 to 65, up in 0.1 s. PLAN-RUST R6 says what moved and what did not.
+- The app starts it (`helper-control.js`, `program()`); when it does not start, `helper.js` is used and the app's log says so. A test gives it a broken program.
+- An answer that was handed to a connection that broke before it left is held too (the JavaScript one loses it).
+- Checked here on Windows: `test-helper-rs.js` (the whole list, a kill, a stop in the middle of a task, a refused and an unknown server), `test-helper-control.js` with both
+  helpers, `test-helper.js`, one real question to Claude Sonnet and a cancelled one, a secure (https) address. Linux is checked on GitHub.
+- Not run here: the packed app with it inside, an update from an older version, Codex doing a real task through it.

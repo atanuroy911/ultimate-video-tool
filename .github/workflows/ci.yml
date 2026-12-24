@@ -113,6 +113,33 @@ jobs:
         run: ./install-engine.ps1 -Check -Dir "$env:RUNNER_TEMP/engine" -Port 8790
         working-directory: ${{ runner.temp }}/unpacked/video-tool-engine
 
+  rust-helper:
+    name: Rust helper builds and passes its tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: client/desktop/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: client/helper-rs }
+      - run: cargo test --locked
+        working-directory: client/helper-rs
+      - run: cargo build --release --locked
+        working-directory: client/helper-rs
+      - run: npm --prefix client/desktop ci --ignore-scripts --no-audit --no-fund
+      - name: As a real process, and as the app starts it
+        shell: bash
+        env: { VT_HELPER_REQUIRED: "1" }
+        run: |
+          export VT_HELPER_BIN="$(node -p "require('path').resolve('client/helper-rs/target/release/video-tool-helper' + (process.platform === 'win32' ? '.exe' : ''))")"
+          node client/desktop/test-helper-rs.js
+          node client/desktop/test-helper-control.js
+
   rust-server-manager:
     name: Rust server manager builds and passes its tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

@@ -120,10 +120,13 @@ So R4 has no candidate today. Memory of the desktop app, private: main process 8
 
 In this order:
 
-- [ ] **R6 The helper in Rust.** It is the one part that keeps running with the window closed (~57 MB private, measured in Electron's Node mode; the 24 MB in R3's
-  note is from 2026-12-05 and was not explained). Small and without a window: about 1,400 lines of JavaScript with its runners. Expected: a few MB, as
-  `server/desktop-rs` holds 6 MB with its window closed. An estimate until it is built. Claude's own program and the ACP bridge stay as they are; the helper only
-  starts them. Keep the JavaScript one until the Rust one passes the same tests (`npm test` in `client/desktop`).
+- [x] **R6 The helper in Rust** (2026-12-25, `client/helper-rs`). The one part that keeps running with the window closed: **7 MB in use while idle, 10 after a
+  question, instead of 61 to 65** (both read from the helper itself, the same day on the same computer); it answers 0.1 s after it is started. What it replaces is
+  the part that stays: the links to the servers, the queues, the held answers, the look at Claude and Codex, the log. How Claude and Codex are called stays in
+  `director-runner.js` and `codex-runner.js`: `helper-task.js` runs them, is started for one task and gone after it. A signed-in Claude or Codex is looked at every
+  5 minutes instead of every 20 seconds (each look starts that program, about 0.4 s of processor time for Claude).
+  `helper.js` stays for macOS, the AppImage (its files are gone when the app closes) and a run from source, and takes over when the program does not start.
+  `test-helper-rs.js` holds it to the list `test-helper.js` has; the release builds it and does not go out when the packed one does not run (`--selftest`).
 - [ ] **R3 The window**: still about 110 MB while the app is open, still the price named above. After R6, which gives most of its groundwork.
 - [ ] **R4**: only when a profile shows our own code calculating for long. The first place to look is the 2 s an 11-minute film takes to rebuild after an edit.
 

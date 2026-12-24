@@ -8,7 +8,6 @@ One list of what is left, in order. The plan behind each line is linked; how far
 - [ ] **Old browser suites**: 57 run on GitHub at every change to the editor (`editor-browser.yml`); the 40 in its `OLD` line describe the editor as it
   was in November or need special sample data. Bring each up to date or remove it.
 - [ ] **Drawn scenes in a second shape, by itself**: the Export page says how many scenes were drawn for another shape and gives the words to ask the Assistant; it does not ask by itself.
-- [ ] **The helper in Rust**: the only part that runs with the window closed, ~57 MB now. PLAN-RUST R6
 - [ ] **The editor page's own memory**, second pass. PLAN-RUST R5
 - [ ] **Very long videos, the rest**: in an 11-minute film a quarter of the frames are late while zooming the timeline, and the picture takes about 2 seconds to rebuild after an edit. PLAN-PERFECT E14
 

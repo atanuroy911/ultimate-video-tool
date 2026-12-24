@@ -1,6 +1,7 @@
 /* The helper: the small program on this computer that keeps Claude and Codex ready for your Video Tool servers.
  * It starts with the computer and stays when the app is closed. It only calls out to each saved server (/ws), so firewalls and routers never matter.
  * No Python, models or project files live here. A server on the person's own network needs no key; for one outside it, the key is kept only in helper.json, readable by this user alone.
+ * An installed app runs the same helper written in Rust (client/helper-rs, a fraction of the memory); this one runs where that program is missing.
  * Run it as plain Node, or with the app's own program in Node mode (ELECTRON_RUN_AS_NODE=1, the way mcp-bridge.js runs).
  * VT_HELPER_HOME puts its files in another folder (then it is another helper, with its own device id), and VT_HELPER_NAME gives this computer another name on the server
  * (the lab bench runs a second helper this way, so the Server page lists it apart from the app's). */
@@ -12,6 +13,7 @@ const path = require("path");
 const WebSocket = require("ws");
 const { serverURL } = require("./transport");
 const { deviceId } = require("./device");
+const { notes } = require("./helper-task");
 
 const KINDS = ["claude", "codex"];
 const SLOTS = { direct: 1, ask: 2 };                    // one planning session at a time (it runs for minutes); two quick questions together
@@ -321,12 +323,7 @@ class Helper {
     const t = job.task;
     if (job.type === "direct") {
       const onLog = (message) => this.send(job.link, { type: "director_log", request: job.request, project: job.project, message });
-      const names = {};                                                                  // what the director does, one short line each, so a stalled run explains itself (helper.log)
-      const onEvent = (m) => {
-        if (m.type === "assistant") for (const b of m.message.content || []) { if (b.type === "tool_use") { names[b.id] = b.name; this.log(`${job.request}: calls ${String(b.name).replace("mcp__video-tool__", "")} (${JSON.stringify(b.input).length} chars)`); } }
-        else if (m.type === "user" && Array.isArray(m.message.content)) for (const b of m.message.content) { if (b.type === "tool_result") this.log(`${job.request}: ${String(names[b.tool_use_id] || "tool").replace("mcp__video-tool__", "")} answered${b.is_error ? " (an error)" : ""}`); }
-        else if (m.type === "result") this.log(`${job.request}: finished ${m.subtype}${m.is_error ? " (an error)" : ""} after ${m.num_turns} turns`);
-      };
+      const onEvent = notes((line) => this.log(`${job.request}: ${line}`));                  // what the director does, one short line each (helper.log)
       return runner.run({ prompt: t.prompt, server: job.link.server, token: t.director_token ? "" : job.link.token, directorToken: t.director_token || "", model: t.model, signal: job.controller.signal }, onLog, { onEvent });
     }
     return runner.ask({ system: String(t.system || ""), prompt: t.prompt, schema: t.schema, images: t.images || [], model: t.model, timeout: Number(t.timeout) || 300, signal: job.controller.signal });

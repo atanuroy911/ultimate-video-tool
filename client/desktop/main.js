@@ -16,12 +16,14 @@ if(process.argv.includes('--selftest')){app.setPath('userData',fs.mkdtempSync(pa
     for(const dir of [__dirname,engine])for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.js')&&!f.startsWith('test-'))){new (require('vm').Script)(require('module').wrap(fs.readFileSync(path.join(dir,f),'utf8').replace(/^#!.*/,'')),{filename:path.join(dir,f)});n++;}
     for(const m of ['place','handover','app-setup','updates','helper-control','transport','discover','assistants','server-keys','acp-agents','uninstall','window'])require('./'+m);
     for(const m of ['engine','bootstrap','server-manager','setup-films'])require(path.join(engine,m));
+    if(app.isPackaged&&process.platform!=='darwin'){const bin=require('./helper-control').program({});     // the small helper program is in the package and runs
+      const said=bin?require('child_process').spawnSync(bin,['--status'],{encoding:'utf8',timeout:20000,env:{...process.env,VT_HELPER_HOME:app.getPath('userData')}}).stdout:'it is missing';if(!/not running/.test(said||''))throw new Error('The helper program: '+said);}
     fs.writeFileSync(path.join(os.tmpdir(),'video-tool-selftest.txt'),`ok ${n}`);app.exit(0);
   }).catch(e=>{try{fs.writeFileSync(path.join(os.tmpdir(),'video-tool-selftest.txt'),String(e.stack||e));}catch{}app.exit(1);});return;}
 if(app.isPackaged&&place.updating()){if(!process.argv.includes('--helper'))app.whenReady().then(()=>dialog.showMessageBox({type:'info',title:'Ultimate Video Tool',message:'An update is being installed.',detail:'The app opens by itself when it is done.',buttons:['OK']})).finally(()=>app.exit(0));else app.exit(0);return;}
 at=place.adopt(at);app.setPath('userData',home);fs.mkdirSync(home,{recursive:true});
 const helper=require('./helper-control'),helperPath=path.join(__dirname,'helper.js'),version=app.getVersion();
-const ensureHelper=()=>helper.ensure({home,helperPath,version});let stopWatching=()=>{};
+const ensureHelper=()=>helper.ensure({home,helperPath,version,told:log});let stopWatching=()=>{};
 // "--helper" is what the start-with-the-computer entry runs: make sure the helper runs, then leave, before anything else loads (no window, no server connection).
 if(process.argv.includes('--helper')){app.whenReady().then(ensureHelper).catch(()=>{}).finally(()=>app.quit());return;}
 const discover=require('./discover'),assistants=require('./assistants'),keys=require('./server-keys'),acpAgents=require('./acp-agents');

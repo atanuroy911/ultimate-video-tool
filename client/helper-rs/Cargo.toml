@@ -1,0 +1,25 @@
+[package]
+name = "video-tool-helper"
+version = "0.6.0"
+edition = "2021"
+description = "The part of Ultimate Video Tool that stays when the window is closed: it keeps Claude and Codex ready for the servers (docs/plans/PLAN-RUST.MD R6)"
+license = "AGPL-3.0-or-later"
+
+[dependencies]
+tokio = { version = "1", default-features = false, features = ["rt", "net", "time", "process", "io-util", "macros", "sync", "signal"] }
+tokio-tungstenite = { version = "0.26", default-features = false, features = ["connect", "handshake", "rustls-tls-native-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+url = "2"
+getrandom = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_Foundation"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -92,6 +92,7 @@ carries the engine from `server/desktop/`. `server/desktop-rs/` is the server ma
 | Styles, effects, looks | `server/design/styles/<slug>/`, `server/design/effects.json`, `server/vt/styles.py`, `server/vt/effects.py`, `server/vt/look_colours.py` |
 | Voices and pictures | `server/vt/tts.py`, `server/vt/voices.py`, `server/vt/comfy/`, `server/vt/engines/` |
 | The app and its setup | `client/desktop/app-setup.js`, `server/desktop/setup*.js`, `server/desktop/setup.html` |
+| The helper that stays when the app is closed | `client/helper-rs/` (Rust, installed apps), `client/desktop/helper.js` (elsewhere; keep both the same), `helper-control.js` starts it, `helper-task.js` runs one task |
 | Assistants (MCP, Claude Code, Codex) | `server/vt/mcp/`, `client/desktop/acp-*.js` |
 
 ## What the owner wants videos to be like

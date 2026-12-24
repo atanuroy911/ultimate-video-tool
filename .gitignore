@@ -38,6 +38,7 @@ translate_cache.json
 desktop/node_modules/
 desktop/dist/
 desktop/dist-server/
+client/desktop/helper-bin/
 docs/evidence/pytest-*/
 docs/evidence/direction-render/direction-*/
 docs/evidence/studio-revamp.*

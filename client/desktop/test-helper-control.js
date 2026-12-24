@@ -55,12 +55,20 @@ const wait = async (predicate, what, ms = 8000) => {
     ends();
     assert.equal(connections, 3);
 
+    // a program that cannot run, or ends at once, is not waited for: the helper inside the app is used, and the log hears why
+    const why = [], broken = path.join(home, "broken.exe"); fs.writeFileSync(broken, "not a program", { mode: 0o755 });
+    await control.request(home, "POST", "/stop", {});
+    await wait(async () => (await control.status(home)) === null, "the helper to stop");
+    const instead = await control.ensure({ home, helperPath, bin: broken, told: (m) => why.push(m) });
+    assert.equal(instead.info.role, "helper"); assert.equal(why.length, 1);
+    assert.equal(control.program({}, home), null, "a program that is not there is not used");
+
     // it keeps running when the one who started it is gone, and stops when told
     await control.request(home, "POST", "/stop", {});
     await wait(async () => (await control.status(home)) === null, "the helper to stop");
     assert(!fs.existsSync(path.join(home, "helper-run.json")));
     assert.equal(await control.revive({ home, helperPath }, 50), false, "one that was told to stop stays stopped");
-    console.log("helper control: started once, reused, replaced when older, saved servers kept, stopped on request.");
+    console.log(`helper control: started once (${process.env.VT_HELPER_BIN ? "the Rust program" : "helper.js"}), reused, replaced when older, saved servers kept, stopped on request.`);
   } finally {
     try { await control.request(home, "POST", "/stop", {}); } catch { /* already stopped */ }
     for (const s of wss.clients) s.terminate();

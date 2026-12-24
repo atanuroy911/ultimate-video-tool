@@ -4,6 +4,8 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-25 (swift)
 
+- **Fixed: the helper started Claude's and Codex's programs every 20 seconds, day and night**, only to see whether they are still signed in. Every 5 minutes now, and before a task.
+- Open: an AppImage still uses the older helper, because the small one needs the app's files after the app is closed.
 - **Fixed: every start took 7 seconds and more** before the editor was there (PLAN-RUST, "Swift").
 - **Fixed: what the page remembered was lost at every start** ("Later" on the setup banner, the last video): it had a new address each time, and the old one's files stayed on the disk.
 - **Fixed: "Loading…" for a third of a second at every page**, also when the page was already there.

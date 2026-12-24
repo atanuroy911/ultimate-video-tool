@@ -111,6 +111,15 @@ jobs:
       - name: Editor
         shell: bash
         run: cd client/studio && npm ci --no-audit --no-fund && npm run build
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: client/helper-rs }
+      - name: The small helper program
+        shell: bash
+        run: |
+          (cd client/helper-rs && cargo build --release --locked)
+          mkdir -p client/desktop/helper-bin
+          cp client/helper-rs/target/release/video-tool-helper$([ "$RUNNER_OS" = Windows ] && echo .exe) client/desktop/helper-bin/
       - name: Installer
         shell: bash
         env:

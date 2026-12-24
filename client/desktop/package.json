@@ -14,7 +14,7 @@
     "dist": "node copy-engine.js && electron-builder --publish never",
     "dist:client": "node copy-engine.js && electron-builder --publish never",
     "dist:dir": "node copy-engine.js && electron-builder --dir --publish never",
-    "test": "node test-director-runner.js && node test-director-scope.js && node test-acp-agents.js && node test-mcp-bridge.js && node test-helper.js && node test-helper-control.js && node test-transport.js && node test-updates.js && node test-uninstall.js && node test-place.js && node test-handover.js && node test-window.js"
+    "test": "node test-director-runner.js && node test-director-scope.js && node test-acp-agents.js && node test-mcp-bridge.js && node test-helper.js && node test-helper-rs.js && node test-helper-control.js && node test-transport.js && node test-updates.js && node test-uninstall.js && node test-place.js && node test-handover.js && node test-window.js"
   },
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "0.81.2",
@@ -52,6 +52,7 @@
       "codex-runner.js",
       "helper.js",
       "helper-control.js",
+      "helper-task.js",
       "device.js",
       "assistant-command.js",
       "mcp-bridge.js",
@@ -77,6 +78,10 @@
       "node_modules/ffprobe-static/**"
     ],
     "extraResources": [
+      {
+        "from": "helper-bin",
+        "to": "helper"
+      },
       {
         "from": "build/icon.png",
         "to": "icon.png"

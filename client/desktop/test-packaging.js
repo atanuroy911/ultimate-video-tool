@@ -6,7 +6,7 @@ const path = require("node:path");
 
 const pkg = require("./package.json");
 const listed = new Set(pkg.build.files);
-const entry = ["main.js", "helper.js", "preload.js", "main-preload.js"];
+const entry = ["main.js", "helper.js", "helper-task.js", "preload.js", "main-preload.js"];
 const seen = new Set();
 const queue = [...entry];
 while (queue.length) {

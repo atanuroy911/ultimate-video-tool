@@ -941,10 +941,14 @@ select option, select optgroup { background-color: var(--panel); }
 
 /* ---- per-element transform controls (plan step E17): one value is a slider, a number and a way back; groups fold ---- */
 .transform-controls h3 { margin: 6px 0 2px; font-size: 13px; font-weight: 650; color: var(--muted); }
-.value-row { display: grid; grid-template-columns: minmax(92px, 28%) minmax(0, 1fr) 68px 14px 32px; align-items: center; gap: 6px; min-height: 34px; }
-.value-row.keyable { grid-template-columns: minmax(72px, 25%) minmax(0, 1fr) 60px 14px 32px 32px; }
+/* two lines: the name with its number, and under them the slider over the whole width (beside them the panel left it no room: a knob without a track) */
+.value-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 14px 28px; align-items: center; column-gap: 6px; row-gap: 6px; padding: 5px 0 9px; }
+.value-row.keyable { grid-template-columns: minmax(0, 1fr) 64px 14px 28px 28px; }
+.value-row > * { grid-row: 1; }
+.value-row .btn:disabled { visibility: hidden; }
 .value-label { font-size: 12px; font-weight: 600; color: var(--muted); }
-.value-row input[type="range"] { min-width: 0; }
+.value-row input[type="range"] { grid-row: 2; grid-column: 1 / -1; min-width: 0; margin: 0; }
+.value-row input[type="range"]::-webkit-slider-thumb { width: 18px; height: 18px; }
 .value-row .num { width: 100%; padding: 4px 6px; text-align: right; font-variant-numeric: tabular-nums; }
 .value-row .unit { font-size: 11px; color: var(--muted); }
 .transform-group { border-top: 1px solid var(--border); padding-top: 4px; }
@@ -954,9 +958,9 @@ select option, select optgroup { background-color: var(--panel); }
 .transform-group[open] > summary::before { content: "▾"; }
 .transform-group .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 @media (max-width: 640px), (pointer: coarse) {
-  .value-row { grid-template-columns: minmax(0, 1fr) 72px 14px 44px; row-gap: 2px; }
+  .value-row { grid-template-columns: minmax(0, 1fr) 72px 14px 44px; padding-bottom: 14px; }
   .value-row.keyable { grid-template-columns: minmax(0, 1fr) 64px 14px 44px 44px; }
-  .value-row .value-label { grid-column: 1 / -1; }
+  .value-row input[type="range"]::-webkit-slider-thumb { width: 26px; height: 26px; }
   .value-row .btn.icon, .transform-group .btn.sm { min-height: 44px; min-width: 44px; }
   .value-row .num { min-height: 44px; }
 }

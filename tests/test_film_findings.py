@@ -123,3 +123,24 @@ def test_a_placed_element_takes_part_in_the_change_of_scene():
     js = (ROOT / "server/renderer/runtime/vt.js").read_text(encoding="utf-8")
     assert "end + leaveWithScene(" in js and "at + arriveWithScene(" in js
     assert "e.at-sc.start<=.1 ? sc.start" in js                 # no blank frames at a plain cut
+
+
+def test_a_small_picture_under_a_wide_heading_is_told_to_the_director(tmp_path):
+    """The tall battery film: a title as wide as the frame hid that the picture under it was a third of the width, scene after scene."""
+    import pytest
+
+    from vt.render import hyperframes as H
+
+    try:
+        H._browser()
+    except Exception as e:                                                      # noqa: BLE001
+        pytest.skip(f"HyperFrames has no browser here: {str(e)[:120]}")
+    box = '<div class="el el-{k}" data-el="{n}" style="position:absolute;left:{x}px;width:{w}px;top:{y}px;height:{h}px;background:#246">x</div>'
+    (tmp_path / "data.json").write_text('{"format": {"width": 1080, "height": 1920}, "scenes": []}', encoding="utf-8")
+    for width, told in ((330, True), (680, False)):
+        (tmp_path / "index.html").write_text(
+            '<!doctype html><body style="margin:0;background:#fff;color:#fff;font:60px sans-serif"><div class="scene" data-scene="s1" style="position:absolute;inset:0">'
+            + box.format(k="title", n=0, x=100, w=880, y=250, h=140) + box.format(k="sticker", n=1, x=540 - width // 2, w=width, y=600, h=400)
+            + '</div><script>window.__vt={seek(){},duration:5};window.__guardDone=true;</script></body>', encoding="utf-8")
+        facts = H.frame_facts(tmp_path, [1.0])[1.0]
+        assert any("The picture of this scene, element 1 (sticker), is only" in f for f in facts) is told, facts

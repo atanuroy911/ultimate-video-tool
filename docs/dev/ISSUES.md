@@ -4,6 +4,8 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-24 (updates, the first start, films)
 
+- **Fixed: in a phone-sized window the inspector was 170 px wide** and its tab names lay over each other.
+- **Fixed: the sliders of the Position tab were knobs without a track** in the right panel: too narrow a column.
 - **Fixed: a helper that crashed while the app was open was not started again**, so after 90 seconds the video went to another AI.
 - **Fixed: two blank frames at every plain cut** in films a director placed: an element that is simply there started with its word, 0.06 s after the scene.
 - **Fixed: elements placed by hand ignored every change of scene**, in all films a director placed: they stayed solid and then vanished in one frame.

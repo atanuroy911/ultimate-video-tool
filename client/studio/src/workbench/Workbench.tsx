@@ -6,6 +6,8 @@ import "./workbench.css";
 
 const KEY = "vt.workbench.v1.";
 const TOP = 0;
+const PHONE = 640;                                                 // up to this width there is no room for a column beside the picture
+const SHEETS: readonly PaneId[] = ["library", "inspector", "assistant"];
 
 function load(layoutKey: string): DockNode {
   try {
@@ -56,7 +58,12 @@ export default function Workbench({ panes, shown, layoutKey, onSize }: Workbench
   }, [size.height]);
 
   const visible = useMemo(() => new Set<string>(PANES.filter((p) => panes[p] != null && (p === MAIN_PANE || shown[p]))), [panes, shown]);
-  const { panels, seams } = useMemo(() => dockFrames(tree, size, visible, undefined, TOP), [tree, size, visible]);
+  const { panels, seams } = useMemo(() => {
+    const phone = size.width > 0 && size.width <= PHONE, sheets = phone ? SHEETS.filter((p) => visible.has(p)) : [];
+    const frames = dockFrames(tree, size, sheets.length ? new Set([...visible].filter((p) => !sheets.includes(p as PaneId))) : visible, undefined, TOP);
+    const top = Math.round(size.height * 0.44);                   // the picture stays in sight above
+    return { ...frames, panels: { ...frames.panels, ...Object.fromEntries(sheets.map((p) => [p, { left: 0, top, width: size.width, height: size.height - top }])) } };
+  }, [tree, size, visible]);
 
   const move = useCallback((seam: DockSeam, pixels: number) => {
     // `pixels`: where the first pane should end, from the start of the split's own rectangle
@@ -116,7 +123,7 @@ export default function Workbench({ panes, shown, layoutKey, onSize }: Workbench
         const r = panels[p];
         if (panes[p] == null) return null;
         return (
-          <div key={p} className={`wb-pane wb-${p}`} data-pane={p} data-open={r ? "true" : "false"} hidden={!r}
+          <div key={p} className={`wb-pane wb-${p}${r && SHEETS.includes(p) && size.width <= PHONE ? " wb-sheet" : ""}`} data-pane={p} data-open={r ? "true" : "false"} hidden={!r}
             style={r ? { left: r.left, top: r.top, width: r.width, height: r.height } : undefined}>
             {panes[p]}
           </div>

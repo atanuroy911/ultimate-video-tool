@@ -68,6 +68,8 @@ async function pick(page) {
   await page.waitForTimeout(300);
   return { index, phone, fr };
 }
+/** The checks look at the picture near the end of scene 1; after a change the editor draws it at its own playhead, so go back there first. */
+const back = async (page) => { const fr = frameOf(page); await fr.evaluate((t) => window.__vt.seek(t), Math.max(0.5, (await api(`/api/projects/${pid}/scenes`)).timing.scenes[0].end - 0.4)); await page.waitForTimeout(300); };
 const saved = async (page) => { await page.waitForTimeout(1200); await page.keyboard.press("Escape").catch(() => {}); };
 
 console.log("Per-element transform controls");
@@ -128,6 +130,7 @@ console.log("Per-element transform controls");
   await page.waitForTimeout(1500);
   const many = (await element(0, index)).transform;
   check("tilt, crop, rounded corners, blur and blend are saved together", many.tilt_x === 40 && near(many.crop[0], 0.1) && near(many.crop_radius, 0.5) && many.blur === 6 && many.blend === "multiply", JSON.stringify(many));
+  await back(page);
   const look = await fr.evaluate((i) => { const w = document.querySelector(`.scene[data-scene='s1'] .el[data-el='${i}']`); const p = w.closest(".free-position"), s = w.parentElement; return { filter: getComputedStyle(p).filter, blend: getComputedStyle(p).mixBlendMode, clip: getComputedStyle(s).clipPath }; }, index);
   check("the picture is blurred, blended and cropped", look.filter.includes("blur(6px)") && look.blend === "multiply" && look.clip.startsWith("inset("), JSON.stringify(look));
 
@@ -142,50 +145,17 @@ console.log("Per-element transform controls");
   await ctx.close();
 }
 
-console.log("Handles on the picture");
+// moving, sizing and turning on the picture are HyperFrames' handles now: hf-canvas.mjs
+console.log("Pinned corners and the arrow keys");
 {
   const { page, errors, ctx } = await open();
   const { index, phone, fr } = await pick(page);
-  const start = await element(0, index);
-  check("the handles are drawn over the selected picture", await page.getByTestId("transform-handles").isVisible());
   const grab = async (id) => { const b = await page.getByTestId(id).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
-
-  // move
-  const move = page.getByTestId("handle-move");
-  const mb = await move.boundingBox();
-  const px = [mb.x + mb.width / 2, mb.y + mb.height / 2];
-  await page.mouse.move(...px); await page.mouse.down(); await page.mouse.move(px[0] + 30, px[1] + 20, { steps: 5 }); await page.mouse.up();
-  await page.waitForTimeout(1500);
-  const moved = await element(0, index);
-  const k = 1080 / phone.width;
-  check("dragging the picture moves it by what the hand moved", moved.x != null && moved.y != null && (start.x == null || near(moved.x - start.x, (30 * k) / 1080, 0.01)) && (start.y == null || near(moved.y - start.y, (20 * k) / 1920, 0.01)), JSON.stringify([start.x, start.y, moved.x, moved.y]));
-
-  // size: drag the bottom right corner away from the middle
-  const c2 = await grab("handle-scale-2");
-  const mid = [mb.x + mb.width / 2, mb.y + mb.height / 2];
-  await page.mouse.move(...c2); await page.mouse.down();
-  await page.mouse.move(c2[0] + (c2[0] - mid[0]) * 0.5, c2[1] + (c2[1] - mid[1]) * 0.5, { steps: 6 });
-  await page.mouse.up();
-  await page.waitForTimeout(1500);
-  const bigger = await element(0, index);
-  check("dragging a corner outward makes it bigger", (bigger.scale ?? 1) > (moved.scale ?? 1) * 1.2, `${moved.scale} -> ${bigger.scale}`);
-
-  // turn: drag the knob sideways
-  const kn = await grab("handle-rotate");
-  const nb = await page.getByTestId("handle-move").boundingBox();
-  const centre = [nb.x + nb.width / 2, nb.y + nb.height / 2];
-  await page.mouse.move(...kn); await page.mouse.down();
-  await page.mouse.move(centre[0] + Math.hypot(kn[0] - centre[0], kn[1] - centre[1]), centre[1], { steps: 8 });
-  await page.mouse.up();
-  await page.waitForTimeout(1500);
-  const turned = await element(0, index);
-  check("dragging the knob turns it", Math.abs(turned.rotation ?? 0) > 20, String(turned.rotation));
-  await page.screenshot({ path: `${out}/handles-wide.png` });
 
   // pin the four corners
   await group(page, "corner-pin-warp");
   await page.getByRole("button", { name: "Pin the corners on the picture" }).click();
-  await page.waitForTimeout(300);
+  await back(page);
   check("the pins replace the resize handles", (await page.getByTestId("handle-pin-0").count()) === 1 && (await page.getByTestId("handle-scale-0").count()) === 0);
   const pin = await grab("handle-pin-1");
   await page.mouse.move(...pin); await page.mouse.down(); await page.mouse.move(pin[0] + 40, pin[1] - 30, { steps: 6 }); await page.mouse.up();
@@ -197,6 +167,9 @@ console.log("Handles on the picture");
   await page.getByRole("button", { name: "Done pinning" }).click();
 
   // the arrow keys
+  await page.locator(".phone").focus();
+  await page.keyboard.press("ArrowRight");                          // the first press takes it over from the automatic layout
+  await page.waitForTimeout(1200);
   const before = await element(0, index);
   await page.locator(".phone").focus();
   await page.keyboard.press("ArrowRight");
@@ -247,6 +220,8 @@ for (const [name, scheme] of [["phone-light", "light"], ["phone-dark", "dark"]])
   const nums = await page.locator(".value-row .num").first().boundingBox();
   check(`${name}: a number to type is a finger tall`, nums && nums.height >= 43.5, JSON.stringify(nums));
   check(`${name}: the page does not scroll sideways`, (await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1);
+  const pane = await page.locator('.wb-pane[data-pane=inspector]').boundingBox();
+  check(`${name}: the inspector has the full width and leaves the picture in sight`, pane && pane.width >= 398 && pane.y > 250, JSON.stringify(pane));
   await page.screenshot({ path: `${out}/position-${name}.png` });
   check(`${name}: no page errors`, pageErrors.length === 0, pageErrors.join("; "));
   await ctx.close();

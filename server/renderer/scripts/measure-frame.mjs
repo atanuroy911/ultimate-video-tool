@@ -183,6 +183,17 @@ if (H > W && els.length && !drawn && !filled && !faces.length) {
   const spread = (group.bottom - group.top) / H;
   if (inside.length && covered < 0.16 && widest < 0.6)
     add(`The elements cover only ${Math.round(covered * 100)}% of the frame and the widest is ${Math.round(widest * 100)}% of its width: on a phone this looks small and empty. Make the main element bigger (scale) so it fills at least half the width${spread > 0.45 ? ", and bring the elements together near the middle (they spread over " + Math.round(spread * 100) + "% of the height)" : ""}.`);
+  else {
+    // a wide heading hid a small picture under it: the battery film's tall version was a title over a sticker a third of the width, scene after scene, and
+    // each new one changed so little that it read as the same picture (60 of 100 against 95 for the wide one, 2026-12-24)
+    const pics = loose.filter((e) => !/\((title|tag|keyword|quote|question|list|checklist|steps|definition)\)/.test(e.label)).map((e) => ({ label: e.label, ink: both(e.ink, { left: 0, top: 0, right: W, bottom: H * 0.84 }) })).filter((e) => area(e.ink) > 0);
+    if (pics.length) {
+      const wide = (Math.max(...pics.map((e) => e.ink.right)) - Math.min(...pics.map((e) => e.ink.left))) / W;
+      const main = pics.reduce((a, b) => (area(b.ink) > area(a.ink) ? b : a));
+      const times = Math.min(0.62 / wide, 0.42 * H / (main.ink.bottom - main.ink.top));
+      if (wide < 0.48 && times > 1.15) add(`The picture of this scene, ${main.label}, is only ${Math.round(wide * 100)}% of the frame's width: small under the words on a phone. Make it about ${times.toFixed(1)} times bigger (its scale now times ${times.toFixed(1)}) and move the words to make room.`);
+    }
+  }
 }
 for (const g of window.__guard || []) {
   if (!g.directed) continue;

@@ -10,6 +10,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "postinstall": "node fix-installer.js",
     "dist": "node copy-engine.js && electron-builder --publish never",
     "dist:client": "node copy-engine.js && electron-builder --publish never",
     "dist:dir": "node copy-engine.js && electron-builder --dir --publish never",

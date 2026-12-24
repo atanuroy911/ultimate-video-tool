@@ -254,7 +254,15 @@ def main() -> None:
         time.sleep(1)
         forget()
         if os.environ.get("GITHUB_ACTIONS"):
+            codes = []
+            for _ in range(12):                                          # a first install each time: it crashed about once in three (client/desktop/fix-installer.js)
+                shutil.rmtree(home, ignore_errors=True)
+                forget()
+                codes.append(setup(third, f'/S "/D={home}"')[0])
+            check("twelve first installs in a row", not any(codes), str(codes))
+            subprocess.run(f'"{un}" /S /currentuser _?={home}', timeout=120)
             shutil.rmtree(home, ignore_errors=True)
+            forget()
             by_hand(work, home, third, check)
         shutil.rmtree(work, ignore_errors=True)
     print("ALL OK" if not fails else f"{len(fails)} FAILED")

@@ -6,6 +6,7 @@ on:
     branches: [workbench, main]
     paths:
       - "client/desktop/build/**"
+      - "client/desktop/fix-installer.js"
       - "scripts/test_installer_update.py"
       - ".github/workflows/installer-update.yml"
   workflow_dispatch:

@@ -141,8 +141,11 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
 
   useEffect(() => {                                                       // the page was built again after a save: the same element, new node
     if (!selection) return;
-    const t = window.setInterval(() => { if (!selection.element.isConnected) setRebuilt((n) => n + 1); else keepCrop(selection.element); }, 250);
-    return () => window.clearInterval(t);
+    const t = window.setInterval(() => { if (!selection.element.isConnected) setRebuilt((n) => n + 1); }, 250);
+    const el = selection.element as HTMLElement, crop = new MutationObserver(() => keepCrop(el));      // at once, before the next picture is painted
+    crop.observe(el, { attributes: true, attributeFilter: ["style"] });
+    keepCrop(el);
+    return () => { window.clearInterval(t); crop.disconnect(); };
   }, [selection]);
 
   const keep = (el: HTMLElement) => { if (!saved.current || saved.current.el !== el) saved.current = { el, style: el.getAttribute("style"), centre: centreOf(el) }; };

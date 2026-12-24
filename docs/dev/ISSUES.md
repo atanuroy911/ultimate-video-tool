@@ -4,6 +4,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-24 (updates, the first start, films)
 
+- **Fixed: a third of a second of empty frame before some elements** (entrances Glowing line and Corner brackets): their light was drawn inside the element that was still hidden. In every wide battery film.
 - **Fixed: in a phone-sized window the inspector was 170 px wide** and its tab names lay over each other.
 - **Fixed: the sliders of the Position tab were knobs without a track** in the right panel: too narrow a column.
 - **Fixed: a helper that crashed while the app was open was not started again**, so after 90 seconds the video went to another AI.

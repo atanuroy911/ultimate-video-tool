@@ -41,7 +41,7 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | downloadable models (vt/models.py) | 5 |
 | python source | files: 319, lines: 59485 |
 | renderer runtime (js+css) lines | 7697 |
-| studio source | files: 388, lines: 48132, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| studio source | files: 388, lines: 48135, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 115 |
 | pytest files | 238 |
 <!-- facts:end -->

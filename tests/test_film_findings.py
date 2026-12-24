@@ -165,3 +165,12 @@ def test_a_small_picture_under_a_wide_heading_is_told_to_the_director(tmp_path):
             + '</div><script>window.__vt={seek(){},duration:5};window.__guardDone=true;</script></body>', encoding="utf-8")
         facts = H.frame_facts(tmp_path, [1.0])[1.0]
         assert any("The picture of this scene, element 1 (sticker), is only" in f for f in facts) is told, facts
+
+
+def test_an_entrance_never_hides_its_own_effect_while_the_frame_waits():
+    """The glowing line and the corner brackets are drawn inside the element: while it was still hidden, the frame was empty for 0.3 s."""
+    js = (ROOT / "server/renderer/runtime/vt-motion.js").read_text(encoding="utf-8")
+    for name in ("glow-flyline-moves", "scan-bracket-sweep"):
+        line = next(ln for ln in js.splitlines() if f'T["{name}"]' in ln)
+        reveal = line.split("tl.fromTo(w, { opacity: 0 }")[1].split(";")[0]
+        assert reveal.rstrip().endswith("}, at)"), (name, reveal)

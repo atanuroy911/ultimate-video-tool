@@ -2,6 +2,8 @@ import { Cpu, Pause, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { get } from "../api";
 import { useT } from "../i18n";
+import { startingStore } from "../native";
+import { useStore } from "../store";
 
 /* How busy the computer that does the work is: processor, memory, disk, every graphics card, which one Video Tool uses and what is running on each
    (server vt/sysstats.py, GET /api/system/stats; the same numbers as `vt system`). It is the selected processing server's computer, or this computer when
@@ -95,9 +97,10 @@ export function ChoiceDot({ className = "" }: { className?: string }) {
 export function MachineLine() {
   const s = useSystemStats();
   const busiest = s && (s.gpus.find((g) => g.index === s.assignment?.render) ?? s.gpus.filter((g) => g.usable_by_video_tool).sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0))[0] ?? s.gpus[0]);   // the card Video Tool renders on
+  const starting = useStore(startingStore);
   return (
     <span className="side-machine-words" data-testid="system-pill" aria-hidden>
-      <b>{s?.host.name || "Server"}</b>
+      <b>{s?.host.name || (starting ? "Starting…" : "Server")}</b>
       {s && <small>{busiest ? `GPU ${pct(busiest.percent)} · ` : ""}CPU {pct(s.cpu.percent)}</small>}
     </span>
   );

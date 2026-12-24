@@ -21,19 +21,39 @@ function lazyScreen(load: () => Promise<{ default: React.ComponentType<any> }>) 
   );
 }
 
-const NewPage = lazyScreen(() => import("./pages/New"));
-const ProgressPage = lazyScreen(() => import("./pages/Progress"));
-const ReviewPage = lazyScreen(() => import("./pages/Review"));
-const ServerPage = lazyScreen(() => import("./pages/Server"));
-const ScriptReviewPage = lazyScreen(() => import("./pages/ScriptReview"));
+/* Once the first page is there and nothing else is going on, the others are fetched, so a press on one shows it at once. One after the other: never in the way of the
+   page being used. */
+const ahead: (() => Promise<unknown>)[] = [];
+/* A page that is already here is drawn in the same frame. Through React.lazy it would first show "Loading…", which React then keeps up for 300 ms. */
+const screen = (load: () => Promise<{ default: React.ComponentType<any> }>) => {
+  let here: React.ComponentType<any> | null = null;
+  const get = () => load().then((m) => { here = m.default; return m; });
+  const Lazy = lazyScreen(get);
+  ahead.push(get);
+  return function Screen(props: any) {
+    const [Page] = React.useState(() => here ?? Lazy);                    // one choice for as long as it is open: changing it would start the page over
+    return <Page {...props} />;
+  };
+};
+window.addEventListener("load", () => {
+  const calm = (then: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(then, { timeout: 2000 }) : setTimeout(then, 300));
+  const next = () => { const load = ahead.shift(); if (load) calm(() => load().catch(() => undefined).then(next)); };
+  setTimeout(next, 600);
+});
+
+const NewPage = screen(() => import("./pages/New"));
+const ProgressPage = screen(() => import("./pages/Progress"));
+const ReviewPage = screen(() => import("./pages/Review"));
+const ServerPage = screen(() => import("./pages/Server"));
+const ScriptReviewPage = screen(() => import("./pages/ScriptReview"));
 function LegacyEditorRedirect() { const { id } = useParams(); return <Navigate to={`/p/${id}`} replace />; }
-const ExportPage = lazyScreen(() => import("./pages/Export"));
-const ResultPage = lazyScreen(() => import("./pages/Result"));
-const ThemesPage = lazyScreen(() => import("./pages/Themes"));
-const ChannelsPage = lazyScreen(() => import("./pages/Channels"));
-const SettingsPage = lazyScreen(() => import("./pages/Settings"));
-const ShortsPage = lazyScreen(() => import("./pages/ShortsExtractor"));
-const SocialPage = lazyScreen(() => import("./pages/SocialHub"));
+const ExportPage = screen(() => import("./pages/Export"));
+const ResultPage = screen(() => import("./pages/Result"));
+const ThemesPage = screen(() => import("./pages/Themes"));
+const ChannelsPage = screen(() => import("./pages/Channels"));
+const SettingsPage = screen(() => import("./pages/Settings"));
+const ShortsPage = screen(() => import("./pages/ShortsExtractor"));
+const SocialPage = screen(() => import("./pages/SocialHub"));
 import "@fontsource-variable/inter";
 import "./tokens.css";
 import "./styles.css";

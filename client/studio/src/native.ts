@@ -1,10 +1,11 @@
 /* What makes the desktop app a window of its own system and not a page in a frame (the other half: client/desktop/window.js). In a browser nothing
    here does anything, and the page looks the same without the window's bar. */
 import { useEffect, useState } from "react";
+import { Store } from "./store";
 import type { JobInfo } from "./types";
 
 interface NativeWindow {
-  platform: string; material: boolean;
+  platform: string; material: boolean; starting?: boolean;
   theme: (choice: "light" | "dark") => void;
   menu: (x: number, y: number) => void;
   progress: (part: number) => void;
@@ -13,12 +14,23 @@ interface NativeWindow {
 }
 export const nativeWindow: NativeWindow | undefined = (window as any).vtDesktop?.window;
 
+/* The window is there before its server is (every start of the app): what the page asks waits behind one question to the app. Sending everything at once would
+   fill the browser's six connections with waiting questions, and no other page could load until the server answered. */
+export const startingStore = new Store(false);
+function waitForServer() {
+  const real = window.fetch.bind(window);
+  startingStore.set(true);
+  const up = real("/__client/ready").catch(() => undefined).then(() => { window.fetch = real; startingStore.set(false); });
+  window.fetch = (what, how) => (/^\/(api|media|bundled|\.well-known)\//.test(typeof what === "string" ? what : "") ? up.then(() => real(what, how)) : real(what, how));
+}
+
 /** Before the first paint: the styles for a window without a frame (shell.css) hang on these. */
 export function markNative() {
   const root = document.documentElement;
   if (!nativeWindow) return;
   root.dataset.desktop = nativeWindow.platform;
   if (nativeWindow.material) root.dataset.material = "";
+  if (nativeWindow.starting) waitForServer();
   document.addEventListener("dragstart", (e) => {                       // pictures and links do not come off the page like in a browser
     const t = e.target as HTMLElement | null;
     if (t?.closest?.("img, a") && !t.closest("[draggable='true']")) e.preventDefault();

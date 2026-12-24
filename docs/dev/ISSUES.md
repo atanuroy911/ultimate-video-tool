@@ -2,6 +2,12 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-25 (swift)
+
+- **Fixed: every start took 7 seconds and more** before the editor was there (PLAN-RUST, "Swift").
+- **Fixed: what the page remembered was lost at every start** ("Later" on the setup banner, the last video): it had a new address each time, and the old one's files stayed on the disk.
+- **Fixed: "Loading…" for a third of a second at every page**, also when the page was already there.
+
 ## 2026-12-25 (the window)
 
 - **Fixed: asking which AI is ready took 4 seconds** on Windows when no Ollama runs (every page load, the Assistant).

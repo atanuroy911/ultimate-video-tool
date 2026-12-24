@@ -146,9 +146,20 @@ function clearTemp(L) {
 
 const isStamped = (L) => !!readStamp(L)?.done;
 
+/** Which packed program this is, from one look at one file: an installer always replaces app.asar. "" when run from source. */
+function packed(L) {
+  try { const s = fs.statSync(path.join(path.dirname(L.srcDir), "app.asar")); return `${s.size}-${Math.round(s.mtimeMs)}`; } catch { return ""; }
+}
+
+/** Reading all 3,200 files of the program to compare them took 1.2 s of every start. They are read once for each installed program; after that
+ *  the stamp says which one it was. */
 function isReady(L) {
-  const s = readStamp(L);
-  return !!s && s.version === L.version && s.source_hash===sourceHash(L) && s.done === true && fs.existsSync(L.python);
+  const s = readStamp(L), now = packed(L);
+  if (!s || s.version !== L.version || s.done !== true || !fs.existsSync(L.python)) return false;
+  if (now && s.packed === now) return true;
+  if (s.source_hash !== sourceHash(L)) return false;
+  if (now) try { fs.writeFileSync(L.stamp, JSON.stringify({ ...s, packed: now })); } catch { /* it is read again next time */ }
+  return true;
 }
 
 /** The renderer's packages are the versions this program was made with. An update that brought newer ones used to keep the old. */
@@ -320,7 +331,7 @@ async function install(L, say, opts, tracker) {
 
   // "from" is the version that was here before: the engine looks once after an update whether everything is in place (vt/update_check.py)
   const last = readStamp(L), from = last ? (last.version !== L.version ? last.version : last.from) : undefined;
-  fs.writeFileSync(L.stamp, JSON.stringify({ version: L.version, from, source_hash:sourceHash(L), done: true, at: new Date().toISOString() }));
+  fs.writeFileSync(L.stamp, JSON.stringify({ version: L.version, from, source_hash:sourceHash(L), packed: packed(L) || undefined, done: true, at: new Date().toISOString() }));
   say({ step: "Ready", progress: 1 });
 }
 

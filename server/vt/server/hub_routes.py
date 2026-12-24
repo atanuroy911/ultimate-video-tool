@@ -40,6 +40,7 @@ def _busy_by_someone_else(port: int) -> bool:
     if _answers(port):
         return False
     with socket.socket() as s:
+        s.settimeout(0.35)
         return s.connect_ex(("127.0.0.1", port)) == 0
 
 

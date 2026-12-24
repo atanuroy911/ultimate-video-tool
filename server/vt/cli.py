@@ -437,6 +437,7 @@ def _free_port(port: Optional[int], host: str) -> int:
 
     def free(n: int) -> bool:
         with socket.socket() as s:
+            s.settimeout(0.35)                                              # a program on this computer answers at once; Windows tries a closed port for two seconds
             return s.connect_ex(("127.0.0.1", n)) != 0
 
     if port:
@@ -460,12 +461,17 @@ def _serve(host: str, port: Optional[int], name: str, services: dict[str, str], 
 
     import uvicorn
 
-    _fence()
+    from . import gpuassign  # noqa: F401  (loaded here, so the thread below only asks the driver)
+
+    fence = threading.Thread(target=_fence, name="fence")                  # asking the driver takes a third of a second: meanwhile the server's own code loads
+    fence.start()
     from .engines import hub
     from .server import serve
     from .server.app import app as studio_app
 
-    port = _free_port(port, host)
+    fence.join()                                                           # nothing that could touch a card runs before this
+    if not (port and os.environ.get("VT_SUPERVISOR") == "desktop"):        # the app that starts this server has just looked (server/desktop/server-port.js)
+        port = _free_port(port, host)
     exposed = host not in serve.LOOPBACK
     ident = hub.identity()
     if trust_network is not None:

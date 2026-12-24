@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import tempfile
@@ -10,7 +11,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ValidationError
 
 from .. import paths
@@ -25,8 +26,25 @@ router = APIRouter()
 
 
 @router.get("/api/themes")
-def api_themes() -> list[dict]:
-    return [t.model_dump(exclude_none=True) for t in list_themes()]
+def api_themes() -> Response:
+    """Nearly every page asks for this list: it is written out again only when a theme file was added, removed or changed."""
+    global _listed
+    with os.scandir(paths.THEMES) as folders:
+        files = [(f.name, s.st_mtime_ns, s.st_size) for f in folders if (s := _stat(os.path.join(f.path, "theme.json")))]
+    now = (str(paths.THEMES), tuple(files))
+    if _listed is None or _listed[0] != now:
+        _listed = (now, json.dumps([t.model_dump(mode="json", exclude_none=True) for t in list_themes()], ensure_ascii=False, separators=(",", ":")).encode())
+    return Response(_listed[1], media_type="application/json")
+
+
+_listed: Optional[tuple[tuple, bytes]] = None
+
+
+def _stat(file: str) -> Optional[os.stat_result]:
+    try:
+        return os.stat(file)
+    except OSError:
+        return None
 
 
 @router.get("/api/styles")

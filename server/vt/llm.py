@@ -139,8 +139,9 @@ def is_local(url: str) -> bool:
 # --------------------------------------------------------------------------- server
 def patience(url: str, timeout: float) -> httpx.Timeout:
     """How long to wait for a program at `url`. On this computer a running one takes the call at once, but Windows tries a closed port for two
-    seconds before it says so, so there the call itself gets a third of a second and only the answer gets the full time."""
-    return httpx.Timeout(timeout, connect=min(timeout, 0.35) if is_local(url) else timeout)
+    seconds before it says so, so there the call itself gets a tenth of a second and only the answer gets the full time. A busy program is
+    not missed: the system itself takes the call for it."""
+    return httpx.Timeout(timeout, connect=min(timeout, 0.1) if is_local(url) else timeout)
 
 
 def reachable(url: Optional[str] = None, timeout: float = 1.5) -> bool:

@@ -90,4 +90,4 @@ api.onProgress((value) => {
 });
 show("choose");
 pick("all");
-api.state().then((s) => { facts = s.facts; window.SetupShow.load(facts.films); pick(role); if (s.ai) openAi(); else if (s.starting && page === "choose") { waiting("Starting"); if (s.setup) draw(s.setup); } });
+api.state().then((s) => { facts = s.facts; window.SetupShow.load(facts.films); pick(role); if (s.ai) openAi(); else if (s.problem) failed(s.problem); else if (s.starting && page === "choose") { waiting("Starting"); if (s.setup) draw(s.setup); } });

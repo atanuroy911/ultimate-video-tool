@@ -3,6 +3,7 @@ Generated from the pydantic element models so validation, forms and prompts neve
 from __future__ import annotations
 
 import inspect
+import pickle
 from functools import lru_cache
 
 from .. import paths
@@ -121,6 +122,12 @@ def all_icon_names() -> set[str]:
 
 
 def component_catalogue() -> list[dict]:
+    """Every element the planner may use. Made once (it never changes while the server runs, and took 0.3 s each time); each caller gets a copy of its own."""
+    return pickle.loads(_component_catalogue())
+
+
+@lru_cache(maxsize=1)
+def _component_catalogue() -> bytes:
     out = []
     for m in ELEMENT_MODELS:
         t = m.model_fields["type"].default
@@ -136,7 +143,7 @@ def component_catalogue() -> list[dict]:
             "required": [r for r in schema.get("required", []) if r not in ("type",)],
             "example": library_info(t, EXAMPLES[t])["starter"],
         })
-    return out
+    return pickle.dumps(out)
 
 
 def catalogue_summary() -> dict:

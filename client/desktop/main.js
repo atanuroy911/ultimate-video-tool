@@ -28,7 +28,7 @@ const discover=require('./discover'),assistants=require('./assistants'),keys=req
 const {createTransport,serverURL}=require('./transport');
 const {createWindowCare,frame,showWhenReady}=require('./window');let care=null;
 let win=null,chooser=null,transport=null,selected='',selectedSession=null,changing=false,setup=null;
-const connectionFile=path.join(home,'connection.json'),keysFile=path.join(home,'keys.json');
+const connectionFile=path.join(home,'connection.json'),keysFile=path.join(home,'keys.json'),portsFile=path.join(home,'page-ports.json');
 const log=message=>place.addLine(path.join(home,'desktop.log'),message);
 if(!app.requestSingleInstanceLock()){app.quit();process.exit(0);}
 // Command line, the same thing the connect window does:  "Ultimate Video Tool.exe" --server 192.168.1.20
@@ -64,8 +64,9 @@ function setAutostart(on){
   if(on)fs.rmSync(off,{force:true});else fs.writeFileSync(off,'The person turned off starting the helper with the computer.');
 }
 async function helperState(){const have=await helper.status(home);return {running:!!have,...(have?have.info:{}),autostart:autostartOn(),installed:app.isPackaged};}
-async function connect(address,typedKey){
-  const found=await discover.probe(address);if(!found)throw new Error('No server answers at that address. Check the address, and that the server is running.');
+/** starting: the server on this computer, which is only just starting ({address, ready}). Its window opens at once and fills in when the server answers. */
+async function connect(address,typedKey,starting){
+  const found=starting?{url:address,needsKey:false}:await discover.probe(address);if(!found)throw new Error('No server answers at that address. Check the address, and that the server is running.');
   const target=serverURL(found.url);
   // A server asks another computer for its key by default. The key typed now, or the one kept from before; none is needed when the server does not ask.
   let key='';
@@ -82,9 +83,13 @@ async function connect(address,typedKey){
   changing=true;
   try{
     if(win&&!win.isDestroyed()){win.destroy();win=null;}await transport?.close();
-    selected=target;transport=await createTransport({server:target,dist,key});
-    const partition='persist:processing-'+crypto.createHash('sha256').update(target).digest('hex').slice(0,20);
+    selected=target;const partition='persist:processing-'+crypto.createHash('sha256').update(target).digest('hex').slice(0,20);
     selectedSession=session.fromPartition(partition);
+    // The page keeps one address from start to start: what it remembers and its compiled code belong to that address. A new one leaves the old one's files behind, so they go.
+    const pagePorts=(()=>{try{return JSON.parse(fs.readFileSync(portsFile,'utf8'))||{};}catch{return {};}})(),portBefore=Number(pagePorts[partition])||0;
+    transport=await createTransport({server:target,dist,key,ready:starting?.ready,port:portBefore});
+    const pagePort=Number(new URL(transport.origin).port);
+    if(pagePort!==portBefore){await selectedSession.clearStorageData({storages:['serviceworkers','cachestorage','localstorage','indexdb']}).catch(()=>{});try{fs.writeFileSync(portsFile,JSON.stringify({...pagePorts,[partition]:pagePort}));}catch(e){log('Could not keep the page address: '+e.message);}}
     // O5: the HyperFrames Studio that the processing server started on this computer sits inside the editor. It forbids framing by any other page
     // (X-Frame-Options, frame-ancestors); that is lifted only for a frame on 127.0.0.1 whose parent is this app's own page.
     // A server on another computer offers its Studio through its gateway (the server's host, another port); the app sends the key there itself.
@@ -110,15 +115,16 @@ async function connect(address,typedKey){
     const studioTidy=`(()=>{if(window.__vtTidy)return;window.__vtTidy=1;const hide=()=>document.querySelectorAll('button,a').forEach(b=>{const t=(b.textContent||'').trim();if(t==='Share'||t==='Install the desktop app'||t==='Export'){b.style.display='none';b.setAttribute('aria-hidden','true');}});hide();new MutationObserver(hide).observe(document.documentElement,{childList:true,subtree:true});const ask=()=>window.parent.postMessage({vt:'studio-ask'},'*');const isAsk=n=>{for(let i=0;n&&i<5;i++,n=n.parentElement){const t=(n.textContent||'').trim();if(t.length<60&&/^[^A-Za-z]*(Ask agent about this element|Describe a change to the agent)/.test(t))return true;}return false;};['pointerdown','mousedown','click'].forEach(k=>document.addEventListener(k,e=>{if(isAsk(e.target)){e.preventDefault();e.stopImmediatePropagation();if(k==='click')ask();}},true));document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();ask();}},true);})();`; /* O6: the Studio's own agent box opens the docked Claude Code instead */
     const tidyFrames=(contents)=>contents.on('did-frame-finish-load',(_e,isMain,pid,rid)=>{if(isMain)return;try{const f=require('electron').webFrameMain.fromId(pid,rid);if(f&&isStudio(f.url)&&f.parent&&String(f.parent.url||'').startsWith(transport.origin+'/'))f.executeJavaScript(studioTidy).catch(()=>{});}catch{}});
     await selectedSession.cookies.set({url:transport.origin,name:'uvt_local_session',value:transport.secret,httpOnly:true,sameSite:'strict',path:'/'});
-    win=new BrowserWindow({...care.options(),title:'Ultimate Video Tool',icon:appIcon(),webPreferences:{partition,preload:path.join(__dirname,'main-preload.js'),contextIsolation:true,sandbox:true,additionalArguments:care.material()?['--vt-material']:[]}});
+    win=new BrowserWindow({...care.options(),title:'Ultimate Video Tool',icon:appIcon(),webPreferences:{partition,preload:path.join(__dirname,'main-preload.js'),contextIsolation:true,sandbox:true,additionalArguments:[...(care.material()?['--vt-material']:[]),...(starting?['--vt-starting']:[])]}});
     win.setMenuBarVisibility(false);care.care(win,{appMenu});
-    const current=win;current.on('closed',()=>{if(win===current)win=null;});setup?.guard(current);tidyFrames(current.webContents);
+    changing=false;const current=win;current.on('closed',()=>{if(win===current)win=null;});setup?.guard(current);tidyFrames(current.webContents);
     current.webContents.setWindowOpenHandler(({url})=>{if(isStudio(url)&&/\/(\?vt_ticket=[\w-]+)?#project\/(studio(-(9x16|1x1|16x9))?|[\w-]+)$/.test(url))return {action:'allow',overrideBrowserWindowOptions:{width:1560,height:980,title:'HyperFrames Studio',autoHideMenuBar:true,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}}};/* O2: the HyperFrames Studio the server started on this computer opens as an app window */if(/^https?:/.test(url)&&!url.startsWith(transport.origin+'/'))shell.openExternal(url);return {action:'deny'};});
     current.webContents.on('will-navigate',(event,url)=>{if(new URL(url).origin!==transport.origin){event.preventDefault();if(/^https?:/.test(url))shell.openExternal(url);}});
     selectedSession.setPermissionRequestHandler((contents,permission,callback)=>callback(contents===current.webContents&&contents.getURL().startsWith(transport.origin+'/')&&['media','audioCapture','fullscreen','clipboard-sanitized-write'].includes(permission)));
-    await current.loadURL(transport.origin+'/');
-    fs.writeFileSync(connectionFile,JSON.stringify({server:target}));if(chooser&&!chooser.isDestroyed())chooser.close();
-    await attach();buildMenu();log('Client UI is local; processing server: '+target);
+    const shown=current.loadURL(transport.origin+'/');
+    if(starting){shown.catch(()=>{});selected=await starting.ready;if(win!==current)return;}else await shown;
+    fs.writeFileSync(connectionFile,JSON.stringify({server:selected}));if(chooser&&!chooser.isDestroyed())chooser.close();
+    await attach();buildMenu();log('Client UI is local; processing server: '+selected);
   }finally{changing=false;}
 }
 // The window has no menu row. Its bar has one button that opens this menu; the keys (Ctrl+N, F11, copy and paste) come from the application menu, which stays unseen.
@@ -188,7 +194,7 @@ app.whenReady().then(async()=>{
   // installed again in another folder (C: to E:, 2026-11-08): the entry still started the old, removed program. Point it at this one.
   if(app.isPackaged&&fs.existsSync(decided)&&!fs.existsSync(path.join(home,'login-item-off'))&&!autostartOn()){try{setAutostart(true);log('The helper start-with-computer entry now points at this copy of the app.');}catch(e){log('Could not update the start-with-computer entry: '+e.message);}}
   if(app.isPackaged&&!fs.existsSync(decided)){try{setAutostart(true);fs.writeFileSync(decided,'The helper starts with the computer by default; the person can turn it off in Settings.');log('The helper will start with this computer.');}catch(e){log('Could not set the helper to start with the computer: '+e.message);}}
-  setup=require('./app-setup').createAppSetup({home,engineHome:at.engineHome,folder:at.library?path.dirname(at.library):'',log,connect,chooseServer,updates,hasEditor:()=>!!(win||chooser)});
+  setup=require('./app-setup').createAppSetup({home,engineHome:at.engineHome,folder:at.library?path.dirname(at.library):'',log,connect,chooseServer,closeEditor:()=>{if(win&&!win.isDestroyed())win.destroy();win=null;},updates,hasEditor:()=>!!(win||chooser)});
   try{if(await applyCli(process.argv))return;}catch(e){log(e.message);dialog.showErrorBox('Could not connect',e.message);}
   const role=setup.role();                             // one app, three jobs (app-setup.js): asked once, on the first start
   if(role==='server'){await setup.serve();return;}

@@ -11,7 +11,7 @@ import { ChoiceDot } from "./components/SystemStats";
 import FindBox from "./components/FindBox";
 import Sidebar from "./components/Sidebar";
 import TitleBar from "./components/TitleBar";
-import { nativeWindow, useNativeJobs } from "./native";
+import { nativeWindow, startingStore, useNativeJobs } from "./native";
 import { Toasts } from "./ui";
 import UpdateNotice from "./components/UpdateNotice";
 import UpdateCheck from "./components/UpdateCheck";
@@ -48,6 +48,7 @@ export default function Shell() {
     return () => window.removeEventListener("vt-app-menu", toggle);
   }, []);
   const conn = useStore(connStore);
+  const starting = useStore(startingStore);                                 // the window is open and its server is on its way
   const [dirs, setDirs] = useState<{ order?: string[]; directors: { kind: string; label: string; available: boolean }[] } | null>(null);
   useEffect(() => {                                                // who will direct the next video: the first available one in the person's order
     const read = () => get<{ order?: string[]; directors: { kind: string; label: string; available: boolean }[] }>("/api/directors").then(setDirs).catch(() => {});
@@ -97,7 +98,7 @@ export default function Shell() {
     <div className={`shell ${editing ? "shell-editor" : ""} ${menuOpen ? "menu-open" : ""}`}>
       {editing && menuOpen && <button className="shell-menu-backdrop" aria-label="Close app navigation" onClick={() => setMenuOpen(false)} />}
       {!editing && <TitleBar />}
-      <Sidebar dark={dark} onDark={flipDark} onFind={() => setFinding(true)} offline={!conn.ws}
+      <Sidebar dark={dark} onDark={flipDark} onFind={() => setFinding(true)} offline={!conn.ws && !starting}
         director={{ name: firstDirector?.label ?? aiName, ready: !!ai?.available, waiting: mcp?.pending ?? 0, title: `Decisions are made by: ${aiName}.${mcp?.connected ? ` Claude Code also connected (${mcp.seconds_ago}s ago).` : ""} Change it in Settings.` }} />
       {finding && <FindBox onClose={() => setFinding(false)} onDark={flipDark} />}
       {stale && (

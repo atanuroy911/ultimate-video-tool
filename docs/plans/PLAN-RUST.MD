@@ -88,6 +88,21 @@ R5 is our own page.
   source (vt-media.js `syncVideos`; the export, a top-level page, is untouched): editor 338-377 MB; the gain grows with the number of
   video clips in a video.)
 
+## Swift (measured 2026-12-25 in the real window, `client/studio/e2e/swift.mjs`)
+
+The owner: "We need the app to feel swift." Every start waited for the engine before the editor's window opened, and most of that time was spent waiting, not working.
+
+| From the click | Before | Now | What it was |
+|---|---|---|---|
+| The app with your videos on it | 7.0 to 7.6 s | **about 1 s** | the window waited for the server; now it opens first, shows the videos as they were the last time, and what the page asks waits in one line (`transport.js` ready, `native.ts` waitForServer) |
+| The server answers | 6 s | **3 s** | 1.2 s copying unchanged themes (`paths.ensure_data`), 2 s for Windows to say that a free port is free (`cli._free_port`) |
+| The app's look at its own files (installed copies only, comes on top) | 1.2 s | **one look at one file** | it read all 3,200 files at every start (`bootstrap.isReady`) |
+| Another page | 330 ms | **25 ms** | React keeps "Loading…" for 300 ms even when the page is there; pages are fetched ahead (`main.tsx` screen) |
+| Opening a video | 435 to 590 ms | **about 180 ms** | the same; its timeline 1.5 to 1.9 s, now about 0.3 s |
+
+The page also keeps one address between starts (`page-ports.json`): before, each start had a new one, so nothing it remembered and no compiled code was ever used again,
+and the old files stayed on the disk. None of this needed Rust.
+
 ## What to move next (measured 2026-12-25)
 
 The owner asked for an app that feels native, "like Discord", and which further parts could be Rust. Discord itself is Electron with native modules: the feel

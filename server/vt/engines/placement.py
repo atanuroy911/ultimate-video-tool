@@ -57,6 +57,7 @@ def find_existing(engine: str, skip: tuple[str, ...] = ()) -> list[str]:
 
 def _free(port: int) -> bool:
     with socket.socket() as s:
+        s.settimeout(0.35)                                                             # Windows tries a closed port for two seconds before it says so
         return s.connect_ex(("127.0.0.1", port)) != 0
 
 

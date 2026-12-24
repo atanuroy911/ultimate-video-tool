@@ -1,10 +1,12 @@
 """What the Studio asks the server about itself: health, house rules, the element catalogue and previews, icons, visuals, the doctor's checks (Studio API)."""
 from __future__ import annotations
 
+import json
+from functools import lru_cache
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from .. import paths
 from ..doctor import run_checks
@@ -34,10 +36,15 @@ def house_rules_list() -> list[dict]:
 
 
 @router.get("/api/catalogue")
-def catalogue() -> dict:
+def catalogue() -> Response:
+    return Response(_catalogue(), media_type="application/json")
+
+
+@lru_cache(maxsize=1)
+def _catalogue() -> bytes:
     cat = catalogue_summary()
     cat["stages"] = [{"key": k, "label": LABELS[k]} for k in ORDER]
-    return cat
+    return json.dumps(cat, ensure_ascii=False, separators=(",", ":")).encode()
 
 
 # Cartoon 1's character looks as a video made with each one shows them (vt/script/story_kit.py: the kit's drawn set; "illustrated" keeps the

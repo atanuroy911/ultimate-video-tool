@@ -23,7 +23,7 @@ function ready(port) {
 function createEngine({ home, source, version, host = "127.0.0.1", log, progress = () => {}, onReady = () => {} }) {
   fs.mkdirSync(home, { recursive: true });
   const statusFile = path.join(home, "server-status.json");
-  let child = null, origin = null, stopping = false, installing = null, starting = null;
+  let child = null, origin = null, stopping = false, installing = null, starting = null, onAddress = () => {};
   const crashes = [];          // a crashed server is started again, at most 3 times in 10 minutes (server-control.afterExit)
   const kill = () => { if (process.platform === "win32") spawnSync("taskkill", ["/pid", String(child.pid), "/T", "/F"], { windowsHide: true }); else child.kill("SIGTERM"); };
 
@@ -60,6 +60,7 @@ function createEngine({ home, source, version, host = "127.0.0.1", log, progress
     for (let attempt = 0; attempt < 4; attempt++) {
       let output = "", spawnError;
       log(`Starting processing API on ${port}`);
+      onAddress(`http://127.0.0.1:${port}`);
       const proc = child = spawn(python, ["-m", "vt.cli", "studio", "--host", host, "--port", String(port), "--no-open"], { cwd, env, windowsHide: true });
       const capture = (value) => { output = (output + value).slice(-12000); log(String(value).trimEnd()); };
       proc.stdout.on("data", capture); proc.stderr.on("data", capture);
@@ -83,7 +84,7 @@ function createEngine({ home, source, version, host = "127.0.0.1", log, progress
           fs.writeFileSync(statusFile, JSON.stringify({ running: true, url: origin, pid: proc.pid, at: new Date().toISOString() }));
           onReady(origin); return origin;
         }
-        await new Promise((r) => setTimeout(r, 350));
+        await new Promise((r) => setTimeout(r, 40));       // a question to a closed port costs 3 ms here, and the person is waiting
       }
       if (spawnError) throw spawnError;
       if (attempt < 3 && !process.env.VT_SERVER_PORT && /already in use|EADDRINUSE|address.+in use|10048/i.test(output)) {
@@ -92,9 +93,19 @@ function createEngine({ home, source, version, host = "127.0.0.1", log, progress
       throw new Error("The processing server could not start. View the log for details.");
     }
   }
+  /** Is everything there to start at once, without installing or updating anything? */
+  const installed = () => process.env.VT_USE_REPO === "1" || B.isReady(B.layout(home, source, version));
+  /** Where the server will answer, known before it does: the window opens on it meanwhile. {address, ready}: two promises. */
+  function open() {
+    let settle; const address = new Promise((resolve, reject) => { settle = { resolve, reject }; });
+    onAddress = settle.resolve;
+    const running = start();
+    running.then(settle.resolve, settle.reject);
+    return { address, ready: running };
+  }
   function start() { if (!starting) starting = run().finally(() => { starting = null; }); return starting; }
 
-  return { start, stop, stopNow, cancel: () => installing?.abort(), url: () => origin, home };
+  return { start, open, installed, stop, stopNow, cancel: () => installing?.abort(), url: () => origin, home };
 }
 
 module.exports = { createEngine, ready };

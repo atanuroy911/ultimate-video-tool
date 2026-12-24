@@ -5,18 +5,17 @@ import { useEffect, useState } from "react";
 export const REFUSED_EVENT = "vt-server-refused";
 
 export function ReachGate({ children }: { children: React.ReactNode }) {
-  const [refused, setRefused] = useState<boolean | null>(null);
+  const [refused, setRefused] = useState(false);             // the page draws at once; only a server that says "not you" replaces it
   const [name, setName] = useState("Video Tool");
   const [address, setAddress] = useState("the selected server");
   useEffect(() => {
     fetch("/.well-known/video-tool").then((r) => (r.ok ? r.json() : null)).then((c) => c?.name && setName(c.name)).catch(() => {});
-    fetch("/api/health").then((r) => setRefused(r.status === 401)).catch(() => setRefused(false));
+    fetch("/api/health").then((r) => { if (r.status === 401) setRefused(true); }).catch(() => {});
     fetch("/__client/connection").then((r) => (r.ok ? r.json() : null)).then((info) => { if (info?.server) setAddress(info.server); }).catch(() => {});
     const on = () => setRefused(true);
     window.addEventListener(REFUSED_EVENT, on);
     return () => window.removeEventListener(REFUSED_EVENT, on);
   }, []);
-  if (refused === null) return null;
   return refused ? <Refused name={name} address={address} /> : <>{children}</>;
 }
 

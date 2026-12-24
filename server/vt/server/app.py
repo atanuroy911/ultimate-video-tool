@@ -58,6 +58,17 @@ async def _startup() -> None:
     from ..social.core import start_worker
     start_worker()
     asyncio.create_task(_watch_files())
+    asyncio.create_task(_get_ready())
+
+
+async def _get_ready() -> None:
+    """The two long lists nearly every page asks for are made once, in a quiet moment after the start: the first person to open Look does not wait for them."""
+    await asyncio.sleep(1.5)
+    for make in (theme_routes.api_themes, meta_routes.catalogue):
+        try:
+            await asyncio.to_thread(make)
+        except Exception:                                            # whoever asks for it gets the reason
+            pass
 
 
 async def _watch_files() -> None:

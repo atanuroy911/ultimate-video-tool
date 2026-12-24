@@ -11,12 +11,12 @@ const ENGINE = app.isPackaged ? path.join(__dirname, "engine") : path.resolve(__
 const part = (name) => require(path.join(ENGINE, name));
 const ROLES = ["all", "editor", "server"];
 
-function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, updates, hasEditor }) {
+function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, closeEditor = () => {}, updates, hasEditor }) {
   const roleFile = path.join(home, "role.json"), connectionFile = path.join(home, "connection.json");
   const source = app.isPackaged ? path.join(process.resourcesPath, "app-src") : path.resolve(__dirname, "../../server");
   const engineLog = path.join(engineHome, "desktop.log");
   const page = pathToFileURL(path.join(ENGINE, "setup.html")).href;
-  let win = null, engine = null, manager = null, progress = null, working = false, engineUrl = "", askAi = false;
+  let win = null, engine = null, manager = null, progress = null, working = false, engineUrl = "", askAi = false, problem = "";
 
   const read = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
   function role() {
@@ -80,22 +80,37 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
   async function wantsAi() {
     if (read(roleFile)?.ai) return false;
     try {
-      if ((await api("/api/setup", "GET", undefined, 60000)).done) return false;
+      if ((await api("/api/setup", "GET", undefined, 60000)).done) { fs.writeFileSync(roleFile, JSON.stringify({ role: "all", ai: true })); return false; }     // from now on the editor opens at once
       return !(await api("/api/system/gpus", "GET", undefined, 30000)).needs_choice;
     } catch (e) { log("Could not read the AI setup: " + e.message); return false; }
   }
   async function openEditor() { await connect(engineAt()); close(); }
   /* everything here: start the engine (installing it the first time, with the window showing how far it is), then the AI step or the editor */
   async function local() {
-    working = true;
+    working = true; problem = "";
     try {
+      if (await atOnce()) return;
       show();
       await handOver();
       engineUrl = await running() || await makeEngine("127.0.0.1").start();
       askAi = await wantsAi();
       if (askAi) tell({ ai: true }); else await openEditor();
-    } catch (e) { tell({ problem: e.message }); throw e; }
+    } catch (e) { problem = e.message; tell({ problem }); throw e; }
     finally { working = false; }
+  }
+  /* Every start after the first: nothing to install and nothing to ask, so the editor's window opens now and its server starts behind it. */
+  async function atOnce() {
+    if (!read(roleFile)?.ai || path.basename(engineHome) === "Ultimate Video Tool Server" || !makeEngine("127.0.0.1").installed() || await running()) return false;
+    const { address, ready } = engine.open();
+    const opened = address.then((at) => connect(at, "", { ready }));
+    try {
+      await Promise.all([opened, ready]);
+      engineUrl = engine.url(); close();
+      return true;
+    } catch (e) {
+      await opened.catch(() => {});                                // a server that fails at once is quicker than the window: let it open, then take it away
+      show(); closeEditor(); throw e;                              // the setup window first: with no window left the app would end
+    }
   }
   /* where the retired server-only app looked after this folder: ask, remove it, go on with its videos and models */
   const handOver = (alone) => require("./handover").handOver({ engineHome, running, alone, log, ask: async () => {
@@ -132,7 +147,7 @@ function createAppSetup({ home, engineHome, folder, log, connect, chooseServer, 
   }
 
   const trusted = (event) => { if (!win || event.sender !== win.webContents || event.senderFrame?.url !== page) throw new Error("Only the setup window can set up."); };
-  ipcMain.handle("vt-setup:state", (event) => { trusted(event); return { facts: facts(), setup: progress, starting: working, ai: askAi }; });
+  ipcMain.handle("vt-setup:state", (event) => { trusted(event); return { facts: facts(), setup: progress, starting: working, ai: askAi, problem }; });
   ipcMain.handle("vt-setup:choose", async (event, value) => { trusted(event); await choose(String(value)); });
   ipcMain.handle("vt-setup:act", (event, action) => {
     trusted(event);

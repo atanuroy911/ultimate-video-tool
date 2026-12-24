@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld("vtDesktop", {
   // the window itself (window.js): the page draws its bar, the system its buttons
   window: {
     platform: process.platform, material: process.argv.includes("--vt-material"),
+    starting: process.argv.includes("--vt-starting"),       // the server on this computer is still starting: the page is there first (transport.js, /__client/ready)
     theme: (choice) => ipcRenderer.send("vt-window:theme", choice),
     menu: (x, y) => ipcRenderer.send("vt-window:menu", x, y),
     progress: (part) => ipcRenderer.send("vt-window:progress", part),

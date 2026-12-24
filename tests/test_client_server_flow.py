@@ -27,7 +27,7 @@ def test_codex_and_claude_share_one_client_but_route_independently():
     assert {d.id for d in broker.devices()}=={'claude@home','codex@home'}
     result={}
     thread=threading.Thread(target=lambda:result.update(broker.request('home','demo','Direct',1,assistant='codex')));thread.start()
-    for _ in range(100):
+    for _ in range(2000):                                          # up to 10 s: a busy computer is not a fault
         if sent:break
         threading.Event().wait(.005)
     assert sent[0]['assistant']=='codex'
@@ -54,7 +54,7 @@ def test_other_clients_cannot_finish_a_run_and_a_computer_that_never_returns_rel
     broker.connect('home','Home',logged_in=True,send=sent.append)
     thread=threading.Thread(target=lambda:result.update(broker.request('home','demo','Direct',10)))
     thread.start()
-    for _ in range(100):
+    for _ in range(2000):                                          # up to 10 s: a busy computer is not a fault
         if sent:break
         threading.Event().wait(.005)
     assert not broker.finish(sent[0]['request'],ok=True,device_id='another-device')

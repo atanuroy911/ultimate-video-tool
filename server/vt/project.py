@@ -266,9 +266,17 @@ def load_theme(name: str) -> Theme:
     p = paths.THEMES / name / "theme.json"
     if not p.resolve().is_relative_to(paths.THEMES.resolve()):
         raise ValueError("The theme must stay inside this server's theme library.")
-    if not p.exists():
-        raise FileNotFoundError(f"theme '{name}' not found")
-    return Theme.model_validate(read_json(p))
+    try:
+        now = p.stat()
+    except FileNotFoundError:
+        raise FileNotFoundError(f"theme '{name}' not found") from None
+    kept = _themes.get(p)
+    if kept is None or kept[0] != (now.st_mtime_ns, now.st_size):
+        kept = _themes[p] = ((now.st_mtime_ns, now.st_size), Theme.model_validate(read_json(p)))
+    return kept[1].model_copy(deep=True)                        # the caller's own: some change it
+
+
+_themes: dict[Path, tuple[tuple[int, int], Theme]] = {}        # read again only when the file changed: the list of 138 themes took a quarter of a second each time
 
 
 def list_themes() -> list[Theme]:

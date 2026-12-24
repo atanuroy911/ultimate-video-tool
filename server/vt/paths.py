@@ -30,16 +30,38 @@ USER_MUSIC = DATA / "user-music" if DATA != ROOT and not _LEGACY_CHECKOUT_DATA e
 
 
 def ensure_data() -> None:
-    """Create the user-data folders; copy the built-in themes next to the user's own (refreshed on every start)."""
-    import shutil
+    """Create the user-data folders; keep the built-in themes next to the user's own. Every start looks, and only a file that differs is copied:
+    copying all of them again took 1.2 s of each start."""
 
     for d in (PROJECTS, MODELS, USER_MUSIC):
         d.mkdir(parents=True, exist_ok=True)
     if THEMES != BUILTIN_THEMES_DIR and BUILTIN_THEMES_DIR.is_dir():       # the engine package has no themes: it has no Studio
         THEMES.mkdir(parents=True, exist_ok=True)
-        for src in BUILTIN_THEMES_DIR.iterdir():
-            if src.is_dir():
-                shutil.copytree(src, THEMES / src.name, dirs_exist_ok=True)
+        with os.scandir(BUILTIN_THEMES_DIR) as themes:
+            for theme in themes:
+                if theme.is_dir():
+                    _refresh(theme.path, os.path.join(THEMES, theme.name))
+
+
+def _refresh(src: str, dst: str) -> None:
+    """Make every file of src the same in dst (by size and time, as a copy keeps both). What dst has besides them stays."""
+    import shutil
+
+    try:
+        with os.scandir(dst) as there:
+            have = {e.name: e.stat() for e in there if e.is_file()}
+    except FileNotFoundError:
+        os.makedirs(dst, exist_ok=True)
+        have = {}
+    with os.scandir(src) as files:
+        for f in files:
+            to = os.path.join(dst, f.name)
+            if f.is_dir():
+                _refresh(f.path, to)
+                continue
+            new, old = f.stat(), have.get(f.name)
+            if old is None or old.st_size != new.st_size or abs(old.st_mtime - new.st_mtime) > 2:          # 2 s: what a FAT drive keeps
+                shutil.copy2(f.path, to)
 
 
 def mcp_seen_path() -> Path:

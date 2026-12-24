@@ -1775,3 +1775,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - **Faster:** status numbers 520 to 11 ms, "which AI is ready" 3.8 to 0.8 s without Ollama, rebuilding after an edit 139 to 95 ms. `dashboard.mjs` had failed here because of the second one.
 - **Rust:** measured; nothing of our own is slow enough to need it, the helper is the best next part (PLAN-RUST, "What to move next").
 - Checked here: desktop tests, 15 checks in the real window, types, colours, contrast, the Python tests of the touched parts, seven browser suites. The rest runs on GitHub.
+
+## 2026-12-25: swift
+
+- **The window opens before its server** (every start after the first; `app-setup.js` atOnce, `engine.js` open, `transport.js` ready). A server that cannot start brings the setup window with the reason and Start (`e2e/swift-fails.mjs`; it found that a very fast failure left an empty editor open).
+- Launch to videos 7 s to 1 s, pages 330 to 25 ms, opening a video 0.5 to 0.18 s. The table and the causes are in PLAN-RUST, "Swift". `e2e/swift.mjs` measures it in the real window and fails above generous limits; both need a screen, so they are run by hand.
+- Theme list and catalogue are made once and again only when a file changed (`theme_routes.py`, `meta_routes.py`); a closed port on this computer costs 0.1 s (`llm.patience`).

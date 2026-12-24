@@ -124,6 +124,8 @@
     const bd = h("div", "bd");
     const protectedSource=!!D.screen_recording && mn.m.role==='a_roll';
     if(protectedSource){mn.node.style.objectFit='contain';}
+    if (mn.m.role === "shot" && mn.m.w && mn.m.h && Math.abs(mn.m.w / mn.m.h / (D.format.width / D.format.height) - 1) > 0.02)
+      mn.node.style.objectFit = "contain";       // a drawn scene is a layout: in another shape it is shown whole, never cropped
     if (D.theme && D.theme.caption && D.theme.caption.style === "paper" && mn.m.kind !== "video")
       bd.classList.add("bd-paperfit");                   // a painting sits on the sheet: it fades into the paper below, where the caption lives (never over the subject)
     const follow = protectedSource && D.screen_recording.follow && mn.m.follow && mn.m.follow.length ? mn.m.follow : null;

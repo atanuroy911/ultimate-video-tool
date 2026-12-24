@@ -215,6 +215,24 @@ def info_of(shot_id: str, html: str, meta: Optional[dict] = None) -> dict:
 NETWORK = re.compile(r"""(?:src|href)\s*=\s*["']?\s*(?:https?:)?//|url\(\s*["']?\s*(?:https?:)?//|@import|\bfetch\s*\(|XMLHttpRequest|WebSocket\s*\(""", re.I)
 
 
+FOR_SHAPE = re.compile(r"--(\d{1,2})x(\d{1,2})$")
+
+
+def shape_of(shot_id: str) -> Optional[tuple[int, int]]:
+    """The frame of a shot written for one shape of the video ('price--16x9'), or None for an ordinary shot."""
+    from .compose.composer import FORMATS
+
+    m = FOR_SHAPE.search(shot_id or "")
+    f = FORMATS.get(f"{m.group(1)}:{m.group(2)}") if m else None
+    return (f["width"], f["height"]) if f else None
+
+
+def for_shape(project, shot_id: str, aspect: str) -> str:
+    """The shot to draw in this shape: 'price--16x9' when somebody wrote it for the wide version, otherwise 'price' itself."""
+    own = f"{shot_id}--{aspect.replace(':', 'x')}"
+    return own if ID.match(own) and (shot_dir(project, own) / "index.html").exists() else shot_id
+
+
 def problems(shot_id: str, html: str, *, aspect_size: Optional[tuple[int, int]] = None) -> list[str]:
     """What a director must fix before a shot can be used, in words it can act on. Empty when the shot is good."""
     out: list[str] = []
@@ -224,6 +242,7 @@ def problems(shot_id: str, html: str, *, aspect_size: Optional[tuple[int, int]] 
         i = info_of(shot_id, html)
     except ShotError as e:
         return out + [f"shot {shot_id}: {e}"]
+    aspect_size = shape_of(shot_id) or aspect_size
     if aspect_size and (i["width"], i["height"]) != aspect_size:
         out.append(f"shot {shot_id}: data-width/data-height are {i['width']}x{i['height']}; this video is {aspect_size[0]}x{aspect_size[1]}")
     if NETWORK.search(html):
@@ -349,6 +368,40 @@ def render(shot_dir: Path, out: Path, *, fps: int = 30, gpu: bool = True, theme:
     work = out.parent / (out.stem + ".build")
     build(shot_dir, work, theme=theme)
     return render_silent(work, out, fps=fps, gpu=gpu)
+
+
+def facts(shot_dir_: Path, theme: Optional[dict] = None) -> dict:
+    """What the shot shows and when, measured on its real page (renderer/scripts/shot-facts.mjs): {duration, texts, shapes, changes, faults}. Kept until the
+    shot changes. Empty when it cannot be measured: a check must never stop a video."""
+    from .render.hyperframes import _browser
+    from .util import find_tool, run
+
+    kept = shot_dir_ / "render" / f"{fingerprint(shot_dir_, 30, theme)}.facts.json"
+    if kept.exists():
+        return read_json(kept, {})
+    import tempfile
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="vt-shot-") as tmp:
+            page = build(shot_dir_, Path(tmp) / "shot", theme=theme)
+            out = run([find_tool("node"), str(paths.RENDERER / "scripts" / "shot-facts.mjs"), _browser(), str(page)])
+        got = json.loads(out.strip().splitlines()[-1])
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        kept.write_text(json.dumps(got, ensure_ascii=False), encoding="utf-8")
+        return got
+    except Exception as e:                                          # noqa: BLE001
+        _log.warning("shot %s could not be measured: %s", shot_dir_.name, str(e)[:300])
+        return {}
+
+
+def facts_of(project, shot_ids: list[str]) -> dict[str, dict]:
+    """facts() of several shots, two at a time."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    theme = theme_vars(project)
+    ids = [s for s in dict.fromkeys(shot_ids) if (shot_dir(project, s) / "index.html").exists()]
+    with ThreadPoolExecutor(2) as pool:
+        return dict(zip(ids, pool.map(lambda s: facts(shot_dir(project, s), theme), ids)))
 
 
 def frames(shot_dir: Path, out_dir: Path, times: list[float], *, overrides: Optional[dict] = None, gpu: bool = False, theme: Optional[dict] = None) -> list[Path]:
@@ -486,14 +539,15 @@ def place_on_scenes(project, sf, aspect: str, *, render_fn=None):
     scenes = []
     for sc in sf.scenes:
         if sc.shot:
-            key = f"shot:{sc.shot}"
+            sid = for_shape(project, sc.shot, aspect)
+            key = f"shot:{sid}"
             if key not in media:
-                d = shot_dir(project, sc.shot)
+                d = shot_dir(project, sid)
                 if not (d / "index.html").exists():
                     raise ShotError(f"scene {sc.id} uses shot '{sc.shot}', which has no index.html in shots/{sc.shot}/")
                 i = info(d)
                 mp4 = render_fn(d, theme=theme)
-                media[key] = {"src": f"media/shot-{sc.shot}-{mp4.stem}.mp4", "kind": "video", "fx": 0.5, "fy": 0.5, "w": i["width"], "h": i["height"],
+                media[key] = {"src": f"media/shot-{sid}-{mp4.stem}.mp4", "kind": "video", "fx": 0.5, "fy": 0.5, "w": i["width"], "h": i["height"],
                               "role": "shot", "faces": [], "textBand": None, "shots": [], "trim": 0, "loop": False, "_abs": str(mp4)}
             sc = sc.model_copy(update={"backdrop": Backdrop(media=key, motion="none")})
         scenes.append(sc)

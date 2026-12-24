@@ -143,6 +143,18 @@ def test_a_scene_with_a_shot_shows_it_full_frame_behind_its_elements(ref, monkey
     assert not any((s.get("backdrop") or {}).get("media", "").startswith("shot:") for s in others), "no other scene borrows the shot"
 
 
+def test_a_shape_of_the_video_can_have_its_own_drawing_of_the_same_shot(ref, monkeypatch):
+    _with_shot(ref)
+    wide = ref.dir / "shots" / "intro--16x9"
+    wide.mkdir(parents=True)
+    (wide / "index.html").write_text(_shot_html(1920, 1080), encoding="utf-8")
+    assert shots.for_shape(ref, "intro", "16:9") == "intro--16x9" and shots.for_shape(ref, "intro", "9:16") == "intro" == shots.for_shape(ref, "intro", "1:1")
+    assert shots.problems("intro--16x9", _shot_html(1920, 1080), aspect_size=(1080, 1920)) == []
+    assert any("1920x1080" in e for e in shots.problems("intro--16x9", _shot_html(), aspect_size=(1080, 1920)))
+    sf, media = shots.place_on_scenes(ref, ref.scenes(), "16:9", render_fn=lambda d, theme=None: d / "x.mp4")
+    assert "shot:intro--16x9" in media and "shot:intro" not in media
+
+
 def test_a_scene_naming_a_missing_shot_says_which(ref):
     from vt.compose import compose_project
     from vt.schema import ScenesFile
@@ -562,3 +574,43 @@ def test_change_event_says_the_person_or_the_director_saved(tmp_path, monkeypatc
     monkeypatch.setattr("vt.server.core.WRITER_SECONDS", -1.0)
     A.changed(p.id)
     assert A.change_event(p, state)["by"] == ""                            # the mark lasts a few seconds only
+
+
+def _price_page(amount_top):
+    """Two bars; the electric one gets a label at 1.0 s. With amount_top=300 the label lies across the top edge of its bar."""
+    part = "position:absolute;"
+    return ('<!doctype html><html><head><style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#fff}</style></head><body>'
+            '<div id="root" data-composition-id="root" data-start="0" data-duration="3" data-width="1920" data-height="1080">'
+            f'<div data-vt-id="title" style="{part}left:0;top:40px;width:1920px;font-size:90px;text-align:center">Buying price</div>'
+            f'<div data-vt-id="petrol-bar" style="{part}left:100px;top:450px;width:700px;height:400px;background:#fc6"></div>'
+            f'<div data-vt-id="electric-bar" style="{part}left:1100px;top:350px;width:700px;height:500px;background:#4b8"></div>'
+            f'<div id="a" data-vt-id="amount" style="{part}left:1100px;top:{amount_top}px;width:700px;font-size:90px;text-align:center">$10,000</div>'
+            '</div><script src="runtime/gsap.min.js"></script><script>const tl=gsap.timeline({paused:true});tl.from("#a",{opacity:0,duration:0.3},1);'
+            'tl.to({},{duration:0.1},2.9);window.__timelines={root:tl};</script></body></html>')
+
+
+def test_what_a_drawn_scene_shows_and_when_is_measured_on_its_page(tmp_path):
+    def facts(top):
+        d = tmp_path / f"price{top}"
+        d.mkdir()
+        (d / "index.html").write_text(_price_page(top), encoding="utf-8")
+        return shots.facts(d)
+
+    good = facts(220)
+    assert good["faults"] == [] and good["shapes"] == ["petrol-bar", "electric-bar"]
+    amount = next(t for t in good["texts"] if t["id"] == "amount")
+    assert amount["text"] == "$10,000" and 1.0 <= amount["at"] <= 1.4 and good["changes"] == [1.0]
+    assert any("amount" in f["says"] and "edge" in f["says"] for f in facts(300)["faults"])
+
+
+def test_the_quality_check_sees_inside_a_drawn_scene(ref, monkeypatch):
+    from vt import craft
+
+    _with_shot(ref)
+    measured = {"texts": [{"id": "t", "text": "77 cows", "at": 0.5, "until": 2}], "shapes": ["cow"], "changes": [0.5], "faults": [{"t": 1.0, "says": "the text \"t\" is small"}]}
+    monkeypatch.setattr(shots, "facts", lambda d, theme=None: measured)
+    words = {w.id: w for w in ref.transcript().kept()}
+    drawn, moments, faults = craft._drawn(ref, ref.scenes(), words, ref.beats())
+    assert [d["texts"] for d in drawn] == [["cow"], ["77 cows"]] and 77.0 in drawn[1]["numbers"] and drawn[1]["t"] == pytest.approx(drawn[0]["t"] + 0.5)
+    assert len(moments) == 1 and faults[0]["shot"] == "intro"
+    assert any(v["rule"] == "shot.layout" and "intro" in v["says"] for v in craft.check(ref)["violations"])

@@ -51,6 +51,9 @@ RULES: list[dict[str, Any]] = [
      "rule": "Each part ends on one short takeaway line; that line is the one put on screen as a full-frame card (it leaves after its line), "
              "and the video ends on the biggest question, not a summary.",
      "why": "The takeaway is what gets screenshotted and remembered; a closing question invites comments and the next video."},
+    {"area": "pictures", "id": "shot.layout", "measured": True, "source": "film test, 2026-12-24",
+     "rule": "A scene you draw yourself fills the frame above the captions; its texts stand clear of each other and of the edges of shapes, inside the frame, 34 px or larger.",
+     "why": "A label across the top edge of a bar could not be read, and a small drawing in an empty frame looks unfinished."},
     # the hook: the first three seconds decide whether the rest is seen
     {"area": "hook", "id": "hook.frame0", "measured": True, "source": "reels; faceless-shorts make-short; retention-pass",
      "rule": "Frame 0 is fully composed and already shows the subject: something meaningful lands by 0.5 s. No fade from black, no logo, no intro.",
@@ -171,7 +174,7 @@ RULES: list[dict[str, Any]] = [
      "why": "A fabricated receipt costs more trust than a missing one."},
 ]
 
-AREAS = ("hook", "sync", "pacing", "captions", "motion", "ending", "sound", "facts")
+AREAS = ("hook", "sync", "pictures", "pacing", "captions", "motion", "ending", "sound", "facts")
 FLUFF = re.compile(r"\b(comment below|like and subscribe|subscribe for more|smash (that|the) like|let me know in the comments|that'?s it for today|"
                    r"thanks for watching|see you next time|in conclusion|finally)\b", re.I)
 # Bangla has vowel signs that are not word characters, so \b cannot frame these: they are matched as plain phrases
@@ -257,6 +260,31 @@ def _shown(sf, words: dict) -> list[dict]:
             texts = _strings(d)
             out.append({"t": w.start, "scene": sc.id, "type": d.get("type", ""), "texts": texts, "numbers": _numbers_in(texts)})
     return sorted(out, key=lambda x: x["t"])
+
+
+def _drawn(project, sf, words: dict, beats) -> tuple[list[dict], list[float], list[dict]]:
+    """What the scenes the director drew itself show: (their texts as _shown entries, the moments something changes in them, the faults measured on the page).
+    Without them a film of seven drawn scenes scored 11 of 100 and was told that nothing was on screen for 28 s (film test 2026-12-24)."""
+    from . import shots as SH
+
+    ids = [sc.shot for sc in sf.scenes if sc.shot]
+    if not ids:
+        return [], [], []
+    known = SH.facts_of(project, ids)
+    by_beat = {b.id: b.word_ids for b in beats.beats}
+    shown, moments, faults = [], [], []
+    for sc in sf.scenes:
+        got = known.get(sc.shot or "")
+        said = [words[w].start for b in sc.beats for w in by_beat.get(b, []) if w in words]
+        if not got or (sc.start is None and not said):
+            continue
+        t0 = sc.start if sc.start is not None else min(said)
+        things = [i.replace("-", " ").replace("_", " ") for i in got.get("shapes", [])]           # "ev-car", "battery": what the shapes are
+        shown.append({"t": t0, "scene": sc.id, "type": "shot", "texts": things, "numbers": set(), "part": True})
+        shown += [{"t": t0 + x["at"], "scene": sc.id, "type": "shot", "texts": [x["text"]], "numbers": _numbers_in([x["text"]]), "part": True} for x in got.get("texts", [])]
+        moments += [t0 + c for c in got.get("changes", [])]
+        faults += [{"t": t0 + f["t"], "scene": sc.id, "shot": sc.shot, "says": f["says"], "in": f["t"]} for f in got.get("faults", [])]
+    return shown, moments, faults
 
 
 def _figures(sf, words: dict, beats) -> tuple[list[tuple[float, float, set[str]]], list[float]]:
@@ -476,6 +504,9 @@ def check(project) -> dict[str, Any]:
     kept = tr.kept()
     shown = _shown(sf, words)
     figures, acted = _figures(sf, words, beats)
+    drawn, moments, shot_faults = _drawn(project, sf, words, beats)
+    shown = sorted(shown + drawn, key=lambda x: x["t"])
+    acted = acted + moments
     v: list[dict] = []
     passed: list[str] = []
 
@@ -493,6 +524,11 @@ def check(project) -> dict[str, Any]:
         bad("hook.frame0", 0.0, first, f"Nothing is on screen until {first:.1f} s.", "Anchor the first picture on the first spoken word.", "critical")
     else:
         passed.append("hook.frame0")
+    # shot.layout: what was measured on the scenes the director drew
+    for f in shot_faults:
+        bad("shot.layout", f["t"], f["t"] + 1.0, f"Scene {f['scene']}, shot '{f['shot']}' at {f['in']:.1f} s: {f['says']}.", "Write the shot again (write_shot) with that put right; keep the rest.")
+    if drawn and not shot_faults:
+        passed.append("shot.layout")
     # hook.no_greeting ----------------------------------------------------------------------------------------------------------------
     said = greeting(" ".join(w.text for w in kept if w.start < start + HOOK_S))
     if said:
@@ -560,8 +596,9 @@ def check(project) -> dict[str, Any]:
     # pacing.variety --------------------------------------------------------------------------------------------------------------------
     run, prev = 0, None
     for sc in sf.scenes:
-        run = run + 1 if sc.layout == prev else 1
-        prev = sc.layout
+        form = f"shot {sc.shot}" if sc.shot else sc.layout                 # each drawn scene is a form of its own
+        run = run + 1 if form == prev else 1
+        prev = form
         if run == 4:
             bad("pacing.variety", 0.0, 0.0, f"Four '{sc.layout}' scenes in a row (up to {sc.id}).", "Change the form of one: a list, a big number, a full-frame picture.", "minor")
     if not any(x["rule"] == "pacing.variety" for x in v):

@@ -808,7 +808,10 @@ def get_shot(project: str, shot_id: str) -> dict:
 def write_shot(project: str, shot_id: str, html: str, title: str = "", knobs: Optional[list[dict]] = None) -> dict:
     """Create or replace a shot's HTML. Follow the SHOTS rules in get_script_task: a root with data-composition-id/data-start/data-duration/data-width/data-height matching this video's frame,
     data-vt-id on every text and main shape, motion only on a paused GSAP timeline in window.__timelines, no network. knobs: [{name: '--accent', label: 'Ring', kind: 'colour'}].
-    Returns {ok, errors}; fix exactly those and write again. The person's visual edits are kept. Then use set_scene_shot to show it behind a scene."""
+    In another shape of the video (a tall one exported wide) the whole shot is shown smaller, with room at its sides; to fill that shape, write it again for that frame
+    under the same id with the shape at its end ('price--16x9', 1920x1080): that shape then uses it by itself.
+    Returns {ok, errors}; fix exactly those and write again. to_fix lists what was measured on the drawn page (texts over each other, off the frame, too small, a drawing that
+    leaves most of the frame empty), with the second it happens; changes_at lists the seconds at which something new happens. The person's visual edits are kept. Then use set_scene_shot to show it behind a scene."""
     from .. import shots as SH
     from ..script.models import ShotKnob
 
@@ -829,7 +832,8 @@ def write_shot(project: str, shot_id: str, html: str, title: str = "", knobs: Op
     write_json(d / "shot.json", meta)
     if any(s.shot == shot_id for s in (p.scenes().scenes if p.scenes() else [])):
         compose_all(p)
-    return {"ok": True, "ids": SH.ids_in(html)}
+    look = SH.facts(d, SH.theme_vars(p))
+    return {"ok": True, "ids": SH.ids_in(html), "changes_at": look.get("changes", []), "to_fix": look.get("faults", [])}
 
 
 @tool

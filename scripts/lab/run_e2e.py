@@ -77,6 +77,8 @@ def main() -> int:
             note += f" (second try; first: {first[name][:80]})"
         rows.append((name, "PASS" if code == 0 else "FAIL", note, why if code != 0 else "", took))
         print(f"{name:28} {'PASS' if code == 0 else 'FAIL':5} {note:24} {took:4}s  {why if code != 0 else ''}", flush=True)
+        if code != 0:                                                         # what it said, so a failure on GitHub can be understood from here
+            print("\n".join("    | " + ln[:1500] for ln in out.splitlines()[-60:]), flush=True)
         Path(a.out).write_text("| suite | result | counts | first problem | seconds |\n|---|---|---|---|---|\n" + "\n".join(f"| {n} | {s} | {c} | {w.replace('|', '/')} | {t} |" for n, s, c, w, t in rows) + "\n", encoding="utf-8")
     if keep and keep.is_dir():
         shutil.rmtree(ref, ignore_errors=True)

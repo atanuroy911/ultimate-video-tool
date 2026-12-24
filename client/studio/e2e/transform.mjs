@@ -136,6 +136,13 @@ console.log("Per-element transform controls");
   const look = await seen(page, () => frameOf(page).evaluate((i) => { const w = document.querySelector(`.scene[data-scene='s1'] .el[data-el='${i}']`); const p = w?.closest(".free-position"), s = w?.parentElement; return p ? { filter: getComputedStyle(p).filter, blend: getComputedStyle(p).mixBlendMode, clip: [s, w].map((e) => getComputedStyle(e).clipPath).find((c) => c !== "none") ?? "none" } : { filter: "", blend: "", clip: "" }; }, index), (v) => v.clip.startsWith("inset(") && v.filter.includes("blur(6px)"));
   check("the picture is blurred, blended and cropped", look.filter.includes("blur(6px)") && look.blend === "multiply" && look.clip.startsWith("inset("), JSON.stringify(look));
 
+  if (!look.clip.startsWith("inset(")) console.log("  what is there: " + await frameOf(page).evaluate((i) => [...document.querySelectorAll(`.el[data-el='${i}']`)].map((w) => { const o = []; for (let e = w; e && e.id !== "root"; e = e.parentElement) o.push(`${e.className} [${e.getAttribute("style") || ""}] ${JSON.stringify({ ...e.dataset })}`); return o.join(" < "); }).join(" || "), index));
+  const cropNow = () => frameOf(page).evaluate((i) => { const w = document.querySelector(`.scene[data-scene='s1'] .el[data-el='${i}']`); return [w?.parentElement, w].map((e) => e?.style.clipPath).find(Boolean) ?? ""; }, index);
+  for (const t of [0, 0.3, 0.6, 1, 1.4]) { await frameOf(page).evaluate((t) => window.__vt.seek(t), t); await page.waitForTimeout(120); }   // back past its entrance and through it again
+  await back(page);
+  await page.waitForTimeout(400);
+  check("the crop is still there after going back past the entrance", (await cropNow()).startsWith("inset("), await cropNow());
+
   await page.getByRole("button", { name: "Reset stretch, tilt, crop, corners and effects" }).click();
   await page.waitForTimeout(1500);
   check("one button takes all of it away", (await element(0, index)).transform == null);

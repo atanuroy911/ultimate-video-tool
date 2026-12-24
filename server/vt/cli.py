@@ -1060,10 +1060,6 @@ def doctor() -> None:
         raise typer.Exit(1)
 
 
-if __name__ == "__main__":
-    app()
-
-
 catalog_app = typer.Typer(help="The free media catalogue: licences, sources and a validation status for every file.")
 app.add_typer(catalog_app, name="catalog")
 
@@ -1120,3 +1116,8 @@ def uninstall(all_: bool = typer.Option(False, "--all", help="remove your videos
         console.print(f"{verb:7} {it['where']}  [dim]{it.get('what', '')}{(' - ' + it['why']) if it.get('why') else ''}[/dim]{mark}")
     if not yes:
         console.print("[yellow]nothing was removed[/yellow]: add --yes to do it")
+
+
+# last: a command defined below this line does not exist for `python -m vt.cli` (the installer calls `uninstall` that way)
+if __name__ == "__main__":
+    app()

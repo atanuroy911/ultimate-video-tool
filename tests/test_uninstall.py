@@ -178,3 +178,18 @@ def test_engines_on_another_drive_go_even_while_they_run_and_with_files_that_res
             proc.wait()
     assert [i for i in items if i["action"] != "keep" and i.get("done") is not True] == []
     assert not (home["home"] / "AI on another drive").exists()
+
+
+def test_the_installer_can_call_it_the_way_it_does(tmp_path):
+    # 2026-12-24: `python -m vt.cli uninstall` said "No such command": the program was started above the line that defines it
+    import json
+    import os
+    import subprocess
+
+    from vt import paths
+
+    env = {**os.environ, "USERPROFILE": str(tmp_path), "HOME": str(tmp_path), "LOCALAPPDATA": str(tmp_path / "local"), "APPDATA": str(tmp_path / "roaming"), "TEMP": str(tmp_path),
+           "TMP": str(tmp_path), "VT_DATA": str(tmp_path / "data"), "VT_PROJECTS": str(tmp_path / "data" / "projects")}
+    r = subprocess.run([sys.executable, "-X", "utf8", "-m", "vt.cli", "uninstall", "--json"], cwd=paths.ROOT, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=90)
+    assert r.returncode == 0, r.stderr[-400:]
+    assert any(i["where"].endswith("data") and i["action"] == "empty" for i in json.loads(r.stdout))

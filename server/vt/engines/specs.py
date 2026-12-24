@@ -63,7 +63,7 @@ def _check_comfy_one(ep: Endpoint) -> Health:
     missing = [n for n in ("CLIPLoader", "KSampler", "SaveImage") if n not in nodes]
     if missing:
         return Health(ok=False, why_not="ComfyUI is running but lacks core nodes: " + ", ".join(missing), version=version)
-    from ..comfy import list_workflows
+    from ..comfy import list_workflows, picture_workflow
 
     caps: list[str] = []
     models = []
@@ -72,6 +72,11 @@ def _check_comfy_one(ep: Endpoint) -> Health:
         models.append({"id": w.id, "label": w.label, "ready": not bad, "why": "; ".join(bad[:2])})
         if not bad:
             caps.append({"image": "image.generate", "audio": "voice.speak"}.get(w.kind, "video.generate"))
+    if "image.generate" not in caps:                                      # the set chosen for a small card keeps smaller files than the workflow names: ask what would really draw
+        chosen = picture_workflow(object_info=nodes)
+        if not chosen.problems(nodes):
+            caps.append("image.generate")
+            models = [{**m, "ready": True, "why": ""} if m["id"] == chosen.id else m for m in models]
     return Health(ok=True, version=version, gpu=_gpu_name(dev.get("name", "")), models=models, capabilities=sorted(set(caps)))
 
 

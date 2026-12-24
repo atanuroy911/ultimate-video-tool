@@ -151,7 +151,7 @@ def test_squeezed_sets_swap_in_the_gguf_loaders_and_name_their_add_on():
     assert any("UnetLoaderGGUF" in p for p in w.problems(oi))            # a ComfyUI without the add-on is told so before a picture is asked for
 
 
-def test_a_set_whose_files_are_missing_is_never_chosen_even_when_comfy_lists_none():
+def test_a_set_whose_files_are_missing_is_never_chosen_even_when_comfy_lists_none(monkeypatch):
     """A ComfyUI with only the GGUF files lists no .safetensors at all; that empty list used to count as 'nothing to check', so the first big set won (2026-11-09)."""
     from vt.comfy import picture_workflow
 
@@ -163,3 +163,13 @@ def test_a_set_whose_files_are_missing_is_never_chosen_even_when_comfy_lists_non
               VAELoader=req(vae_name=["flux2-vae.safetensors"]), UnetLoaderGGUF=req(unet_name=["flux-2-klein-4b-Q4_K_M.gguf"]),
               CLIPLoaderGGUF=req(clip_name=["Qwen3-4B-Q4_K_M.gguf"], type=["flux2"]))
     assert picture_workflow(object_info=oi).label.endswith("FLUX.2 Klein 4B, small")
+
+    # the Engines page and the modules ask the same: with only the small set it said "cannot draw" (2026-12-24)
+    import httpx
+
+    from vt.engines import specs
+    from vt.engines.model import Endpoint
+
+    monkeypatch.setattr(specs, "_get", lambda ep, path, **kw: httpx.Response(200, json=oi if "object_info" in path else {"system": {}, "devices": [{"name": "card"}]}))
+    h = specs._check_comfy_one(Endpoint(mode="local", url="http://127.0.0.1:1"))
+    assert "image.generate" in h.capabilities, h.why_not

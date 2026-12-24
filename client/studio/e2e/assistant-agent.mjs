@@ -115,7 +115,7 @@ await page.mouse.click(5, 500);
 await page.keyboard.press("Control+l");
 const pill = page.locator(".agent-pills-draft .agent-pill").first();
 check("Ctrl+L with a scene selected makes a pill", await pill.waitFor({ timeout: 5000 }).then(async () => /Scene \d/.test(await pill.textContent()), () => false), await pill.textContent().catch(() => ""));
-check("and the message box has the keyboard", await page.evaluate(() => document.activeElement?.getAttribute("aria-label") === "Message to Claude Code"));
+check("and the message box has the keyboard", await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Message to Claude Code", null, { timeout: 2000 }).then(() => true, () => false));
 await page.keyboard.type("Make [1] calmer");
 await page.keyboard.press("Enter");
 await page.waitForTimeout(600);

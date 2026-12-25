@@ -62,7 +62,7 @@ def _everything(home):
     cache = h / ".cache" / "hyperframes" / "chrome"
     cache.mkdir(parents=True)
     (cache / "chrome.exe").write_bytes(b"x")
-    for d in (home["temp"] / "vt-shot-abc", home["temp"] / "vt_agent_abc", home["local"] / "VideoTool", home["local"] / "ultimate-video-tool-server-updater", home["temp"] / "vt_claude_abc"):
+    for d in (home["temp"] / "vt-shot-abc", home["temp"] / "hyperframes-extract-cache-u", home["temp"] / "vt_agent_abc", home["local"] / "VideoTool", home["local"] / "ultimate-video-tool-server-updater", home["temp"] / "vt_claude_abc"):
         d.mkdir(parents=True)
         (d / "f").write_text("", encoding="utf-8")
     (home["temp"] / "someone-elses").mkdir()

@@ -19,7 +19,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 FILE = "footprint.json"
-TEMP_PREFIXES = ("vt_claude_", "vt_review_", "vt_agent_", "vt-engine-", "vt-cutout-", "vt-shot-", "vt-stage-", "vt-frames-")
+TEMP_PREFIXES = ("vt_claude_", "vt_review_", "vt_agent_", "vt-engine-", "vt-cutout-", "vt-shot-", "vt-stage-", "vt-frames-",
+                 "hyperframes-extract-cache-")      # frames of clips, kept there by exports up to 0.6.35 (render/hyperframes.py)
 UPDATERS = ("video-tool-updater", "video-tool-desktop-updater", "ultimate-video-tool-server-updater")     # electron-updater names them after each package.json
 _lock = threading.Lock()
 

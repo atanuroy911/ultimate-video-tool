@@ -2,6 +2,8 @@
 the rate of an export, and what the director is told."""
 import shutil
 import subprocess
+import tempfile
+from pathlib import Path
 
 import pytest
 
@@ -111,7 +113,10 @@ def test_the_phone_is_in_the_finished_film_too(video, tmp_path):
     from PIL import Image
 
     d = _write(video, (PAGE % (60, "")).replace("tl.to(ph, { x: 1300, duration: 1 }, 0.5);", "st.show(ph, 'media:rec', 0, 2);").replace('data-duration="2"', 'data-duration="1.7"'))
+    kept = Path(tempfile.gettempdir()).glob("hyperframes-extract-cache-*/hfcache*")
+    before = {p.name for p in kept}
     film = shots.render(d, tmp_path / "s.mp4", fps=5, gpu=False)
+    assert {p.name for p in Path(tempfile.gettempdir()).glob("hyperframes-extract-cache-*/hfcache*")} == before
     said = []
     for t in (0.4, 1.4):
         subprocess.run([find_tool("ffmpeg"), "-v", "error", "-y", "-ss", str(t), "-i", str(film), "-frames:v", "1", str(tmp_path / "f.png")], check=True)

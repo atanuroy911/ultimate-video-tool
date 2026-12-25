@@ -15,6 +15,9 @@ from ..util import find_tool, run
 
 BIN = paths.RENDERER / "node_modules" / "hyperframes" / "bin" / "hyperframes.mjs"
 _PROGRESS = re.compile(r"@hf-progress\s+(\{.*\})")
+# HyperFrames keeps every frame it takes out of a clip in the computer's temporary folder, outside the app's own (639 MB after one afternoon, 2026-12-25), where an
+# uninstall did not look. Off: the frames lie in the render's own folder and go with it.
+os.environ.setdefault("HYPERFRAMES_EXTRACT_CACHE_DIR", "off")
 STALL_SECONDS = 300.0                     # no output from the renderer for this long: it is stuck, stop it and (for the GPU attempt) try the CPU
 
 

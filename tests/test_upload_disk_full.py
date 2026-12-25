@@ -29,11 +29,11 @@ def test_atomic_stage_save_keeps_previous_document_on_full_disk(tmp_path,monkeyp
     from vt.util import write_json,read_json
     target=tmp_path/"stage.json"
     write_json(target,{"finished":True})
-    original=Path.write_text
-    def no_space(self,text,*args,**kwargs):
+    original=Path.write_bytes
+    def no_space(self,data):
         if self.suffix==".tmp": raise OSError(errno.ENOSPC,"No space")
-        return original(self,text,*args,**kwargs)
-    monkeypatch.setattr(Path,"write_text",no_space)
+        return original(self,data)
+    monkeypatch.setattr(Path,"write_bytes",no_space)
     with pytest.raises(OSError):write_json(target,{"finished":False})
     assert read_json(target)=={"finished":True}
 

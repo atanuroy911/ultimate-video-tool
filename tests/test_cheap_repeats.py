@@ -2,6 +2,8 @@
 import os
 import subprocess
 
+import pytest
+
 from vt import nvml, sysstats
 from vt.compose import composer
 
@@ -45,7 +47,10 @@ def test_a_card_that_gives_numbers_or_is_idle_is_always_asked(monkeypatch):
     assert len(asked) == 2
 
 
-def test_unchanged_files_are_not_read_again_and_changed_ones_are(tmp_path, monkeypatch):
+@pytest.mark.parametrize("linked", [True, False])
+def test_unchanged_files_are_not_read_again_and_changed_ones_are(tmp_path, monkeypatch, linked):
+    if not linked:                                             # another drive: the files are copied
+        monkeypatch.setattr(composer, "_link", lambda *_: False)
     src, dst = tmp_path / "a.woff2", tmp_path / "out" / "a.woff2"
     src.write_bytes(b"one")
     composer._sync(src, dst)
@@ -59,6 +64,8 @@ def test_unchanged_files_are_not_read_again_and_changed_ones_are(tmp_path, monke
     os.utime(src, ns=(1, 1))
     composer._sync(src, dst)
     assert dst.read_bytes() == b"two"
+    if linked:
+        dst.unlink()                                           # a file of its own under that name (written into, it would be the program's own file)
     dst.write_bytes(b"bad")                                    # damaged by something else: put right
     os.utime(dst, ns=(2, 2))
     composer._sync(src, dst)

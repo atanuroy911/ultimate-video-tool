@@ -58,7 +58,8 @@ def _start(exe: str, profile: str) -> tuple[subprocess.Popen, Any, Any]:
             proc = subprocess.Popen([*cmd, f"--remote-debugging-io-pipes={handles[0]},{handles[1]}", "about:blank"], creationflags=CREATE_NO_WINDOW,
                                     startupinfo=subprocess.STARTUPINFO(lpAttributeList={"handle_list": handles}), **quiet)
         else:                                                                        # there the browser reads 3 and writes 4
-            proc = subprocess.Popen(["/bin/sh", "-c", f'exec "$@" 3<&{to_r} 4>&{from_w}', "sh", *cmd, "about:blank"], pass_fds=(to_r, from_w), **quiet)
+            # through the shell's own input and output: a plain sh cannot name a pipe above 9
+            proc = subprocess.Popen(["/bin/sh", "-c", 'exec "$@" 3<&0 4>&1 </dev/null >/dev/null', "sh", *cmd, "about:blank"], **{**quiet, "stdin": to_r, "stdout": from_w})
     except BaseException:
         for fd in (to_r, to_w, from_r, from_w):
             os.close(fd)

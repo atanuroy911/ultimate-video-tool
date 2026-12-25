@@ -1791,3 +1791,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   helpers, `test-helper.js`, one real question to Claude Sonnet and a cancelled one, a secure (https) address. Linux is checked on GitHub.
 - Not run here: the packed app with it inside, an update from an older version, Codex doing a real task through it.
 - Released as 0.6.33 with the swift start: all checks passed on GitHub, the Rust helper on Windows and Linux too, and the packed app ran it (`--selftest`).
+
+## 2026-12-25: more efficient
+
+- An edit of an 11-minute film 2.1 s to 0.43 s, a look at a frame 11-13 s to under 1 s (films with clips and drawn scenes included), its timeline without stutter. The table is in PLAN-RUST, "Quick edits and looks".
+- The window in Rust was measured against Electron with the same page: no memory saved, dropped (R3).
+- Frames of clips: compare at exact frame boundaries. ffmpeg's `-t` with a tiny value means "everything", which gave the last frame at 0 s; the moment is chosen with `select` now.
+- Checked here: `test_quick_paths`, `test_person_front`, `test_shots`, `test_fast_render` and the suites around them, the Studio's timeline tests, frame by frame against HyperFrames.
+  Not run here: the full Python suite and the browser suites (GitHub), Linux (GitHub), a film directed from start to finish with the new looks.

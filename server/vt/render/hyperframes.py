@@ -161,19 +161,19 @@ def _clear(out_dir: Path) -> None:
         old.unlink()
 
 
-def snapshot(comp_dir: Path, out_dir: Path, times: list[float], gpu: bool = True, still: bool = False) -> list[Path]:
+def snapshot(comp_dir: Path, out_dir: Path, times: list[float], gpu: bool = True) -> list[Path]:
     """PNG frames at the given times (seconds): the looks of a director, scene pictures, covers. Drawn by the engine's own browser (frames.py), or by
-    HyperFrames where that one cannot. `still`: the caller took every video clip off this page."""
+    HyperFrames where that one cannot."""
     from . import frames as F
 
     _clear(out_dir)
-    if times and F.can_draw(comp_dir, still):
+    if times and F.can_draw(comp_dir):
         return F.or_else(lambda: F.draw(comp_dir, out_dir, times), lambda: _snapshot(comp_dir, out_dir, times, gpu))
     return _snapshot(comp_dir, out_dir, times, gpu)
 
 
 def _snapshot(comp_dir: Path, out_dir: Path, times: list[float], gpu: bool = True) -> list[Path]:
-    """The same from HyperFrames: a new browser and a look at the whole project every time, but it knows video clips and 3D."""
+    """The same from HyperFrames: a new browser and a look at the whole project every time, but it knows 3D."""
     _clear(out_dir)
     from .. import gpu as gpu_choice
     gpu = gpu and gpu_choice.usable()                             # no card allowed: the browser draws on the processor

@@ -127,8 +127,27 @@ In this order:
   5 minutes instead of every 20 seconds (each look starts that program, about 0.4 s of processor time for Claude).
   `helper.js` stays for macOS, the AppImage (its files are gone when the app closes) and a run from source, and takes over when the program does not start.
   `test-helper-rs.js` holds it to the list `test-helper.js` has; the release builds it and does not go out when the packed one does not run (`--selftest`).
-- [ ] **R3 The window**: still about 110 MB while the app is open, still the price named above. After R6, which gives most of its groundwork.
-- [ ] **R4**: only when a profile shows our own code calculating for long. The first place to look is the 2 s an 11-minute film takes to rebuild after an edit.
+- [x] **R3 The window: measured and dropped** (2026-12-25). The same page in a bare WebView2 window (what a Rust window uses on Windows) and in a bare
+  Electron window, private memory of all their processes: home 248 against 232 MB, the editor with the 11-minute film 638 against 674 MB. The 110 MB named above
+  counted the main process alone; WebView2 brings processes of its own that cost the same. Nothing to win, so it is not built.
+- [x] **R4**: the 2 s an 11-minute film took to rebuild after an edit are gone, see "Quick edits and looks".
+
+## Quick edits and looks (measured 2026-12-25)
+
+An 11-minute film, 120 scenes, 1,200 words:
+
+| What | Before | Now | How |
+|---|---|---|---|
+| One edit | 2.1 to 2.2 s | **about 0.43 s** | JSON is read and written by Rust code that was already installed (`util.json_text`, `json_value`: pydantic's), unchanged files are linked instead of copied, a sound is read once, the three shapes are written at the same time |
+| One look at a frame, after the first | 11 to 13 s | **0.5 to 0.9 s** | `server/vt/render/frames.py`: one small browser stays ready for a minute, spoken to over a pipe. Before, every look started Node and a new browser |
+| The same with video clips in the film | 10.7 s | **0.5 s** (one clip), 0.9 s (two) | the moment's own frame is read from the file by ffmpeg and put in the clip's place |
+| A frame of a drawn scene | about 5 s | **0.2 s** | the same browser |
+| What a drawn scene shows and when | 0.8 s | **0.1 s** | the same browser (`scripts/shot-facts-page.mjs`, shared with the Node script) |
+| Timeline: late frames while zooming / playing | 14.7% / 4.5% | **1.8% / 1.3%** | only the captions on screen are drawn, and no ticks too narrow to see |
+
+The pictures were compared with HyperFrames' own: with clips identical in most frames, otherwise a mean difference of 0.05 or less out of 255 (edges in the middle
+of a movement); measurements identical. What this browser cannot do the same way still goes to HyperFrames: 3D, HDR clips, a clip with a speed of its own, a scene
+that moves by more than its timeline, and anything that fails. Exports are drawn by HyperFrames as before.
 
 ## Not doing
 

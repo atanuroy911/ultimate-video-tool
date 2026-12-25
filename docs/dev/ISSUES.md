@@ -2,6 +2,13 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-25 (efficiency)
+
+- **Fixed: every look at a frame took 11 to 13 seconds** (a director looks dozens of times), also with video clips and for drawn scenes; under a second now.
+- **Fixed: an edit of an 11-minute film took over 2 seconds**, and its timeline stuttered while zooming.
+- Open: a look at a 3D scene, an HDR clip or a clip with its own speed still takes the old way (11 to 13 s).
+- Open: one look at the long film with the graphics card gave an error once and worked when repeated; cause unknown.
+
 ## 2026-12-25 (swift)
 
 - **Fixed: the helper started Claude's and Codex's programs every 20 seconds, day and night**, only to see whether they are still signed in. Every 5 minutes now, and before a task.

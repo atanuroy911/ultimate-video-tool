@@ -2,6 +2,9 @@
 
 > **Current state (2026-12-23).** The notes below are what an agent needs to know about the newest parts; older entries are in
 > [history](../history/CODEX-HANDOFF-2026-11.md).
+> - **Looks at a frame** (2026-12-25): `snapshot()`, `probe()` and the measurements use the engine's own warm browser (`server/vt/render/frames.py`) and fall back to HyperFrames by
+>   themselves. Code that runs inside a page lives in `renderer/scripts/*-page.mjs` or `measure-frame.mjs`, uses nothing from outside, and is shared by both ways.
+>   Composition folders hold **hard links** to the program's files: never write into a file there in place, use `composer._put`.
 > - **The desktop window** (2026-12-25): `client/desktop/window.js` makes every window (no menu row; the menu opens from the app's mark), and remembers its place in `window.json`.
 >   The page's frame is `Sidebar.tsx`, `TitleBar.tsx`, `FindBox.tsx`, `shell.css`; places are listed once in `places.ts`, the list of videos once in `projects.ts`. New windows go through `createWindowCare`.
 > - **2026-12-16: a push to `workbench` publishes a release** (docs-only pushes do not; `[skip release]` skips). The owner installs and tests each one. Never load this PC: idle priority, two cores, big builds on GitHub.

@@ -9,7 +9,6 @@ One list of what is left, in order. The plan behind each line is linked; how far
   was in November or need special sample data. Bring each up to date or remove it.
 - [ ] **Drawn scenes in a second shape, by itself**: the Export page says how many scenes were drawn for another shape and gives the words to ask the Assistant; it does not ask by itself.
 - [ ] **The editor page's own memory**, second pass. PLAN-RUST R5
-- [ ] **Very long videos, the rest**: in an 11-minute film a quarter of the frames are late while zooming the timeline, and the picture takes about 2 seconds to rebuild after an edit. PLAN-PERFECT E14
 
 ## Proof on real videos
 
@@ -34,5 +33,4 @@ One list of what is left, in order. The plan behind each line is linked; how far
 - [ ] **Cloud AI** (owner, 2026-12-23: "we will do it later"). One key kept in the computer's own keychain, a spending limit, cloud models where they beat the
   local ones with the local way as the fallback, and the collage promo video. Everything is designed; nothing is built. Do not start before the owner says so.
   [PLAN-CLOUD-AI](plans/PLAN-CLOUD-AI.MD)
-- [ ] The editor's window in Rust: measured, would save about 110 MB while it is open. PLAN-RUST R3
 - [ ] macOS.

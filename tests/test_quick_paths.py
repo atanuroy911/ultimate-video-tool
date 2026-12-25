@@ -2,15 +2,17 @@
 once; JSON is written by pydantic's Rust code; frames come from one browser that stays ready."""
 from __future__ import annotations
 
+import io
 import json
 import os
+import subprocess
 import time
 import wave
 from pathlib import Path
 
 import pytest
 
-from vt import util
+from vt import paths, util
 from vt.compose import composer
 from vt.render import frames as F
 from vt.render import hyperframes as H
@@ -99,7 +101,7 @@ def _page(folder: Path, **data) -> Path:
 def test_which_pages_it_draws(tmp_path):
     assert F.can_draw(_page(tmp_path / "plain"))
     clip = _page(tmp_path / "clip", media={"m": {"kind": "video"}})
-    assert not F.can_draw(clip) and F.can_draw(clip, still=True)
+    assert F.can_draw(clip)
     assert not F.can_draw(_page(tmp_path / "three", scenes=[{"elements": [{"world": "3d"}]}]))
     assert not F.can_draw(tmp_path), "no composition there"
     assert [F.name(0, 1.0), F.name(12, 10.0), F.name(1, 4.25)] == ["frame-00-at-1s.png", "frame-12-at-10s.png", "frame-01-at-4.25s.png"]
@@ -158,3 +160,76 @@ def test_the_browser_ends_when_the_engine_is_gone(tmp_path, browser):
     b._to.close(), b._from.close()                                              # what the system does when the engine is killed
     assert b.proc.wait(10) is not None
     b.close()
+
+
+def _coloured_clip(path: Path) -> None:
+    """Three seconds of H.264 at 25 frames: red, then green from 1 s, then blue from 2 s."""
+    parts = [x for c in ("red", "lime", "blue") for x in ("-f", "lavfi", "-i", f"color=c={c}:s=160x100:r=25:d=1")]
+    subprocess.run([util.find_tool("ffmpeg"), "-y", "-v", "error", *parts, "-filter_complex", "[0][1][2]concat=n=3", "-pix_fmt", "yuv420p", "-c:v", "libx264", str(path)], check=True)
+
+
+def _main_colour(png) -> str:
+    from PIL import Image
+
+    with Image.open(png if isinstance(png, Path) else io.BytesIO(png)) as im:
+        r, g, b = im.convert("RGB").getpixel((im.width // 2, im.height // 2))
+    return {(True, False, False): "red", (False, True, False): "green", (False, False, True): "blue"}.get((r > 150, g > 150, b > 150), f"{r},{g},{b}")
+
+
+def test_the_frame_of_a_clip_is_the_last_one_that_began(tmp_path):
+    f = tmp_path / "a.mp4"
+    _coloured_clip(f)
+    assert [_main_colour(F.clip_frame(f, t, 4000)) for t in (0.0, 0.5, 0.97, 1.0, 1.98, 2.0, 2.99)] == ["red", "red", "red", "green", "green", "blue", "blue"]
+    with pytest.raises(RuntimeError, match="no frame"):
+        F.clip_frame(f, 9.0, 4000)
+
+
+def test_a_clip_shows_its_own_frame_in_its_place(tmp_path, browser, monkeypatch):
+    from PIL import Image
+
+    monkeypatch.setattr(H, "_snapshot", lambda *a, **k: pytest.fail("the engine's own browser should draw this"))
+    comp = _page(tmp_path / "c", media={"m": {"kind": "video"}})
+    _coloured_clip(comp / "a.mp4")
+    index = comp / "index.html"
+    clip = '<video id="v1" src="a.mp4" muted data-start="1" data-duration="2" data-media-start="0.5" style="position:absolute;left:100px;top:40px;width:120px;height:80px;object-fit:cover"></video>'
+    index.write_text(index.read_text(encoding="utf-8") + clip, encoding="utf-8")
+    shots = H.snapshot(comp, tmp_path / "out", [0.5, 1.0, 1.5, 2.9])
+    seen = []
+    for f in shots:
+        with Image.open(f) as im:
+            rgb = im.convert("RGB")
+            seen.append((rgb.getpixel((160, 80)), rgb.getpixel((90, 80)) == rgb.getpixel((9, 9))))
+    assert all(outside for _, outside in seen), "nothing of it beside its place"
+    assert seen[1][0][0] > 200 and seen[2][0][1] > 200 and seen[3][0][2] > 200, seen
+    with Image.open(shots[0]) as im:
+        assert im.convert("RGB").getpixel((160, 80)) == im.convert("RGB").getpixel((9, 9)), "not there before it starts"
+
+
+def test_a_clip_with_a_timing_of_its_own_is_left_to_hyperframes(tmp_path, browser, monkeypatch):
+    monkeypatch.setattr(H, "_snapshot", lambda *a, **k: ["theirs"])
+    comp = _page(tmp_path / "c")
+    index = comp / "index.html"
+    index.write_text(index.read_text(encoding="utf-8") + '<video id="v1" src="a.mp4" data-start="0" data-duration="2" data-playback-rate="2"></video>', encoding="utf-8")
+    assert H.snapshot(comp, tmp_path / "out", [1.0]) == ["theirs"]
+
+
+def test_a_drawn_scene_comes_from_the_same_browser(tmp_path, browser, monkeypatch):
+    from PIL import Image
+
+    from vt import shots
+
+    spike = Path(__file__).resolve().parents[1] / "docs" / "dev" / "spikes" / "html-shot"
+    if not (paths.RENDERER / "node_modules" / "gsap").is_dir():
+        pytest.skip("GSAP is not installed")
+    monkeypatch.setattr(H, "_snapshot", lambda *a, **k: pytest.fail("the engine's own browser should draw this"))
+    got = shots.frames(spike, tmp_path / "out", [0.0, 2.0])
+    with Image.open(got[0]) as a, Image.open(got[1]) as b:
+        assert a.size == (1920, 1080) and a.convert("RGB").tobytes() != b.convert("RGB").tobytes(), "it moved"
+    facts = F.shot_facts(shots.build(spike, tmp_path / "built"))
+    assert facts["duration"] == 3 and {t["id"] for t in facts["texts"]} == {"title", "sub"}
+    moving = tmp_path / "moving"
+    moving.mkdir()
+    html = (spike / "index.html").read_text(encoding="utf-8")
+    (moving / "index.html").write_text(html.replace("</head>", "<style>@keyframes x{to{opacity:.5}} body{animation:x 9s}</style></head>"), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="more than its timeline"):
+        F.draw(shots.build(moving, tmp_path / "built2"), tmp_path, [1.0])

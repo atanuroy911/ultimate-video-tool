@@ -17,12 +17,16 @@ import shutil
 import subprocess
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Iterator, Optional
+from urllib.parse import unquote, urlsplit
+from urllib.request import url2pathname
 
 from .. import paths
-from ..util import CREATE_NO_WINDOW, json_value, read_json
+from ..util import CREATE_NO_WINDOW, find_tool, json_value, read_json
 
 log = logging.getLogger(__name__)
 IDLE_SECONDS = 60.0
@@ -213,18 +217,53 @@ _READY = """new Promise((done, fail) => { const from = performance.now(), look =
   if (up && (window.__guardDone === true || s > 5000)) return done(true);
   if (!up && s > 30000) return fail(new Error('The composition did not start.'));
   setTimeout(look, 15); }; look(); })"""
+# a drawn scene on its own: one paused timeline moves everything. One that moves by other means is left to HyperFrames, which knows them.
+_READY_SCENE = """new Promise((done, fail) => { const from = performance.now(), look = () => {
+  const all = window.__timelines || {}, root = document.querySelector('[data-composition-id]'), tl = root && (all[root.dataset.compositionId] || Object.values(all)[0]);
+  if (tl) {
+    if (Object.keys(all).length > 1 || document.getAnimations().length || document.querySelector('video, [data-composition-src], [data-composition-file]')) return fail(new Error('This scene moves by more than its timeline.'));
+    window.__vt = { duration: Number(root.dataset.duration), seek: (t) => { tl.pause(); tl.time(Math.min(t, tl.duration())); } };
+    return done(document.fonts.ready.then(() => true));
+  }
+  if (performance.now() - from > 10000) return fail(new Error('The scene did not start.'));
+  setTimeout(look, 15); }; look(); })"""
+# the video clips on the page at a moment (their attributes say when and from where, as HyperFrames reads them). They are hidden: their pictures come next.
+_CLIPS = """((t) => { const on = [];
+  for (const v of document.querySelectorAll('video')) {
+    const d = v.dataset, start = parseFloat(d.start) || 0, dur = parseFloat(d.duration), from = parseFloat(d.playbackStart ?? d.mediaStart) || 0;
+    if (d.playbackRate || d.automation || v.defaultPlaybackRate !== 1 || v.loop || !(dur > 0) || !v.id) throw new Error('A clip with a timing of its own.');
+    v.style.setProperty('visibility', 'hidden', 'important');
+    const shot = v.nextElementSibling;
+    if (shot && shot.classList.contains('__render_frame__')) shot.remove();
+    if (t < start - 1e-4 || t >= start + dur - 1e-4 && !(start + dur >= window.__vt.duration - 1e-3)) continue;
+    let seen = v.getClientRects().length > 0;
+    for (let e = v; seen && e; e = e.parentElement) if (Number(getComputedStyle(e).opacity) === 0) seen = false;
+    const b = v.getBoundingClientRect();
+    if (seen) on.push({ id: v.id, src: v.currentSrc || v.src, at: Math.max(0, t - start + from), size: Math.ceil(Math.max(b.width, b.height)) });
+  }
+  return on; })"""
+_LOOKS = ("object-fit object-position z-index filter mix-blend-mode backdrop-filter border-width border-style border-color border-radius overflow clip-path mask mask-image "
+          "mask-size mask-position mask-repeat transform transform-origin translate rotate scale opacity").split()
+# the frame of a clip as a picture in the clip's place, looking as the clip does
+_PUT = """((id, url, looks) => { const v = document.getElementById(id), s = getComputedStyle(v), i = document.createElement('img');
+  i.className = '__render_frame__';
+  for (const p of looks) i.style.setProperty(p, s.getPropertyValue(p));
+  Object.assign(i.style, { position: 'absolute', inset: 'auto', left: v.offsetLeft + 'px', top: v.offsetTop + 'px', width: v.offsetWidth + 'px', height: v.offsetHeight + 'px',
+    boxSizing: 'border-box', pointerEvents: 'none', visibility: 'visible' });
+  i.src = url; v.after(i); return true; })"""
 # at a moment: every picture on the page decoded, and two frames drawn
-_SETTLED = """(async (t) => { window.__vt.seek(t); await document.fonts.ready;
+_SETTLED = """(async () => { await document.fonts.ready;
   const pics = [...document.images].filter((i) => i.getClientRects().length).map((i) => i.decode().catch(() => {}));
   await Promise.race([Promise.all(pics), new Promise((r) => setTimeout(r, 3000))]);
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return true; })"""
 
 
 @contextmanager
-def opened(comp_dir: Path) -> Iterator[Page]:
+def opened(comp_dir: Path, size: Optional[dict] = None) -> Iterator[Page]:
     """The composition in a page of its own, ready to be moved to a moment. The page is thrown away afterwards."""
     comp_dir = Path(comp_dir).resolve()
-    fmt = read_json(comp_dir / "data.json")["format"]
+    ours = (comp_dir / "data.json").exists()
+    fmt = size or read_json(comp_dir / "data.json")["format"] if ours or size else _scene_size(comp_dir)
     with _browser() as b:
         context = b.call("Target.createBrowserContext")["browserContextId"]
         target = b.call("Target.createTarget", {"url": "about:blank", "browserContextId": context})["targetId"]
@@ -236,24 +275,84 @@ def opened(comp_dir: Path) -> Iterator[Page]:
             raise RuntimeError(f"the composition could not be opened: {went['errorText']}")
         b.wait("Page.loadEventFired", s)
         page = Page(b, s)
-        page.js(_READY)
+        page.js(_READY if ours else _READY_SCENE)
         yield page
         b.call("Target.disposeBrowserContext", {"browserContextId": context})
 
 
-def can_draw(comp_dir: Path, still: bool = False) -> bool:
-    """Is this a page whose frames come out here as in an export? Not one with video clips (this browser has no H.264: HyperFrames puts the clip's own
-    frames in) unless the caller knows that none is on the page (`still`), not a 3D one (it needs the graphics card or its stand-in), and
-    not a drawn scene on its own, which is not our page at all."""
+def _scene_size(comp_dir: Path) -> dict:
+    """The frame of a drawn scene, from its own page."""
+    html = (comp_dir / "index.html").read_text(encoding="utf-8")
+    root = re.search(r"<[^>]*\bdata-composition-id\b[^>]*>", html)
+    got = {k: re.search(rf"\bdata-{k}=[\"'](\d+)", root.group(0)) if root else None for k in ("width", "height")}
+    if not (got["width"] and got["height"]):
+        raise ValueError("this page does not say how large it is")
+    return {k: int(m.group(1)) for k, m in got.items() if m}
+
+
+def can_draw(comp_dir: Path) -> bool:
+    """Is this a page whose frames come out here as in an export? Not a 3D one: it needs the graphics card or its stand-in."""
     from ..compose.composer import _uses_3d
 
+    comp_dir = Path(comp_dir)
+    if not (comp_dir / "index.html").exists():
+        return False
+    if not (comp_dir / "data.json").exists():                                       # a drawn scene on its own
+        return not re.search(r"three(\.\w+)*\.js|\bTHREE\.|webgl", (comp_dir / "index.html").read_text(encoding="utf-8"))
     try:
-        data = read_json(Path(comp_dir) / "data.json")
+        data = read_json(comp_dir / "data.json")
     except ValueError:
         return False
-    if not isinstance(data, dict) or "format" not in data or not (Path(comp_dir) / "index.html").exists():
-        return False
-    return (still or not any(m.get("kind") == "video" for m in (data.get("media") or {}).values())) and not _uses_3d(data)
+    return isinstance(data, dict) and "format" in data and not _uses_3d(data)
+
+
+# ---- video clips: this browser has no H.264, so the moment's own frame is read from the file and put in the clip's place
+WINDOW = 0.5                                    # seconds before a moment in which its frame must have begun
+
+
+@lru_cache(maxsize=64)
+def _clip_facts(path: str, _mtime: int, _size: int) -> tuple[list[str], list[str]]:
+    """What ffmpeg needs to give a clip's colours as the browser would: (arguments before the file, filters)."""
+    out = subprocess.run([find_tool("ffprobe"), "-v", "error", "-select_streams", "v:0", "-show_streams", "-of", "json", path],
+                         capture_output=True, check=True, creationflags=CREATE_NO_WINDOW, timeout=60).stdout
+    v = json_value(out)["streams"][0]
+    if v.get("color_transfer") in ("smpte2084", "arib-std-b67"):
+        raise RuntimeError("an HDR clip")
+    alpha = any(k.lower() == "alpha_mode" and str(x) == "1" for k, x in (v.get("tags") or {}).items())
+    before = ["-c:v", {"vp9": "libvpx-vp9", "vp8": "libvpx"}[v["codec_name"]]] if alpha and v["codec_name"] in ("vp8", "vp9") else []
+    if v.get("color_space", "unknown") not in ("unknown", ""):
+        return before, ["setparams=color_primaries=bt709:color_trc=iec61966-2-1"]
+    hd = int(v["height"]) >= 720 and v["codec_name"] not in ("vp9", "av1")
+    return before, [f"setparams=colorspace={'bt709' if hd else 'smpte170m'}", "setparams=color_primaries=bt709:color_trc=iec61966-2-1"]
+
+
+def clip_frame(file: Path, at: float, size: int) -> bytes:
+    """The PNG of the frame that a clip shows at this moment: the last one that began by then."""
+    st = file.stat()
+    before, filters = _clip_facts(str(file), st.st_mtime_ns, st.st_size)
+    start = max(0.0, round(at - WINDOW, 3))
+    # the last frame that began by then; a millisecond is for files that count time coarsely
+    filters = [f"select='lte(t,{at - start + 0.001:.6f})'", *filters, f"scale='min(iw,{size})':'min(ih,{size})':force_original_aspect_ratio=increase", "reverse"]
+    r = subprocess.run([find_tool("ffmpeg"), "-v", "error", "-threads", "2", *before, "-ss", f"{start:.6f}", "-t", f"{at - start + 0.1:.6f}", "-i", str(file), "-map", "0:v:0",
+                        "-vf", ",".join(filters), "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"], capture_output=True, creationflags=CREATE_NO_WINDOW, timeout=60)
+    if r.returncode or not r.stdout.startswith(b"\x89PNG"):
+        raise RuntimeError(f"no frame of {file.name} at {at:.3f} s: {r.stderr.decode(errors='replace')[-200:]}")
+    return r.stdout
+
+
+def _move(page: Page, t: float) -> None:
+    """The page at a moment, with every clip's own frame in its place and everything drawn."""
+    page.js(f"window.__vt.seek({float(t)!r})")
+    clips = page.js(f"{_CLIPS}({float(t)!r})")
+    if clips:
+        files = [Path(url2pathname(unquote(urlsplit(c["src"]).path))) if c["src"].startswith("file:") else None for c in clips]
+        if None in files:
+            raise RuntimeError("a clip that is not a file")
+        with ThreadPoolExecutor(2) as pool:
+            got = list(pool.map(lambda x: clip_frame(x[0], x[1]["at"], x[1]["size"]), zip(files, clips)))
+        for c, png in zip(clips, got):
+            page.js(f"{_PUT}({json.dumps(c['id'])}, 'data:image/png;base64,{base64.b64encode(png).decode()}', {json.dumps(_LOOKS)})")
+    page.js(f"{_SETTLED}()")
 
 
 def name(i: int, t: float) -> str:
@@ -265,7 +364,7 @@ def draw(comp_dir: Path, out_dir: Path, times: list[float]) -> list[Path]:
     out: list[Path] = []
     with opened(comp_dir) as page:
         for i, t in enumerate(times):
-            page.js(f"{_SETTLED}({float(t)!r})")
+            _move(page, t)
             f = Path(out_dir) / name(i, t)
             f.write_bytes(page.png())
             out.append(f)
@@ -282,10 +381,20 @@ def ask(comp_dir: Path, expression: str, at: float = 0.0, screenshot: Optional[P
         return said
 
 
+def _script(file: str) -> str:
+    """A script of ours that runs inside a page, without what makes it a module."""
+    return re.sub(r"^export\s+(?=(async\s+)?function|const|let)", "", (paths.RENDERER / "scripts" / file).read_text(encoding="utf-8"), flags=re.M)
+
+
+def shot_facts(page_dir: Path) -> dict:
+    """scripts/shot-facts.mjs for a drawn scene that was built here."""
+    with opened(page_dir, {"width": 1920, "height": 1920}) as page:
+        return page.js(f"(() => {{ {_script('shot-facts-page.mjs')}\nreturn shotFacts(); }})()")
+
+
 def measure(comp_dir: Path, times: list[float], acceptance: bool = False) -> dict[float, Any]:
     """scripts/measure-frame.mjs at these moments."""
-    source = (paths.RENDERER / "scripts" / "measure-frame.mjs").read_text(encoding="utf-8")
-    source = re.sub(r"^export\s+(?=(async\s+)?function|const|let)", "", source, flags=re.M)
+    source = _script("measure-frame.mjs")
     data = read_json(Path(comp_dir) / "data.json")
     # scenes whose elements the composer found no free room for beside a person
     no_room = {s.get("src") or s["id"]: True for s in data.get("scenes") or [] if s.get("no_room_beside_person")}

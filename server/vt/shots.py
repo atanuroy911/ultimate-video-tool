@@ -453,11 +453,12 @@ def render(shot_dir: Path, out: Path, *, fps: int = 30, gpu: bool = True, theme:
 def facts(shot_dir_: Path, theme: Optional[dict] = None) -> dict:
     """What the shot shows and when, measured on its real page (renderer/scripts/shot-facts.mjs): {duration, texts, shapes, changes, faults}. Kept until the
     shot changes. Empty when it cannot be measured: a check must never stop a video."""
+    from .render import frames as F
     from .render.hyperframes import _browser
     from .util import find_tool, run
 
-    script = paths.RENDERER / "scripts" / "shot-facts.mjs"
-    kept = shot_dir_ / "render" / f"{fingerprint(shot_dir_, 30, theme)}.facts-{zlib.crc32(script.read_bytes()):08x}.json"
+    script, inside = (paths.RENDERER / "scripts" / n for n in ("shot-facts.mjs", "shot-facts-page.mjs"))
+    kept = shot_dir_ / "render" / f"{fingerprint(shot_dir_, 30, theme)}.facts-{zlib.crc32(inside.read_bytes()):08x}.json"
     if kept.exists():
         return read_json(kept, {})
     import tempfile
@@ -465,8 +466,7 @@ def facts(shot_dir_: Path, theme: Optional[dict] = None) -> dict:
     try:
         with tempfile.TemporaryDirectory(prefix="vt-shot-") as tmp:
             page = build(shot_dir_, Path(tmp) / "shot", theme=theme)
-            out = run([find_tool("node"), str(script), _browser(), str(page)])
-        got = json.loads(out.strip().splitlines()[-1])
+            got = F.or_else(lambda: F.shot_facts(page), lambda: json.loads(run([find_tool("node"), str(script), _browser(), str(page)]).strip().splitlines()[-1]))
         kept.parent.mkdir(parents=True, exist_ok=True)
         kept.write_text(json.dumps(got, ensure_ascii=False), encoding="utf-8")
         return got

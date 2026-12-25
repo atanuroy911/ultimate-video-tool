@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 FILE = "footprint.json"
-TEMP_PREFIXES = ("vt_claude_", "vt_review_", "vt_agent_", "vt-engine-", "vt-cutout-", "vt-shot-", "vt-stage-")
+TEMP_PREFIXES = ("vt_claude_", "vt_review_", "vt_agent_", "vt-engine-", "vt-cutout-", "vt-shot-", "vt-stage-", "vt-frames-")
 UPDATERS = ("video-tool-updater", "video-tool-desktop-updater", "ultimate-video-tool-server-updater")     # electron-updater names them after each package.json
 _lock = threading.Lock()
 

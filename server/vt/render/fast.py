@@ -484,7 +484,7 @@ def caption_stills(comp_dir: Path, data: dict, captions: list[dict], work: Path)
     try:
         index.write_text(html, encoding="utf-8")
         for i in range(0, len(times), 300):                               # 300 moments per call: fewer browser starts, a command line still well under the limit
-            got = snapshot(comp_dir, work / f"caps-{i:05d}", times[i:i + 300])
+            got = snapshot(comp_dir, work / f"caps-{i:05d}", times[i:i + 300], still=True)      # no scenes on this page, so no clips
             got = sorted(got, key=lambda p: int(re.search(r"frame-(\d+)", p.name).group(1)))      # frame-10 comes before frame-100 by number, not by text
             shots.extend(got[: len(times[i:i + 300])])
     finally:

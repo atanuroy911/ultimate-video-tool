@@ -155,11 +155,26 @@ def render_silent(comp_dir: Path, out: Path, *, fps: int = 30, quality: str = "l
     return out
 
 
-def snapshot(comp_dir: Path, out_dir: Path, times: list[float], gpu: bool = True) -> list[Path]:
-    """Capture PNG frames at the given times (seconds). Used by the Studio thumbnails and the MCP preview tool."""
+def _clear(out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("*.png"):
         old.unlink()
+
+
+def snapshot(comp_dir: Path, out_dir: Path, times: list[float], gpu: bool = True, still: bool = False) -> list[Path]:
+    """PNG frames at the given times (seconds): the looks of a director, scene pictures, covers. Drawn by the engine's own browser (frames.py), or by
+    HyperFrames where that one cannot. `still`: the caller took every video clip off this page."""
+    from . import frames as F
+
+    _clear(out_dir)
+    if times and F.can_draw(comp_dir, still):
+        return F.or_else(lambda: F.draw(comp_dir, out_dir, times), lambda: _snapshot(comp_dir, out_dir, times, gpu))
+    return _snapshot(comp_dir, out_dir, times, gpu)
+
+
+def _snapshot(comp_dir: Path, out_dir: Path, times: list[float], gpu: bool = True) -> list[Path]:
+    """The same from HyperFrames: a new browser and a look at the whole project every time, but it knows video clips and 3D."""
+    _clear(out_dir)
     from .. import gpu as gpu_choice
     gpu = gpu and gpu_choice.usable()                             # no card allowed: the browser draws on the processor
     args = ["snapshot", str(comp_dir), "--at", ",".join(f"{t:.3f}" for t in times), "-o", str(out_dir), "--describe", "false", "--no-end"]
@@ -178,11 +193,24 @@ def snapshot(comp_dir: Path, out_dir: Path, times: list[float], gpu: bool = True
     return sorted(out_dir.glob("frame-*.png"))
 
 
+_found = ""
+
+
 def _browser() -> str:
-    return run(hyperframes_cmd("browser", "path")).strip().splitlines()[-1].strip()
+    """The headless browser HyperFrames uses. Asking it takes over a second, so only the first time, or when the file is gone."""
+    global _found
+    if not (_found and Path(_found).exists()):
+        _found = run(hyperframes_cmd("browser", "path")).strip().splitlines()[-1].strip()
+    return _found
 
 
 def _frame_measurements(comp_dir: Path, times: list[float], *args: str) -> dict:
+    from . import frames as F
+
+    return F.or_else(lambda: F.measure(comp_dir, times, "acceptance" in args), lambda: _frame_measurements_node(comp_dir, times, *args))
+
+
+def _frame_measurements_node(comp_dir: Path, times: list[float], *args: str) -> dict:
     script = paths.RENDERER / "scripts" / "frame-facts.mjs"
     out = run([find_tool("node"), str(script), _browser(), str(comp_dir), json.dumps([float(t) for t in times]), *args])
     return {float(k): v for k, v in json.loads(out.strip().splitlines()[-1]).items()}
@@ -289,7 +317,13 @@ def frame_acceptance(comp_dir: Path, times: list[float]) -> dict[float, dict]:
 
 def probe(comp_dir: Path, expression: str, at: float = 0.0, screenshot: Optional[Path] = None):
     """Open the composition on the real page (a headless browser, software drawing), seek to `at` seconds and return what a JavaScript expression gives
-    (renderer/scripts/dom-probe.mjs), saving a screenshot too when `screenshot` is given. It sees what the viewer's browser sees; it changes nothing."""
+    (or renderer/scripts/dom-probe.mjs), saving a screenshot too when `screenshot` is given. It sees what the viewer's browser sees; it changes nothing."""
+    from . import frames as F
+
+    return F.or_else(lambda: F.ask(comp_dir, expression, at, screenshot), lambda: _probe_node(comp_dir, expression, at, screenshot))
+
+
+def _probe_node(comp_dir: Path, expression: str, at: float, screenshot: Optional[Path]):
     script = paths.RENDERER / "scripts" / "dom-probe.mjs"
     out = run([find_tool("node"), str(script), _browser(), str(comp_dir), str(float(at)), expression, *([str(screenshot)] if screenshot else [])])
     return json.loads(out.strip().splitlines()[-1])["result"]

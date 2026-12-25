@@ -79,8 +79,13 @@ class MotionPoint(BaseModel):
     ease: Ease | GsapEase = Field(default="smooth", description="How movement arrives at this point: linear, smooth, in, out, hold, or a GSAP ease such as back.out")
 
 
+_POINTS = TypeAdapter(list[MotionPoint])                       # made once: making it took longer than all the rest of reading a plan
+
+
 def validate_points(points):
-    values = TypeAdapter(list[MotionPoint]).validate_python(points)
+    if points == []:
+        return []
+    values = _POINTS.validate_python(points)
     if len(values) > 100:
         raise ValueError("Use at most 100 motion points per visual")
     if any(b.time <= a.time for a,b in zip(values, values[1:])):

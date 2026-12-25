@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import logging
 
+import functools
 import json
 import re
 import shutil
@@ -361,11 +362,21 @@ def composition_media(project) -> dict:
 
 
 def speech_envelope(wav: Path, dt: float = 0.04) -> Optional[dict]:
-    """Loudness of the voice over time (0-1 every 40 ms): drives mouths and equaliser bars so they move with the real audio."""
+    """Loudness of the voice over time (0-1 every 40 ms): drives mouths and equaliser bars so they move with the real audio.
+    Every edit asks for it in each shape while the sound stays the same, so a file is only read again when it has changed."""
+    try:
+        st = Path(wav).stat()
+    except OSError:
+        return _envelope(str(wav), 0, 0, dt)
+    return _envelope(str(wav), st.st_mtime_ns, st.st_size, dt)
+
+
+@functools.lru_cache(maxsize=8)
+def _envelope(wav: str, _changed: int, _size: int, dt: float) -> Optional[dict]:
     import soundfile as sf
 
     try:
-        x, sr = sf.read(str(wav), dtype="float32", always_2d=False)
+        x, sr = sf.read(wav, dtype="float32", always_2d=False)
     except Exception as _e:  # noqa: BLE001 — an unreadable sound file has no waveform
         logging.getLogger(__name__).warning("an unreadable sound file has no waveform: %s", _e, exc_info=True)
         return None

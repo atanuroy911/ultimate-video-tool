@@ -5,11 +5,12 @@ Word ids are resolved to seconds here and nowhere else.
 """
 from __future__ import annotations
 
+import filecmp
 import logging
-
-import json
+import os
 import re
 import shutil
+import threading
 from pathlib import Path
 from typing import Optional
 
@@ -18,7 +19,7 @@ from ..cues import build_cues
 from ..visuals import emoji as emo
 from ..visuals import icons as icon_sets
 from ..schema import Beats, Cuts, ScenesFile, Theme, Transcript, Word, has_transform
-from ..util import read_json, write_json
+from ..util import json_text, read_json, write_json
 
 FORMATS = {
     "9:16": {"width": 1080, "height": 1920, "fps": 30, "aspect": "9:16", "tag": "9x16"},
@@ -780,20 +781,38 @@ def _sync(src: Path, dst: Path) -> None:
             return
     except FileNotFoundError:
         now = None                                                      # the source missing is an error below, as before
-    data = src.read_bytes()
-    if now and now[2] == len(data) and dst.read_bytes() == data:
+    if now and os.path.samestat(a, b):                                  # one file under two names (below)
+        return
+    if now and a.st_size == b.st_size and filecmp.cmp(src, dst, shallow=False):
         if len(_same) > 20000:                                          # some 150 videos' worth
             _same.clear()
         _same[(src, dst)] = now
         return
-    _put(dst, data)
+    if not _link(src, dst):
+        _put(dst, src.read_bytes())
+
+
+def _link(src: Path, dst: Path) -> bool:
+    """A second name for the same file instead of a copy: a new video needs some 130 fonts and program files in each of three shapes, and its own clips
+    three times too. No copy means no time, no space and nothing for a virus scanner to read. Nobody writes into these files: `_put` always puts a
+    new file in place of the old. False where it cannot be done (another drive, a file with too many names already): then it is copied."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(f"{dst.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    try:
+        os.link(src, tmp)
+    except OSError:
+        return False
+    try:
+        os.replace(tmp, dst)
+        return True
+    except OSError:                                                     # the old one is being read: _put waits for it
+        tmp.unlink(missing_ok=True)
+        return False
 
 
 def _put(dst: Path, data: bytes) -> None:
     """Write via a temp file of its own and an atomic replace. Windows refuses to replace a file that is being read, so this retries for up to ~3 s;
     two writers never share a temp name (they used to, and one renamed the other's file away: HTTP 500)."""
-    import os
-    import threading
     import time
 
     dst.parent.mkdir(parents=True, exist_ok=True)
@@ -806,6 +825,8 @@ def _put(dst: Path, data: bytes) -> None:
         except PermissionError:
             time.sleep(0.03 * (attempt + 1))
     try:
+        if dst.stat().st_nlink > 1:                                     # writing into it would change the program's own file as well
+            raise PermissionError(f"{dst} is in use by another program")
         dst.write_bytes(data)  # last resort: the file stayed locked for seconds
     finally:
         tmp.unlink(missing_ok=True)
@@ -831,7 +852,13 @@ def _copy_fonts(dest: Path, theme: Theme, all_fonts: bool = False) -> None:
         if m and (paths.FONTS / m.group(1)).exists():
             _sync(paths.FONTS / m.group(1), dest / m.group(1))
             keep.append(block)
-    _put(dest / "fonts.css", ("\n\n".join(keep)).encode("utf-8"))
+    css = "\n\n".join(keep).encode("utf-8")
+    try:
+        same = (dest / "fonts.css").read_bytes() == css
+    except OSError:
+        same = False
+    if not same:
+        _put(dest / "fonts.css", css)
 
 
 _HTML = """<!doctype html>
@@ -880,9 +907,11 @@ window.__timelines = window.__timelines || {}; window.__timelines["root"] = wind
 """
 
 
-def _uses_3d(node) -> bool:
+def _uses_3d(node, text: bytes = b"") -> bool:
     """A 3D set behind a cartoon (`world: "3d"`, runtime/vt-world.js) and the 3D titles (runtime/vt-title3d.js) are the only users of three.js:
     ~2 MB of code that the preview and the render otherwise parse for nothing (PLAN-RUST.MD R5: the editor's preview frame was ~70 MB)."""
+    if text and b'"3d"' not in text and b"title-3d-" not in text:             # the whole film as text: one search instead of a walk through all of it
+        return False
     if isinstance(node, dict):
         return node.get("world") == "3d" or str(node.get("preset") or "").startswith("title-3d-") or any(_uses_3d(v) for v in node.values())
     if isinstance(node, list):
@@ -910,13 +939,14 @@ def write_composition(out_dir: Path, data: dict, theme: Theme, title: str = "Vid
     tex = out_dir / "textures"
     tex.mkdir(exist_ok=True)
     _sync(paths.DESIGN / "textures" / "paper-grain.png", tex / "paper-grain.png")
-    payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    text = json_text(data)
+    payload = text.decode("utf-8").replace("</", "<\\/")
     html = (_HTML.replace("__TITLE__", title.replace("<", ""))
             .replace("__DURATION__", str(data["duration"]))
             .replace("__W__", str(data["format"]["width"]))
             .replace("__H__", str(data["format"]["height"]))
             .replace("__DATA__", payload)
-            .replace("__THREE__", "import * as THREE from './runtime/three.module.js';\nwindow.THREE = THREE;\n" if _uses_3d(data) else ""))
+            .replace("__THREE__", "import * as THREE from './runtime/three.module.js';\nwindow.THREE = THREE;\n" if _uses_3d(data, text) else ""))
     if any(item.get('kind')=='video' for item in data.get('media',{}).values()):
         # HyperFrames detects runtime-created media by scanning inline scripts.
         # With only external factories and a known duration it skips discovery,
@@ -927,7 +957,7 @@ def write_composition(out_dir: Path, data: dict, theme: Theme, title: str = "Vid
         media_runtime=re.sub(r'</script',r'<\\/script',media_runtime,flags=re.I)
         html=html.replace('<script src="runtime/vt-media.js"></script>','<script>'+media_runtime+'</script>')
     _put(out_dir / "index.html", html.encode("utf-8"))
-    _put(out_dir / "data.json", json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8"))
+    _put(out_dir / "data.json", text)
     return out_dir / "index.html"
 
 
@@ -957,8 +987,9 @@ def reel_caption_preset(project) -> str:
     return CAPTION_FOR_KIND.get(kind, "pop")
 
 
-def compose_project(project, aspect: Optional[str] = None, duration: Optional[float] = None, captions: bool = True, front=None) -> Path:
-    """Compose a project for one aspect. Returns the path to index.html."""
+def compose_project(project, aspect: Optional[str] = None, duration: Optional[float] = None, captions: bool = True, front=None, write=None) -> Path:
+    """Compose a project for one aspect. Returns the path to index.html. `write`: called instead of write_composition, with the same arguments
+    (compose_all writes all shapes at the same time)."""
     from ..project import load_theme
 
     meta = project.meta()
@@ -1022,4 +1053,4 @@ def compose_project(project, aspect: Optional[str] = None, duration: Optional[fl
         from ..screen_recording import layout
         layout(data,meta)
     out = project.comp_dir / FORMATS[aspect]["tag"]
-    return write_composition(out, data, theme, meta.title or project.id)
+    return (write or write_composition)(out, data, theme, meta.title or project.id)

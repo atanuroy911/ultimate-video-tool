@@ -8,7 +8,7 @@ from pathlib import Path
 from .compose import FORMATS, compose_project
 from .project import Project
 from .render.hyperframes import snapshot
-from .util import read_json, write_json
+from .util import json_text, read_json, write_json
 
 # Shown at most a few hundred pixels tall (the scene list, the timeline's scene clips, a video's cover on the home page). Full 1080x1920
 # frames cost ~8 MB each once decoded in the editor (PLAN-RUST.MD R5: 40 MB for five scenes); 640 px on the long side is enough for 2x screens.
@@ -33,7 +33,7 @@ def make_thumbnails(project: Project, aspect: str) -> dict:
     """Return {"hash": str, "scenes": {scene_id: filename}}. Skips work when scenes/theme/transcript are unchanged."""
     index = compose_project(project, aspect)
     data = read_json(index.parent / "data.json")
-    sig = hashlib.sha1(FORMAT_VERSION.encode() + (index.parent / "data.json").read_bytes()).hexdigest()[:12]
+    sig = hashlib.sha1(FORMAT_VERSION.encode() + json_text(data, indent=2)).hexdigest()[:12]            # with the spaces the file had until 0.6.33: the pictures made then stay valid
     out = thumbs_dir(project, aspect)
     manifest = read_json(out / "manifest.json")
     if manifest and manifest.get("hash") == sig:

@@ -7,13 +7,14 @@ import math
 import os
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import Optional
 
 from . import layout_check, paths
 from .compose import FORMATS, compose_project, to_srt
-from .compose.composer import AI_PLANNERS
+from .compose.composer import AI_PLANNERS, write_composition
 from .planner import plan_rules
 from .planner.catalogue import all_icon_names
 from .project import Project, load_theme
@@ -1062,7 +1063,11 @@ def compose_all(project: Project) -> list[Path]:
 
     lock = _COMPOSE_LOCKS.setdefault(project.id, threading.RLock())
     with lock:
-        return [compose_project(project, aspect) for aspect in FORMATS]
+        later: list[tuple] = []
+        for aspect in FORMATS:
+            compose_project(project, aspect, write=lambda *film: later.append(film))
+        with ThreadPoolExecutor(len(later)) as pool:           # Windows looks through every file that is written, about 70 ms each for a long film: waiting, not work
+            return list(pool.map(lambda film: write_composition(*film), later))
 
 
 def remap_scenes(sf: ScenesFile, old: Beats, new: Beats) -> Optional[ScenesFile]:

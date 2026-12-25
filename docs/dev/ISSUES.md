@@ -6,6 +6,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 - **Fixed: every look at a frame took 11 to 13 seconds** (a director looks dozens of times), also with video clips and for drawn scenes; under a second now.
 - **Fixed: an edit of an 11-minute film took over 2 seconds**, and its timeline stuttered while zooming.
+- **Fixed: an engine ended from outside left its small browser's folder (1.8 MB) in Temp.** The next engine clears it.
 - Open: a look at a 3D scene, an HDR clip or a clip with its own speed still takes the old way (11 to 13 s).
 - Open: one look at the long film with the graphics card gave an error once and worked when repeated; cause unknown.
 

@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from functools import lru_cache
@@ -67,18 +68,39 @@ def _start(exe: str, profile: str) -> tuple[subprocess.Popen, Any, Any]:
     return proc, os.fdopen(to_w, "wb", 0), os.fdopen(from_r, "rb", 0)
 
 
+def _forget(profile: str) -> None:
+    """The browser's folder, once the last of its processes has let go of it."""
+    for _ in range(20):
+        shutil.rmtree(profile, ignore_errors=True)
+        if not os.path.exists(profile):
+            return
+        time.sleep(0.1)
+
+
+@lru_cache(maxsize=1)
+def _sweep() -> None:
+    """Folders of engines that were ended from outside, so that nobody cleaned up after them. Once in the life of an engine."""
+    from ..engines.installers import _alive
+
+    for d in Path(tempfile.gettempdir()).glob("vt-frames-*"):
+        owner = re.match(r"vt-frames-(\d+)-", d.name)
+        if not (owner and _alive(int(owner.group(1)))):
+            shutil.rmtree(d, ignore_errors=True)
+
+
 class Browser:
     """One headless browser, used by one thread at a time."""
 
     def __init__(self, exe: str) -> None:
-        self.profile = tempfile.mkdtemp(prefix="vt-frames-")
+        _sweep()
+        self.profile = tempfile.mkdtemp(prefix=f"vt-frames-{os.getpid()}-")
         self._n = 0
         self._rest = b""
         self._events: list[dict] = []
         try:
             self.proc, self._to, self._from = _start(exe, self.profile)
         except BaseException:
-            shutil.rmtree(self.profile, ignore_errors=True)
+            _forget(self.profile)
             raise
 
     def close(self) -> None:
@@ -92,7 +114,7 @@ class Browser:
         except subprocess.TimeoutExpired:
             self.proc.kill()
             self.proc.wait()
-        shutil.rmtree(self.profile, ignore_errors=True)
+        _forget(self.profile)
 
     def _read(self) -> dict:
         while b"\0" not in self._rest:

@@ -6,6 +6,7 @@ import io
 import json
 import os
 import subprocess
+import sys
 import time
 import wave
 from pathlib import Path
@@ -233,3 +234,15 @@ def test_a_drawn_scene_comes_from_the_same_browser(tmp_path, browser, monkeypatc
     (moving / "index.html").write_text(html.replace("</head>", "<style>@keyframes x{to{opacity:.5}} body{animation:x 9s}</style></head>"), encoding="utf-8")
     with pytest.raises(RuntimeError, match="more than its timeline"):
         F.draw(shots.build(moving, tmp_path / "built2"), tmp_path, [1.0])
+
+
+def test_what_a_killed_engine_left_is_cleared(tmp_path, monkeypatch):
+    tmp = tmp_path / "tmp"
+    monkeypatch.setattr(F.tempfile, "gettempdir", lambda: str(tmp))
+    gone = subprocess.Popen([sys.executable, "-c", ""])
+    gone.wait()
+    for name in (f"vt-frames-{os.getpid()}-a", f"vt-frames-{gone.pid}-b", "vt-frames-old", "somebody-elses"):
+        (tmp / name / "Default").mkdir(parents=True)
+    del gone                                                                     # Windows keeps the number while the handle is open
+    F._sweep.__wrapped__()
+    assert sorted(d.name for d in tmp.iterdir()) == ["somebody-elses", f"vt-frames-{os.getpid()}-a"]

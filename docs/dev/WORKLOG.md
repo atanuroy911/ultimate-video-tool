@@ -1790,3 +1790,4 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Checked here on Windows: `test-helper-rs.js` (the whole list, a kill, a stop in the middle of a task, a refused and an unknown server), `test-helper-control.js` with both
   helpers, `test-helper.js`, one real question to Claude Sonnet and a cancelled one, a secure (https) address. Linux is checked on GitHub.
 - Not run here: the packed app with it inside, an update from an older version, Codex doing a real task through it.
+- Released as 0.6.33 with the swift start: all checks passed on GitHub, the Rust helper on Windows and Linux too, and the packed app ran it (`--selftest`).

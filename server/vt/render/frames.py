@@ -33,7 +33,8 @@ log = logging.getLogger(__name__)
 IDLE_SECONDS = 60.0
 AT_ONCE = 2                                     # browsers side by side: a long list of scene pictures must not hold up a look
 # the renderer's own text settings (HyperFrames starts Chrome this way): text measures the same here as in an export, so fitting ends the same
-ARGS = ["--headless", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--mute-audio", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
+# the swiftshader switch: 3D in drawn scenes, drawn by the processor; without it Linux has no 3D here at all
+ARGS = ["--headless", "--no-sandbox", "--disable-gpu", "--enable-unsafe-swiftshader", "--hide-scrollbars", "--mute-audio", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
         "--disable-background-networking", "--disable-component-update", "--disable-sync", "--allow-file-access-from-files", "--font-render-hinting=none",
         "--disable-lcd-text", "--force-device-scale-factor=1", "--force-color-profile=srgb"]
 

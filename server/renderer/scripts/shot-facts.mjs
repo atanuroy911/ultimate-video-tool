@@ -7,7 +7,7 @@ import puppeteer from "puppeteer-core";
 import { shotFacts } from "./shot-facts-page.mjs";
 
 const [, , chrome, dir] = process.argv;
-const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--no-sandbox", "--disable-gpu", "--allow-file-access-from-files",
+const browser = await puppeteer.launch({ executablePath: chrome, headless: true, args: ["--no-sandbox", "--disable-gpu", "--enable-unsafe-swiftshader", "--allow-file-access-from-files",
   "--font-render-hinting=none", "--disable-lcd-text", "--force-device-scale-factor=1", "--force-color-profile=srgb"] });
 try {
   const page = await browser.newPage();

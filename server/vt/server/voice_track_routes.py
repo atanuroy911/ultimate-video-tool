@@ -104,7 +104,7 @@ def extract_voice_clip(pid: str, body: RangeBody) -> dict:
             src.seek(round(start * src.samplerate))
             parts.append(src.read(round((end-start)*src.samplerate), dtype="float32", always_2d=True))
         rate = src.samplerate
-    with tempfile.TemporaryDirectory() as temp:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as temp:
         wav = Path(temp) / "selected-audio.wav"
         soundfile.write(wav, np.concatenate(parts), rate, subtype="PCM_16")
         item = add_sound(p, wav, caption=f"Audio {body.start:.3f}–{body.end:.3f}s", source="timeline")

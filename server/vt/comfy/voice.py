@@ -76,7 +76,7 @@ def speak(client: ComfyClient, workflow: Workflow, text: str, out_wav: Path, *, 
     files = output_files(entry, workflow.output) or output_files(entry)
     if not files:
         raise ComfyError("ComfyUI finished but produced no sound.", kind="failed", detail=entry.get("outputs"))
-    with tempfile.TemporaryDirectory() as work:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as work:
         raw = client.download(files[0]["filename"], files[0]["subfolder"], files[0]["type"], Path(work) / Path(files[0]["filename"]).name)
         r = subprocess.run([find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(raw), "-ac", "1", "-ar", "24000", str(out_wav)], capture_output=True, text=True, creationflags=CREATE_NO_WINDOW)
         if r.returncode != 0:

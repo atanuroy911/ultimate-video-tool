@@ -25,7 +25,7 @@ async def add_voice(file: UploadFile = File(...), name: str = Form(""), consent:
     from .. import voices as V
 
     suffix = Path(file.filename or "v.wav").suffix.lower() or ".wav"
-    tmp = Path(tempfile.mkdtemp()) / f"voice{suffix}"
+    tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / f"voice{suffix}"
     with tmp.open("wb") as f:
         shutil.copyfileobj(file.file, f)
     try:

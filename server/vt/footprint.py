@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 FILE = "footprint.json"
-TEMP_PREFIXES = ("vt_claude_", "vt_review_", "vt_agent_", "vt-engine-", "vt-cutout-", "vt-shot-", "vt-stage-", "vt-frames-",
+TEMP_PREFIXES = ("vt-tmp-", "vt_claude_", "vt_review_", "vt_agent_", "vt-engine-", "vt-cutout-", "vt-shot-", "vt-stage-", "vt-frames-",
                  "hyperframes-extract-cache-")      # frames of clips, kept there by exports up to 0.6.35 (render/hyperframes.py)
 UPDATERS = ("video-tool-updater", "video-tool-desktop-updater", "ultimate-video-tool-server-updater")     # electron-updater names them after each package.json
 _lock = threading.Lock()
@@ -131,6 +131,19 @@ def _fixed() -> list[dict]:
     except OSError:
         pass
     return out
+
+
+def clear_old_temp(days: float = 2.0) -> int:
+    """Temporary folders of an upload that was cut off, or of an engine that was ended in the middle of one: gone at the next start, not only at an uninstall."""
+    gone = 0
+    for d in Path(tempfile.gettempdir()).glob("vt-tmp-*"):
+        try:
+            if d.is_dir() and not d.is_symlink() and time.time() - d.stat().st_mtime > days * 86400:
+                shutil.rmtree(d)
+                gone += 1
+        except OSError:                                                         # still open somewhere: the next start tries again
+            pass
+    return gone
 
 
 def _assistants() -> list[dict]:

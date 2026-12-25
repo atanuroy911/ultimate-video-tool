@@ -741,7 +741,17 @@ def get_director_notes(project: str) -> dict:
     data = current_script(p)
     if not data:
         raise ValueError("no Video Script yet; call get_script_task, then submit_script")
-    return review(VideoScript.model_validate(data), p.transcript(), p.beats())
+    # the scenes it drew itself, measured on their pages: without them a moving scene was called still, and a line cut off at the edge was not mentioned (2026-12-25)
+    from ..craft import _drawn
+
+    plan = p.scenes()
+    shown, moments, faults = _drawn(p, plan, p.transcript().by_id(), p.beats()) if plan else ([], [], [])
+    moves = {sc: moments for sc in {x["scene"] for x in shown}}
+    notes = review(VideoScript.model_validate(data), p.transcript(), p.beats(), moves)
+    notes["issues"] = [{"scene": f["scene"], "problem": f"shot '{f['shot']}' at {f['in']:.1f} s: {f['says']}", "fix": "draw this shot again with that put right; keep the rest"} for f in faults] + notes["issues"]
+    notes["metrics"]["issues"] = len(notes["issues"])
+    notes["score"] = max(0, notes["score"] - 8 * len(faults))
+    return notes
 
 
 @tool

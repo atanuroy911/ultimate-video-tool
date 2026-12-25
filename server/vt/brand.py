@@ -163,7 +163,7 @@ def render_piece(ch: Channel, kind: str, *, aspect: str = "16:9", series: str = 
     out_dir.mkdir(parents=True, exist_ok=True)
     words = "|".join(str(v) for _, v in sorted(text.items()) if v)
     tag = "-".join(x for x in [kind, aspect.replace(":", "x"), series, hashlib.sha1(words.encode("utf-8")).hexdigest()[:6] if words else ""] if x)
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-", ignore_cleanup_errors=True) as t:
         comp, dur, alpha = piece_page(Path(t) / "page", ch, kind, aspect=aspect, series=series, **text)
         ext = fmt if alpha else "mp4"
         out = out_dir / f"{tag}.{ext}"
@@ -250,7 +250,7 @@ def thumbnails(ch: Channel, words: str, out_dir: Path, *, highlight: str = "", s
     out_dir.mkdir(parents=True, exist_ok=True)
     made = []
     for v in range(3):
-        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
+        with tempfile.TemporaryDirectory(prefix="vt-tmp-", ignore_cleanup_errors=True) as t:
             comp = thumb_page(Path(t) / "page", ch, words, highlight=highlight, series=series, face=face, background=background, episode=episode, variant=v)
             frames = snapshot(comp, Path(t) / "snap", [0.0], gpu=False)
             if not frames:

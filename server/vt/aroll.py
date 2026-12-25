@@ -296,7 +296,7 @@ def person_grid(project, item: MediaItem, t0: float, t1: float, use_model: bool 
     face = item.faces[0] if item.faces else None
     grids = []
     span = max(0.2, t1 - t0)
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
         for i, q in enumerate((0.15, 0.5, 0.85)):
             f = Path(d) / f"p{i}.png"
             subprocess.run([find_tool("ffmpeg"), "-y", "-v", "error", "-ss", f"{min(max(0.0, t0 + span * q), max(0.0, item.duration - 0.1)):.2f}", "-i", str(video), "-frames:v", "1",

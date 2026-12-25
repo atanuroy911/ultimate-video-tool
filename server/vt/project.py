@@ -134,7 +134,7 @@ class Project:
         import numpy as np
         import soundfile as sf
 
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
             ph = Path(d) / "placeholder.wav"
             sf.write(str(ph), np.zeros(4800, dtype="float32"), 24000)
             proj = cls.create(title, ph, language=language, aspect=aspect, theme=theme, pace=pace, options=options)

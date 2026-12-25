@@ -15,9 +15,16 @@ export function shotFacts() {
   const strength = (e) => { let o = 1; for (let n = e; n && n !== document; n = n.parentElement) { const s = getComputedStyle(n); if (s.display === "none" || s.visibility === "hidden") return 0; o *= Number(s.opacity); } return o; };
   // where the letters are, not the box around them: a title is often as wide as the frame
   // of a text whose words arrive one by one (st.words of the 3D stage), only the words that are there
-  const letters = (e) => { const parts = e.querySelectorAll("[data-word]"), r = document.createRange(), of = (n) => { r.selectNodeContents(n); return Array.from(r.getClientRects()); };
+  // and the letters themselves: some faces (Anek Bangla) keep so much room above and below that two lines well apart were called "drawn over each other"
+  const pen = document.createElement("canvas").getContext("2d"), inks = new Map();
+  const ink = (n) => { const s = getComputedStyle(n), font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, key = font + "|" + n.textContent;
+    if (!inks.has(key)) { pen.font = font; const m = pen.measureText(n.textContent.trim()), h = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
+      const cut = [(m.fontBoundingBoxAscent - m.actualBoundingBoxAscent) / h, (m.fontBoundingBoxDescent - m.actualBoundingBoxDescent) / h];
+      inks.set(key, cut.every((v) => v > -0.5 && v < 0.9) && cut[0] + cut[1] < 0.95 ? cut : [0.14, 0.14]); }
+    return inks.get(key); };
+  const letters = (e) => { const parts = e.querySelectorAll("[data-word]"), r = document.createRange(), of = (n) => { r.selectNodeContents(n); const [up, down] = ink(n); return Array.from(r.getClientRects()).map((b) => ({ left: b.left, right: b.right, width: b.width, height: b.height, top: b.top + b.height * up, bottom: b.bottom - b.height * down })); };
     return (parts.length ? Array.from(parts).filter((w) => Number(getComputedStyle(w).opacity) > 0.5).flatMap(of) : of(e)).filter((b) => b.width > 1 && b.height > 1)
-    .map((b) => ({ x0: b.left, x1: b.right, y0: b.top + b.height * 0.14, y1: b.bottom - b.height * 0.14 })); };
+    .map((b) => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })); };
   const area = (b) => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
   const meet = (a, b) => area({ x0: Math.max(a.x0, b.x0), x1: Math.min(a.x1, b.x1), y0: Math.max(a.y0, b.y0), y1: Math.min(a.y1, b.y1) });
   const shared = (A, B) => A.reduce((n, a) => n + B.reduce((m, b) => m + meet(a, b), 0), 0);

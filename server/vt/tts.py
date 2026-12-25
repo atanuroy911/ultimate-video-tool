@@ -167,7 +167,7 @@ def _synth_edge(text: str, voice: str, rate: float, out_wav: Path) -> None:
         await comm.save(str(mp3))
 
     last: Optional[Exception] = None
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
         mp3 = Path(d) / "s.mp3"
         for attempt in range(3):
             try:
@@ -384,7 +384,7 @@ def _synth_elevenlabs(text: str, voice: str, rate: float, out_wav: Path, languag
         except ValueError:
             why = r.text
         raise TTSError(f"ElevenLabs refused this sentence (HTTP {r.status_code}): {str(why)[:200]}")
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
         mp3 = Path(d) / "s.mp3"
         mp3.write_bytes(r.content)
         _ffmpeg_to_wav(mp3, out_wav)
@@ -668,7 +668,7 @@ def synthesize(text: str, out_wav: Path, *, engine: str = "edge", voice: str = "
         raise TTSError("Nothing speakable was found in the script.")
     directed = any(ln["rendered"].instruction for ln in lines)
 
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
         substituted: dict[str, str] = {}
         locked, unlocked_why = _lock_voices(engine, lines, language, progress, script=script)
 

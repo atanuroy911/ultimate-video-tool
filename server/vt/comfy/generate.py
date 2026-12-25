@@ -88,7 +88,7 @@ def generate_clip(project, client: ComfyClient, workflow: Workflow, image: Path,
     if problems:
         raise ComfyError(f"{workflow.label} cannot run on this server: " + "; ".join(problems[:4]), kind="rejected", detail=problems)
 
-    with tempfile.TemporaryDirectory() as work_dir:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as work_dir:
         work = Path(work_dir)
         still = frame_still(Path(image), workflow.size_for(aspect), focus, work / "still.png")          # the clip's shape, the subject inside it
         still_hash = hashlib.sha1(still.read_bytes()).hexdigest()

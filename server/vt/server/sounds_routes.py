@@ -95,7 +95,7 @@ async def upload_sound(pid: str, file: UploadFile = File(...), caption: str = Fo
     suffix = Path(file.filename or "x.mp3").suffix.lower()
     if suffix not in M.AUDIO_EXT:
         raise HTTPException(400, f"unsupported audio type '{suffix}'. Use {', '.join(sorted(M.AUDIO_EXT))}.")
-    tmp = Path(tempfile.mkdtemp()) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', Path(file.filename or 'sound').stem)}{suffix}"
+    tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', Path(file.filename or 'sound').stem)}{suffix}"
     with tmp.open("wb") as f:
         shutil.copyfileobj(file.file, f)
     try:

@@ -188,7 +188,7 @@ def path_of(uid: str) -> tuple[Path, str]:
 def take(uid: str) -> tuple[Path, str]:
     """A finished upload, moved into a temporary folder of its own and forgotten here. The caller removes the folder."""
     src, name = path_of(uid)
-    tmp = Path(tempfile.mkdtemp()) / f"upload{_meta(uid)['suffix']}"
+    tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / f"upload{_meta(uid)['suffix']}"
     shutil.move(str(src), tmp)
     os.remove(_dir() / f"{uid}.json")
     return tmp, name

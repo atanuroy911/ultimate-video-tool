@@ -97,7 +97,7 @@ def project_from_catalog(eid: str, body: dict[str, Any] = {}) -> dict:
         from ..director import catalog as CT2
         from ..util import find_tool
 
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
             raw, cut = Path(d) / "full.mp3", Path(d) / "sample.wav"
             cb("download", 0.05, "Downloading the sample")
             try:

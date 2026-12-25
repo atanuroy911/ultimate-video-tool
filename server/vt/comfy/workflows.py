@@ -180,7 +180,7 @@ def with_references(w: Workflow, client, pictures: list[Path]) -> Workflow:
             im = ImageOps.exif_transpose(im).convert("RGB")
             k = min(1.0, (REFERENCE_PIXELS / (im.width * im.height)) ** 0.5)
             im = im.resize((max(16, int(im.width * k) // 16 * 16), max(16, int(im.height * k) // 16 * 16)), Image.LANCZOS)      # the model works in steps of 16
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(prefix="vt-tmp-") as tmp:
             file = Path(tmp) / "reference.png"
             im.save(file)
             name = client.upload_image(file, f"vt_ref_{hashlib.sha1(file.read_bytes()).hexdigest()[:16]}.png")

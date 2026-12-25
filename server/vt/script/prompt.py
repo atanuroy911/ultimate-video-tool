@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from typing import Optional
 
+from .. import paths
 from ..planner.catalogue import component_catalogue
 from ..compose.composer import SCENE_LEAD
 from ..schema import Beats, Transcript
@@ -103,7 +104,7 @@ timeline by itself, so do not write window.__timelines). Everything is in the fr
   Things drift a little by themselves (drift: 0 stops it). The id is what the person selects in the editor.
 - st.show(ph, 'media:rec@0-2.4', from, until): the screen plays that piece between these seconds of the scene, faster or slower as needed: skip the waiting, land the tap on its word.
   st.tap(ph, 0.5, 0.9, at): a finger on the screen. st.lift(tl, ph, {id: 'total', area: [0.03, 0.4, 0.97, 0.6], at, until, x, y, w}): that part comes off the screen and grows; a whole app screen
-  is too small to read in a feed, so lift what the sentence is about.
+  is too small to read in a feed (the total on a phone is a few pixels high there), so in a film about an app the moment its answer appears, a sum, a message, a name, is lifted off.
 - st.words(tl, 'line-1', [0.1, 0.42, 0.9], {move: 'up' | 'pop' | 'slam', box: [2], boxColor: '#0a0f1f', boxInk: '#fff'}): the words of that text arrive one by one, each at its own second;
   box puts the key word in a colour.
 - st.object({id, x, y, ry}, (group, state, THREE) => { ... return (state, t) => { ... } }): anything three.js can build, in pixels around 0; the function that comes back runs for every frame.
@@ -113,6 +114,31 @@ timeline by itself, so do not write window.__timelines). Everything is in the fr
 - What makes it feel edited: things arrive fast and settle slowly (power3.out, back.out), then keep moving a little; each scene has one strong flat colour of its own and one main thing;
   two to six words at a time, very large; neighbouring scenes share a thing or a colour. A Bangla full stop after a big English word looks like an l: leave it out.
 """
+
+# Told in a line each, `show`, `tap`, `lift` and `words` went unused in the director's first own film (2026-12-25): it is shown one scene that has them all,
+# drawn for the shape of its own video. tests/test_stage.py runs the same page through the layout check in every shape.
+STAGE_EXAMPLE_LEAD = """\
+A WHOLE SCENE ON THE STAGE, for this frame. It shows how the parts work together on the words: the recording is cut to the sentence, the finger lands on the word that names it,
+what the sentence is about leaves the screen as it is said and stands large enough to read, and each word comes when it is heard. Learn the way of working; do not copy its
+colours, its places or its order from scene to scene. media:rec is only this example's recording: use the ids of this video's own media bin, take `area` and the finger's place from
+what those pictures really show, and when there is no picture of a screen, show no screen and build the thing itself."""
+
+STAGE_EXAMPLE_AT = {
+    "16:9": dict(left=960, top1=80, size1=140, top2=240, size2=190, disc=820, disc_x=90, disc_y=130, ph_x=500, ph_y=560, ph_w=410, up_x=1340, up_y=695, up_w=740),
+    "9:16": dict(left=70, top1=150, size1=140, top2=310, size2=200, disc=940, disc_x=70, disc_y=660, ph_x=540, ph_y=1140, ph_w=440, up_x=540, up_y=1150, up_w=900),
+    "1:1": dict(left=60, top1=60, size1=105, top2=185, size2=130, disc=640, disc_x=400, disc_y=300, ph_x=830, ph_y=640, ph_w=330, up_x=390, up_y=660, up_w=640),
+}
+
+
+def stage_example(aspect: str) -> str:
+    """The example scene (design/stage-example/scene.html) as a page for this shape."""
+    aspect = aspect if aspect in STAGE_EXAMPLE_AT else "9:16"
+    w, h = SHOT_SIZES[aspect]
+    page = (paths.DESIGN / "stage-example" / "scene.html").read_text(encoding="utf-8")
+    for name, value in dict(STAGE_EXAMPLE_AT[aspect], W=w, H=h).items():
+        page = page.replace(f"[[{name}]]", str(value))
+    return page
+
 
 OUTPUT = """\
 OUTPUT
@@ -198,7 +224,7 @@ def build_prompt(tr: Transcript, beats: Beats, *, kind: str = "stick", language:
         w, h = SHOT_SIZES.get(aspect, SHOT_SIZES["9:16"])
         user.append("\n" + SHOT_RULES.format(w=w, h=h, before=SCENE_LEAD, lead=SHOT_LEAD_SMALL if local else SHOT_LEAD))
         if draws:
-            user.append(SHOT_STAGE)
+            user.append(SHOT_STAGE + "\n" + STAGE_EXAMPLE_LEAD + "\n" + stage_example(aspect))
         user.insert(1, PICTURES_FIRST)
     if draft:
         user.append("\nDRAFT from the rule planner (improve it, keep what is good):\n" + json.dumps(draft, ensure_ascii=False)[:6000])

@@ -288,7 +288,7 @@ def install_local(progress: ProgressFn = noop_progress, *, program_dir=None) -> 
     if exe:
         return exe
     dest = program_dir or ollama_program_dir()
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
         arc = Path(d) / Path(_ASSET).name
         progress("llm", 0.0, "Downloading the local AI engine")
         try:

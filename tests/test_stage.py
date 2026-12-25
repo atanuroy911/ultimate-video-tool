@@ -45,6 +45,34 @@ def test_a_scene_on_the_stage_is_a_good_shot():
     assert any("__timelines" in x for x in shots.problems("s", (PAGE % (100, "")).replace("st.start(tl);", "")))
 
 
+def test_either_kind_of_quote_is_good_html(video):
+    single = (PAGE % (100, "")).replace("screen: '' }", "}")
+    body, js = single.split("<script>", 1)
+    single = body.replace('"', "'") + "<script>" + js
+    assert "data-width='1920'" in single and shots.problems("s", single, aspect_size=(1920, 1080)) == [] and shots.ids_in(single) == ["line"]
+    got = shots.facts(_write(video, single, "single"))
+    assert got["duration"] == 2 and got["shapes"] == ["phone"]
+
+
+def test_the_notes_on_a_script_name_what_is_wrong_in_its_drawn_scenes(video, monkeypatch):
+    """The director handed in a tall film with two lines cut off at the edge and was only told, wrongly, that nothing moved (2026-12-25)."""
+    from vt.mcp import server as M
+    from vt.schema import ScenesFile
+    from vt.script import service
+
+    transcript = Transcript(language="en", words=[Word(id=f"w{i}", text=f"w{i}", start=i * 0.8, end=i * 0.8 + 0.5) for i in range(5)])
+    beats = Beats(beats=[Beat(id="b1", word_ids=[f"w{i}" for i in range(5)], start=0, end=3.7, text="x")])
+    monkeypatch.setattr(video, "transcript", lambda: transcript)
+    monkeypatch.setattr(video, "beats", lambda: beats)
+    video.save_scenes(ScenesFile.model_validate({"scenes": [{"id": "s1", "beats": ["b1"], "layout": "hero", "elements": [], "shot": "wide"}]}))
+    monkeypatch.setattr(M, "_proj", lambda _: video)
+    monkeypatch.setattr(service, "current_script", lambda _: {"kind": "explainer", "meta": {"language": "en", "aspect": "16:9"}, "scenes": [{"id": "s1", "beats": ["b1"], "shot": "wide"}]})
+    moving = (PAGE % (1500, "")).replace('data-duration="2"', 'data-duration="3.7"').replace("tl.to(ph, { x: 1300, duration: 1 }, 0.5)", "tl.to(ph, { x: 1300, duration: 3 }, 0.5)")
+    _write(video, moving, "wide")
+    said = [i["problem"] for i in M.get_director_notes("film")["issues"]]
+    assert any("runs out of the frame" in x for x in said) and not any("nothing new" in x for x in said), said
+
+
 def test_a_picture_that_is_not_there_is_said_in_words(video):
     have = {m.id: m for m in video.meta().media}
     say = lambda name: shots.media_problems(PAGE % (100, name), have)                      # noqa: E731
@@ -194,7 +222,26 @@ def test_the_director_knows_the_stage_and_when_each_word_is_said():
     beats = Beats(beats=[Beat(id="b1", word_ids=["w1", "w2"], start=0.31, end=1, text="Hello there")])
     strong, small = (build_prompt(tr, beats, kind="explainer", local=x)[1] for x in (False, True))
     assert "w2@0.72:there" in strong and "VTStage()" in strong and "st.each" in strong
+    assert "A WHOLE SCENE ON THE STAGE" in strong and 'data-width="1080" data-height="1920"' in strong, "one worked scene, in the shape of this video"
     assert "w2:there" in small and "VTStage()" not in small, "the model on this computer gets the short brief"
+
+
+@pytest.mark.parametrize("aspect,size", [("16:9", (1920, 1080)), ("9:16", (1080, 1920)), ("1:1", (1080, 1080))])
+def test_the_example_scene_the_director_learns_from_is_a_good_one(video, aspect, size):
+    from vt.script.prompt import stage_example
+
+    html = stage_example(aspect).replace("media:rec@3-4.2", "media:rec@0-0.9").replace("media:rec@7.5-8.5", "media:rec@1-1.9")
+    assert "[[" not in html and all(x in html for x in ("st.show(", "st.tap(", "st.lift(", "st.words(")), "it shows every part at work"
+    assert shots.problems("s", html, aspect_size=size) == []
+    got = shots.facts(_write(video, html))
+    assert got["shapes"] == ["disc", "phone", "total"] and got["faults"] == []
+
+
+def test_lines_of_a_tall_face_are_measured_by_their_letters(video):
+    page = PAGE.replace("<style>", '<link rel="stylesheet" href="fonts/fonts.css"><style>').replace("800 150px sans-serif", "800 150px/1.1 'Anek Bangla'") % (60, "")
+    two = lambda top: shots.facts(_write(video, page.replace("Two words</div>", f'Two words</div><div class="t" data-vt-id="next" style="left:60px;top:{top}px">Next line</div>'), f"t{top}"))  # noqa: E731
+    over = lambda got: [f for f in got["faults"] if "over each other" in f["says"]]                                                                       # noqa: E731
+    assert two(465)["texts"] and over(two(465)) == [] and over(two(360))
 
 
 def test_a_cut_can_be_named_in_the_script():

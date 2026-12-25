@@ -310,7 +310,7 @@ def improve_pictures(project, progress: ProgressFn = noop_progress, provider=Non
             cands.insert(0, {"id": cur, "kind": "sticker", "label": "current"})
         if len(cands) < 2:
             continue
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
             pick = judge_picture(w.text, sentence, cands, Path(d), provider)
         if pick is None or cands[pick]["id"] == cur:
             continue

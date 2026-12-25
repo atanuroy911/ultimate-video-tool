@@ -31,7 +31,7 @@ async def upload_media(pid: str, file: UploadFile = File(...), caption: str = Fo
     suffix = Path(file.filename or "x.jpg").suffix.lower()
     if suffix not in M.ALL_EXT:
         raise HTTPException(400, f"unsupported file type '{suffix}'. Use a picture, a GIF or a video clip.")
-    tmp = Path(tempfile.mkdtemp()) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', Path(file.filename or 'media').stem)}{suffix}"
+    tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', Path(file.filename or 'media').stem)}{suffix}"
     with tmp.open("wb") as f:
         shutil.copyfileobj(file.file, f)
     try:
@@ -53,7 +53,7 @@ async def upload_slides(pid: str, file: UploadFile = File(...)) -> dict:
     suffix = Path(file.filename or "").suffix.lower()
     if suffix not in deck.EXT:
         raise HTTPException(400, "Add the slides as a PDF or a PowerPoint file.")
-    tmp = Path(tempfile.mkdtemp()) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', Path(file.filename).stem) or 'slides'}{suffix}"
+    tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', Path(file.filename).stem) or 'slides'}{suffix}"
     try:
         with tmp.open("wb") as f:
             shutil.copyfileobj(file.file, f)
@@ -160,7 +160,7 @@ def cutout_media(pid: str, mid: str) -> dict:
         raise HTTPException(422, {"errors": ["background removal needs onnxruntime (pip install onnxruntime)"]})
 
     def work(cb):
-        tmp = Path(tempfile.mkdtemp())
+        tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-"))
         try:
             CO.ensure_model(lambda f, m: cb("cutout", 0.05 + 0.5 * f, m))
             cb("cutout", 0.6, "Finding the subject")

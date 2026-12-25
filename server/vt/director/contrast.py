@@ -163,7 +163,7 @@ def frames_of(path: Path, kind: str, duration: float = 0.0, n: int = 4, max_side
         return [np.asarray(im)]
     out = []
     ffmpeg = find_tool("ffmpeg")
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
         for i in range(n):
             t = max(0.0, start + duration * (i + 0.5) / n) if duration else start
             f = Path(d) / f"f{i}.png"

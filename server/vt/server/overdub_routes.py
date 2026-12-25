@@ -101,7 +101,7 @@ def overdub(pid: str, body: OverdubBody) -> dict:
             raise HTTPException(409, "The scene timing changed. Reload it before replacing its voice.")
 
     def work(cb):
-        tmp = Path(tempfile.mkdtemp())
+        tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-"))
         try:
             cb("overdub", 0.05, "Speaking in your voice")
             from .. import voice_edit

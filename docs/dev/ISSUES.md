@@ -10,7 +10,10 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 - **Fixed: a look at a moment past a clip's last frame failed** in the quick browser.
 - **Fixed: every export of a video with clips left their frames in the computer's Temp folder** (639 MB in one afternoon), and an uninstall did not remove them. They now lie in the
   render's own folder and go with it; an uninstall removes what older versions left.
-- Open: uploads pass through unnamed folders in Temp; one that is cut off halfway leaves a folder an uninstall cannot recognise.
+- **Fixed: an upload that was cut off left an unnamed folder in Temp.** Every temporary folder is named `vt-tmp-` now; a start clears those older than two days, an uninstall all of them.
+- **Fixed: a film of good drawn scenes was refused whole for single quotes in its HTML**, which cost the director five minutes.
+- **Fixed: the notes on a handed-in script did not mention what was measured in its drawn scenes** (a line cut off at the edge stayed), and called moving scenes still.
+- **Fixed: two lines of a tall face (Anek Bangla) well apart were called "drawn over each other"**: the check measures the letters now, not the font's box.
 - **Fixed before release: on Linux the small browser had no 3D**, so a 3D scene could not be measured; found by the tests on GitHub.
 - Open: a drawn scene is made for one shape; in another it is shown smaller until it is written again for it.
 - Open: the stage's 3D was looked at on this computer's graphics card and in software drawing on Windows; Linux only through the tests on GitHub.

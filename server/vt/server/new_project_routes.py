@@ -50,7 +50,7 @@ async def inspect_upload(file: Optional[UploadFile] = File(None), file_upload: s
         from .uploads import path_of
 
         src, name = path_of(file_upload)
-        tmp = Path(tempfile.mkdtemp()) / f"inspect{Path(name).suffix.lower() or '.webm'}"
+        tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / f"inspect{Path(name).suffix.lower() or '.webm'}"
         try:
             os.link(src, tmp)                                    # same file, no copy (a 1 GB video); a copy where links are not allowed
         except OSError:
@@ -62,7 +62,7 @@ async def inspect_upload(file: Optional[UploadFile] = File(None), file_upload: s
     if file is None:
         raise HTTPException(400, "No file was sent.")
     suffix = Path(file.filename or "rec.webm").suffix.lower() or ".webm"
-    tmp = Path(tempfile.mkdtemp()) / f"inspect{suffix}"
+    tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / f"inspect{suffix}"
     try:
         with tmp.open("wb") as out:
             shutil.copyfileobj(file.file, out)
@@ -98,7 +98,7 @@ async def create_project(audio: Optional[UploadFile] = File(None), audio_upload:
         suffix = Path(filename or "rec.webm").suffix.lower() or ".webm"
         if suffix not in allowed:
             raise HTTPException(400, f"unsupported audio type '{suffix}'")
-        tmp = Path(tempfile.mkdtemp()) / f"upload{suffix}"
+        tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / f"upload{suffix}"
         with tmp.open("wb") as f:
             shutil.copyfileobj(audio.file, f)
     else:
@@ -278,7 +278,7 @@ def voice_preview(body: ScriptBody) -> FileResponse:
     from .. import tts
 
     sample = (tts.clean(body.script) or "আমি এই ভিডিওটা বলব।")[:140]
-    out = Path(tempfile.mkdtemp()) / "preview.wav"
+    out = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / "preview.wav"
     try:
         tts.synthesize(sample, out, engine=body.engine, voice=body.voice, rate=max(0.6, min(1.5, body.rate)))
     except tts.TTSError as e:

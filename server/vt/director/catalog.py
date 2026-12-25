@@ -119,7 +119,7 @@ def validate(entry: dict, keep: Optional[Path] = None) -> dict:
     """Download the file and check it: reachable, decodable, and what the entry claims. Sets status ok / failed and the real format."""
     e = dict(entry)
     e["validated_at"] = now_iso()
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
         f = Path(d) / ("file" + (Path(e["url"].split("?")[0]).suffix or ".bin"))
         try:
             n = download(e["url"], f, MAX_MB.get(e["kind"], 40))
@@ -300,7 +300,7 @@ def install_media(project, entry_id: str):
     e = find(entry_id)
     if e["kind"] not in ("video", "image", "audio"):
         raise CatalogError("this entry cannot be added to a project")
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
         f = Path(d) / (re.sub(r"[^A-Za-z0-9]+", "-", e["id"])[:40] + (Path(e["url"].split("?")[0]).suffix or (".mp3" if e["kind"] == "audio" else ".mp4")))
         _fetch(e, f)
         if e["kind"] == "audio":                                                  # a track for the layers' audio tracks

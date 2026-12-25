@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from .. import paths
+from .. import footprint, paths
 from ..project import Project
 from . import (ai_routes, catalog_routes, channel_routes, comfy_routes, context_routes, decisions_routes, direction_routes, effects_routes, engines_routes, export_routes,
                gen_routes, hub_routes, insight_routes, jobs_routes, layers_routes, llm_routes, log_routes, media_routes, meta_routes,
@@ -64,6 +64,7 @@ async def _startup() -> None:
 async def _get_ready() -> None:
     """The two long lists nearly every page asks for are made once, in a quiet moment after the start: the first person to open Look does not wait for them."""
     await asyncio.sleep(1.5)
+    await asyncio.to_thread(footprint.clear_old_temp)
     for make in (theme_routes.api_themes, meta_routes.catalogue):
         try:
             await asyncio.to_thread(make)

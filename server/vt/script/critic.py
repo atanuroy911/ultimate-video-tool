@@ -32,8 +32,9 @@ def _events(s: VideoScript, tr: Transcript, beats: Beats) -> dict[str, list[floa
     return out
 
 
-def review(script: VideoScript | dict, tr: Transcript, beats: Beats) -> dict:
-    """{score 0-100, metrics, issues: [{scene, problem, fix}]}. Higher is better; an empty issue list means nothing to fix."""
+def review(script: VideoScript | dict, tr: Transcript, beats: Beats, drawn: dict[str, list[float]] | None = None) -> dict:
+    """{score 0-100, metrics, issues: [{scene, problem, fix}]}. Higher is better; an empty issue list means nothing to fix.
+    drawn: scene id -> the seconds at which something changes in the scene the director drew itself, measured on its page."""
     s = script if isinstance(script, VideoScript) else VideoScript.model_validate(script)
     bend = {b.id: b.end for b in beats.beats}
     btext = {b.id: b.text for b in beats.beats}
@@ -42,7 +43,7 @@ def review(script: VideoScript | dict, tr: Transcript, beats: Beats) -> dict:
     longest = 0.0
     for sc in s.scenes:
         end = bend.get(sc.beats[-1], ev[sc.id][-1])
-        pts = ev[sc.id] + [end]
+        pts = sorted(ev[sc.id] + [t for t in (drawn or {}).get(sc.id, []) if ev[sc.id][0] < t < end]) + [end]
         gap, at = max(((b - a, a) for a, b in zip(pts, pts[1:])), default=(0.0, 0.0))
         longest = max(longest, gap)
         if gap > MAX_STILL:

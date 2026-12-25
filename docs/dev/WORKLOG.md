@@ -1810,3 +1810,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - A bundle change: edit `stage.js`, run `node server/renderer/stage/build.mjs`; a test compares the two.
 - Claude Sonnet then directed the same recording alone: a complete film, no scene touched by hand (PLAN-APP-FILM, Open).
 - Not run here: the full Python and browser suites (GitHub).
+
+## 2026-12-25: the director learns from one whole scene
+
+- Told in a line each, `lift`, `tap` and `words` went unused. The brief now holds one worked scene in the video's own shape (`script/prompt.py`, `stage_example`); a test runs it through the
+  layout check in all three shapes.
+- The same narration and recording, Claude Sonnet, before and after: PLAN-APP-FILM, Open. The first upright try had two lines cut off: measured, but never told to the director at hand-in.
+  `get_director_notes` (also in the answer of `submit_script`) now carries what was measured on the drawn scenes.
+- Temporary folders have a name (`vt-tmp-`) and are cleared at a start.
+- Not run here: the full Python and browser suites (GitHub).

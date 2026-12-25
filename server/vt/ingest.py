@@ -250,7 +250,7 @@ def create_project(url: str, *, language: str = "en", title: str = "", use_subs:
     from .project import Project
     from .util import write_json
 
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
         mode = ("auto" if use_subs is True else "off" if use_subs is False else use_subs)
         if language == "auto":                 # subtitles are fetched per language; with no language given, listen instead and let the speech stage decide
             mode = "off"

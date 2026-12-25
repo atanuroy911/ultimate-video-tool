@@ -207,7 +207,7 @@ def attach(project, path: Path) -> list:
     """The deck's slides as pictures of the project, in order. A new deck takes the old one's place. Returns the media items."""
     from .director import media as M
 
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-", ignore_cleanup_errors=True) as d:
         slides = read(path, Path(d))
         for s in (read_json(project.dir / FILE, {}) or {}).get("slides", []):
             M.remove_media(project, s["media"])

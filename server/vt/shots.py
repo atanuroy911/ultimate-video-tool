@@ -198,10 +198,11 @@ def info(shot_dir: Path) -> dict:
 
 def info_of(shot_id: str, html: str, meta: Optional[dict] = None) -> dict:
     meta = meta or {}
-    root = re.search(r"<[^>]*data-composition-id=\"([^\"]+)\"[^>]*>", html)
+    # either kind of quote: a whole film of seven good scenes was refused for data-width='1920' (2026-12-25)
+    root = re.search(r"""<[a-z][^>]*\bdata-composition-id=(["'])[^"']+\1[^>]*>""", html)
     if not root:
         raise ShotError("index.html needs one root element with data-composition-id, data-start, data-duration, data-width and data-height")
-    attrs = dict(re.findall(r"data-([a-z-]+)=\"([^\"]*)\"", root.group(0)))
+    attrs = {k: v for k, _, v in re.findall(r"""data-([a-z-]+)=(["'])(.*?)\2""", root.group(0))}
     try:
         duration = float(meta.get("duration") or attrs["duration"])
         width, height = int(meta.get("width") or attrs["width"]), int(meta.get("height") or attrs["height"])
@@ -365,7 +366,7 @@ def problems(shot_id: str, html: str, *, aspect_size: Optional[tuple[int, int]] 
 
 def ids_in(html: str) -> list[str]:
     """The element ids the visual editor can select."""
-    return list(dict.fromkeys(re.findall(r"data-vt-id=\"([A-Za-z0-9_-]+)\"", html)))
+    return list(dict.fromkeys(re.findall(r"""data-vt-id=["']([A-Za-z0-9_-]+)["']""", html)))
 
 
 def theme_vars(project, size: Optional[tuple[int, int]] = None, *, with_stage: bool = True) -> dict[str, str]:

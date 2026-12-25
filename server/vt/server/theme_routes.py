@@ -179,7 +179,7 @@ def export_theme(name: str):
     src = paths.THEMES / name / "theme.json"
     if not src.exists():
         raise HTTPException(404)
-    out = Path(tempfile.mkdtemp()) / f"{name}.vttheme"
+    out = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / f"{name}.vttheme"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(src, "theme.json")
     return FileResponse(out, filename=f"{name}.vttheme", media_type="application/zip")

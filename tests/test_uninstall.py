@@ -2,6 +2,8 @@
 and nothing the person had before is touched."""
 from __future__ import annotations
 
+import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -62,7 +64,7 @@ def _everything(home):
     cache = h / ".cache" / "hyperframes" / "chrome"
     cache.mkdir(parents=True)
     (cache / "chrome.exe").write_bytes(b"x")
-    for d in (home["temp"] / "vt-shot-abc", home["temp"] / "hyperframes-extract-cache-u", home["temp"] / "vt_agent_abc", home["local"] / "VideoTool", home["local"] / "ultimate-video-tool-server-updater", home["temp"] / "vt_claude_abc"):
+    for d in (home["temp"] / "vt-shot-abc", home["temp"] / "vt-tmp-abc", home["temp"] / "hyperframes-extract-cache-u", home["temp"] / "vt_agent_abc", home["local"] / "VideoTool", home["local"] / "ultimate-video-tool-server-updater", home["temp"] / "vt_claude_abc"):
         d.mkdir(parents=True)
         (d / "f").write_text("", encoding="utf-8")
     (home["temp"] / "someone-elses").mkdir()
@@ -178,6 +180,28 @@ def test_engines_on_another_drive_go_even_while_they_run_and_with_files_that_res
             proc.wait()
     assert [i for i in items if i["action"] != "keep" and i.get("done") is not True] == []
     assert not (home["home"] / "AI on another drive").exists()
+
+
+def test_every_temporary_folder_carries_our_name():
+    """One without a name cannot be told from another program's, so nothing could ever clear it (uploads that were cut off, 2026-12-25)."""
+    from vt import footprint
+
+    unnamed = re.compile(r"(?:mkdtemp|TemporaryDirectory)\((?![^)]*(?:prefix|dir)=)")
+    code = Path(footprint.__file__).parent
+    assert [f"{f.relative_to(code)}: {m.group(0)}" for f in code.rglob("*.py") for m in unnamed.finditer(f.read_text(encoding="utf-8"))] == []
+
+
+def test_a_start_clears_what_an_upload_left_days_ago(tmp_path, monkeypatch):
+    from vt import footprint
+
+    monkeypatch.setattr(footprint.tempfile, "gettempdir", lambda: str(tmp_path))
+    for name in ("vt-tmp-old", "vt-tmp-new", "other-old"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "upload.mp4").write_bytes(b"x")
+        if name.endswith("old"):
+            os.utime(tmp_path / name, (1, 1))
+    assert footprint.clear_old_temp() == 1
+    assert sorted(d.name for d in tmp_path.iterdir() if d.is_dir()) == ["other-old", "vt-tmp-new"]
 
 
 def test_the_installer_can_call_it_the_way_it_does(tmp_path):

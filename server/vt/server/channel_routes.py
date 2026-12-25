@@ -126,7 +126,7 @@ async def add_series_media(cid: str, sid: str, file: UploadFile = File(...)) -> 
     """A photo or clip for a series. The day and the town are read from the file when it still carries them."""
     ch, b = _bin(cid, sid)
     name = Path(file.filename or "photo.jpg")
-    tmp = Path(tempfile.mkdtemp()) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', name.stem)[:60]}{name.suffix.lower()}"
+    tmp = Path(tempfile.mkdtemp(prefix="vt-tmp-")) / f"{re.sub(r'[^A-Za-z0-9._-]', '_', name.stem)[:60]}{name.suffix.lower()}"
     try:
         with tmp.open("wb") as f:
             shutil.copyfileobj(file.file, f)

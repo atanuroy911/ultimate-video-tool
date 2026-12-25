@@ -132,7 +132,7 @@ def add_to_project(project, item: dict, caption: str = "") -> Any:
     if not host or not re.search(r"(pexels\.com|pixabay\.com|vimeocdn\.com)$", host.group(1)):
         raise StockError("Downloads are only allowed from Pexels and Pixabay.")
     ext = ".mp4" if item.get("kind") == "video" else ".jpg"
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as d:
         dest = Path(d) / f"{re.sub(r'[^a-z0-9-]', '', str(item.get('id', 'stock')).lower())}{ext}"
         try:
             with _client() as c, c.stream("GET", url) as r:

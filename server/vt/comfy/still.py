@@ -59,7 +59,7 @@ def generate_still(project, client: ComfyClient, workflow: Workflow, prompt: str
 
     progress(0.05, "Queued")
     check = redraw_lettering and os.environ.get("VT_LETTERING_CHECK", "1") != "0" and not lettering.wants_words(prompt)
-    with tempfile.TemporaryDirectory() as work_dir:
+    with tempfile.TemporaryDirectory(prefix="vt-tmp-") as work_dir:
         graph, used, prompt_id, raw = draw(seed, Path(work_dir), 0.1, 0.8 if not check else 0.6)
         found = lettering.lines(raw) if check else None
         redrawn = None

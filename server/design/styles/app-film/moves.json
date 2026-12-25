@@ -1,0 +1,42 @@
+{
+ "about": "The moves the App Film style allows (see chalkboard/moves.json for how they are used).",
+ "entrances": {
+  "title": [
+   "fx-pop",
+   "slam-entrance-moves"
+  ],
+  "keyword": [
+   "fx-stomp",
+   "fx-pop"
+  ],
+  "tag": [
+   "fx-pop"
+  ],
+  "quote": [
+   "fx-rise"
+  ],
+  "question": [
+   "fx-pop"
+  ],
+  "number": [
+   "fx-stomp"
+  ],
+  "sticker": [
+   "fx-pop"
+  ],
+  "icon": [
+   "fx-pop"
+  ]
+ },
+ "transitions": [
+  "fx-whip-left",
+  "fx-whip-up",
+  "fx-cross-zoom",
+  "fx-light-leak",
+  "circle-match-iris"
+ ],
+ "openings": [],
+ "outros": [],
+ "camera": [],
+ "rhythm": []
+}

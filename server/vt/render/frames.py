@@ -321,7 +321,8 @@ def can_draw(comp_dir: Path) -> bool:
     if not (comp_dir / "index.html").exists():
         return False
     if not (comp_dir / "data.json").exists():                                       # a drawn scene on its own
-        return not re.search(r"three(\.\w+)*\.js|\bTHREE\.|webgl", (comp_dir / "index.html").read_text(encoding="utf-8"))
+        html = (comp_dir / "index.html").read_text(encoding="utf-8")
+        return "runtime/vt-stage.js" in html or not re.search(r"three(\.\w+)*\.js|\bTHREE\.|webgl", html)          # our stage draws the same here: it has no clock of its own
     try:
         data = read_json(comp_dir / "data.json")
     except ValueError:
@@ -356,8 +357,14 @@ def clip_frame(file: Path, at: float, size: int) -> bytes:
     start = max(0.0, round(at - WINDOW, 3))
     # the last frame that began by then; a millisecond is for files that count time coarsely
     filters = [f"select='lte(t,{at - start + 0.001:.6f})'", *filters, f"scale='min(iw,{size})':'min(ih,{size})':force_original_aspect_ratio=increase", "reverse"]
-    r = subprocess.run([find_tool("ffmpeg"), "-v", "error", "-threads", "2", *before, "-ss", f"{start:.6f}", "-t", f"{at - start + 0.1:.6f}", "-i", str(file), "-map", "0:v:0",
-                        "-vf", ",".join(filters), "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"], capture_output=True, creationflags=CREATE_NO_WINDOW, timeout=60)
+
+    def read(place: list[str], how: list[str]) -> subprocess.CompletedProcess:
+        return subprocess.run([find_tool("ffmpeg"), "-v", "error", "-threads", "2", *before, *place, "-i", str(file), "-map", "0:v:0",
+                               "-vf", ",".join(how), "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"], capture_output=True, creationflags=CREATE_NO_WINDOW, timeout=60)
+
+    r = read(["-ss", f"{start:.6f}", "-t", f"{at - start + 0.1:.6f}"], filters)
+    if not r.returncode and not r.stdout:                                       # past its end a clip holds its last frame, as in an export
+        r = read(["-sseof", f"{-WINDOW}"], filters[1:])
     if r.returncode or not r.stdout.startswith(b"\x89PNG"):
         raise RuntimeError(f"no frame of {file.name} at {at:.3f} s: {r.stderr.decode(errors='replace')[-200:]}")
     return r.stdout

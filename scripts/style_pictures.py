@@ -150,6 +150,26 @@ def app_screen(rng) -> Image.Image:
     return im
 
 
+def phone_screen(rng) -> Image.Image:
+    """A made-up expenses app, as tall as a phone: a total on top, a list, one button."""
+    w, h = 900, 1944
+    im = Image.new("RGB", (w, h), (12, 19, 34))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((60, 130, 330, 170), 14, fill=(238, 243, 255))
+    d.rounded_rectangle((52, 230, w - 52, 520), 52, fill=(15, 201, 139))
+    d.rounded_rectangle((110, 290, 340, 318), 12, fill=(208, 247, 233))
+    d.rounded_rectangle((110, 370, 560, 450), 22, fill=(255, 255, 255))
+    for i, c in enumerate(((255, 183, 0), (255, 74, 61), (106, 54, 255), (10, 132, 255), (255, 95, 162))):
+        y = 580 + i * 180
+        d.rounded_rectangle((52, y, w - 52, y + 150), 36, fill=(23, 33, 56))
+        d.rounded_rectangle((90, y + 33, 174, y + 117), 26, fill=c)
+        d.rounded_rectangle((214, y + 60, 214 + int(rng.integers(160, 300)), y + 90), 14, fill=(214, 224, 245))
+        d.rounded_rectangle((w - 230, y + 60, w - 100, y + 90), 14, fill=(255, 255, 255))
+    d.rounded_rectangle((52, 1720, w - 52, 1864), 48, fill=(255, 183, 0))
+    d.rounded_rectangle((330, 1776, 570, 1808), 14, fill=(23, 17, 0))
+    return im
+
+
 def meadow(rng) -> Image.Image:
     """A hill at dusk with a lone tree, in soft colours with a lot of light left in them."""
     im = _ramp((0, (176, 206, 214)), (0.45, (244, 214, 178)), (0.62, (247, 232, 206)), (1, (250, 244, 228)))
@@ -164,7 +184,8 @@ def meadow(rng) -> Image.Image:
     return im.filter(ImageFilter.GaussianBlur(2))
 
 
-DRAW = {f.__name__: f for f in (mountains, neon_city, road_lights, factory, app_screen, meadow)}
+DRAW = {f.__name__: f for f in (mountains, neon_city, road_lights, factory, app_screen, phone_screen, meadow)}
+SIZES = {"phone_screen": (900, 1944)}             # the others are W x H
 
 
 def draw(what: str, dest: Path, seed: int = 7) -> Path:

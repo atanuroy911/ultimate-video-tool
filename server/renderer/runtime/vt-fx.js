@@ -114,7 +114,30 @@
   const mask = (tl, el, m, d, t, ease) => { on(tl, el, t); tl.set(el, { maskImage: m, webkitMaskImage: m, "--fxp": 0 }, t); tl.fromTo(el, { "--fxp": 0 }, { "--fxp": 1, duration: d, ease: ease || "power2.inOut", immediateRender: false }, t); tl.set(el, { maskImage: "none", webkitMaskImage: "none" }, t + d + 0.001); return d; };
   const push = (px, py) => (tl, el, prev, t) => { leave(tl, prev, { xPercent: 0, yPercent: 0 }, { xPercent: -px, yPercent: -py }, 0.5, t, "expo.inOut"); return enter(tl, el, { xPercent: px, yPercent: py }, { xPercent: 0, yPercent: 0 }, 0.5, t, "expo.inOut"); };
   R["fx-push-left"] = push(100, 0); R["fx-push-right"] = push(-100, 0); R["fx-push-up"] = push(0, 100); R["fx-push-down"] = push(0, -100);
-  const whip = (px, py) => (tl, el, prev, t) => { leave(tl, prev, { xPercent: 0, yPercent: 0, filter: "blur(0px)" }, { xPercent: -px, yPercent: -py, filter: "blur(30px)" }, 0.32, t, "power4.in"); on(tl, el, t + 0.16); return enter(tl, el, { xPercent: px, yPercent: py, filter: "blur(30px)" }, { xPercent: 0, yPercent: 0, filter: "blur(0px)" }, 0.42, t + 0.02, "expo.out"); };
+  /** an SVG filter of its own for one cut: what CSS filters cannot do (blur along one direction only, colours pulled apart) */
+  let filters = 0;
+  const lens = (el, inside) => {
+    const id = "fx-lens-" + ++filters, s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("width", 0); s.setAttribute("height", 0); s.style.position = "absolute";
+    s.innerHTML = `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">${inside}</filter>`; el.parentNode.parentNode.appendChild(s);
+    return { url: `url(#${id})`, all: (q) => s.querySelectorAll(q) };
+  };
+  /** the camera whipped to the next scene: both pictures run the same way at the same speed, smeared along that way only */
+  const whip = (px, py) => (tl, el, prev, t, W, H) => {
+    const most = (px ? W : H) * 0.075, smear = (v) => (px ? `${v} 0` : `0 ${v}`), D1 = 0.24, D2 = 0.36, cut = t + D1;
+    if (prev) { const a = lens(el, '<feGaussianBlur stdDeviation="0 0" edgeMode="duplicate"/>'); tl.set(prev, { filter: a.url }, t); tl.fromTo(a.all("feGaussianBlur"), { attr: { stdDeviation: smear(0) } }, { attr: { stdDeviation: smear(most) }, duration: D1, ease: "power3.in", immediateRender: false }, t);
+      leave(tl, prev, { xPercent: 0, yPercent: 0 }, { xPercent: -px * 0.55, yPercent: -py * 0.55 }, D1, t, "power3.in"); }
+    const b = lens(el, '<feGaussianBlur stdDeviation="0 0" edgeMode="duplicate"/>');
+    tl.set(el, { opacity: 1, filter: b.url }, t);                  // it rides in right behind the old one, a little over its smeared edge
+    tl.fromTo(b.all("feGaussianBlur"), { attr: { stdDeviation: smear(0) } }, { attr: { stdDeviation: smear(most) }, duration: D1, ease: "power3.in", immediateRender: false }, t);
+    tl.fromTo(el, { xPercent: px, yPercent: py }, { xPercent: px * 0.36, yPercent: py * 0.36, duration: D1, ease: "power3.in", immediateRender: false }, t);
+    tl.fromTo(b.all("feGaussianBlur"), { attr: { stdDeviation: smear(most) } }, { attr: { stdDeviation: smear(0) }, duration: D2, ease: "power3.out", immediateRender: false }, cut);
+    tl.fromTo(el, { xPercent: px * 0.36, yPercent: py * 0.36 }, { xPercent: 0, yPercent: 0, duration: D2, ease: "power3.out", clearProps: "transform", immediateRender: false }, cut);
+    if (prev) {                                                     // the old picture stays the new one's neighbour until it has left the frame
+      tl.fromTo(prev, { xPercent: -px * 0.55, yPercent: -py * 0.55 }, { xPercent: -px, yPercent: -py, duration: D2, ease: "power3.out", immediateRender: false }, cut);
+      tl.set(prev, { filter: "none" }, cut + D2 + 0.001); }
+    tl.set(el, { filter: "none" }, cut + D2 + 0.001);
+    return D1 + D2;
+  };
   R["fx-whip-up"] = whip(0, 100); R["fx-whip-left"] = whip(100, 0);
   R["fx-cross-zoom"] = (tl, el, prev, t) => { leave(tl, prev, { scale: 1, filter: "blur(0px)" }, { scale: 4, filter: "blur(20px)" }, 0.3, t, "power3.in"); tl.set(el, { opacity: 0 }, t); tl.fromTo(el, { scale: 0.3, filter: "blur(20px)", opacity: 0 }, { scale: 1, filter: "blur(0px)", opacity: 1, duration: 0.4, ease: "expo.out", clearProps: "transform,filter", immediateRender: false }, t + 0.24); return 0.64; };
   R["fx-pull-out"] = (tl, el, prev, t) => { leave(tl, prev, { scale: 1, opacity: 1 }, { scale: 0.2, opacity: 0 }, 0.45, t, "power3.in"); return enter(tl, el, { scale: 2.4, opacity: 0 }, { scale: 1, opacity: 1 }, 0.55, t, "expo.out"); };
@@ -146,7 +169,19 @@
   R["fx-flash"] = (tl, el, prev, t) => { on(tl, el, t); const f = cover(el, { background: "#fff" }); tl.fromTo(f, { opacity: 1 }, { opacity: 0, duration: 0.45, ease: "power2.out" }, t); tl.fromTo(el, { scale: 1.12 }, { scale: 1, duration: 0.45, ease: "expo.out", clearProps: "transform" }, t); return 0.1; };
   R["fx-film-burn"] = (tl, el, prev, t) => { on(tl, el, t); tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "none" }, t + 0.1); const f = veil(el, { background: "radial-gradient(circle at 20% 60%, #fff6c9 0%, #ffb21a 22%, #ff5a00 45%, rgba(160,20,0,.75) 65%, transparent 85%)" }); tl.set(f, { opacity: 0 }, 0); tl.fromTo(f, { xPercent: -90, opacity: 1 }, { xPercent: 90, opacity: 1, duration: 0.6, ease: "power1.inOut", immediateRender: false }, t); tl.set(f, { opacity: 0 }, t + 0.61); return 0.6; };
   R["fx-light-leak"] = (tl, el, prev, t) => { on(tl, el, t); tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none" }, t); const f = veil(el, { background: "linear-gradient(105deg, transparent 10%, rgba(255,120,60,.75) 35%, rgba(255,240,190,.95) 50%, rgba(255,60,140,.7) 65%, transparent 90%)", filter: "blur(20px)" }); tl.set(f, { opacity: 0 }, 0); tl.fromTo(f, { xPercent: -110, opacity: 1 }, { xPercent: 110, opacity: 1, duration: 0.8, ease: "none", immediateRender: false }, t - 0.15); tl.set(f, { opacity: 0 }, t + 0.66); return 0.6; };
-  R["fx-glitch"] = (tl, el, prev, t, W, H, k, seed) => { on(tl, el, t); for (let i = 0; i < 7; i++) { const a = Math.round(rnd(seed, i) * 60), b = Math.round(rnd(seed, i + 20) * (90 - a)); tl.set(el, i === 6 ? { x: 0, clipPath: "none", filter: "none" } : { x: (rnd(seed, i + 40) - 0.5) * W * 0.12, clipPath: `inset(${a}% 0 ${b}% 0)`, filter: `hue-rotate(${i * 50}deg) saturate(2.5)` }, t + i * 0.055); if (prev && i < 6) tl.set(prev, { x: (rnd(seed, i + 60) - 0.5) * W * 0.08 }, t + i * 0.055); } return 0.33; };
+  /** a signal that breaks: bands slide sideways and the colours come apart, first in the picture that goes, then in the one that comes */
+  R["fx-glitch"] = (tl, el, prev, t, W, H, k, seed) => {
+    const only = (r, g, b) => `${r} 0 0 0 0 0 ${g} 0 0 0 0 0 ${b} 0 0 0 0 0 1 0`, N = 9, STEP = 0.05, half = 5;
+    const broken = (n) => lens(n, `<feTurbulence type="fractalNoise" baseFrequency="0.00001 ${(9 / H).toFixed(5)}" numOctaves="2" seed="1" result="n"/><feComponentTransfer in="n" result="bands"><feFuncR type="discrete" tableValues="0 .15 .5 .3 .5 .7 .5 .85 1"/><feFuncG type="discrete" tableValues=".5"/></feComponentTransfer>
+      <feDisplacementMap in="SourceGraphic" in2="bands" xChannelSelector="R" yChannelSelector="G" scale="0" result="moved"/><feMerge result="torn"><feMergeNode in="SourceGraphic"/><feMergeNode in="moved"/></feMerge>
+      <feColorMatrix in="torn" values="${only(1, 0, 0)}" result="r0"/><feOffset in="r0" dx="0" result="r"/><feColorMatrix in="torn" values="${only(0, 1, 0)}" result="g"/><feColorMatrix in="torn" values="${only(0, 0, 1)}" result="b0"/><feOffset in="b0" dx="0" result="b"/>
+      <feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b" mode="screen"/>`);
+    const hit = (n, from, to) => { if (!n) return; const f = broken(n); tl.set(n, { filter: f.url, scale: 1.05 }, t + from * STEP);
+      for (let i = from; i < to; i++) { const at = t + i * STEP, w = 1 - Math.abs(i - half + 0.5) / half, o = f.all("feOffset"); tl.set(f.all("feTurbulence"), { attr: { seed: 1 + Math.round(rnd(seed, i) * 90) } }, at); tl.set(f.all("feDisplacementMap"), { attr: { scale: Math.round(W * (0.08 + 0.42 * w)) } }, at);
+        tl.set(o[0], { attr: { dx: Math.round(W * 0.012 * (1 + w)) } }, at); tl.set(o[1], { attr: { dx: -Math.round(W * 0.012 * (1 + w)) } }, at); }
+      tl.set(n, { filter: "none", scale: 1 }, t + to * STEP); };
+    tl.set(el, { opacity: 0 }, t); hit(prev, 0, half); tl.set(el, { opacity: 1 }, t + half * STEP); hit(el, half, N); return N * STEP;
+  };
   R["fx-tv-off"] = (tl, el, prev, t) => { if (prev) { tl.set(prev, { zIndex: 3 }, t); leave(tl, prev, { scaleY: 1, scaleX: 1, filter: "brightness(1)" }, { scaleY: 0.006, filter: "brightness(4)" }, 0.22, t, "power3.in"); tl.to(prev, { scaleX: 0, duration: 0.14, ease: "power2.in" }, t + 0.22); } tl.set(el, { opacity: 0 }, t); tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, t + 0.38); return 0.58; };
   R["fx-strips"] = (tl, el, prev, t, W, H) => { on(tl, el, t); tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t + 0.32); const cs = ["var(--accent)", "var(--accent2)", "var(--ink)"]; cs.forEach((c, i) => { const s = veil(el, { background: c, zIndex: String(15 + i) }); tl.set(s, { opacity: 0 }, 0); tl.fromTo(s, { xPercent: -101, opacity: 1 }, { xPercent: 0, opacity: 1, duration: 0.3, ease: "power3.inOut", immediateRender: false }, t + i * 0.06); tl.to(s, { xPercent: 101, duration: 0.3, ease: "power3.inOut" }, t + 0.36 + (2 - i) * 0.06); tl.set(s, { opacity: 0 }, t + 0.8); }); return 0.8; };
   R["fx-paint"] = (tl, el, prev, t, W, H, k, seed) => { on(tl, el, t); const n = 6; tl.set(el, { opacity: 0 }, t); tl.set(el, { opacity: 1 }, t + 0.42); for (let i = 0; i < n; i++) { const s = veil(el, { inset: "auto", left: "-10%", width: "120%", top: (i * 100) / n - 1 + "%", height: 100 / n + 3 + "%", background: i % 2 ? "var(--accent)" : "var(--accent2)", borderRadius: "40% 8% 30% 12%", transformOrigin: "0% 50%" }); tl.set(s, { opacity: 0 }, 0); tl.set(s, { opacity: 1, transformOrigin: "0% 50%" }, t); tl.fromTo(s, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.inOut", immediateRender: false }, t + i * 0.025); tl.set(s, { transformOrigin: "100% 50%" }, t + 0.44); tl.to(s, { scaleX: 0, duration: 0.3, ease: "power2.inOut" }, t + 0.45 + i * 0.025); tl.set(s, { opacity: 0 }, t + 0.92); } return 0.92; };

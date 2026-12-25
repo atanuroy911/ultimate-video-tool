@@ -11,7 +11,7 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | Slow tests (real frames in Chrome, real models) and one real video made with the built-in rules | passing every night on `main` | `.github/workflows/nightly.yml` |
 | Install from nothing | the headless engine package installs and answers on clean Windows and Linux machines | GitHub, before every release |
 | The app's first-launch window | 15 states, light, dark and narrow: 274 checks, from pretend data | `client/studio/e2e/setup_window.mjs` |
-| Styles | all 79 looked at in 16:9 and 9:16; every one has a moving preview | [PLAN-STYLES.MD](plans/PLAN-STYLES.MD) |
+| Styles | all 80 looked at in 16:9 and 9:16; every one has a moving preview | [PLAN-STYLES.MD](plans/PLAN-STYLES.MD) |
 | Memory | with real models (voice, listening, word meanings, sounds, cut-out): 2.3 GB held afterwards before, **85 MB now**; graphics card back to its starting level | [PLAN-RUST.MD](plans/PLAN-RUST.MD) R1b |
 | The app's window | no menu row, own title bar, back/forward, native menus, remembered place: 15 checks in the real window | `client/studio/e2e/desktop-window.mjs` (this computer only) |
 | Uninstall | clicked through on a clean Windows with an engine running: only the videos stay, or nothing; and a real library of 22 GB on the development computer | `scripts/test_installer_update.py`, `tests/test_uninstall.py` |
@@ -31,7 +31,7 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | shotcraft cards mapped | 124 |
 | motion recipes in vt-motion.js | text entrances (T): 38, transitions (R): 19, scene moves (S): 15, total: 72 |
 | effects library (design/effects.json) | looks: 45, entrances: 25, loop: 19, exit: 16, transitions: 38, graphics: 67, effects: 30, templates: 23 |
-| themes (design/themes) | built in: dark-neon, minimal, paper, style-archive-lighttable, style-art-deco, style-ascii-crt, style-backrooms, style-blueprint, style-brick-toy, style-briefing-board, style-caption-news, style-cel-anime-80s, style-chalkboard, style-circuit-board, style-city-symphony, style-countdown, style-crayon-book, style-dark-keynote, style-data-physical, style-dataviz, style-desktop-flythrough, style-engraving, style-game-show, style-glass-product, style-halftone-dossier, style-hd-2d, style-hologram-hud, style-impasto, style-ink-wash, style-iso-infographic, style-isometric-picture-book, style-kinetic-type, style-kino-montage, style-lidar-survey, style-living-screencast, style-lowpoly-island, style-lyric-video, style-map-story, style-memphis-diorama, style-microgame, style-microscope, style-midcentury-toon, style-news-package, style-newsreel, style-one-line, style-paper-lantern, style-paper-popup, style-papercut-red, style-pictogram-motion, style-pixel-rpg, style-printed-long-take, style-product-demo, style-risograph, style-rubber-hose, style-satellite-briefing, style-scifi-toon, style-shadow-puppet, style-silent-film, style-silkscreen-poster, style-spy-titles, style-stained-glass, style-swiss-motion, style-teardown, style-telestrator, style-tilt-shift, style-transit-map, style-ukiyoe, style-urban-sketch, style-visual-investigation, style-watercolor, style-white-model, style-whiteboard, style-woodcut, style-worked-proof, auto-generated for projects: 64 |
+| themes (design/themes) | built in: dark-neon, minimal, paper, style-app-film, style-archive-lighttable, style-art-deco, style-ascii-crt, style-backrooms, style-blueprint, style-brick-toy, style-briefing-board, style-caption-news, style-cel-anime-80s, style-chalkboard, style-circuit-board, style-city-symphony, style-countdown, style-crayon-book, style-dark-keynote, style-data-physical, style-dataviz, style-desktop-flythrough, style-engraving, style-game-show, style-glass-product, style-halftone-dossier, style-hd-2d, style-hologram-hud, style-impasto, style-ink-wash, style-iso-infographic, style-isometric-picture-book, style-kinetic-type, style-kino-montage, style-lidar-survey, style-living-screencast, style-lowpoly-island, style-lyric-video, style-map-story, style-memphis-diorama, style-microgame, style-microscope, style-midcentury-toon, style-news-package, style-newsreel, style-one-line, style-paper-lantern, style-paper-popup, style-papercut-red, style-pictogram-motion, style-pixel-rpg, style-printed-long-take, style-product-demo, style-risograph, style-rubber-hose, style-satellite-briefing, style-scifi-toon, style-shadow-puppet, style-silent-film, style-silkscreen-poster, style-spy-titles, style-stained-glass, style-swiss-motion, style-teardown, style-telestrator, style-tilt-shift, style-transit-map, style-ukiyoe, style-urban-sketch, style-visual-investigation, style-watercolor, style-white-model, style-whiteboard, style-woodcut, style-worked-proof, auto-generated for projects: 64 |
 | use-case profiles | 5 |
 | music tracks (assets/music) | 10 |
 | sfx files (assets/sfx) | 73 |
@@ -40,11 +40,11 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | MCP tools / prompts | 52, 4 |
 | REST API | api routes: 328, methods: 332 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 321, lines: 60703 |
-| renderer runtime (js+css) lines | 7704 |
+| python source | files: 321, lines: 60892 |
+| renderer runtime (js+css) lines | 11597 |
 | studio source | files: 394, lines: 48473, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 118 |
-| pytest files | 241 |
+| pytest files | 242 |
 <!-- facts:end -->
 
 ## Known gaps (honest list)

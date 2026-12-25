@@ -1,0 +1,26 @@
+{
+ "about": "What the App Film style must keep. Read by the director; checked by craft.check.",
+ "pictures": "the app's own screenshots and recordings, whole and sharp, on a 3D phone or laptop",
+ "accent_per_scene": 1,
+ "no_entrances": [
+  "glitch-cycle",
+  "riso-print-hits",
+  "impact-feedback",
+  "neon-frame-orbit-drop",
+  "gradient-word-sweep",
+  "chalk-write",
+  "brush-write",
+  "fx-neon-on",
+  "fx-spin",
+  "fx-tumble"
+ ],
+ "no_transitions": [
+  "streak-slide",
+  "white-flash-logo-simplify-cut",
+  "ink-bloom",
+  "card-flock-tumble",
+  "tear-streak-transitions",
+  "fx-heart",
+  "fx-swirl"
+ ]
+}

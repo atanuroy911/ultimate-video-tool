@@ -8,6 +8,7 @@ One list of what is left, in order. The plan behind each line is linked; how far
 - [ ] **Old browser suites**: 57 run on GitHub at every change to the editor (`editor-browser.yml`); the 40 in its `OLD` line describe the editor as it
   was in November or need special sample data. Bring each up to date or remove it.
 - [ ] **Drawn scenes in a second shape, by itself**: the Export page says how many scenes were drawn for another shape and gives the words to ask the Assistant; it does not ask by itself.
+- [ ] **An App Film written by the director** from a recording of an app, then its 9:16 version. PLAN-APP-FILM
 - [ ] **The editor page's own memory**, second pass. PLAN-RUST R5
 
 ## Proof on real videos

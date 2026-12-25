@@ -52,7 +52,7 @@ def cast_for(draw: str, cast: dict) -> str:
 def prompt_for(draw: str, style: str, character: str = "", place: str = "", aspect: str = "9:16") -> str:
     """The picture prompt: what to show, where (the place's description: each picture is painted alone, so it must say where and how big),
     the recurring figure (if any), then the look. Pictures never carry words: the captions do.
-    `style` is one of STYLES or 'film:<slug>' for one of the 71 film styles."""
+    `style` is one of STYLES or 'film:<slug>' for one of the 72 film styles."""
     s = film_style_text(style[5:]) if style.startswith("film:") else STYLES.get(style, STYLES["cartoon"])["text"]
     if CLOSE.match(draw) and place.strip():                         # a full room description pulls every model back to a wide shot: keep only a soft hint
         where = f" Tight framing, the subject fills the whole frame; background softly out of focus: {_short_place(place)}."

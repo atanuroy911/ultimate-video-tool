@@ -83,8 +83,27 @@ def compose(slug: str, work: Path) -> tuple[Path, float]:
     for pid, what in pictures.items():
         f = work / f"{slug}-{pid}.jpg"
         style_pictures.draw(what, f)
-        media[pid] = {"src": f"media/{f.name}", "kind": "image", "fx": 0.5, "fy": 0.5, "w": style_pictures.W, "h": style_pictures.H, "trim": 0,
+        w, h = style_pictures.SIZES.get(what, (style_pictures.W, style_pictures.H))
+        media[pid] = {"src": f"media/{f.name}", "kind": "image", "fx": 0.5, "fy": 0.5, "w": w, "h": h, "trim": 0,
                       "loop": False, "_abs": str(f)}
+    if any(sc.shot for sc in sf.scenes):                                   # drawn scenes: in a video of their own, as in the app
+        import shutil
+
+        from vt import shots as SH
+        from vt.project import Project
+        from vt.schema import MediaItem, ProjectMeta
+
+        p = Project(slug, work / "videos")
+        (p.dir / "media").mkdir(parents=True)
+        for pid, m in media.items():
+            shutil.copyfile(m["_abs"], p.dir / m["src"])
+        p.save_meta(ProjectMeta(id=slug, title=slug, language="en", aspect=ASPECT, theme=theme_name, created_at="",
+                                media=[MediaItem(id=pid, file=m["src"], kind="image", width=m["w"], height=m["h"]) for pid, m in media.items()]))
+        for name in {sc.shot for sc in sf.scenes if sc.shot}:
+            (p.dir / "shots" / name).mkdir(parents=True)
+            shutil.copyfile(STYLES / slug / "shots" / f"{name}.html", p.dir / "shots" / name / "index.html")
+        sf, drawn = SH.place_on_scenes(p, sf, ASPECT)
+        media.update(drawn)
     data = resolve_composition(sf, tr, beats, theme, ASPECT, seconds, read_json(paths.ICONS / "lucide.json", {}), media=media, language="en")
     return write_composition(work / slug, data, theme, slug).parent, seconds
 

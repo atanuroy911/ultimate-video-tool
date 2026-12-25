@@ -54,6 +54,9 @@ def put_shot(pid: str, sid: str, body: ShotBody) -> dict[str, Any]:
     d = _shot(pid, sid, must_exist=False)
     if len(body.html) > MAX_HTML:
         raise HTTPException(413, f"A shot's page may be at most {MAX_HTML // 1000} kB; put pictures and clips in its assets.")
+    wrong = SH.media_problems(body.html, SH._bin(d)) if SH.media_names(body.html) else []
+    if wrong:
+        raise HTTPException(422, " ".join(wrong))
     d.mkdir(parents=True, exist_ok=True)
     trial = d / ".check"
     trial.mkdir(exist_ok=True)

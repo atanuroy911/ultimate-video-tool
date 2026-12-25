@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts/fonts.css"><style>
+:root{--bg:#0FC98B;--ink:#04251A;--pop:#FFB700}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Anek Bangla',sans-serif;font-weight:800}
+[data-vt-id]{position:absolute}
+.t{z-index:3;line-height:1.1;white-space:nowrap;left:130px}
+.disc{z-index:1;border-radius:50%;background:var(--pop)}
+.rays{position:absolute;inset:-700px;background:repeating-conic-gradient(#ffffff26 0 10deg,transparent 10deg 20deg)}
+</style></head><body>
+<div id="root" data-composition-id="root" data-start="0" data-duration="2.6" data-width="1920" data-height="1080">
+<div class="rays" id="rays"></div>
+<div class="t" data-vt-id="line-1" style="top:210px;font-size:150px">The month adds</div>
+<div class="t" data-vt-id="line-2" style="top:400px;font-size:210px">itself up.</div>
+</div>
+<script src="runtime/gsap.min.js"></script>
+<script src="runtime/vt-stage.js"></script>
+<script>
+const tl = gsap.timeline({ paused: true }), st = VTStage();
+tl.to('#rays', { rotation: 16, duration: 2.6, ease: 'none' }, 0);
+st.words(tl, 'line-1', [0.1, 0.35, 0.65], { move: 'up' }).words(tl, 'line-2', [0.95, 1.3], { move: 'pop', box: [1], boxColor: '#04251A' });
+st.camera.x = -110; tl.to(st.camera, { x: 30, duration: 2.6, ease: 'sine.out' }, 0);
+[[200, '#0A84FF'], [350, '#6A36FF'], [280, '#FF4A3D'], [470, '#0A0F1F'], [690, '#FFB700']].forEach(([h, color], i) => {
+  const b = st.block({ id: 'bar-' + (i + 1), x: 1130 + i * 160, y: 960, w: 120, d: 120, h: 2, color, ry: -28, rx: 12 });
+  tl.to(b, { h, duration: 0.7, ease: 'back.out(1.5)' }, 0.2 + i * 0.16);
+});
+st.start(tl);
+</script></body></html>

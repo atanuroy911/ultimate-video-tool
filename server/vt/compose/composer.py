@@ -987,9 +987,9 @@ def reel_caption_preset(project) -> str:
     return CAPTION_FOR_KIND.get(kind, "pop")
 
 
-def compose_project(project, aspect: Optional[str] = None, duration: Optional[float] = None, captions: bool = True, front=None, write=None) -> Path:
+def compose_project(project, aspect: Optional[str] = None, duration: Optional[float] = None, captions: bool = True, front=None, write=None, fps: int = 30) -> Path:
     """Compose a project for one aspect. Returns the path to index.html. `write`: called instead of write_composition, with the same arguments
-    (compose_all writes all shapes at the same time)."""
+    (compose_all writes all shapes at the same time). fps: the frame rate of an export, so drawn scenes are drawn at it too."""
     from ..project import load_theme
 
     meta = project.meta()
@@ -1027,7 +1027,7 @@ def compose_project(project, aspect: Optional[str] = None, duration: Optional[fl
     if any(sc.shot for sc in sf.scenes):
         from .. import shots as SH
 
-        sf, shot_media = SH.place_on_scenes(project, sf, aspect)
+        sf, shot_media = SH.place_on_scenes(project, sf, aspect, **({"fps": fps} if fps != 30 else {}))
         media.update(shot_media)
     data = resolve_composition(sf, tr, beats, theme, aspect, duration, icons, media=media,
                                envelope=speech_envelope(project.cut_audio) if project.cut_audio.exists() else None, language=meta.language, placed_for=meta.aspect)

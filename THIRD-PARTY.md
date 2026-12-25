@@ -26,6 +26,7 @@ The full lists are `server/pyproject.toml` with `server/uv.lock`, and the `packa
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | importing links | Unlicense |
 | [OpenCV](https://opencv.org) | face detection, so text stays off faces | Apache-2.0 |
 | [React](https://react.dev), [Vite](https://vite.dev), [Electron](https://www.electronjs.org) | editor and desktop apps | MIT |
+| [three.js](https://threejs.org) (also inside `server/renderer/runtime/vt-stage.js`) | 3D titles, sets and drawn scenes | MIT, Copyright © 2010-2026 three.js authors |
 | [Lucide](https://lucide.dev) | icons | ISC |
 | [Inter](https://rsms.me/inter/) (`@fontsource-variable/inter`) | the editor's type, bundled so it works offline | SIL Open Font License 1.1 |
 | [FFmpeg](https://ffmpeg.org) | audio and video processing; the server installers carry the builds from [ffmpeg-static](https://github.com/eugeneware/ffmpeg-static) and ffprobe-static | GPL-3.0-or-later (those builds) |

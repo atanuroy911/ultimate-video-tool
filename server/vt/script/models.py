@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import field_validator, BaseModel, ConfigDict, Field
 
 from . import catalogue as C
 
@@ -99,6 +99,17 @@ class ScriptScene(BaseModel):
     sfx: list[SfxCue] = Field(default_factory=list)
     layout: Literal["stack", "split", "hero", "grid", "side", "lower", "upper"] = "stack"
     transition_in: Literal["cut", "fade", "slide_up", "slide_left", "zoom", "wipe", "whip"] = "fade"
+    transition_effect: str = Field(default="auto", max_length=64, description="how this scene comes in, when the kind of cut means something: fx-whip-left or fx-whip-up (next, and next), "
+                                   "fx-cross-zoom (going into it), fx-light-leak (the mood turns), fx-glitch (trouble), circle-match-iris (a reveal), none (a plain cut), or any transition id of style.motion_kit; "
+                                   "auto lets the style choose")
+
+    @field_validator("transition_effect")
+    @classmethod
+    def a_cut_that_exists(cls, value):
+        from ..visual_motion import recipe
+
+        return recipe(value, "transitions")
+
     tone: int = Field(default=0, ge=0, le=5)
     archetype: Optional[str] = Field(default=None, max_length=24)
     role: Optional[str] = Field(default=None, max_length=24)

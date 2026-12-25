@@ -2,6 +2,15 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-25 (app films)
+
+- **Fixed: in every export a cut faded the old scene away under the new one** (whip, zoom, slide, glitch, and all others that move it), unlike the preview: the exporter queues animations, and
+  our check of what a cut moves came too early.
+- **Fixed: a video clip vanished at the first moment of a cut**; bare ground stood in its place. It plays on, or holds its last frame, until the cut is over.
+- **Fixed: a look at a moment past a clip's last frame failed** in the quick browser.
+- Open: a drawn scene is made for one shape; in another it is shown smaller until it is written again for it.
+- Open: the stage's 3D was looked at on this computer's graphics card and in software drawing on Windows; Linux only through the tests on GitHub.
+
 ## 2026-12-25 (efficiency)
 
 - **Fixed: every look at a frame took 11 to 13 seconds** (a director looks dozens of times), also with video clips and for drawn scenes; under a second now.

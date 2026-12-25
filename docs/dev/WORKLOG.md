@@ -1799,3 +1799,13 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Frames of clips: compare at exact frame boundaries. ffmpeg's `-t` with a tiny value means "everything", which gave the last frame at 0 s; the moment is chosen with `select` now.
 - Checked here: `test_quick_paths`, `test_person_front`, `test_shots`, `test_fast_render` and the suites around them, the Studio's timeline tests, frame by frame against HyperFrames.
   Not run here: the full Python suite and the browser suites (GitHub), Linux (GitHub), a film directed from start to finish with the new looks.
+
+## 2026-12-25: app films, and drawn scenes without limits
+
+- A film of the kind another agent built by hand was tried with this tool (an invented Bangla expense app, 14 s, 7 scenes, 60 fps). What was missing was built: the 3D stage
+  (`renderer/stage/stage.js`, bundled into `runtime/vt-stage.js`), the person's pictures and recordings inside drawn scenes, the second of every word for the director, a cut
+  named per scene, drawn scenes at the export's rate, a truer whip and glitch, and the App Film style (the 80th). PLAN-APP-FILM has the table.
+- The finished film showed what its stills had hidden: no 3D, bare ground during cuts, old scenes fading in every export though not in the preview. All three came from the exporter
+  or the ends of clips; each has a test, one of which renders a film.
+- A bundle change: edit `stage.js`, run `node server/renderer/stage/build.mjs`; a test compares the two.
+- Not run here: a whole App Film written by the AI director; the full Python and browser suites (GitHub).

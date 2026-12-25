@@ -810,7 +810,8 @@ def get_shot(project: str, shot_id: str) -> dict:
 @tool
 def write_shot(project: str, shot_id: str, html: str, title: str = "", knobs: Optional[list[dict]] = None) -> dict:
     """Create or replace a shot's HTML. Follow the SHOTS rules in get_script_task: a root with data-composition-id/data-start/data-duration/data-width/data-height matching this video's frame,
-    data-vt-id on every text and main shape, motion only on a paused GSAP timeline in window.__timelines, no network. knobs: [{name: '--accent', label: 'Ring', kind: 'colour'}].
+    data-vt-id on every text and main shape, motion only on a paused GSAP timeline in window.__timelines, no network. Real 3D, the
+    person's own pictures and recordings ('media:<id>@from-to') and free drawing code go through the stage (runtime/vt-stage.js), described there too. knobs: [{name: '--accent', label: 'Ring', kind: 'colour'}].
     In another shape of the video (a tall one exported wide) the whole shot is shown smaller, with room at its sides; to fill that shape, write it again for that frame
     under the same id with the shape at its end ('price--16x9', 1920x1080): that shape then uses it by itself.
     Returns {ok, errors}; fix exactly those and write again. to_fix lists what was measured on the drawn page (texts over each other, off the frame, too small, a drawing that
@@ -819,7 +820,7 @@ def write_shot(project: str, shot_id: str, html: str, title: str = "", knobs: Op
     from ..script.models import ShotKnob
 
     p = _proj(project)
-    errs = SH.problems(shot_id, html, aspect_size=_frame_of(p))
+    errs = SH.problems(shot_id, html, aspect_size=_frame_of(p)) + [f"shot {shot_id}: {x}" for x in SH.media_problems(html, {m.id: m for m in p.meta().media})]
     try:
         ks = [ShotKnob.model_validate(k).model_dump() for k in (knobs or [])]
     except Exception as e:                                          # noqa: BLE001  a validation error is the answer

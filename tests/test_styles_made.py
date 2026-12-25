@@ -20,7 +20,7 @@ def test_chalkboard_is_a_ready_film_style_in_its_group():
     tiles = {s["id"]: s for s in styles.catalog()["styles"]}
     t = tiles["chalkboard"]
     assert t["ready"] and t["kind"] == "explainer" and t["theme"] == "style-chalkboard" and t["group"] == "Hand-made"
-    assert "chalkboard" in [s["slug"] for s in styles.index()] and len(styles.index()) == 71
+    assert "chalkboard" in [s["slug"] for s in styles.index()] and len(styles.index()) == 72
     assert not (styles._dir() / "chalkboard.json").exists()               # the adapted file is gone; the folder is in our own words
     assert "lemo" not in styles.bible("chalkboard").lower().split("inspired by")[0]
     assert "Chalk writing" in styles.brief("chalkboard") and "Eraser wipe" in styles.bible("chalkboard")
@@ -88,7 +88,7 @@ def test_caption_news_is_the_second_style_made_for_real():
     tiles = {s["id"]: s for s in styles.catalog()["styles"]}
     t = tiles["caption-news"]
     assert t["ready"] and t["kind"] == "mixed" and t["group"] == "News & documentary" and t["needs"] == ["footage"]
-    assert not (styles._dir() / "caption-news.json").exists() and len(styles.index()) == 71
+    assert not (styles._dir() / "caption-news.json").exists() and len(styles.index()) == 72
     theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-caption-news/theme.json").read_text(encoding="utf-8")))
     assert theme.look == "news" and theme.color.accent == "#FFD400" and theme.caption.style == "keyword"
     assert ".look-news" in (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
@@ -103,7 +103,7 @@ def test_data_storytelling_is_the_third_style_made_for_real():
     tiles = {s["id"]: s for s in styles.catalog()["styles"]}
     t = tiles["dataviz"]
     assert t["ready"] and t["kind"] == "infographic" and t["group"] == "Explainers" and t["theme"] == "style-dataviz"
-    assert not (styles._dir() / "dataviz.json").exists() and len(styles.index()) == 71
+    assert not (styles._dir() / "dataviz.json").exists() and len(styles.index()) == 72
     theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-dataviz/theme.json").read_text(encoding="utf-8")))
     assert theme.look == "chart" and theme.picture == "line" and theme.caption.style == "paper" and theme.shape.shadow.blur == 0
     css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
@@ -119,7 +119,7 @@ def test_glass_product_is_the_fourth_style_made_for_real():
     tiles = {s["id"]: s for s in styles.catalog()["styles"]}
     t = tiles["glass-product"]
     assert t["ready"] and t["kind"] == "explainer" and t["group"] == "3D & materials" and t["theme"] == "style-glass-product"
-    assert not (styles._dir() / "glass-product.json").exists() and len(styles.index()) == 71
+    assert not (styles._dir() / "glass-product.json").exists() and len(styles.index()) == 72
     theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-glass-product/theme.json").read_text(encoding="utf-8")))
     assert theme.look == "glass" and theme.picture == "line" and theme.caption.style == "box" and theme.caption.style != "keyword"
     css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
@@ -133,7 +133,7 @@ def test_kino_montage_is_the_fifth_style_made_for_real():
     tiles = {s["id"]: s for s in styles.catalog()["styles"]}
     t = tiles["kino-montage"]
     assert t["ready"] and t["kind"] == "mixed" and t["group"] == "News & documentary" and t["theme"] == "style-kino-montage"
-    assert not (styles._dir() / "kino-montage.json").exists() and len(styles.index()) == 71
+    assert not (styles._dir() / "kino-montage.json").exists() and len(styles.index()) == 72
     theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-kino-montage/theme.json").read_text(encoding="utf-8")))
     assert theme.look == "kino" and theme.color.accent.upper() == "#D52B1E" and theme.shape.radius == 0
     css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
@@ -149,7 +149,7 @@ def test_ink_wash_is_the_sixth_style_made_for_real():
     tiles = {s["id"]: s for s in styles.catalog()["styles"]}
     t = tiles["ink-wash"]
     assert t["ready"] and t["kind"] == "reel" and t["group"] == "Hand-made" and t["theme"] == "style-ink-wash"
-    assert not (styles._dir() / "ink-wash.json").exists() and len(styles.index()) == 71
+    assert not (styles._dir() / "ink-wash.json").exists() and len(styles.index()) == 72
     theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-ink-wash/theme.json").read_text(encoding="utf-8")))
     assert theme.look == "ink" and theme.caption.style == "paper" and theme.color.accent.upper() == "#B02E22"
     css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
@@ -176,7 +176,7 @@ def test_cel_anime_80s_is_the_seventh_style_made_for_real():
     tiles = {s["id"]: s for s in styles.catalog()["styles"]}
     t = tiles["cel-anime-80s"]
     assert t["ready"] and t["kind"] == "reel" and t["group"] == "Retro & games" and t["theme"] == "style-cel-anime-80s"
-    assert not (styles._dir() / "cel-anime-80s.json").exists() and len(styles.index()) == 71
+    assert not (styles._dir() / "cel-anime-80s.json").exists() and len(styles.index()) == 72
     theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-cel-anime-80s/theme.json").read_text(encoding="utf-8")))
     assert theme.look == "vhs" and theme.caption.style == "none"
     css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
@@ -194,7 +194,7 @@ def test_living_screencast_is_the_eighth_style_made_for_real():
     tiles = {s["id"]: s for s in styles.catalog()["styles"]}
     t = tiles["living-screencast"]
     assert t["ready"] and t["needs"] == ["screen recording"] and t["theme"] == "style-living-screencast"
-    assert not (styles._dir() / "living-screencast.json").exists() and len(styles.index()) == 71
+    assert not (styles._dir() / "living-screencast.json").exists() and len(styles.index()) == 72
     theme = Theme.model_validate(json.loads((ROOT / "server/design/themes/style-living-screencast/theme.json").read_text(encoding="utf-8")))
     assert theme.look == "screen" and theme.caption.style == "pill"
     css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
@@ -274,7 +274,7 @@ def test_every_film_style_is_finished():
     """The last eighteen (2026-12-22): nothing is read from an adapted file any more, and every style can be chosen."""
     assert json.loads((styles._dir() / "index.json").read_text(encoding="utf-8")) == []
     assert [f.name for f in styles._dir().glob("*.json")] == ["index.json"]
-    assert len(styles.index()) == 71 and all(s["ready"] for s in styles.catalog()["styles"])
+    assert len(styles.index()) == 72 and all(s["ready"] for s in styles.catalog()["styles"])
     css = (RUNTIME / "vt-looks.css").read_text(encoding="utf-8")
     for slug, look in LAST.items():
         t = Theme.model_validate(json.loads((ROOT / f"server/design/themes/style-{slug}/theme.json").read_text(encoding="utf-8")))

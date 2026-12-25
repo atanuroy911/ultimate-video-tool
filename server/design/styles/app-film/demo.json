@@ -1,0 +1,24 @@
+{
+ "about": "The gallery preview of this style (scripts/style_previews.py). `shot` names a drawn scene in shots/.",
+ "lines": [
+  "Write it once here.",
+  "The month adds itself up."
+ ],
+ "pictures": {
+  "a": "phone_screen"
+ },
+ "poster": 1.3,
+ "scenes": [
+  {
+   "transition_in": "cut",
+   "layout": "hero",
+   "shot": "phone"
+  },
+  {
+   "transition_in": "cut",
+   "transition_effect": "fx-whip-left",
+   "layout": "hero",
+   "shot": "chart"
+  }
+ ]
+}

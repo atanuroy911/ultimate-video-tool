@@ -43,7 +43,7 @@ You bring a voice recording, a typed script, or a link. Ultimate Video Tool:
 6. **Checks its own work.** It looks at the rendered frames, finds text that is cut off, crowded or hard to read, and the moments where viewers would scroll away, then fixes them.
 7. **Hands the video to you.** Tell the director what to change in plain words, or edit any element on a multitrack timeline: position, size, timing, motion and keyframes.
 
-**79 styles**, each with a moving preview in one gallery. Let the director choose, or pick one yourself:
+**80 styles**, each with a moving preview in one gallery. Let the director choose, or pick one yourself:
 
 | Kind | Best for |
 |---|---|

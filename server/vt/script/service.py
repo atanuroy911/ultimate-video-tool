@@ -104,6 +104,9 @@ def apply_script(p: Project, data: dict, *, planner: str = "claude", compose: bo
     notes: list[dict] = []
     fixed = repair_script(data, tr, beats, dropped=dropped, notes=notes, frame=frame, known_shots=have_shots) if isinstance(data, dict) else data
     errs = validate_script(fixed, tr, beats, icons, media, have_shots, frame) if isinstance(fixed, dict) else before
+    if isinstance(fixed, dict):                                # the person's own pictures and recordings that a drawn scene names
+        have = {m.id: m for m in meta.media}
+        errs = [f"shot {x.get('id')}: {why}" for x in fixed.get("shots") or [] if isinstance(x, dict) for why in SH.media_problems(str(x.get("html", "")), have)] + errs
     if strict:                                                 # a director that can answer is told, instead of finding its picture gone or its words changed
         errs = REPAIRS.meaning(notes) + errs
     if errs:

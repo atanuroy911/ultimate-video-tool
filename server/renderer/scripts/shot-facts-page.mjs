@@ -1,6 +1,7 @@
 // What a drawn scene shows and when, measured inside its page (shot-facts.mjs says what comes out). It runs in the page: nothing from outside is in reach.
 // Called by shot-facts.mjs and by the engine's own browser (server/vt/render/frames.py).
 export function shotFacts() {
+  if (window.VTStage) window.VTStage.quiet = true;                      // where the 3D things are is asked, not what they look like
   const root = document.querySelector("[data-composition-id]");
   const W = Number(root.dataset.width), H = Number(root.dataset.height), D = Number(root.dataset.duration);
   const tl = window.__timelines[root.dataset.compositionId] || Object.values(window.__timelines)[0];
@@ -13,7 +14,9 @@ export function shotFacts() {
   const id = (e) => e.getAttribute("data-vt-id");
   const strength = (e) => { let o = 1; for (let n = e; n && n !== document; n = n.parentElement) { const s = getComputedStyle(n); if (s.display === "none" || s.visibility === "hidden") return 0; o *= Number(s.opacity); } return o; };
   // where the letters are, not the box around them: a title is often as wide as the frame
-  const letters = (e) => { const r = document.createRange(); r.selectNodeContents(e); return Array.from(r.getClientRects()).filter((b) => b.width > 1 && b.height > 1)
+  // of a text whose words arrive one by one (st.words of the 3D stage), only the words that are there
+  const letters = (e) => { const parts = e.querySelectorAll("[data-word]"), r = document.createRange(), of = (n) => { r.selectNodeContents(n); return Array.from(r.getClientRects()); };
+    return (parts.length ? Array.from(parts).filter((w) => Number(getComputedStyle(w).opacity) > 0.5).flatMap(of) : of(e)).filter((b) => b.width > 1 && b.height > 1)
     .map((b) => ({ x0: b.left, x1: b.right, y0: b.top + b.height * 0.14, y1: b.bottom - b.height * 0.14 })); };
   const area = (b) => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
   const meet = (a, b) => area({ x0: Math.max(a.x0, b.x0), x1: Math.min(a.x1, b.x1), y0: Math.max(a.y0, b.y0), y1: Math.min(a.y1, b.y1) });
@@ -76,6 +79,11 @@ export function shotFacts() {
       const box = a.e.getBoundingClientRect(), size = parseFloat(getComputedStyle(a.e).fontSize) * (a.e.offsetHeight ? box.height / a.e.offsetHeight : 1);
       if (!(a.e instanceof SVGElement) && size < SMALL) say(t, "small" + a.id, `the text "${a.id}" is ${Math.round(size)} px, too small for a phone (${SMALL} px at least, 44 is better)`);
       on.slice(i + 1).forEach((b) => { if (shared(a.b, b.b) > 0.06 * Math.min(total(a.b), total(b.b))) say(t, "tt" + a.id + b.id, `the texts "${a.id}" and "${b.id}" are drawn over each other`); });
+      for (const s of boxes) {                                             // a phone, a laptop or a sheet of the 3D stage has no colour of its own to measure: words over it are words over a picture
+        if (!["phone", "laptop", "card"].includes(s.dataset.stage) || strength(s) < 0.5) continue;
+        const r = s.getBoundingClientRect(), part = shared(a.b, [{ x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }]) / Math.max(1, total(a.b));
+        if (r.width > 6 && part > 0.04) say(t, "over" + a.id + id(s), `the text "${a.id}" runs over "${id(s)}": move one of them, or make the text narrower`);
+      }
       const ink = rgb(getComputedStyle(a.e).color);
       for (const s of boxes) {
         if (s.contains(a.e) || strength(s) < 0.5) continue;

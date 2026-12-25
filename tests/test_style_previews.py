@@ -21,6 +21,8 @@ def test_every_ready_style_has_a_demo():
 def test_a_demo_is_a_valid_film(slug, tmp_path, monkeypatch):
     drawn = []
     monkeypatch.setattr(style_pictures, "draw", lambda what, dest, seed=7: (drawn.append(style_pictures.DRAW[what]), dest.write_bytes(b"x"))[1])
+    from vt import shots
+    monkeypatch.setattr(shots, "cached_render", lambda d, **k: ((d / "x.mp4").write_bytes(b"x"), d / "x.mp4")[1])     # what a scene looks like is not asked here
     comp, seconds = P.compose(slug, tmp_path)
     data = json.loads((comp / "data.json").read_text(encoding="utf-8"))
     assert len(data["scenes"]) >= 2 and 3 < seconds < 9

@@ -181,8 +181,10 @@ def test_the_frame_of_a_clip_is_the_last_one_that_began(tmp_path):
     f = tmp_path / "a.mp4"
     _coloured_clip(f)
     assert [_main_colour(F.clip_frame(f, t, 4000)) for t in (0.0, 0.5, 0.97, 1.0, 1.98, 2.0, 2.99)] == ["red", "red", "red", "green", "green", "blue", "blue"]
-    with pytest.raises(RuntimeError, match="no frame"):
-        F.clip_frame(f, 9.0, 4000)
+    assert _main_colour(F.clip_frame(f, 9.0, 4000)) == "blue", "past its end it holds its last frame, as in an export"
+    f.write_bytes(b"not a film")
+    with pytest.raises(Exception):
+        F.clip_frame(f, 1.0, 4000)
 
 
 def test_a_clip_shows_its_own_frame_in_its_place(tmp_path, browser, monkeypatch):

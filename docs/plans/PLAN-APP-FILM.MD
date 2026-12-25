@@ -1,0 +1,47 @@
+# App films, and drawn scenes without limits
+
+Asked for by the owner on 2026-12-25: could this tool make a film like the app promo another agent built by hand (Bangla voice, a 3D phone playing the real app, big
+flat colours, a cut on every phrase, 60 frames a second), and if not, what must change; "we want endless possibilities".
+
+## The answer
+
+About four fifths was there: word times, Bangla type, three.js, drawn scenes (`shots/<id>/index.html`), named cuts, music and sounds, 60 frames a second. Missing were:
+
+| Missing | Now |
+|---|---|
+| Real 3D inside a drawn scene | **The stage** (`runtime/vt-stage.js`): phone, laptop, card, block, coins, or anything three.js can build; the timeline moves plain numbers |
+| The person's own pictures and recordings inside a drawn scene | `media:<id>` and `media:<id>@2.5-9`, for a screen, a picture, a texture; a piece can run faster or slower so a tap lands on its word |
+| A part of a screen big enough to read | `st.lift`: it comes off the phone, grows, and goes back |
+| Words that arrive when they are said | the director is told the second of every word; `st.words` brings each at its own |
+| Smooth scenes in a 60 fps export | a drawn scene is drawn at the export's own rate; the editor keeps its 30 fps one |
+| A cut with a meaning | the script can name it for each scene (`transition_effect`), from all named cuts |
+| A whip and a glitch that look real | blur in one direction with both scenes moving at one speed; torn bands with the colours apart |
+| A ready style | **App Film**, the 80th style |
+
+Endless is meant literally: `st.object`, `st.each`, `st.scene` and `THREE` let a scene hold any code that draws a moment from its second alone. The ready parts are shortcuts, not
+a menu.
+
+## Rules it is built on
+
+- **A second gives one picture.** No clocks and no chance (`st.random(i)`), so a scene can be drawn in any order, by several workers.
+- **3D things are elements.** Each has an invisible box where it stands: the layout check sees words that run over a phone, and the editor selects, moves, sizes, turns and hides it.
+- **Only a strong director gets the stage's brief.** The model on this computer keeps the short one.
+- **Pictures come from the media bin, not from a path or the network.** A name or a second that is not there is refused with the reason.
+
+## Learned
+
+- **Look at the finished film, never only at stills.** The stills were right while the first two exports had no 3D in them at all: the exporter gives a page a stand-in for its timeline,
+  and a hook on the stand-in never runs. `stage.js` finds the real one through a tween; a test renders a film and looks at the phone in it.
+- **A clip ended with its scene**, so during every whip, glitch or slide bare ground stood where the old scene had been. Clips now play on, or hold their last frame, until the cut is over
+  (`holdVideos`). This was wrong for every video with clips, not only for drawn scenes.
+
+## Sources
+
+The other agent's method; HyperFrames' `motion-doctrine`, `cut-the-curve` and `seam-craft` (Apache-2.0: cut in the middle of a move, same direction and speed on both sides);
+video-shotcraft's numbers (Apache-2.0, already in `third_party/`). No code was copied from them. three.js is MIT.
+
+## Open
+
+- [ ] A whole App Film written by the director from a real recording, judged by the owner
+- [ ] The same film in 9:16: a scene is drawn for one shape
+- [ ] Cuts drawn by a shader over both scenes (ripple, burn): the exporter's own ones need a browser feature that is still experimental

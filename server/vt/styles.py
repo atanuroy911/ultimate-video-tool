@@ -1,4 +1,4 @@
-"""Film styles: 71 looks inspired by lemo-opuscar's list of styles, all in our own words since 2026-12-22 (design/styles/<slug>/, see design/styles/CREDITS.md), each with a theme the renderer draws
+"""Film styles: 72 looks inspired by lemo-opuscar's list of styles, all in our own words since 2026-12-22 (design/styles/<slug>/, see design/styles/CREDITS.md), each with a theme the renderer draws
 (design/themes/style-<slug>) and a style bible the director follows (essence, materials, colour, type, motion, camera, sound, native moves,
 pitfalls). Imported by scripts/import_lemo_styles.py.
 

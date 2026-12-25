@@ -213,6 +213,104 @@ def info_of(shot_id: str, html: str, meta: Optional[dict] = None) -> dict:
             "root": attrs.get("composition-id", "root"), "knobs": meta.get("knobs") or [], "made_by": meta.get("made_by") or "", "prompt": meta.get("prompt") or ""}
 
 
+# ---- the person's own pictures and recordings inside a shot, and the 3D stage (docs/plans/PLAN-APP-FILM.MD)
+STAGE_JS = "vt-stage.js"
+MEDIA = re.compile(r"""(?<=["'`(])media:([A-Za-z0-9_-]{1,80})(?:@(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?))?(?=["'`)])""")
+CLIP_FPS, CLIP_LONGEST, CLIP_SIDE, PICTURE_SIDE = 30, 20.0, 1280, 2400           # frames a second, seconds of one piece, the longer side of a frame and of a picture
+
+
+def media_names(html: str) -> list[tuple[str, str, Optional[tuple[float, float]]]]:
+    """What a shot shows of the project's media bin: (the name as written, the media id, the piece of a recording in seconds)."""
+    out: dict[str, tuple[str, str, Optional[tuple[float, float]]]] = {}
+    for m in MEDIA.finditer(html):
+        out.setdefault(m.group(0), (m.group(0), m.group(1), (float(m.group(2)), float(m.group(3))) if m.group(2) else None))
+    return list(out.values())
+
+
+def _bin(shot_dir_: Path) -> dict[str, Any]:
+    from .project import Project
+
+    p = Project(shot_dir_.parent.parent.name, shot_dir_.parent.parent.parent)
+    return {m.id: m for m in p.meta().media} if p.meta_path.exists() else {}
+
+
+def media_problems(html: str, media: dict[str, Any]) -> list[str]:
+    """Pictures a shot names that the video does not have, and pieces of a recording that are not there."""
+    out = []
+    for name, mid, piece in media_names(html):
+        m = media.get(mid)
+        if m is None or m.kind == "audio":
+            out.append(f"it shows '{name}', but the video has no such picture" + (f" (it has: {', '.join(k for k, v in media.items() if v.kind != 'audio')})" if media else ""))
+        elif piece and m.kind == "image":
+            out.append(f"'{name}': {mid} is a picture, so it has no seconds; write 'media:{mid}'")
+        elif piece and not (piece[0] < piece[1] <= m.duration + 0.05):
+            out.append(f"'{name}': the recording runs from 0 to {m.duration:g} s")
+        elif m.kind != "image" and (piece[1] - piece[0] if piece else m.duration) > CLIP_LONGEST:
+            out.append(f"'{name}': one piece of a recording is at most {CLIP_LONGEST:g} s; name the part you need, like 'media:{mid}@2-8.5'")
+    return out
+
+
+def _clip_frames(src: Path, a: float, b: float, keep: Path) -> list[Path]:
+    """A piece of a recording as single pictures, made once. By time, so a recording with an uneven rate keeps its pace."""
+    from .util import find_tool, run
+
+    done = keep / "done"
+    if not done.exists():
+        shutil.rmtree(keep, ignore_errors=True)
+        keep.mkdir(parents=True)
+        run([find_tool("ffmpeg"), "-y", "-v", "error", "-threads", "2", "-ss", f"{a:.3f}", "-t", f"{max(0.04, b - a):.3f}", "-i", str(src), "-an",
+             "-vf", f"fps={CLIP_FPS},scale='min(iw,{CLIP_SIDE})':'min(ih,{CLIP_SIDE})':force_original_aspect_ratio=decrease", "-q:v", "3", str(keep / "%05d.jpg")])
+        done.touch()
+    return sorted(keep.glob("*.jpg"))
+
+
+def _picture(src: Path, side: int = PICTURE_SIDE) -> tuple[str, int, int]:
+    import base64
+    import io
+
+    from PIL import Image
+
+    with Image.open(src) as im:
+        w, h = im.size
+        if max(w, h) <= side and src.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+            return _data_uri(src), w, h
+        im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
+        im.thumbnail((side, side))
+        buf = io.BytesIO()
+        im.save(buf, **({"format": "PNG"} if im.mode == "RGBA" else {"format": "JPEG", "quality": 88}))
+        return f"data:image/{'png' if im.mode == 'RGBA' else 'jpeg'};base64," + base64.b64encode(buf.getvalue()).decode("ascii"), im.width, im.height
+
+
+def media_script(shot_dir_: Path, html: str, *, light: bool = False) -> str:
+    """window.VT_MEDIA: every picture and piece of a recording that this shot names, inside the page itself (a page opened from a file may not read
+    its neighbours into a 3D picture). light: the editor's page, with a few small frames of each recording."""
+    names = media_names(html)
+    if not names:
+        return ""
+    media, root = _bin(shot_dir_), shot_dir_.parent.parent
+    bad = media_problems(html, media)
+    if bad:
+        raise ShotError(f"shot {shot_dir_.name}: " + "; ".join(bad))
+    out = {}
+    for name, mid, piece in names:
+        m = media[mid]
+        src = root / m.file
+        if m.kind == "image":
+            uri, w, h = _picture(src, 1200 if light else PICTURE_SIDE)
+            out[name] = {"src": uri, "w": w, "h": h}
+            continue
+        a, b = piece or (0.0, m.duration)
+        st = src.stat()
+        frames_ = _clip_frames(src, a, b, shot_dir_.parent / ".clips" / f"{mid}-{int(a * 1000)}-{int(b * 1000)}-{st.st_size:x}-{st.st_mtime_ns:x}")
+        if not frames_:
+            raise ShotError(f"shot {shot_dir_.name}: '{name}' has no picture in it")
+        use = [f for i, f in enumerate(frames_) if i % 10 == 0 or i == len(frames_) - 1] if light else frames_
+        got = [_picture(f, 640) if light else (_data_uri(f), 0, 0) for f in use]
+        k = min(1.0, CLIP_SIDE / max(m.width, m.height, 1))
+        out[name] = {"frames": [g[0] for g in got], "fps": max(0.1, (len(use) - 1) / max(0.04, b - a)), "w": round(m.width * k), "h": round(m.height * k)}
+    return "window.VT_MEDIA=" + json.dumps(out) + ";"
+
+
 NETWORK = re.compile(r"""(?:src|href)\s*=\s*["']?\s*(?:https?:)?//|url\(\s*["']?\s*(?:https?:)?//|@import|\bfetch\s*\(|XMLHttpRequest|WebSocket\s*\(""", re.I)
 
 
@@ -256,11 +354,11 @@ def problems(shot_id: str, html: str, *, aspect_size: Optional[tuple[int, int]] 
         out.append(f"shot {shot_id}: data-width/data-height are {i['width']}x{i['height']}; this video is {aspect_size[0]}x{aspect_size[1]}")
     if NETWORK.search(html):
         out.append(f"shot {shot_id}: it reaches for the network (a web address, @import, fetch or a socket). A shot runs offline: use runtime/gsap.min.js, the fonts in fonts/fonts.css, and inline SVG or CSS for pictures")
-    if "__timelines" not in html:
+    if "__timelines" not in html and not (STAGE_JS in html and re.search(r"\.start\(\s*\w+", html)):
         out.append(f"shot {shot_id}: register its paused GSAP timeline as window.__timelines['{i['root']}'] so the renderer can seek it")
     if re.search(r"\b(setTimeout|setInterval|requestAnimationFrame|Date\.now|new Date|Math\.random)\b", html):
         out.append(f"shot {shot_id}: motion must come from the paused timeline only (no setTimeout, setInterval, requestAnimationFrame, Date or Math.random), so every frame is the same each time it is drawn")
-    if not ids_in(html):
+    if not ids_in(html) and STAGE_JS not in html:
         out.append(f"shot {shot_id}: give every text and every main shape a data-vt-id so the person can select and change it without code")
     return out
 
@@ -383,10 +481,23 @@ def build(shot_dir: Path, out_dir: Path, overrides: Optional[dict] = None, *, ed
         shutil.copy(gsap, rt / "gsap.min.js")
     if ground_file and ground_file.exists():
         shutil.copy(ground_file, rt / ground_file.name)
+    if STAGE_JS in html:
+        shutil.copy(paths.RUNTIME / STAGE_JS, rt / STAGE_JS)
+    script = media_script(shot_dir, html, light=editor)
+    if script:                                                              # before every script of the shot
+        (rt / "media.js").write_text(script, encoding="utf-8")
+        table = json.loads(script[len("window.VT_MEDIA="):-1])
+        html = re.sub(r"""(<img\b[^>]*?\bsrc=["'])(media:[^"']+)(["'])""", lambda m: m.group(1) + (table[m.group(2)].get("src") or table[m.group(2)]["frames"][0]) + m.group(3), html, flags=re.I)
+        html = re.sub(r"""url\((["']?)(media:[^"')]+)\1\)""", lambda m: "url(" + (table[m.group(2)].get("src") or table[m.group(2)]["frames"][0]) + ")", html)
+        html = re.sub(r"<script\b", '<script src="runtime/media.js"></script>\n<script', html, count=1, flags=re.I)
     fonts = paths.FONTS
     if fonts.is_dir():
         shutil.copytree(fonts, out_dir / "fonts", dirs_exist_ok=True)
     if editor:
+        for name in (STAGE_JS, "media.js"):
+            if (rt / name).exists():
+                code = _script((rt / name).read_text(encoding="utf-8"))
+                html = re.sub(rf'<script\s+src="runtime/{re.escape(name)}"\s*>\s*</script>', lambda m: code, html, flags=re.I)     # noqa: B023
         html = self_contained(html, shot_dir)
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     return out_dir
@@ -522,6 +633,14 @@ def fingerprint(shot_dir_: Path, fps: int = 30, theme: Optional[dict] = None) ->
     for name in ("index.html", "overrides.json", "shot.json"):
         p = shot_dir_ / name
         h.update(name.encode() + b"\0" + (p.read_bytes() if p.exists() else b"") + b"\0")
+    html = (shot_dir_ / "index.html").read_text(encoding="utf-8") if (shot_dir_ / "index.html").exists() else ""
+    if STAGE_JS in html:
+        h.update(str(zlib.crc32((paths.RUNTIME / STAGE_JS).read_bytes())).encode())
+    if media_names(html):
+        have = _bin(shot_dir_)
+        for _, mid, _ in media_names(html):
+            f = shot_dir_.parent.parent / have[mid].file if mid in have else None
+            h.update(f"{mid}|{f.stat().st_size}|{f.stat().st_mtime_ns}".encode() if f and f.exists() else mid.encode())
     assets = shot_dir_ / "assets"
     for p in sorted(assets.rglob("*")) if assets.is_dir() else []:
         if p.is_file():
@@ -547,14 +666,28 @@ def cached_render(shot_dir_: Path, *, fps: int = 30, gpu: bool = True, theme: Op
         return _cached_render(shot_dir_, fps=fps, gpu=gpu, theme=theme)
 
 
+def _smoother(shot_dir_: Path, theme: Optional[dict]) -> Optional[Path]:
+    """The shot as it is now, already drawn at a higher rate for an export. It shows everything the usual one does: after a 60 fps export every scene was
+    drawn a second time only to put the editor's preview back (2026-12-25)."""
+    for f in (shot_dir_ / "render").glob("*fps.mp4"):
+        rate = int(re.search(r"-(\d+)fps$", f.stem).group(1)) if re.search(r"-\d+fps$", f.stem) else 0
+        if rate > 30 and f.stat().st_size > 0 and f.stem == f"{fingerprint(shot_dir_, rate, theme)}-{rate}fps":
+            return f
+    return None
+
+
 def _cached_render(shot_dir_: Path, *, fps: int = 30, gpu: bool = True, theme: Optional[dict] = None) -> Path:
     out_dir = shot_dir_ / "render"
-    out = out_dir / f"{fingerprint(shot_dir_, fps, theme)}.mp4"
+    kind = "" if fps == 30 else f"-{fps}fps"                                 # an export at another rate stays beside the editor's own render
+    out = out_dir / f"{fingerprint(shot_dir_, fps, theme)}{kind}.mp4"
     if out.exists() and out.stat().st_size > 0:
         return out
+    ready = _smoother(shot_dir_, theme) if fps == 30 else None
+    if ready:
+        return ready
     render(shot_dir_, out, fps=fps, gpu=gpu, theme=theme)
     for old in out_dir.iterdir():
-        if old != out and old.suffix in (".mp4", ".json", ".log") and not old.name.startswith(out.stem):
+        if old != out and old.suffix in (".mp4", ".json", ".log") and not old.name.startswith(out.stem) and bool(re.search(r"-\d+fps\b", old.name)) == bool(kind):
             old.unlink(missing_ok=True)
         elif old.is_dir() and old.name.endswith(".build"):
             shutil.rmtree(old, ignore_errors=True)
@@ -585,7 +718,10 @@ def _ready_or_last(d: Path, theme: Optional[dict], after) -> Path:
     want = out_dir / f"{fingerprint(d, 30, theme)}.mp4"
     if want.exists() and want.stat().st_size > 0:
         return want
-    older = sorted((p for p in out_dir.glob("*.mp4") if p.stat().st_size > 0), key=lambda p: p.stat().st_mtime, reverse=True) if out_dir.exists() else []
+    ready = _smoother(d, theme)
+    if ready:
+        return ready
+    older = sorted((p for p in out_dir.glob("*.mp4") if p.stat().st_size > 0 and "fps" not in p.name), key=lambda p: p.stat().st_mtime, reverse=True) if out_dir.exists() else []
     if not older:
         return cached_render(d, theme=theme)
     key = str(want).lower()
@@ -606,7 +742,7 @@ def _ready_or_last(d: Path, theme: Optional[dict], after) -> Path:
     return older[0]
 
 
-def place_on_scenes(project, sf, aspect: str, *, render_fn=None):
+def place_on_scenes(project, sf, aspect: str, *, render_fn=None, fps: int = 30):
     """Each scene with a `shot` gets that shot, rendered, as a full-frame video behind it (no camera move, no scrim); returns (scenes, media items).
     A missing or broken shot fails here with the shot's name, never as a blank scene."""
     from .compose.composer import FORMATS
@@ -615,7 +751,7 @@ def place_on_scenes(project, sf, aspect: str, *, render_fn=None):
     after = _NO_WAIT.get()
     if render_fn is None and after is not None:
         render_fn = lambda d, theme=None: _ready_or_last(d, theme, after)      # noqa: E731
-    render_fn = render_fn or cached_render
+    render_fn = render_fn or ((lambda d, theme=None: cached_render(d, fps=fps, theme=theme)) if fps != 30 else cached_render)
     theme = theme_vars(project)
     media: dict[str, dict] = {}
     scenes = []

@@ -1285,12 +1285,17 @@
       if (first) tl.set(el, { opacity: 1 }, 0);
       else {
         const wipeEl = kind === "wipe" ? wipe : null;
-        const before = scenesLayer.children[si - 1] ? gsap.getTweensOf(scenesLayer.children[si - 1]).length : 0;
+        // The exporter's stand-in timeline keeps new tweens in a queue; asking its length puts them on the real one. Without that no cut ever seemed to move
+        // the old scene, and every export faded it away under the new one, unlike the preview (App Film trial 2026-12-25).
+        const moves = () => { tl.duration(); return scenesLayer.children[si - 1] ? gsap.getTweensOf(scenesLayer.children[si - 1]).length : 0; };
+        const before = moves();
         own = sc.tx && window.VTX.motionTrans ? window.VTX.motionTrans(sc.tx, tl, el, scenesLayer.children[si - 1], sc.start, W, H, si, sc.id) : null;   // a shot recipe (vt-motion.js)
-        ownTouchesPrev = !!scenesLayer.children[si - 1] && gsap.getTweensOf(scenesLayer.children[si - 1]).length > before;
+        ownTouchesPrev = moves() > before;
         tdur = own != null ? own : sceneIn(tl, el, kind, sc.start, W, H, wipeEl);
         arrivals.set(si, { own, tdur, kind, moves: ownTouchesPrev, seed: sc.id });
       }
+      if (si > 0 && window.VTX && window.VTX.holdVideos)        // the clips of the old scene stay on screen for as long as the old scene does
+        window.VTX.holdVideos(scenesLayer.children[si - 1], sc.start, own == null ? tdur : !ownTouchesPrev && own <= 0.2 ? own : Math.max(own, 0.6) + 0.02);
       // previous scene fades out while the new one comes in
       if (si > 0 && own != null) {                // the recipe animates the old scene itself: hide it only once the recipe is over (else its end state wins)
         const prev = scenesLayer.children[si - 1];

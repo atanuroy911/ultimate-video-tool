@@ -5,6 +5,9 @@
 > - **Looks at a frame** (2026-12-25): `snapshot()`, `probe()` and the measurements use the engine's own warm browser (`server/vt/render/frames.py`) and fall back to HyperFrames by
 >   themselves. Code that runs inside a page lives in `renderer/scripts/*-page.mjs` or `measure-frame.mjs`, uses nothing from outside, and is shared by both ways.
 >   Composition folders hold **hard links** to the program's files: never write into a file there in place, use `composer._put`.
+> - **Drawn scenes with 3D** (2026-12-25, PLAN-APP-FILM): `server/renderer/stage/stage.js` is the source, `runtime/vt-stage.js` its bundle (`node server/renderer/stage/build.mjs`).
+>   In an export `gsap.timeline()` returns a stand-in that queues tweens: call `tl.duration()` before asking GSAP what is on it, and never put a hook on `tl` itself.
+>   **Check a change of the runtime in a rendered film**, not only in stills.
 > - **The desktop window** (2026-12-25): `client/desktop/window.js` makes every window (no menu row; the menu opens from the app's mark), and remembers its place in `window.json`.
 >   The page's frame is `Sidebar.tsx`, `TitleBar.tsx`, `FindBox.tsx`, `shell.css`; places are listed once in `places.ts`, the list of videos once in `projects.ts`. New windows go through `createWindowCare`.
 > - **2026-12-16: a push to `workbench` publishes a release** (docs-only pushes do not; `[skip release]` skips). The owner installs and tests each one. Never load this PC: idle priority, two cores, big builds on GitHub.
@@ -15,7 +18,7 @@
 >   after three idle minutes. A new function that loads torch, ctranslate2, transformers or onnxruntime must be marked (and added to the list in
 >   `tests/test_heavy.py`); its arguments must be picklable, callables come back as calls. Never import such a library in the server to ask whether it
 >   is there: `heavy.installed("torch")`. `VT_HEAVY=0` switches it off.
-> - **What is left of every plan: [docs/plans/README.md](../plans/README.md)** and [docs/TODO.md](../TODO.md). Styles: `server/design/styles/<slug>/` (PLAN-STYLES; all 79 ready, `index.json` is empty on purpose; previews rendered by the
+> - **What is left of every plan: [docs/plans/README.md](../plans/README.md)** and [docs/TODO.md](../TODO.md). Styles: `server/design/styles/<slug>/` (PLAN-STYLES; all 80 ready, `index.json` is empty on purpose; previews rendered by the
 > - **Formulas and graphs** (2026-12-23): the notation is read twice, by `runtime/vt-lesson.js` (draws) and `vt/mathtext.py` (checks); change both, `tests/test_lesson.py` compares them. A new element type is registered in schema, cues, planner/catalogue, element_library, showcase, composer and `GROW` in vt.js; `test_api`, `test_schema_planner` and `test_editor_components_boundaries` count them.
 > - **Claude plans with tools on the server** (2026-12-22): `vt/direction/server_agent.py`, called by `stage_plan` for `claude-server`; falls back to one answer. Tests that must not start a real session set `VT_DIRECTOR_AGENT=0`.
 > - **Words behind a person** (2026-12-22): `vt/person_front.py` adds `front` to a scene's backdrop when the cut-out is ready; `X.backdrop` draws it and moves it with the picture. A new camera move on a backdrop must act on `nodes`, not on `mn.node`.

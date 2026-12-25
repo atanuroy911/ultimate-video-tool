@@ -41,6 +41,16 @@
 
   /* keep video clips on the timeline when previewing in the Studio (the renderer drives video frames itself) */
   X.registerVideo = (node, start, end, trim, loop) => X.videos.push({ node, start, end, trim: trim || 0, loop: !!loop, dur: 0 });
+  /* A clip ended with its scene, so bare ground stood in the old scene's place during the change to the next one (App Film trial 2026-12-25).
+     It plays on, or holds its last frame, until the change is over. */
+  X.holdVideos = (sceneEl, end, extra) => {
+    if (!(extra > 0)) return;
+    X.videos.forEach((v) => {
+      if (Math.abs(v.end - end) > 0.06 || !sceneEl.contains(v.node)) return;
+      v.end = end + extra;
+      v.node.setAttribute("data-duration", String(Math.max(0.1, v.end - v.start)));
+    });
+  };
   /* In the Studio a video far from the playhead lets go of its picture: every decoded video holds a hardware decoder and its frames
      (~200 MB of graphics memory for one 1080x1920 clip, PLAN-RUST.MD R5). It is loaded again a few seconds before it is needed. */
   const NEAR = 3;

@@ -1756,6 +1756,7 @@
       });
     }
     data.captions.forEach((c) => {
+      if (c.hidden) return;                                  // the scene says these words itself
       const box = h("div", "cap cap-" + style);
       if (c.y != null) box.style.bottom = Math.round(data.format.height * (1 - c.y) - parseFloat(getComputedStyle(layer).bottom)) + "px";   // this scene's director chose the height
       const inner = h("div", "cap-inner");

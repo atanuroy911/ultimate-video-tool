@@ -262,6 +262,11 @@ def _shown(sf, words: dict) -> list[dict]:
     return sorted(out, key=lambda x: x["t"])
 
 
+def _plain(word: str) -> str:
+    """A word as it is compared: without its marks and in one case."""
+    return re.sub(r"[\s.,!?;:\"'“”‘’…।॥()\[\]-]+", "", word).lower()
+
+
 def _drawn(project, sf, words: dict, beats) -> tuple[list[dict], list[float], list[dict]]:
     """What the scenes the director drew itself show: (their texts as _shown entries, the moments something changes in them, the faults measured on the page).
     Without them a film of seven drawn scenes scored 11 of 100 and was told that nothing was on screen for 28 s (film test 2026-12-24)."""
@@ -284,6 +289,17 @@ def _drawn(project, sf, words: dict, beats) -> tuple[list[dict], list[float], li
         shown += [{"t": t0 + x["at"], "scene": sc.id, "type": "shot", "texts": [x["text"]], "numbers": _numbers_in([x["text"]]), "part": True} for x in got.get("texts", [])]
         moments += [t0 + c for c in got.get("changes", [])]
         faults += [{"t": t0 + f["t"], "scene": sc.id, "shot": sc.shot, "says": f["says"], "in": f["t"]} for f in got.get("faults", [])]
+        texts = got.get("texts", [])
+        if not sc.caption.show:                                   # nothing is written for someone who watches without sound but what the scene itself shows
+            has = {_plain(x) for t in texts for x in t["text"].split()}
+            heard = [_plain(words[w].text) for b in sc.beats for w in by_beat.get(b, []) if w in words]
+            missing = [x for x in heard if x and x not in has]
+            if len(missing) > 0.4 * max(1, len(heard)):
+                faults.append({"t": t0, "scene": sc.id, "shot": sc.shot, "in": 0.0, "says": f"its captions are off, but its own texts leave out {len(missing)} of the {len(heard)} spoken words ({' '.join(missing[:6])}): "
+                               "bring those words in as they are said, or put the captions back (captions: true)"})
+        elif project.meta().aspect == "9:16" and sc.caption.y is None:
+            faults += [{"t": t0 + x["at"], "scene": sc.id, "shot": sc.shot, "in": x["at"], "says": f'the text "{x["id"]}" stands where the captions are (72 to 78 % of the height): move it up, or if the scene '
+                        "says every word itself, turn its captions off (captions: false)"} for x in texts if 0.72 < x.get("low", 0) <= 0.82]
     return shown, moments, faults
 
 

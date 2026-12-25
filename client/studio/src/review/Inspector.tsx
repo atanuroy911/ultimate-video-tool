@@ -313,6 +313,7 @@ export default forwardRef<InspectorHandle, {
         {([['transition_effect','Transition style','transitions'],['camera_move','Camera movement','cameras']] as const).map(([key,label,group])=><MovePicker key={key} label={label} kind={group} value={scene[key]??'auto'} items={cat?.motion?.[group]??[]} plain={[{id:'auto',name:'Automatic'},{id:'none',name:'None'}]} onPick={id=>r.patchScene(scene.id,{[key]:id})}/>)}
 
         <div className="col" style={{ gap: 6 }}>
+          <label className="check"><input type="checkbox" checked={scene.caption.show !== false} onChange={(e) => r.patchScene(scene.id, { caption: { ...scene.caption, show: e.target.checked } })} /><span>Captions in this scene</span></label>
           <label className="field">
             <span>Caption height · {scene.caption.y == null ? "Usual place" : `${Math.round(scene.caption.y * 100)}% down`}</span>
             <div className="row">

@@ -1819,3 +1819,9 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   `get_director_notes` (also in the answer of `submit_script`) now carries what was measured on the drawn scenes.
 - Temporary folders have a name (`vt-tmp-`) and are cleared at a start.
 - Not run here: the full Python and browser suites (GitHub).
+
+## 2026-12-26: captions a scene can do without
+
+- `captions` on a script scene, `caption.show` in the plan. The composer marks the lines `hidden`: the renderer and the quick export leave them out, subtitle files keep them.
+- `craft._drawn` says when captions are off but the scene leaves out spoken words, and when a text of a 9:16 scene stands where the captions are.
+- Checked here: the suites around it, the editor's type check, a wide film directed, corrected and exported. Not run here: the full Python and browser suites (GitHub); the new tick box was not clicked in the app.

@@ -915,6 +915,7 @@ class SceneCaption(BaseModel):
     model_config = STRICT
     highlight_words: list[str] = Field(default_factory=list, description="word ids shown in the accent pill")
     y: Optional[float] = Field(default=None, ge=0, le=1, description="height of this scene's captions (their bottom edge), 0 top to 1 bottom; empty keeps the video's usual place")
+    show: bool = Field(default=True, description="false: no captions are drawn over this scene (its own texts already say the words); subtitle files keep them")
 
 
 class Scrim(BaseModel):

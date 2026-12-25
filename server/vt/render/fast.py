@@ -271,7 +271,7 @@ def plain_piece(aroll: Path, comp_dir: Path, data: dict, t0: float, t1: float, o
         chain.append(f"[{cur}][c]overlay=0:0:format=auto,format=yuv420p[o]")
     else:
         sub = out.with_suffix(".ass")
-        sub.write_text(ass(data.get("captions") or [], data.get("theme") or {}, fmt, t0, t1), encoding="utf-8")
+        sub.write_text(ass([c for c in data.get("captions") or [] if not c.get("hidden")], data.get("theme") or {}, fmt, t0, t1), encoding="utf-8")
         chain.append(f"[{cur}]ass='{esc(sub)}':fontsdir='{esc(comp_dir / 'fonts')}',format=yuv420p[o]")
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error", *inputs, "-an", "-filter_complex", ";".join(chain), "-map", "[o]",
            *_encoder(gpu), "-r", str(fps), "-t", f"{dur:.3f}", str(out)]
@@ -388,7 +388,7 @@ def render_silent_fast(project, comp_dir: Path, data: dict, out: Path, *, fps: i
     track = None
     try:                                                                 # captions of the plain stretches, drawn once each by the runtime
         plain = [(s, e) for k, s, e in rs if k == "plain"]
-        caps = [c for c in data.get("captions") or [] if any(float(c["end"]) > s and float(c["start"]) < e for s, e in plain)]
+        caps = [c for c in data.get("captions") or [] if not c.get("hidden") and any(float(c["end"]) > s and float(c["start"]) < e for s, e in plain)]
         on_progress(0.01, f"Drawing {len(caps)} caption lines")
         track = caption_track(caption_stills(comp_dir, data, caps, work), float(data["duration"]), data["format"], work)
     except Exception as e:                                               # noqa: BLE001 — the ASS captions below are close enough

@@ -51,7 +51,7 @@ export function shotFacts() {
   const state = () => all.map((e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e);
     return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height), Math.round(s.opacity * 50), s.strokeDashoffset, s.fill, s.backgroundColor, s.clipPath, s.transform.slice(0, 40), e.children.length ? "" : e.textContent].join(); }).join("|");
 
-  const spans = new Map(texts.map((e) => [e, { id: id(e), text: textOf(e).slice(0, 200), at: null, until: null }]));
+  const spans = new Map(texts.map((e) => [e, { id: id(e), text: textOf(e).slice(0, 200), at: null, until: null, low: 0 }]));
   const changes = [], still = [], bare = [];
   const leaves = named.filter((e) => !named.some((o) => o !== e && e.contains(o)));
   // a line that is drawn stroke by stroke is not there yet while its dash is pushed off its whole length
@@ -83,6 +83,7 @@ export function shotFacts() {
       const x0 = Math.min(...a.b.map((b) => b.x0)), x1 = Math.max(...a.b.map((b) => b.x1)), y0 = Math.min(...a.b.map((b) => b.y0)), y1 = Math.max(...a.b.map((b) => b.y1));
       if (x0 < -4 || y0 < -4 || x1 > W + 4 || y1 > H + 4) say(t, "out" + a.id, `the text "${a.id}" runs out of the frame`);
       else if (y1 > H * CAPTIONS) say(t, "cap" + a.id, `the text "${a.id}" reaches into the bottom fifth, where the captions are`);
+      const span = spans.get(a.e); span.low = Math.max(span.low, Math.round((y1 / H) * 100) / 100);          // how far down it stands: who knows where this video has its captions compares
       const box = a.e.getBoundingClientRect(), size = parseFloat(getComputedStyle(a.e).fontSize) * (a.e.offsetHeight ? box.height / a.e.offsetHeight : 1);
       if (!(a.e instanceof SVGElement) && size < SMALL) say(t, "small" + a.id, `the text "${a.id}" is ${Math.round(size)} px, too small for a phone (${SMALL} px at least, 44 is better)`);
       on.slice(i + 1).forEach((b) => { if (shared(a.b, b.b) > 0.06 * Math.min(total(a.b), total(b.b))) say(t, "tt" + a.id + b.id, `the texts "${a.id}" and "${b.id}" are drawn over each other`); });

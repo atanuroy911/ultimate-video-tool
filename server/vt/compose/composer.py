@@ -699,11 +699,14 @@ def resolve_composition(sf: ScenesFile, tr: Transcript, beats: Beats, theme: The
                 captions.extend(chunks)
     captions.sort(key=lambda c: c["start"])
     caption_heights = {sc.id: sc.caption.y for sc in sf.scenes if sc.caption.y is not None}
-    if caption_heights:
+    without = {sc.id for sc in sf.scenes if not sc.caption.show}
+    if caption_heights or without:
         for c in captions:
             at = next((s["id"] for s in scenes_out if s["start"] <= c["start"] < s["end"]), None)
             if at in caption_heights:
                 c["y"] = caption_heights[at]
+            if at in without:
+                c["hidden"] = True                  # kept in the list: subtitle files and the word times still need it
 
     scenes_out = paginate(scenes_out, aspect)
     thinned = build_cues(scenes_out)

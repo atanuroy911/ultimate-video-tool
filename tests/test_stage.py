@@ -261,3 +261,45 @@ def test_the_bundle_is_built_from_the_source():
     after = out.read_bytes()
     out.write_bytes(before)
     assert before.replace(b"\r\n", b"\n") == after.replace(b"\r\n", b"\n"), "run node server/renderer/stage/build.mjs"
+
+
+def _said(video, monkeypatch, show, html):
+    from vt import craft
+    from vt.schema import ScenesFile
+
+    words = [Word(id=f"w{i}", text=t, start=0.2 + i * 0.5, end=0.6 + i * 0.5) for i, t in enumerate(("Two", "words", "more", "now."))]
+    beats = Beats(beats=[Beat(id="b1", word_ids=[w.id for w in words], start=0.2, end=2.1, text="Two words more now.")])
+    _write(video, html, "s")
+    sf = ScenesFile.model_validate({"scenes": [{"id": "s1", "beats": ["b1"], "layout": "hero", "elements": [], "shot": "s", "caption": {"show": show}}]})
+    return [f["says"] for f in craft._drawn(video, sf, {w.id: w for w in words}, beats)[2]]
+
+
+def test_captions_may_be_off_only_where_the_scene_says_the_words(video, monkeypatch):
+    few, all_ = PAGE % (60, ""), (PAGE % (60, "")).replace("Two words</div>", "Two words more now</div>").replace("800 150px", "800 60px")
+    assert any("captions are off" in x and "more now" in x for x in _said(video, monkeypatch, False, few))
+    assert not any("captions are off" in x for x in _said(video, monkeypatch, False, all_)) and not any("captions are off" in x for x in _said(video, monkeypatch, True, few))
+
+
+def test_a_tall_scene_hears_when_its_text_stands_where_the_captions_are(video, monkeypatch):
+    video.save_meta(video.meta().model_copy(update={"aspect": "9:16"}))
+    tall = (PAGE % (60, "")).replace('data-width="1920" data-height="1080"', 'data-width="1080" data-height="1920"').replace("width:1920px;height:1080px", "width:1080px;height:1920px")
+    low = tall.replace("top:300px", "top:1300px")
+    assert any("where the captions are" in x for x in _said(video, monkeypatch, True, low))
+    assert not any("where the captions are" in x for x in _said(video, monkeypatch, True, tall)) and not any("where the captions are" in x for x in _said(video, monkeypatch, False, low))
+
+
+def test_a_scene_without_captions_keeps_them_in_the_subtitle_file(video):
+    from vt.compose.composer import resolve_composition, to_srt
+    from vt.project import load_theme
+    from vt.script.compile import compile_script, script_from_scenes
+    from vt.script.models import VideoScript
+
+    words = [Word(id=f"w{i}", text=t, start=i * 0.8, end=i * 0.8 + 0.5) for i, t in enumerate(("First", "words.", "Second", "ones."))]
+    tr = Transcript(language="en", words=words)
+    beats = Beats(beats=[Beat(id="b1", word_ids=["w0", "w1"], start=0, end=1.3, text="First words."), Beat(id="b2", word_ids=["w2", "w3"], start=1.6, end=2.9, text="Second ones.")])
+    script = VideoScript.model_validate({"kind": "explainer", "scenes": [{"id": "a", "beats": ["b1"]}, {"id": "b", "beats": ["b2"], "captions": False}]})
+    sf = compile_script(script, tr, beats)
+    assert [s.captions for s in script_from_scenes(sf).scenes] == [True, False]
+    data = resolve_composition(sf, tr, beats, load_theme("paper"), "9:16", 3.2, None)
+    seen = [w["text"] for c in data["captions"] if not c.get("hidden") for w in c["words"]]
+    assert seen == ["First", "words."] and "Second" in to_srt(data["captions"])

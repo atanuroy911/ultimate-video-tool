@@ -123,7 +123,7 @@ export interface Scene {
   transition_effect?: string;
   camera_move?: string;
   elements: El[];
-  caption: { highlight_words: string[]; y?: number | null };
+  caption: { highlight_words: string[]; y?: number | null; show?: boolean };
   stick?: { cast?: StickCast[]; actions?: StickAction[] } | null;
   shot?: string | null;   // a code-native shot drawn full-frame behind the scene (server/vt/shots.py)
 }

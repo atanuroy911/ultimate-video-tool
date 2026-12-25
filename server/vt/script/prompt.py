@@ -67,6 +67,9 @@ for the opening, for the turn or the main comparison, and wherever something mov
 SHOT_LEAD_SMALL = """\
 SHOTS (optional): when no overlay above can show what is said (a process that moves, a diagram of your own), you may draw that scene yourself."""
 
+# where the caption line stands, as the renderer places it (vt.js, --cap-bottom). The brief said "the bottom fifth" for every shape; on 9:16 the line is higher, and a film's phones stood under it (2026-12-26)
+CAPTION_ZONE = {"9:16": "a line at 72 to 78 % of the height; below 82 % the platforms put their own buttons", "1:1": "the bottom fifth", "16:9": "the bottom eighth"}
+
 SHOT_RULES = """\
 {lead}
 A shot is one HTML page with CSS and inline SVG, its motion on a GSAP timeline. Put it in `shots`
@@ -86,7 +89,7 @@ will change your shot afterwards without code (select, move, recolour, retype), 
   No setTimeout, setInterval, requestAnimationFrame, Date or Math.random: every frame must come out the same each time.
 - Offline: no web address, @import, fetch or font link other than <link rel="stylesheet" href="fonts/fonts.css"> (Inter, Fraunces, Hind Siliguri, Noto Sans Bengali and
   the theme's fonts are there). Pictures are inline SVG or CSS.
-- Keep text inside the frame and clear of the bottom fifth (the captions), large enough to read on a phone, and not more than a short line or two.
+- Keep text inside the frame and clear of the captions ({zone}), large enough to read on a phone, and not more than a short line or two.
 - Fill the frame: the subject is large (a third of the height or more) and the picture reaches from side to side down to the captions; never a row of small
   shapes in an empty field. A text stands wholly beside a shape or wholly inside it, never across its edge.
 - Draw the thing itself, not a sign for it: a car has windows, lights and wheels with rims, an engine has pistons and a belt. Give each main shape two or three
@@ -106,7 +109,8 @@ timeline by itself, so do not write window.__timelines). Everything is in the fr
   st.tap(ph, 0.5, 0.9, at): a finger on the screen. st.lift(tl, ph, {id: 'total', area: [0.03, 0.4, 0.97, 0.6], at, until, x, y, w}): that part comes off the screen and grows; a whole app screen
   is too small to read in a feed (the total on a phone is a few pixels high there), so in a film about an app the moment its answer appears, a sum, a message, a name, is lifted off.
 - st.words(tl, 'line-1', [0.1, 0.42, 0.9], {move: 'up' | 'pop' | 'slam', box: [2], boxColor: '#0a0f1f', boxInk: '#fff'}): the words of that text arrive one by one, each at its own second;
-  box puts the key word in a colour.
+  box puts the key word in a colour. A scene whose own texts bring every spoken word this way takes "captions": false: small captions over the phone would only say it again. In every other scene they stay:
+  most people watch without sound, and then nothing important of the picture stands under them.
 - st.object({id, x, y, ry}, (group, state, THREE) => { ... return (state, t) => { ... } }): anything three.js can build, in pixels around 0; the function that comes back runs for every frame.
   st.scene, st.camera ({x, y, z, zoom, rz}) and THREE are there for whole sets. st.each(t => { ... }): your own code for every frame, for a canvas, a shader, particles, SVG.
   st.picture('media:rec@0-3')(k) is a loaded image for them. For chance use st.random(i). The picture at a second must depend on that second only.
@@ -121,7 +125,7 @@ STAGE_EXAMPLE_LEAD = """\
 A WHOLE SCENE ON THE STAGE, for this frame. It shows how the parts work together on the words: the recording is cut to the sentence, the finger lands on the word that names it,
 what the sentence is about leaves the screen as it is said and stands large enough to read, and each word comes when it is heard. Learn the way of working; do not copy its
 colours, its places or its order from scene to scene. media:rec is only this example's recording: use the ids of this video's own media bin, take `area` and the finger's place from
-what those pictures really show, and when there is no picture of a screen, show no screen and build the thing itself."""
+what those pictures really show, and when there is no picture of a screen, show no screen and build the thing itself. Its own words say the whole sentence, so its scene in the script has "captions": false."""
 
 STAGE_EXAMPLE_AT = {
     "16:9": dict(left=960, top1=80, size1=140, top2=240, size2=190, disc=820, disc_x=90, disc_y=130, ph_x=500, ph_y=560, ph_w=410, up_x=1340, up_y=695, up_w=740),
@@ -222,7 +226,7 @@ def build_prompt(tr: Transcript, beats: Beats, *, kind: str = "stick", language:
                         "and the bubble. Keep one person looking the same in every scene.")
     if kind in SHOT_KINDS:
         w, h = SHOT_SIZES.get(aspect, SHOT_SIZES["9:16"])
-        user.append("\n" + SHOT_RULES.format(w=w, h=h, before=SCENE_LEAD, lead=SHOT_LEAD_SMALL if local else SHOT_LEAD))
+        user.append("\n" + SHOT_RULES.format(w=w, h=h, zone=CAPTION_ZONE.get(aspect, CAPTION_ZONE["9:16"]), before=SCENE_LEAD, lead=SHOT_LEAD_SMALL if local else SHOT_LEAD))
         if draws:
             user.append(SHOT_STAGE + "\n" + STAGE_EXAMPLE_LEAD + "\n" + stage_example(aspect))
         user.insert(1, PICTURES_FIRST)

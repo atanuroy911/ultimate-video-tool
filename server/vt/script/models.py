@@ -119,6 +119,8 @@ class ScriptScene(BaseModel):
     highlight_words: list[str] = Field(default_factory=list, max_length=3)
     shot: Optional[str] = Field(default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
                                 description="the id of a shot in `shots` (or one the video already has) drawn full-frame behind this scene; the captions stay on top")
+    captions: bool = Field(default=True, description="false: no captions over this scene. Only for a scene whose own drawn texts bring every spoken word large as it is said (st.words): the same words twice, "
+                                                     "small over the picture, are clutter. Subtitle files keep them")
 
 
 class ShotKnob(BaseModel):

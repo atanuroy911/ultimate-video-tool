@@ -35,7 +35,7 @@ def compile_script(script: VideoScript, tr: Transcript, beats: Beats, theme: str
             "id": sc.id, "beats": sc.beats, "layout": ("upper" if script.kind in ("stick", "cartoon") and sc.layout == "stack" else sc.layout), "transition_in": sc.transition_in, "tone": sc.tone,
             "archetype": "stick" if script.kind in ("stick", "cartoon") else (sc.archetype or ("emoji" if script.kind == "emoji" else None)), "role": sc.role,
             "elements": els, **({"backdrop": sc.backdrop} if sc.backdrop else {}),
-            "caption": {"highlight_words": sc.highlight_words},
+            "caption": {"highlight_words": sc.highlight_words, **({} if sc.captions else {"show": False})},
             "stick": _timeline(sc, script, tr, beats_by) if script.kind in ("stick", "cartoon") or sc.actions else None,
             "sfx": [c.model_dump() for c in sc.sfx],
             **({"shot": sc.shot} if sc.shot else {}), **({"transition_effect": sc.transition_effect} if sc.transition_effect != "auto" else {}),
@@ -51,7 +51,7 @@ def script_from_scenes(sf: ScenesFile, language: str = "en", aspect: str = "9:16
         scenes.append(ScriptScene.model_validate({
             "id": s.id, "beats": s.beats, "layout": s.layout, "transition_in": s.transition_in, "tone": s.tone, "archetype": s.archetype,
             "role": s.role, "overlays": d.get("elements", []), "backdrop": d.get("backdrop"),
-            "highlight_words": s.caption.highlight_words, "sfx": s.sfx, **({"shot": s.shot} if s.shot else {}),
+            "highlight_words": s.caption.highlight_words, "captions": s.caption.show, "sfx": s.sfx, **({"shot": s.shot} if s.shot else {}),
             **({"transition_effect": s.transition_effect} if s.transition_effect != "auto" else {})}))
     return VideoScript.model_validate({"version": VERSION, "kind": "explainer", "meta": {"title": title, "language": language, "aspect": aspect},
                                        "scenes": [x.model_dump(by_alias=True) for x in scenes], "planner": sf.planner})

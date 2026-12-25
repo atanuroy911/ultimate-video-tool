@@ -46,6 +46,8 @@ video-shotcraft's numbers (Apache-2.0, already in `third_party/`). No code was c
   Good colours and clear pictures. Weaker than the hand-made one: it used no `lift`, no `tap` and no `st.words`, texts are smaller, phones stand close to the top edge
 - [x] Teach it those three from an example scene (`design/stage-example/scene.html`, in the brief in the video's own shape). Claude Sonnet, same recording: the wide film uses taps and
   words on their seconds, larger texts; the upright one (8.5 minutes, its own look at the cut included) also lifts the total, and nothing measured is left to fix
+- [x] No small captions over a scene that says its words itself (2026-12-26): the next wide film by Claude Sonnet, 8 minutes, turned them off in all seven scenes and showed every word; nothing
+  measured was left to fix. It used no `lift`
 - [ ] A real app's recording, judged by the owner
 - [x] The same film in 9:16, directed for that shape from the start
 - [ ] A finished wide film turned into 9:16 by itself: a scene is drawn for one shape

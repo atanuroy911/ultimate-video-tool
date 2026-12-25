@@ -2,6 +2,12 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-26 (captions over drawn scenes)
+
+- **Fixed: small captions stood on the phone of an app film and said the large words again.** The director was told they take the bottom fifth; on 9:16 they stand at 72 to 78 % of the height.
+  It is told the true place for each shape now, and a scene that says every word itself may do without them (`captions: false`; "Captions in this scene" in the editor).
+- Open: in wide app films the director still lifts nothing off the screen (in the upright one it did). It is taught, not forced.
+
 ## 2026-12-25 (app films)
 
 - **Fixed: in every export a cut faded the old scene away under the new one** (whip, zoom, slide, glitch, and all others that move it), unlike the preview: the exporter queues animations, and

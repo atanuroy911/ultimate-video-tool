@@ -1808,4 +1808,5 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - The finished film showed what its stills had hidden: no 3D, bare ground during cuts, old scenes fading in every export though not in the preview. All three came from the exporter
   or the ends of clips; each has a test, one of which renders a film.
 - A bundle change: edit `stage.js`, run `node server/renderer/stage/build.mjs`; a test compares the two.
-- Not run here: a whole App Film written by the AI director; the full Python and browser suites (GitHub).
+- Claude Sonnet then directed the same recording alone: a complete film, no scene touched by hand (PLAN-APP-FILM, Open).
+- Not run here: the full Python and browser suites (GitHub).

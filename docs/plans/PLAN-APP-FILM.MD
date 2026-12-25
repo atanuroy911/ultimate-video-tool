@@ -42,6 +42,8 @@ video-shotcraft's numbers (Apache-2.0, already in `third_party/`). No code was c
 
 ## Open
 
-- [ ] A whole App Film written by the director from a real recording, judged by the owner
+- [x] A whole App Film written by the director alone (2026-12-25, Claude Sonnet, 8.6 minutes for 14 s): seven drawn scenes, five in 3D, the recording cut to the words, a cut named for four of them.
+  Good colours and clear pictures. Weaker than the hand-made one: it used no `lift`, no `tap` and no `st.words`, texts are smaller, phones stand close to the top edge
+- [ ] Teach it those three from an example scene; then a real app's recording, judged by the owner
 - [ ] The same film in 9:16: a scene is drawn for one shape
 - [ ] Cuts drawn by a shader over both scenes (ripple, burn): the exporter's own ones need a browser feature that is still experimental

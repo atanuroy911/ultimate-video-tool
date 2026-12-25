@@ -14,29 +14,36 @@ function createUpdates({ app, log = () => {}, channel = "latest", notify = () =>
     state = { ...state, status: "off", message: app.isPackaged ? "Update checks are off (VT_NO_UPDATES)." : "Run from source: no update checks." };
     return { state: () => state, check: async () => state, install: () => false, start: () => {} };
   }
-  const u = updater || require("electron-updater").autoUpdater;
-  u.setFeedURL(FEED);
-  if (channel !== "latest") u.channel = channel;                  // the server's own file (server.yml); setting a channel also allows going back a version:
-  u.allowDowngrade = false;                                       // never offer an older one
-  u.allowPrerelease = false;
-  u.autoDownload = true;
-  u.autoInstallOnAppQuit = true;
-  u.logger = { info: (m) => log("update: " + m), warn: (m) => log("update: " + m), error: (m) => log("update error: " + String(m).split("\n")[0].slice(0, 300)), debug: () => {} };   // one line: the stack says nothing to a person
-  u.on("checking-for-update", () => set({ status: "checking", message: "" }));
-  u.on("update-available", (info) => set({ status: "downloading", next: info.version, percent: 0 }));
-  u.on("update-not-available", () => set({ status: "current", next: null, checkedAt: new Date().toISOString() }));
-  u.on("download-progress", (p) => set({ status: "downloading", percent: Math.round(p.percent || 0) }));
-  u.on("update-downloaded", (info) => set({ status: "ready", next: info.version, percent: 100, checkedAt: new Date().toISOString() }));
-  u.on("error", (e) => {
-    const m = String((e && e.message) || e);
-    // a release made before updates existed has no update file: that is "nothing to update to", not a fault
-    if (/\.yml|404|Cannot find|No published versions/i.test(m)) set({ status: "current", next: null, message: "", checkedAt: new Date().toISOString() });
-    else set({ status: "error", message: "The update check did not work: " + m.split("\n")[0].slice(0, 200) });
-  });
+  let u = null;
+  // loaded at the first check, half a minute after the start: it takes 0.17 s, which the window would have waited for
+  const load = () => {
+    if (u) return u;
+    u = updater || require("electron-updater").autoUpdater;
+    u.setFeedURL(FEED);
+    if (channel !== "latest") u.channel = channel;                  // the server's own file (server.yml); setting a channel also allows going back a version:
+    u.allowDowngrade = false;                                       // never offer an older one
+    u.allowPrerelease = false;
+    u.autoDownload = true;
+    u.autoInstallOnAppQuit = true;
+    u.logger = { info: (m) => log("update: " + m), warn: (m) => log("update: " + m), error: (m) => log("update error: " + String(m).split("\n")[0].slice(0, 300)), debug: () => {} };   // one line: the stack says nothing to a person
+    u.on("checking-for-update", () => set({ status: "checking", message: "" }));
+    u.on("update-available", (info) => set({ status: "downloading", next: info.version, percent: 0 }));
+    u.on("update-not-available", () => set({ status: "current", next: null, checkedAt: new Date().toISOString() }));
+    u.on("download-progress", (p) => set({ status: "downloading", percent: Math.round(p.percent || 0) }));
+    u.on("update-downloaded", (info) => set({ status: "ready", next: info.version, percent: 100, checkedAt: new Date().toISOString() }));
+    u.on("error", (e) => {
+      const m = String((e && e.message) || e);
+      // a release made before updates existed has no update file: that is "nothing to update to", not a fault
+      if (/\.yml|404|Cannot find|No published versions/i.test(m)) set({ status: "current", next: null, message: "", checkedAt: new Date().toISOString() });
+      else set({ status: "error", message: "The update check did not work: " + m.split("\n")[0].slice(0, 200) });
+    });
+    return u;
+  };
+  if (updater) load();
   let timer = null, installing = false;
   const check = async () => {
     if (state.status === "downloading" || state.status === "ready") return state;
-    try { await u.checkForUpdates(); } catch (e) { u.emit ? u.emit("error", e) : set({ status: "error", message: String(e.message || e) }); }
+    try { await load().checkForUpdates(); } catch (e) { u?.emit ? u.emit("error", e) : set({ status: "error", message: String(e.message || e) }); }
     return state;
   };
   return {

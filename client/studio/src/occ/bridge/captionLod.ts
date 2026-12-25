@@ -36,7 +36,18 @@ export function wordSpots(page: LodPage, pxPerMs: number, minWordPx = MIN_WORD_P
   return spots.every((s) => s.width >= minWordPx) ? spots : null;
 }
 
-/** Ticks where the words after the first begin (pixels from the block's left), for a block too narrow to show its words. */
+export const MIN_TICK_PX = 4;          // closer together than this, ticks are a grey bar that says nothing
+
+/** Ticks where the words after the first begin (pixels from the block's left), for a block too narrow to show its words. None when they would run together. */
 export function wordTicks(page: LodPage, pxPerMs: number): number[] {
+  if ((page.end - page.start) * pxPerMs < MIN_TICK_PX * page.words.length) return [];
   return page.words.slice(1).map((w) => Math.round((w.start - page.start) * pxPerMs)).filter((x) => x > 2);
+}
+
+/** The blocks that touch a stretch of frames, each with its place in the whole list (its key stays the same while scrolling). Without a stretch: all. */
+export function inWindow<P extends LodPage>(pages: readonly P[], window: { startFrame: number; endFrame: number } | undefined, fps: number): Array<{ page: P; index: number }> {
+  const from = window ? window.startFrame * 1000 / fps : -Infinity, to = window ? window.endFrame * 1000 / fps : Infinity;
+  const out: Array<{ page: P; index: number }> = [];
+  pages.forEach((page, index) => { if (page.end >= from && page.start <= to) out.push({ page, index }); });
+  return out;
 }

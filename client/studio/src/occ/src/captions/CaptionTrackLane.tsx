@@ -1,5 +1,5 @@
 // Ported from OpenChatCut (AGPL-3.0-or-later, github.com/0xsline/OpenChatCut) src/captions/CaptionTrackLane.tsx @ 9242a95. See src/occ/NOTICE.md.
-import { useEffect, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { captionPages } from './exportCaptions';
 import { timelineTrackIds, trackKind, type TimelineState, type TrackId } from '../editor/types';
 import type { CaptionPage, CaptionsData } from './types';
@@ -21,7 +21,8 @@ import {
 import { translateLines } from './translate';
 import { droppedFiles, hasExternalFiles } from '../media/externalFileDrop';
 import { manualCueTargets, useCaptionTrim, useCaptionMove, useCaptionSelectionMove, type ManualCueTarget, type CaptionCueMove } from './useCaptionCueGestures';
-import { mergeNarrow, wordSpots, wordTicks } from '../../bridge/captionLod';          // Video Tool: words readable at every zoom
+import { inWindow, mergeNarrow, wordSpots, wordTicks } from '../../bridge/captionLod';          // Video Tool: words readable at every zoom
+import type { TimelineFrameWindow } from '../components/timeline/timelineUtil';
 
 function cueText(words: Array<{ text: string }>): string {
   return words.map((word) => word.text.trim()).filter(Boolean).join(' ');
@@ -123,7 +124,7 @@ export function CaptionTrackLane({
   onSelectCaption, onSelectionMovePreview = () => {}, onMoveTimelineSelection = () => {},
   onUpdate, onMove, onDelete, onCopyCue, onPasteCue, onSeedChat,
   onAddSelectionToChat, isOverChatComposer, onTranslateCue,
-  onDropExternalFiles, frameFromClientX, onTrackContextMenu,
+  onDropExternalFiles, frameFromClientX, onTrackContextMenu, visibleWindow,
 }: {
   state: TimelineState; captions: CaptionsData | null; trackId: TrackId; playheadFrame: number; px: number;
   hidden: boolean; locked: boolean; snapping: boolean; rowHeight: number; trackFromClientY: (clientY: number) => TrackId;
@@ -148,6 +149,7 @@ export function CaptionTrackLane({
   onDropExternalFiles?: (files: File[], trackId: TrackId, startFrame: number) => void;
   frameFromClientX?: (clientX: number) => number;
   onTrackContextMenu?: (menu: { trackId: TrackId; x: number; y: number; frame: number }) => void;
+  visibleWindow?: TimelineFrameWindow;
 }) {
   const t = useT();
   const [localSelections, setLocalSelections] = useState<CaptionSelectionRef[]>([]);
@@ -188,8 +190,11 @@ export function CaptionTrackLane({
     window.addEventListener('pointerdown', closeMenu);
     return () => window.removeEventListener('pointerdown', closeMenu);
   }, [menu]);
-  const pages = captions ? captionPages(captions, state.items, state.fps) : [];
-  const targets = manualCueTargets(captions);
+  // Video Tool: worked out when the words change, not at every zoom step, scroll and played frame; a locked lane (ours always is) draws only what is in view
+  const pages = useMemo(() => (captions ? captionPages(captions, state.items, state.fps) : []), [captions, state.items, state.fps]);
+  const targets = useMemo(() => manualCueTargets(captions), [captions]);
+  const joined = useMemo(() => (locked ? mergeNarrow(pages, px * state.fps / 1000) as typeof pages : pages), [locked, pages, px, state.fps]);
+  const shown = useMemo(() => inWindow(joined, locked ? visibleWindow : undefined, state.fps), [joined, locked, visibleWindow, state.fps]);
   const trim = useCaptionTrim({ state, captions, trackId, playheadFrame, px, snapping, locked, onUpdate });
   const move = useCaptionMove({
     state, trackId, playheadFrame, px, snapping, locked, trackFromClientY, onMove,
@@ -308,11 +313,11 @@ export function CaptionTrackLane({
         onTrackContextMenu({ trackId, x: event.clientX, y: event.clientY, frame: frameFromClientX(event.clientX) });
       }}>
       {!pages.length && <span className="cc-caption-track-empty">{t('字幕轨道为空')}</span>}
-      {(locked ? mergeNarrow(pages, px * state.fps / 1000) as typeof pages : pages).map((page, index) => {
+      {shown.map(({ page, index }) => {
         const target = page.words.length === 1 && page.words[0]?.id ? targets.get(page.words[0].id) : undefined;
         const cueId = target ? page.words[0]?.id : undefined;
         const key = target ? `${target.laneId}:${cueId ?? 'unresolved'}` : `${page.start}:${index}`;
-        const previewTarget = !target && captions
+        const previewTarget = !locked && !target && captions          // only for selecting, which a locked lane does not have; it reads all captions for every line
           ? findCaptionPreviewTarget(captions, state.items, state.fps, (page.start + page.end) / 2)
           : null;
         const selectionRef = target && cueId

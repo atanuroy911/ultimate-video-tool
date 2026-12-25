@@ -182,7 +182,7 @@ The playhead line/triangle is pointerEvents:none, click it to click the ruler - 
                     />
                   )}
                 </TrackHead>
-                {meta.kind === 'caption' ? <CaptionTrackLane state={state} captions={trackCaptions} trackId={trackId}
+                {meta.kind === 'caption' ? <CaptionTrackLane state={state} captions={trackCaptions} trackId={trackId} visibleWindow={visibleWindow}
                   playheadFrame={playheadRef.current} px={px} rowHeight={rowHeightOf(trackId)} locked={locked} hidden={hidden} snapping={snapping}
                   trackFromClientY={trackFromClientY}
                   selectedCaptions={selectedCaptions} selectedItemIds={selectedIdsOf(state)}

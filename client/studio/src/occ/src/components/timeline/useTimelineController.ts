@@ -37,7 +37,7 @@ import {
 } from './timelineSeek';
 import { isTimelineDragOverChat } from './timelineChatDrop';
 import {
-  HEADER_W, MAX_ROW, MIN_ROW, RULER_H, TRACK_ROW, buildTimelineIndexes,
+  HEADER_W, MAX_ROW, MIN_ROW, RULER_H, TIMELINE_OVERSCAN_PX, TRACK_ROW, buildTimelineIndexes,
   rulerMajorSeconds, rulerMinorCount, timelineFrameWindow, timelinePinnedItemIds,
   type EditMode,
 } from './timelineUtil';
@@ -214,7 +214,9 @@ export function useTimelineController({
     let raf = 0;
     const measure = () => {
       raf = 0;
-      const next = { scrollLeft: el.scrollLeft, clientWidth: el.clientWidth };
+      // Video Tool: in steps, not at every pixel: more than a step is drawn beyond both edges, and every change draws the whole timeline again
+      const step = TIMELINE_OVERSCAN_PX / 2;
+      const next = { scrollLeft: Math.round(el.scrollLeft / step) * step, clientWidth: el.clientWidth };
       setViewport((current) => current.scrollLeft === next.scrollLeft
         && current.clientWidth === next.clientWidth ? current : next);
     };

@@ -1079,6 +1079,13 @@
 "drawn_shapes"
 ],
 [
+"/api/projects/{pid}/drawn-shapes",
+[
+"POST"
+],
+"draw_shapes"
+],
+[
 "/api/projects/{pid}/export",
 [
 "POST"

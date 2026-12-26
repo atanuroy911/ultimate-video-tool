@@ -327,18 +327,41 @@ def shape_of(shot_id: str) -> Optional[tuple[int, int]]:
     return (f["width"], f["height"]) if f else None
 
 
+def shape_id(shot_id: str, aspect: str) -> str:
+    return f"{shot_id}--{aspect.replace(':', 'x')}"
+
+
+def source_mark(shot_dir_: Path) -> str:
+    """What a drawing for another shape was made from: the page and the person's edits. When it changes, that drawing is out of date."""
+    o = check_overrides(read_json(shot_dir_ / "overrides.json", {}))
+    return f"{zlib.crc32((shot_dir_ / 'index.html').read_bytes() + json.dumps(o, sort_keys=True).encode()):08x}"
+
+
 def for_shape(project, shot_id: str, aspect: str) -> str:
     """The shot to draw in this shape: 'price--16x9' when somebody wrote it for the wide version, otherwise 'price' itself."""
-    own = f"{shot_id}--{aspect.replace(':', 'x')}"
+    own = shape_id(shot_id, aspect)
     return own if ID.match(own) and (shot_dir(project, own) / "index.html").exists() else shot_id
 
 
 def without_shape(project, aspect: str) -> list[str]:
-    """The drawn scenes of this video that have no drawing of their own for this shape: they are shown whole, on the style's ground."""
+    """The drawn scenes of this video that have no drawing of their own for this shape (they are shown whole, on the style's ground), or whose drawing
+    was made from a page that has changed since. One written by hand, with no mark of what it was made from, counts as current."""
     p = project.scenes()
     if not p or aspect == project.meta().aspect:
         return []
-    return [s.shot for s in p.scenes if getattr(s, "shot", None) and for_shape(project, s.shot, aspect) == s.shot]
+    def missing(sid: str) -> bool:
+        own = for_shape(project, sid, aspect)
+        if own == sid:
+            return True
+        made_from = read_json(shot_dir(project, own) / "shot.json", {}).get("made_from")
+        return bool(made_from) and (shot_dir(project, sid) / "index.html").exists() and made_from != source_mark(shot_dir(project, sid))
+    return [sid for sid in dict.fromkeys(s.shot for s in p.scenes if getattr(s, "shot", None)) if missing(sid)]
+
+
+def under_captions(texts: list[dict]) -> list[dict]:
+    """The texts of a drawn 9:16 scene (facts) that stand where its caption line is, with what to do about each."""
+    return [{"t": x["at"], "says": f'the text "{x["id"]}" stands where the captions are (72 to 78 % of the height): move it up, or if the scene '
+             "says every word itself, turn its captions off (captions: false)"} for x in texts if 0.72 < x.get("low", 0) <= 0.82]
 
 
 def problems(shot_id: str, html: str, *, aspect_size: Optional[tuple[int, int]] = None) -> list[str]:

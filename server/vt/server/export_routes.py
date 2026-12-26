@@ -13,7 +13,7 @@ from pydantic import BaseModel
 from ..compose import FORMATS
 from ..pipeline import export
 from ..util import read_json
-from .core import changed, jobs, proj
+from .core import as_director, changed, jobs, proj
 
 router = APIRouter()
 
@@ -45,6 +45,41 @@ def drawn_shapes(pid: str) -> dict:
 
     p = proj(pid)
     return {a: len(shots.without_shape(p, a)) for a in FORMATS}
+
+
+class ShapesBody(BaseModel):
+    aspects: list[str]
+
+
+@router.post("/api/projects/{pid}/drawn-shapes")
+def draw_shapes(pid: str, body: ShapesBody) -> dict:
+    """Have the video's director draw its drawn scenes for these shapes too. Runs as a job; the export of that shape then uses them."""
+    from ..direction import shapes
+
+    p = proj(pid)
+    if not p.scenes():
+        raise HTTPException(409, "no plan yet")
+    todo = [a for a in dict.fromkeys(body.aspects) if a in FORMATS]
+    if not todo or len(todo) != len(set(body.aspects)):
+        raise HTTPException(400, "aspects must be 9:16, 1:1 or 16:9")
+    if jobs.active_for(pid, ("pipeline", "export", "director")):
+        raise HTTPException(409, "This video is being worked on. Try again when that is finished.")
+    try:
+        shapes.director(p)
+    except shapes.NoDirector as e:
+        raise HTTPException(409, str(e)) from e
+
+    def work(cb):
+        out = {}
+        for i, a in enumerate(todo):
+            out[a] = shapes.draw(p, a, lambda f, m, i=i: cb("shapes", (i + f) / len(todo), m))
+        changed(pid, by="director")
+        left = sum(len(x["left"]) for x in out.values())
+        if left:
+            why = next((x["reason"] for x in out.values() if x["left"] and x["reason"]), "")
+            raise RuntimeError(f"{left} of the scenes could not be drawn for the new shape{': ' + why if why else ''}. What was finished is kept; press the button again for the rest.")
+        return out
+    return jobs.submit("shapes", pid, "Draw the scenes for another shape", as_director(pid, work), when_busy="reuse").public()
 
 
 @router.post("/api/projects/{pid}/export")

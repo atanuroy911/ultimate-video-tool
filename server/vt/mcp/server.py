@@ -836,18 +836,33 @@ def write_shot(project: str, shot_id: str, html: str, title: str = "", knobs: Op
     except Exception as e:                                          # noqa: BLE001  a validation error is the answer
         errs.append(f"knobs: {str(e)[:200]}")
         ks = []
+    size, base = SH.shape_of(shot_id), SH.shot_dir(p, SH.FOR_SHAPE.sub("", shot_id)) if not errs else None
+    of = base if size and base and (base / "index.html").exists() else None
+    if of and abs(SH.info_of(shot_id, html)["duration"] - SH.info(of)["duration"]) > 0.05:
+        errs.append(f"shot {shot_id}: data-duration must be {SH.info(of)['duration']}, the length of the scene it is drawn for")
     if errs:
         return {"ok": False, "errors": errs}
     d = SH.shot_dir(p, shot_id)
     d.mkdir(parents=True, exist_ok=True)
     (d / "index.html").write_text(html, encoding="utf-8")
     meta = SH.read_json(d / "shot.json", {})
-    meta.update(title=title or meta.get("title") or shot_id, knobs=ks if knobs is not None else meta.get("knobs", []), made_by=os.environ.get("VT_MCP_CLIENT", "assistant"))
+    meta.update(title=title or meta.get("title") or shot_id, knobs=ks if knobs is not None else meta.get("knobs", []), made_by=os.environ.get("VT_MCP_CLIENT", "assistant"),
+                **({"made_from": SH.source_mark(of)} if of else {}))
     write_json(d / "shot.json", meta)
     if any(s.shot == shot_id for s in (p.scenes().scenes if p.scenes() else [])):
         compose_all(p)
-    look = SH.facts(d, SH.theme_vars(p))
-    return {"ok": True, "ids": SH.ids_in(html), "changes_at": look.get("changes", []), "to_fix": look.get("faults", [])}
+    look = SH.facts(d, SH.theme_vars(p, size))
+    captioned = of and size[1] > size[0] and any(s.shot == of.name and s.caption.show and s.caption.y is None for s in (p.scenes().scenes if p.scenes() else []))
+    return {"ok": True, "ids": SH.ids_in(html), "changes_at": look.get("changes", []), "to_fix": look.get("faults", []) + (SH.under_captions(look.get("texts", [])) if captioned else [])}
+
+
+@tool
+def get_shape_task(project: str, shape: str) -> dict:
+    """The drawn scenes of a finished video that have no drawing for this shape yet (9:16, 1:1 or 16:9) or whose original changed since: the rules of that frame,
+    and for each scene its HTML, what is said in it, the person's edits and the id to write it under (write_as) with write_shot. An export in that shape uses them by itself."""
+    from ..direction import shapes
+
+    return shapes.task(_proj(project), shape)
 
 
 @tool
@@ -904,7 +919,7 @@ def get_shot_frame(project: str, shot_id: str, time_seconds: float = 0.0) -> Ima
     if not (d / "index.html").exists():
         raise ValueError(f"no shot '{shot_id}'")
     dur = SH.info(d)["duration"]
-    got = SH.frames(d, d / "frames", [min(max(0.0, float(time_seconds)), max(0.0, dur - 0.001))], theme=SH.theme_vars(p))
+    got = SH.frames(d, d / "frames", [min(max(0.0, float(time_seconds)), max(0.0, dur - 0.001))], theme=SH.theme_vars(p, SH.shape_of(shot_id)))
     if not got:
         raise RuntimeError("could not capture a frame")
     return Image(path=str(got[0]))

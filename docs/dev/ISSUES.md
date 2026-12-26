@@ -2,6 +2,13 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-26 (scenes for another shape)
+
+- **Fixed: a drawing for another shape went on saying the old words after its original was changed.** It carries a mark of the page it was made from; the Export page offers to draw it again.
+- **Fixed: the check of a drawing for another shape used the ground of the video's own shape.**
+- Open: the piece that `lift` takes off a screen cut through a line of text beside it ("Today", half of it) in the upright film and its wide version. The director is told where to put the edges now; nothing measures it.
+- Open: a drawing for another shape cannot be changed by hand in the editor; only the original can.
+
 ## 2026-12-26 (captions over drawn scenes)
 
 - **Fixed: small captions stood on the phone of an app film and said the large words again.** The director was told they take the bottom fifth; on 9:16 they stand at 72 to 78 % of the height.

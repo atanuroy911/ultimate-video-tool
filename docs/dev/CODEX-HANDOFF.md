@@ -5,6 +5,7 @@
 > - **Looks at a frame** (2026-12-25): `snapshot()`, `probe()` and the measurements use the engine's own warm browser (`server/vt/render/frames.py`) and fall back to HyperFrames by
 >   themselves. Code that runs inside a page lives in `renderer/scripts/*-page.mjs` or `measure-frame.mjs`, uses nothing from outside, and is shared by both ways.
 >   Composition folders hold **hard links** to the program's files: never write into a file there in place, use `composer._put`.
+> - **Drawn scenes for another shape** (2026-12-26): `vt/direction/shapes.py`, MCP `get_shape_task`, ids end in `--16x9`; a changed original makes them out of date (`shots.source_mark`).
 > - **Drawn scenes with 3D** (2026-12-25, PLAN-APP-FILM): `server/renderer/stage/stage.js` is the source, `runtime/vt-stage.js` its bundle (`node server/renderer/stage/build.mjs`).
 >   In an export `gsap.timeline()` returns a stand-in that queues tweens: call `tl.duration()` before asking GSAP what is on it, and never put a hook on `tl` itself.
 >   **Check a change of the runtime in a rendered film**, not only in stills.

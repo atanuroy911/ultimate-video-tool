@@ -16,7 +16,7 @@ const KIND: Record<string, string> = {
   autofix: "Fixing the things to look at", catalog: "Reading the picture library", context: "Working out what the video is about", cutout: "Cutting out a picture",
   director: "A director is working", import: "Bringing in a video", llm: "The Local AI is working", media: "Preparing your pictures and sounds", model: "Getting a model",
   overdub: "Replacing a voice", plan: "Planning the scenes", polish: "Polishing the cut", publish: "Writing the title and hashtags", qa: "Looking at every scene",
-  redraw: "Drawing a picture again", setup: "Setting up the server", shorts: "Finding short clips", shorts_batch: "Making short clips", shorts_export: "Exporting a short clip",
+  redraw: "Drawing a picture again", shapes: "Drawing scenes for another shape", setup: "Setting up the server", shorts: "Finding short clips", shorts_batch: "Making short clips", shorts_export: "Exporting a short clip",
   shorts_slice: "Cutting a short clip", sounds: "Choosing sounds",
 };
 const kindName = (j: JobInfo) => KIND[j.kind] ?? j.kind;

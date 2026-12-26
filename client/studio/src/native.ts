@@ -37,7 +37,7 @@ export function markNative() {
   });
 }
 
-const VIDEO_JOBS = new Set(["pipeline", "director", "export", "scene-video"]);
+const VIDEO_JOBS = new Set(["pipeline", "director", "export", "scene-video", "shapes"]);
 let known = new Map<string, JobInfo["status"]>();
 
 /** The taskbar shows how far the video is; a finished or failed one is said by the system when the person is elsewhere. */
@@ -50,7 +50,7 @@ export function useNativeJobs(jobs: Record<string, JobInfo>) {
     for (const j of mine) {
       const before = known.get(j.id);
       if ((before === "running" || before === "queued") && j.project && (j.status === "done" || j.status === "error"))
-        nativeWindow.finished({ title: j.status === "done" ? (j.kind === "export" ? "Your video is exported" : "Your video is ready") : "The video stopped", body: j.label || "", path: j.status === "done" ? `/p/${j.project}` : `/p/${j.project}/progress` });
+        nativeWindow.finished({ title: j.status === "done" ? (j.kind === "export" ? "Your video is exported" : j.kind === "shapes" ? "The scenes are drawn" : "Your video is ready") : "The video stopped", body: j.label || "", path: j.status === "done" ? `/p/${j.project}` : `/p/${j.project}/progress` });
     }
     known = new Map(mine.map((j) => [j.id, j.status]));
   }, [jobs]);

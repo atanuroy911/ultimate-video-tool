@@ -50,5 +50,6 @@ video-shotcraft's numbers (Apache-2.0, already in `third_party/`). No code was c
   measured was left to fix. It used no `lift`
 - [ ] A real app's recording, judged by the owner
 - [x] The same film in 9:16, directed for that shape from the start
-- [ ] A finished wide film turned into 9:16 by itself: a scene is drawn for one shape
+- [x] A finished film turned into another shape: one button on the Export page, the video's director draws each scene again for that frame (`vt/direction/shapes.py`).
+  Tried with Claude Sonnet on a 9:16 film of seven scenes: all seven drawn for 16:9 in 2 min 23 s, no fault measured. The other way round (wide to 9:16) was not tried
 - [ ] Cuts drawn by a shader over both scenes (ripple, burn): the exporter's own ones need a browser feature that is still experimental

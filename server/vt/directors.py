@@ -287,6 +287,14 @@ class DirectorBroker:
         talk.record(who, "", kind="finished", answer=run.result, seconds=time.time() - began, error=str(run.result.get("error") or ""), folder=folder)
         return run.result
 
+    def stop(self, project: str) -> None:
+        """The person cancelled what a director on their computer does for this video: it is told, and `request` returns."""
+        with self._lock:
+            runs = [r for r in self._runs.values() if r.project == project and r.message.get("type") == "direct"]
+        for r in runs:
+            self._cancel(r.device_id, r.assistant, r.id)
+            self.finish(r.id, ok=False, error="cancelled")
+
     def ask(self, device_id: str, assistant: str, *, system: str, prompt: str, schema: dict, images: list[bytes], model: str, timeout: float) -> dict[str, Any]:
         """One question to Claude or Codex on the person's computer, answered as JSON text. Blocks like `request`. The conversation row is written by
         `complete_json`, which is the only caller (ClientProvider), so it is not written here."""

@@ -1825,3 +1825,13 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - `captions` on a script scene, `caption.show` in the plan. The composer marks the lines `hidden`: the renderer and the quick export leave them out, subtitle files keep them.
 - `craft._drawn` says when captions are off but the scene leaves out spoken words, and when a text of a 9:16 scene stands where the captions are.
 - Checked here: the suites around it, the editor's type check, a wide film directed, corrected and exported. Not run here: the full Python and browser suites (GitHub); the new tick box was not clicked in the app.
+
+## 2026-12-26: a film's drawn scenes, drawn again for another shape
+
+- **Export page: "Draw them for 16:9"** (it only gave words to paste to the Assistant). `POST /api/projects/{id}/drawn-shapes` starts the job `shapes`: `vt/direction/shapes.py` asks the video's
+  own director, Claude or Codex, on the server or on the person's computer; the local AI is not asked. Stop works for both. What was drawn stays when a session ends early.
+- MCP tool `get_shape_task(project, shape)`: the rules of the new frame, and per scene its HTML, what is said, the person's edits, the id to write under. The Assistant can use it too.
+- `write_shot` on such an id: the duration must be the original's, `made_from` is kept in shot.json (`shots.source_mark`), and `shots.without_shape` counts one whose original changed since.
+- Tests: `tests/test_shapes.py`, `client/studio/e2e/export_shapes.mjs` (fakes the server; runs on GitHub with the others).
+- Tried for real with Claude Sonnet: a new 9:16 app film (words, taps, a lift, no measured faults), then its seven scenes for 16:9 in 2 min 23 s. Not tried: wide to 9:16, Codex, and a director on the person's
+  computer. The caption place told to the director on 9:16 was not put to the test: that film turned its captions off in every scene.

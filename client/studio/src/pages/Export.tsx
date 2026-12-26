@@ -97,6 +97,14 @@ export default function ExportPage() {
     }
   }, [job?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // the scenes the director drew itself, drawn again for a shape they were not made for
+  const shapesJob = Object.values(jobs).filter((j) => j.project === id && j.kind === "shapes").sort((a, b) => (a.id < b.id ? 1 : -1))[0];
+  const drawing = !!shapesJob && (shapesJob.status === "running" || shapesJob.status === "queued");
+  useEffect(() => {
+    if (shapesJob) drawn.refetch();
+  }, [shapesJob?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  const drawShapes = () => post(`/api/projects/${id}/drawn-shapes`, { aspects: otherShapes }).catch((e) => toast(e.message, "err", 7000));
+
   const start = async () => {
     try {
       await post(`/api/projects/${id}/export`, {
@@ -137,10 +145,16 @@ export default function ExportPage() {
             <Seg<Preset> value={preset} onChange={pick} wrap label="Export preset" options={(Object.keys(PRESETS) as Preset[]).map((k) => ({ value: k, label: PRESETS[k].label }))} />
             <span className="small muted">{PRESETS[preset].hint}</span>
           </div>
-          {otherShapes.length > 0 && (
+          {(otherShapes.length > 0 || drawing) && (
             <div className="row wrap" style={{ gap: 8 }} data-testid="drawn-shapes">
-              <span className="small muted grow">Its drawn scenes were made for {p?.aspect}. In {otherShapes.join(" and ")} they are shown whole, so smaller. The Assistant can draw them for that shape too.</span>
-              <button className="btn sm" onClick={() => navigator.clipboard.writeText(`Draw the drawn scenes of this video for ${otherShapes.join(" and ")} too.`).then(() => toast("Copied. Paste it to the Assistant in the editor.", "ok"), () => toast("The text could not be copied", "err"))}>Copy the request</button>
+              {drawing ? (<>
+                <span className="small muted grow" role="status">{shapesJob.msg || "Drawing the scenes for the new shape"}</span>
+                <button className="btn sm" onClick={() => post(`/api/jobs/${shapesJob.id}/cancel`).catch((e) => toast(e.message, "err"))}>Stop</button>
+                <div style={{ flexBasis: "100%" }}><ProgressBar frac={shapesJob.frac} /></div>
+              </>) : (<>
+                <span className="small muted grow">{shapesJob?.status === "error" && shapesJob.error ? shapesJob.error : `Some scenes were drawn for ${p?.aspect}, so in ${otherShapes.join(" and ")} they are shown smaller. The director can draw them again to fill it. A short film takes a few minutes.`}</span>
+                <button className="btn sm" onClick={drawShapes}><Sparkles size={14} /> Draw them for {otherShapes.join(" and ")}</button>
+              </>)}
             </div>
           )}
           <button className="btn" onClick={() => setMore(true)} data-testid="export-more">More options…</button>
@@ -206,7 +220,7 @@ export default function ExportPage() {
 </div>) },
               ]} />
           )}
-          <button className="btn primary lg" onClick={start} disabled={!!running}>
+          <button className="btn primary lg" onClick={start} disabled={!!running || drawing}>
             {running ? <Spinner /> : <Film size={16} />} {running ? "Exporting…" : "Export video"}
           </button>
         </div>

@@ -298,8 +298,7 @@ def _drawn(project, sf, words: dict, beats) -> tuple[list[dict], list[float], li
                 faults.append({"t": t0, "scene": sc.id, "shot": sc.shot, "in": 0.0, "says": f"its captions are off, but its own texts leave out {len(missing)} of the {len(heard)} spoken words ({' '.join(missing[:6])}): "
                                "bring those words in as they are said, or put the captions back (captions: true)"})
         elif project.meta().aspect == "9:16" and sc.caption.y is None:
-            faults += [{"t": t0 + x["at"], "scene": sc.id, "shot": sc.shot, "in": x["at"], "says": f'the text "{x["id"]}" stands where the captions are (72 to 78 % of the height): move it up, or if the scene '
-                        "says every word itself, turn its captions off (captions: false)"} for x in texts if 0.72 < x.get("low", 0) <= 0.82]
+            faults += [{"t": t0 + x["t"], "scene": sc.id, "shot": sc.shot, "in": x["t"], "says": x["says"]} for x in SH.under_captions(texts)]
     return shown, moments, faults
 
 

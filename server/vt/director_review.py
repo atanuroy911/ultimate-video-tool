@@ -145,6 +145,34 @@ def _left(measured: Optional[tuple[list[tuple[str, float]], dict]], kept: Option
     return [{"scene": sid, "at": at, "facts": bad} for sid, at in times if (bad := unkept(facts.get(at), kept.get(sid, [])))]
 
 
+def drawn_faults(p: Project) -> dict[str, list[str]]:
+    """What is measured wrong inside the scenes the director drew itself, by scene. The cut's own measurements see such a scene as one flat video: a film whose words lay
+    over its laptop was told "No measured fault is left" (2026-12-28)."""
+    from .craft import _drawn
+
+    sf = p.scenes()
+    if sf is None or not any(s.shot for s in sf.scenes):
+        return {}
+    out: dict[str, list[str]] = {}
+    for f in _drawn(p, sf, p.transcript().by_id(), p.beats())[2]:
+        out.setdefault(f["scene"], []).append(f"Drawn scene '{f['shot']}', {f['in']:.1f} s into it: {f['says']}")
+    return out
+
+
+def _marks(p: Project) -> dict[str, str]:
+    from . import shots as SH
+
+    ids = {s.shot for s in p.scenes().scenes if s.shot}
+    return {i: SH.source_mark(SH.shot_dir(p, i)) for i in sorted(ids) if (SH.shot_dir(p, i) / "index.html").exists()}
+
+
+def _start_memory(p: Project) -> None:
+    """A fresh memory of repeats and a fresh redraw budget for this review, and how the drawn scenes were before it."""
+    (p.dir / "director_tools.json").unlink(missing_ok=True)
+    if marks := _marks(p):
+        write_json(p.dir / "director_tools.json", {"shots": marks})
+
+
 def _png(path: Path, side: int = 768) -> bytes:
     from .ai.vision import _png as png
 
@@ -551,7 +579,7 @@ def remeasure(p: Project) -> None:
 AGENT_ACTIONS = 60                           # actions a director on the person's computer may take over the whole cut in agent mode
 
 
-def client_review_prompt(project_id: str, scenes: list[str]) -> str:
+def client_review_prompt(project_id: str, scenes: list[str], drawn: Optional[dict[str, str]] = None) -> str:
     """The review task for Claude Code or Codex on the person's computer (PLAN-AGENTIC phase D): it runs its own loop over our tools, the
     way VIVID's coding agents did (Claude Code 32.4 -> 55.1 with inspection, review and memory tools)."""
     from .director_tools import GUIDE
@@ -566,6 +594,9 @@ def client_review_prompt(project_id: str, scenes: list[str]) -> str:
         '2. Fix: call module_call with module_id "scene.act" and inputs {"scene": "<id>", "action": {...}}, one action per call. Each answers '
         '"done", "refused" (why, and what to do instead), "no change" or "repeat". Read the answer; never repeat a refused action.\n'
         "3. Look again to see what your change did. Go on until the scene is right.\n"
+        + ("Scenes you drew yourself are fixed in their own page, not with scene.act: " + ", ".join(f"{s} is shot {d}" for s, d in drawn.items()) + ". What is measured wrong inside one "
+           "starts with \"Drawn scene\". get_shot gives its HTML; write_shot puts the whole corrected page back under the same id and answers with what is still wrong in it (to_fix); "
+           "get_shot_frame shows a moment of it. Change what is wrong and keep the rest, its data-duration and its timing on the words. Go on until to_fix is empty.\n" if drawn else "") +
         "The goal for every scene: the frame is clear and shows what the narrator is saying; every word can be read; nothing covers a face; "
         "nothing runs off the frame; the picture shows the right thing; it is attractive enough to keep watching. A measured problem you judge "
         'right as it is: the keep action with the fact and why. Leave correct parts alone.\n\n'
@@ -585,10 +616,10 @@ def client_review(p: Project, who: str, progress: Callable[[float, str], None] =
     if report and report.get("scenes_hash") == file_hash(p.scenes_path):
         return report
     assistant, _, device = who.partition("@")
-    (p.dir / "director_tools.json").unlink(missing_ok=True)                    # a fresh memory of repeats and a fresh redraw budget for this review
+    _start_memory(p)
     sf = p.scenes()
     progress(0.05, f"{'Codex' if assistant == 'codex' else 'Claude'} is checking the cut")
-    result = directors.broker.request(device, p.id, client_review_prompt(p.id, [s.id for s in sf.scenes]), directors.direct_timeout(), assistant=assistant)
+    result = directors.broker.request(device, p.id, client_review_prompt(p.id, [s.id for s in sf.scenes], {s.id: s.shot for s in sf.scenes if s.shot}), directors.direct_timeout(), assistant=assistant)
     return _agent_report(p, who, result)
 
 
@@ -609,6 +640,8 @@ def _agent_report(p: Project, who: str, result: dict) -> dict:
         report["ok"], report["error"] = False, "The director never looked at the cut: " + str(result.get("reason") or "")[:200]
     report["kept"] = memory.get("kept", {})
     report["done"] = memory.get("done", [])
+    was, drawn_by = memory.get("shots") or {}, {s.shot: s.id for s in p.scenes().scenes if s.shot}
+    report["done"] += [{"scene": drawn_by[i], "answer": "done: drew the scene again"} for i, mark in _marks(p).items() if i in was and was[i] != mark]
     report["actions"] = sum(len(v) for v in (memory.get("before") or {}).values())
     tag = FORMATS[p.meta().aspect]["tag"]
     try:
@@ -622,6 +655,7 @@ def _agent_report(p: Project, who: str, result: dict) -> dict:
 
 
 SERVER_TOOLS = ("module_call", "preview_frames", "frame_facts")      # what Claude Code on the server may call in a review, all limited to its project
+DRAWN_TOOLS = ("get_shot", "write_shot", "get_shot_frame")             # and in a film with scenes it drew itself
 
 
 def server_review(p: Project, progress: Callable[[float, str], None] = lambda f, m: None, *, timeout: Optional[float] = None, run=None) -> dict:
@@ -633,12 +667,13 @@ def server_review(p: Project, progress: Callable[[float, str], None] = lambda f,
     report = read_json(p.dir / REPORT, None)
     if report and report.get("scenes_hash") == file_hash(p.scenes_path):
         return report
-    (p.dir / "director_tools.json").unlink(missing_ok=True)
+    _start_memory(p)
     sf = p.scenes()
     progress(0.05, "Claude is checking the cut")
     if timeout is None:                                                         # about a minute a scene in the first real run (44 scenes): two, with room to look again
         timeout = max(1800.0, 120.0 * len(sf.scenes))
-    result = run_claude(p, client_review_prompt(p.id, [s.id for s in sf.scenes]), SERVER_TOOLS, timeout, run=run, doing="the review")
+    result = run_claude(p, client_review_prompt(p.id, [s.id for s in sf.scenes], {s.id: s.shot for s in sf.scenes if s.shot}),
+                        SERVER_TOOLS + (DRAWN_TOOLS if any(s.shot for s in sf.scenes) else ()), timeout, run=run, doing="the review")
     return _agent_report(p, "claude-server", result)
 
 
@@ -709,10 +744,14 @@ def verify(p: Project) -> dict:
     shown = {s.get("src") or s.get("id") for s in data.get("scenes", []) if s.get("end", 0) > s.get("start", 0)}
     missing = [s.id for s in sf.scenes if s.id not in shown]
     checks.append({"name": "scenes", "ok": not missing, "says": "Every scene is in the cut." if not missing else f"Scenes not in the cut: {', '.join(missing)}."})
-    report = read_json(p.dir / REPORT, {}) or {}
+    kept: dict[str, list] = {}                                                   # while a director is still at work, what it kept is only in its tool memory
+    for file in (REPORT, "director_tools.json"):
+        for sid, rows in ((read_json(p.dir / file, {}) or {}).get("kept") or {}).items():
+            kept.setdefault(sid, []).extend(rows)
     times = _frame_times(p.comp_dir / tag, sf)
     try:
-        left = _left((times, frame_facts(p.comp_dir / tag, [t for _, t in times])) if times else None, report.get("kept") or {})
+        left = _left((times, frame_facts(p.comp_dir / tag, [t for _, t in times])) if times else None, kept)
+        left += [{"scene": sid, "at": None, "facts": bad} for sid, faults in drawn_faults(p).items() if (bad := unkept(faults, kept.get(sid, [])))]
         n = sum(len(r["facts"]) for r in left)
         checks.append({"name": "faults", "ok": not left, "says": "No measured fault is left." if not left else
                        f"{n} measured fault(s) left in scene(s) {', '.join(dict.fromkeys(r['scene'] for r in left))}.", "left": left})

@@ -1,13 +1,13 @@
 # To do
 
-One list of what is left, in order. The plan behind each line is linked; how far every plan is: [plans/README.md](plans/README.md). Updated 2026-12-25.
+One list of what is left, in order. The plan behind each line is linked; how far every plan is: [plans/README.md](plans/README.md). Updated 2026-12-28.
 
 ## Next (needs nobody)
 
 - [ ] **Old fixed styling in the editor's code** moved to the shared tokens. PLAN-PERFECT E13
 - [ ] **Old browser suites**: 57 run on GitHub at every change to the editor (`editor-browser.yml`); the 40 in its `OLD` line describe the editor as it
   was in November or need special sample data. Bring each up to date or remove it.
-- [ ] **App Films from a real app's recording** (the director lifts, taps and times words now, wide and upright), then cuts drawn by a shader. PLAN-APP-FILM
+- [ ] **App Films from a real app's recording** (the director lifts, taps and times words now, wide and upright). PLAN-APP-FILM
 - [ ] **The editor page's own memory**, second pass. PLAN-RUST R5
 
 ## Proof on real videos

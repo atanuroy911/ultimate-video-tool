@@ -124,10 +124,11 @@ export function shotFacts() {
     const level = (y) => strokes(y, X(l), X(r)).length >= 4;
     const upright = (x) => { let run = 0; for (let y = Y(t); y <= Y(b); y++) { const s = strokes(y, Math.max(0, x - 32), Math.min(WIDE - 1, x + 32)); run = s.some((v) => v < x && v > x - 14) && s.some((v) => v >= x && v < x + 14) ? run + 1 : 0; if (run >= 5) return true; } return false; };
     // the nearest place, a little further out or in, where a few lines in a row are clear
-    const near = (at, size, cut, reach) => { for (let d = 1; d <= reach; d++) for (const s of [-1, 1]) { const v = at + d * s; if (v < 2 || v > size - 3) continue; if (![-4, -2, 0, 2, 4].some((k) => cut(v + k))) return Math.round((v / size) * 1000) / 1000; } return null; };
+    const near = (at, size, cut, reach) => { for (let d = 1; d <= reach; d++) for (const s of [-1, 1]) { const v = at + d * s; if (v < 2 || v > size - 3) continue; if (![-13, -10, -7, -4, -2, 0, 2, 4, 7, 10, 13].some((k) => cut(v + k))) return Math.round((v / size) * 1000) / 1000; } return null; };
+    const tight = (at, way, cut) => [0, 4, 8, 12].some((k) => cut(at + k * way));        // letters pressed against the edge look as wrong as cut ones
     const out = [];
-    for (const [side, v] of [["top", t], ["bottom", b]]) if (v > 0.004 && v < 0.996 && level(Y(v))) out.push([side, v, near(Y(v), h, level, Math.round(h * 0.12))]);
-    for (const [side, v] of [["left", l], ["right", r]]) if (v > 0.004 && v < 0.996 && upright(X(v))) out.push([side, v, near(X(v), WIDE, upright, Math.round(WIDE * 0.12))]);
+    for (const [side, v] of [["top", t], ["bottom", b]]) if (v > 0.004 && v < 0.996 && tight(Y(v), side === "top" ? 1 : -1, level)) out.push([side, v, near(Y(v), h, level, Math.round(h * 0.12))]);
+    for (const [side, v] of [["left", l], ["right", r]]) if (v > 0.004 && v < 0.996 && tight(X(v), side === "left" ? 1 : -1, upright)) out.push([side, v, near(X(v), WIDE, upright, Math.round(WIDE * 0.12))]);
     return out;
   };
   for (const p of (window.VTStage && window.VTStage.lifts) || []) {
@@ -135,7 +136,7 @@ export function shotFacts() {
       const from = Math.min(p.at + 0.6, p.end), all = [0, 0.5, 1].map((k) => { const t = from + (p.end - from) * k, im = p.picture(t); return im && im.naturalWidth ? cutsOf(im, p.area) : []; });
       for (const side of ["top", "bottom", "left", "right"]) {             // a recording may scroll past an edge for a moment: only what stays is said
         const met = all.map((c) => c.find((x) => x[0] === side)).filter(Boolean); if (met.length < 2) continue;
-        say(from, "lift" + p.id + side, `the ${side} edge of the lifted part "${p.id}" (${side} ${met[0][1]} in its area) cuts through a line of text on the screen` + (met[0][2] === null ? ": choose a part with clear space around it" : `: the nearest clear place is ${met[0][2]}`));
+        say(from, "lift" + p.id + side, `the ${side} edge of the lifted part "${p.id}" (${side} ${met[0][1]} in its area) cuts through a line of text on the screen, or touches it` + (met[0][2] === null ? ": choose a part with clear space around it" : `: the nearest clear place is ${met[0][2]}`));
       }
     } catch { /* a picture that may not be read is not measured */ }
   }

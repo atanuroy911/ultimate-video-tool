@@ -233,6 +233,49 @@ def test_the_delivery_gate_says_what_is_not_finished(ref, monkeypatch):
     assert "video.verify" in client_review_prompt(ref.id, ["s1"])
 
 
+def test_a_fault_inside_a_drawn_scene_is_seen_by_the_look_and_the_last_check(ref, monkeypatch):
+    """A wide app film kept words lying over its laptop: the last check said "No measured fault is left", and the review could not redraw a scene (2026-12-28)."""
+    import json
+    from types import SimpleNamespace
+
+    import vt.render.hyperframes as H
+    from vt import director_review as R
+    from vt import shots as SH
+    from vt.ai import providers as AIP
+    from vt.pipeline import compose_all
+
+    compose_all(ref)
+    sf = ref.scenes()
+    first = sf.scenes[0]
+    d = SH.shot_dir(ref, "sh1")
+    d.mkdir(parents=True)
+    (d / "index.html").write_text("<html></html>", encoding="utf-8")
+    ref.save_scenes(sf.model_copy(update={"scenes": [first.model_copy(update={"shot": "sh1"}), *sf.scenes[1:]]}))
+    monkeypatch.setattr(H, "frame_facts", lambda comp, times: {t: [] for t in times})
+    says = 'the text "line-1" runs over "laptop": move one of them, or make the text narrower'
+    monkeypatch.setattr(SH, "facts_of", lambda project, ids: {"sh1": {"duration": 2, "texts": [], "shapes": [], "changes": [], "faults": [{"t": 1.8, "says": says}]}})
+    assert R.drawn_faults(ref) == {first.id: [f"Drawn scene 'sh1', 1.8 s into it: {says}"]}
+    gate = next(c for c in R.verify(ref)["checks"] if c["name"] == "faults")
+    assert not gate["ok"] and gate["left"][0]["scene"] == first.id
+    (ref.dir / "director_tools.json").write_text(json.dumps({"kept": {first.id: [{"fact": says, "why": "it is a label on it"}]}}), encoding="utf-8")
+    assert R.verify(ref)["passed"], "kept on purpose, while the review is still going on"
+
+    monkeypatch.setattr(AIP, "find_claude", lambda: "claude.exe")
+    monkeypatch.setattr(AIP, "login_status", lambda force=False: {"found": True, "logged_in": True, "reason": ""})
+    seen = {}
+
+    def run(args, **k):
+        seen.update(tools=args[args.index("--allowedTools") + 1], prompt=k["input"])
+        memory = json.loads((ref.dir / "director_tools.json").read_text(encoding="utf-8"))
+        (d / "index.html").write_text("<html>better</html>", encoding="utf-8")
+        (ref.dir / "director_tools.json").write_text(json.dumps({**memory, "looked": [first.id]}), encoding="utf-8")
+        return SimpleNamespace(stdout=json.dumps({"result": "done", "is_error": False}), stderr="", returncode=0)
+
+    report = R.server_review(ref, run=run)
+    assert "mcp__vt__write_shot" in seen["tools"] and f"{first.id} is shot sh1" in seen["prompt"]
+    assert report["done"] == [{"scene": first.id, "answer": "done: drew the scene again"}]
+
+
 def test_a_director_in_its_own_project_session_may_use_the_scene_tools():
     """Round 5 (Claude, 2026-12-06): scene.look was refused in the director's session, the review task gave up after 5 turns with nothing fixed."""
     from vt.mcp import scope

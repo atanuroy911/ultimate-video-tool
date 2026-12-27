@@ -274,7 +274,7 @@ def test_a_lifted_part_whose_edge_cuts_through_words_is_told_where_to_cut(video)
 
     im = Image.new("RGB", (720, 1560), "#0c1322")
     d, font = ImageDraw.Draw(im), ImageFont.load_default(60)
-    d.text((40, 300), "Spent by everyone today", font=font, fill="#fff")                    # letters from about 0.20 to 0.23 of the height
+    d.text((40, 300), "Spent by us today", font=font, fill="#fff")                    # letters from about 0.20 to 0.23 of the height
     d.rounded_rectangle((40, 500, 680, 800), 30, fill="#0fc98b")
     d.text((80, 600), "1,250 in all", font=font, fill="#fff")                               # and from 80 to about 400 of the width
     im.save(video.dir / "media" / "home.png")
@@ -290,6 +290,7 @@ def test_a_lifted_part_whose_edge_cuts_through_words_is_told_where_to_cut(video)
     assert said("border", [0.056, 0.3205, 0.944, 0.5128]) == [], "along the card's own border"
     top = said("top", [0.03, 0.213, 0.97, 0.55])
     assert len(top) == 1 and 'top edge of the lifted part "total"' in top[0] and "nearest clear place is 0." in top[0]
+    assert len(said("tight", [0.03, 0.201, 0.97, 0.55])) == 1, "letters pressed against the edge"
     better = float(top[0].rsplit(" ", 1)[1])
     assert said("better", [0.03, better, 0.97, 0.55]) == [], "the place it names is a clear one"
     assert any("right edge" in x for x in said("side", [0.03, 0.27, 0.3, 0.55]))

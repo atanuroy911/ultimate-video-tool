@@ -104,7 +104,7 @@ class LookOut(BaseModel):
 )
 def look(ws: Workspace, inputs: LookIn) -> LookOut:
     from ...compose import FORMATS
-    from ...director_review import _frame_times, _spans, trace
+    from ...director_review import _frame_times, _spans, drawn_faults, trace
     from ...project import Project
     from ...render.hyperframes import frame_facts, snapshot
 
@@ -120,7 +120,7 @@ def look(ws: Workspace, inputs: LookIn) -> LookOut:
     default = dict(_frame_times(comp, sf)).get(inputs.scene, (span[0] + span[1]) / 2)
     at = round(min(span[1] - 0.05, span[0] + inputs.at), 3) if inputs.at is not None else default
     frame = snapshot(comp, project.dir / "snapshots" / "look", [at])[0]
-    facts = frame_facts(comp, [at]).get(at, [])
+    facts = frame_facts(comp, [at]).get(at, []) + drawn_faults(project).get(inputs.scene, [])
     els = [{"element": i, **e.model_dump(exclude_none=True, exclude_defaults=True, exclude={"edited", "id"})} for i, e in enumerate(sc.elements)]
     trace(project, {"mode": "agent", "tool": "scene.look", "scene": inputs.scene, "moment": at, "measured": facts, "elements": els}, frame)
     from ...util import read_json, write_json

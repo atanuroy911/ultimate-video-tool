@@ -290,10 +290,13 @@ def _drawn(project, sf, words: dict, beats) -> tuple[list[dict], list[float], li
         moments += [t0 + c for c in got.get("changes", [])]
         faults += [{"t": t0 + f["t"], "scene": sc.id, "shot": sc.shot, "says": f["says"], "in": f["t"]} for f in got.get("faults", [])]
         texts = got.get("texts", [])
+        has = {_plain(x) for t in texts for x in t["text"].split()}
+        heard = [x for b in sc.beats for w in by_beat.get(b, []) if w in words and (x := _plain(words[w].text))]
+        missing = [x for x in heard if x not in has]
+        if sc.caption.show and len(heard) > 1 and not missing:    # the upright app film (2026-12-28): "one tap" large above the phone, and small on its keys
+            faults.append({"t": t0, "scene": sc.id, "shot": sc.shot, "in": 0.0, "says": "its own texts already say every spoken word large, so the small captions only say it again over the picture: "
+                           "turn its captions off (captions: false in the script; in a review the caption action with show: false)"})
         if not sc.caption.show:                                   # nothing is written for someone who watches without sound but what the scene itself shows
-            has = {_plain(x) for t in texts for x in t["text"].split()}
-            heard = [_plain(words[w].text) for b in sc.beats for w in by_beat.get(b, []) if w in words]
-            missing = [x for x in heard if x and x not in has]
             if len(missing) > 0.4 * max(1, len(heard)):
                 faults.append({"t": t0, "scene": sc.id, "shot": sc.shot, "in": 0.0, "says": f"its captions are off, but its own texts leave out {len(missing)} of the {len(heard)} spoken words ({' '.join(missing[:6])}): "
                                "bring those words in as they are said, or put the captions back (captions: true)"})

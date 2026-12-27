@@ -276,6 +276,20 @@ def test_a_fault_inside_a_drawn_scene_is_seen_by_the_look_and_the_last_check(ref
     assert report["done"] == [{"scene": first.id, "answer": "done: drew the scene again"}]
 
 
+def test_only_a_drawn_scene_may_lose_its_captions(ref):
+    from vt.director_tools import Context, act
+
+    sc = ref.scenes().scenes[0]
+    off = {"tool": "caption", "show": False}
+    same, answer = act(sc, off, Context())
+    assert same == sc and answer.startswith("refused")
+    drawn = sc.model_copy(update={"shot": "sh1"})
+    quiet, answer = act(drawn, off, Context())
+    assert not quiet.caption.show and answer.startswith("done")
+    assert act(quiet, off, Context())[1].startswith("no change")
+    assert act(quiet, {"tool": "caption", "show": True}, Context())[0].caption.show
+
+
 def test_a_director_in_its_own_project_session_may_use_the_scene_tools():
     """Round 5 (Claude, 2026-12-06): scene.look was refused in the director's session, the review task gave up after 5 turns with nothing fixed."""
     from vt.mcp import scope

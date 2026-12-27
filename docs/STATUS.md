@@ -1,6 +1,6 @@
 # Status: what exists, what is proven, what is not
 
-**Ultimate Video Tool 0.6 (beta). Updated 2026-12-25.** How to work here: [the handoff](dev/CODEX-HANDOFF.md). What is left: [TODO.md](TODO.md) and,
+**Ultimate Video Tool 0.6 (beta). Updated 2026-12-28.** How to work here: [the handoff](dev/CODEX-HANDOFF.md). What is left: [TODO.md](TODO.md) and,
 plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) is in [history](history/STATUS-2026-10-26.md).
 
 ## What is proven, and how
@@ -30,7 +30,7 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | animals recognised (distinct emoji) | 34 |
 | shotcraft cards mapped | 124 |
 | motion recipes in vt-motion.js | text entrances (T): 38, transitions (R): 19, scene moves (S): 15, total: 72 |
-| effects library (design/effects.json) | looks: 45, entrances: 25, loop: 19, exit: 16, transitions: 38, graphics: 67, effects: 30, templates: 23 |
+| effects library (design/effects.json) | looks: 45, entrances: 25, loop: 19, exit: 16, transitions: 40, graphics: 67, effects: 30, templates: 23 |
 | themes (design/themes) | built in: dark-neon, minimal, paper, style-app-film, style-archive-lighttable, style-art-deco, style-ascii-crt, style-backrooms, style-blueprint, style-brick-toy, style-briefing-board, style-caption-news, style-cel-anime-80s, style-chalkboard, style-circuit-board, style-city-symphony, style-countdown, style-crayon-book, style-dark-keynote, style-data-physical, style-dataviz, style-desktop-flythrough, style-engraving, style-game-show, style-glass-product, style-halftone-dossier, style-hd-2d, style-hologram-hud, style-impasto, style-ink-wash, style-iso-infographic, style-isometric-picture-book, style-kinetic-type, style-kino-montage, style-lidar-survey, style-living-screencast, style-lowpoly-island, style-lyric-video, style-map-story, style-memphis-diorama, style-microgame, style-microscope, style-midcentury-toon, style-news-package, style-newsreel, style-one-line, style-paper-lantern, style-paper-popup, style-papercut-red, style-pictogram-motion, style-pixel-rpg, style-printed-long-take, style-product-demo, style-risograph, style-rubber-hose, style-satellite-briefing, style-scifi-toon, style-shadow-puppet, style-silent-film, style-silkscreen-poster, style-spy-titles, style-stained-glass, style-swiss-motion, style-teardown, style-telestrator, style-tilt-shift, style-transit-map, style-ukiyoe, style-urban-sketch, style-visual-investigation, style-watercolor, style-white-model, style-whiteboard, style-woodcut, style-worked-proof, auto-generated for projects: 64 |
 | use-case profiles | 5 |
 | music tracks (assets/music) | 10 |
@@ -40,8 +40,8 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | MCP tools / prompts | 53, 4 |
 | REST API | api routes: 329, methods: 333 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 322, lines: 61211 |
-| renderer runtime (js+css) lines | 11598 |
+| python source | files: 322, lines: 61260 |
+| renderer runtime (js+css) lines | 11640 |
 | studio source | files: 394, lines: 48488, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 119 |
 | pytest files | 243 |

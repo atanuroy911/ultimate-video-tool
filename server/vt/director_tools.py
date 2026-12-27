@@ -29,6 +29,7 @@ Every action answers on your next look: "done", "refused" (why, and what to do i
   {"tool": "redraw", "fixes": 1, "draw": "close-up of a cracked phone on a desk"}
   Add "element": n to redraw a picture element instead of the background.
 - caption: move this scene's captions up or down: "y" is their bottom edge, 0 top to 1 bottom. {"tool": "caption", "fixes": 1, "y": 0.8}
+  Over a scene you drew yourself whose own texts say every spoken word, turn them off: {"tool": "caption", "fixes": 1, "show": false}; true brings them back.
 - undo: put the scene back as it was before your last look's changes, when they made it worse. {"tool": "undo", "fixes": 1}
 - look: see this scene at another moment on your next look, in seconds from the scene's start. {"tool": "look", "at": 1.5}
 - keep: leave a measured problem as it is on purpose, and say why. {"tool": "keep", "fact": "Element 2 (icon) covers 12% of element 1 (title).", "why": "the icon is a badge on the title"}"""
@@ -171,6 +172,12 @@ def _act(sc: Scene, action: dict, ctx: Context) -> tuple[Scene, str]:
         if ctx.undo is None or ctx.undo == sc:
             return sc, "refused: there is nothing to undo: your last look changed nothing in this scene."
         return ctx.undo, "done: the scene is back as it was before your last look's changes."
+    if tool == "caption" and isinstance(action.get("show"), bool):
+        if not action["show"] and not sc.shot:
+            return sc, "refused: only a scene you drew yourself, whose own texts say every spoken word, may go without captions: most people watch without sound."
+        if sc.caption.show == action["show"]:
+            return sc, f"no change: the captions of this scene are already {'on' if action['show'] else 'off'}."
+        return sc.model_copy(update={"caption": sc.caption.model_copy(update={"show": action["show"]})}), f"done: the captions of this scene are {'on' if action['show'] else 'off'}."
     if tool == "caption":
         try:
             y = float(action.get("y"))

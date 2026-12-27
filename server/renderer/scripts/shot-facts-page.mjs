@@ -123,12 +123,12 @@ export function shotFacts() {
     const [l, t, r, b] = area, X = (v) => Math.min(WIDE - 1, Math.max(0, Math.round(v * WIDE))), Y = (v) => Math.min(h - 1, Math.max(0, Math.round(v * h)));
     const level = (y) => strokes(y, X(l), X(r)).length >= 4;
     const upright = (x) => { let run = 0; for (let y = Y(t); y <= Y(b); y++) { const s = strokes(y, Math.max(0, x - 32), Math.min(WIDE - 1, x + 32)); run = s.some((v) => v < x && v > x - 14) && s.some((v) => v >= x && v < x + 14) ? run + 1 : 0; if (run >= 5) return true; } return false; };
+    const tight = (at, way, cut) => [0, 4, 8, 12, 16, 20].some((k) => cut(at + k * way));   // letters pressed against the edge look as wrong as cut ones; a capital alone is only a stroke or two, so as deep as the small letters
     // the nearest place, a little further out or in, where a few lines in a row are clear
-    const near = (at, size, cut, reach) => { for (let d = 1; d <= reach; d++) for (const s of [-1, 1]) { const v = at + d * s; if (v < 2 || v > size - 3) continue; if (![-13, -10, -7, -4, -2, 0, 2, 4, 7, 10, 13].some((k) => cut(v + k))) return Math.round((v / size) * 1000) / 1000; } return null; };
-    const tight = (at, way, cut) => [0, 4, 8, 12].some((k) => cut(at + k * way));        // letters pressed against the edge look as wrong as cut ones
+    const near = (at, size, cut, reach, way) => { for (let d = 1; d <= reach; d++) for (const s of [-1, 1]) { const v = at + d * s; if (v < 2 || v > size - 3) continue; if (![-4, -2].some((k) => cut(v + k * way)) && !tight(v, way, cut)) return Math.round((v / size) * 1000) / 1000; } return null; };
     const out = [];
-    for (const [side, v] of [["top", t], ["bottom", b]]) if (v > 0.004 && v < 0.996 && tight(Y(v), side === "top" ? 1 : -1, level)) out.push([side, v, near(Y(v), h, level, Math.round(h * 0.12))]);
-    for (const [side, v] of [["left", l], ["right", r]]) if (v > 0.004 && v < 0.996 && tight(X(v), side === "left" ? 1 : -1, upright)) out.push([side, v, near(X(v), WIDE, upright, Math.round(WIDE * 0.12))]);
+    for (const [side, v] of [["top", t], ["bottom", b]]) if (v > 0.004 && v < 0.996 && tight(Y(v), side === "top" ? 1 : -1, level)) out.push([side, v, near(Y(v), h, level, Math.round(h * 0.12), side === "top" ? 1 : -1)]);
+    for (const [side, v] of [["left", l], ["right", r]]) if (v > 0.004 && v < 0.996 && tight(X(v), side === "left" ? 1 : -1, upright)) out.push([side, v, near(X(v), WIDE, upright, Math.round(WIDE * 0.12), side === "left" ? 1 : -1)]);
     return out;
   };
   for (const p of (window.VTStage && window.VTStage.lifts) || []) {

@@ -336,6 +336,7 @@ def _said(video, monkeypatch, show, html):
 def test_captions_may_be_off_only_where_the_scene_says_the_words(video, monkeypatch):
     few, all_ = PAGE % (60, ""), (PAGE % (60, "")).replace("Two words</div>", "Two words more now</div>").replace("800 150px", "800 60px")
     assert any("captions are off" in x and "more now" in x for x in _said(video, monkeypatch, False, few))
+    assert any("only say it again" in x for x in _said(video, monkeypatch, True, all_)) and not any("only say it again" in x for x in _said(video, monkeypatch, True, few) + _said(video, monkeypatch, False, all_))
     assert not any("captions are off" in x for x in _said(video, monkeypatch, False, all_)) and not any("captions are off" in x for x in _said(video, monkeypatch, True, few))
 
 

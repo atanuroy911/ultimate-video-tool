@@ -1835,3 +1835,15 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Tests: `tests/test_shapes.py`, `client/studio/e2e/export_shapes.mjs` (fakes the server; runs on GitHub with the others).
 - Tried for real with Claude Sonnet: a new 9:16 app film (words, taps, a lift, no measured faults), then its seven scenes for 16:9 in 2 min 23 s. Not tried: wide to 9:16, Codex, and a director on the person's
   computer. The caption place told to the director on 9:16 was not put to the test: that film turned its captions off in every scene.
+
+## 2026-12-28: two new cuts, and a review that sees inside drawn scenes
+
+- **Cuts:** `fx-ripple` (Water ripple) and `fx-burn` (Burn away) in `runtime/vt-fx.js`, made of SVG filters (a displacement ring from a small canvas; noise cut at a moving height with ember rims).
+  In the Effects tab, in the App Film style's moves, and named to the director. Test: both are drawn as an export draws them.
+- **`lift` is measured:** the stage lists its lifted parts (`VTStage.lifts`), `shot-facts-page.mjs` counts the letter strokes under and just inside each edge and names the nearest clear place. Swept over two
+  real app screens: every edge through words was found, none along borders, bars or icons.
+- **The review:** `director_review.drawn_faults` brings the faults inside drawn scenes to `scene.look` and `video.verify`; Claude on the server may call `get_shot`, `write_shot` and `get_shot_frame` in a film
+  with drawn scenes; the caption action takes `show`. `craft._drawn` says when captions only repeat the scene's own large words.
+- Tried with Claude Sonnet: a new wide app film came out of its first review with words over a laptop and "No measured fault is left". Its second, with these changes, drew three scenes again in 197 s and
+  left none. Then its eight scenes for 9:16 in 131 s, with nothing measured wrong by the checks of that moment (wide to upright had not been tried before).
+- Not tried: Codex, and a director on the person's computer, with the new review; the new cuts were not clicked in the installed app.

@@ -51,7 +51,7 @@ video-shotcraft's numbers (Apache-2.0, already in `third_party/`). No code was c
 - [ ] A real app's recording, judged by the owner
 - [x] The same film in 9:16, directed for that shape from the start
 - [x] A finished film turned into another shape: one button on the Export page, the video's director draws each scene again for that frame (`vt/direction/shapes.py`).
-  Tried with Claude Sonnet on a 9:16 film of seven scenes: all seven drawn for 16:9 in 2 min 23 s, no fault measured. The other way round (wide to 9:16) was not tried
+  Tried with Claude Sonnet on a 9:16 film of seven scenes: all seven drawn for 16:9 in 2 min 23 s, no fault measured. Wide to 9:16 (2026-12-28): eight scenes in 2 min 11 s
 - [x] Cuts that bend or burn both scenes (2026-12-28): Water ripple (`fx-ripple`) and Burn away (`fx-burn`), in the Effects tab and for the director. Drawn with the browser's own picture filters,
   as the whip and the glitch are, so the experimental feature the exporter's own ones need is not needed
 - [x] The edges of a lifted part are measured on the picture (2026-12-28): through or against a line of text is a fault, with the nearest clear place

@@ -182,6 +182,48 @@
       tl.set(n, { filter: "none", scale: 1 }, t + to * STEP); };
     tl.set(el, { opacity: 0 }, t); hit(prev, 0, half); tl.set(el, { opacity: 1 }, t + half * STEP); hit(el, half, N); return N * STEP;
   };
+  /** which way, and how far, the light bends in one ring of water: red is sideways, green is up and down, the middle grey is not at all */
+  let water = null;
+  const ringMap = () => {
+    if (water) return water;
+    const n = 384, c = document.createElement("canvas"); c.width = c.height = n; const g = c.getContext("2d"), im = g.createImageData(n, n), px = im.data;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const dx = (x + 0.5) / n * 2 - 1, dy = (y + 0.5) / n * 2 - 1, r = Math.hypot(dx, dy) || 1e-6, u = (r - 0.5) / 0.48, i = (y * n + x) * 4;
+      const v = u > 0 && u < 1 ? Math.sin(u * Math.PI * 5) * Math.sin(u * Math.PI) ** 2 : 0;           // two and a half waves, none at either side
+      px[i] = Math.round(128 + 127 * v * dx / r); px[i + 1] = Math.round(128 + 127 * v * dy / r); px[i + 2] = 128; px[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); return (water = c.toDataURL("image/png"));
+  };
+  /** a drop falls on the picture: rings of water run outwards and the next scene is what stands behind them */
+  R["fx-ripple"] = (tl, el, prev, t, W, H) => {
+    const d = 0.95, far = Math.hypot(W, H) / 2 * 1.04, side = (2 * far) / 0.72, ease = "power1.inOut";    // the new picture opens at the strongest ring, 0.72 of the way out
+    const bend = (n) => { const f = lens(n, `<feFlood flood-color="rgb(128,128,128)" result="still"/><feImage href="${ringMap()}" preserveAspectRatio="none" x="${W / 2 - 1}" y="${H / 2 - 1}" width="2" height="2" result="ring"/><feMerge result="map"><feMergeNode in="still"/><feMergeNode in="ring"/></feMerge>
+      <feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" scale="0" result="bent"/><feColorMatrix in="map" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .8 .8 0 0 -.88" result="glint"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="bent"/><feMergeNode in="glint"/></feMerge>`);                                  // the picture itself lies under it, so a ring at the frame's edge shows no gap
+      f.all("filter")[0].setAttribute("primitiveUnits", "userSpaceOnUse"); tl.set(n, { filter: f.url }, t);
+      tl.fromTo(f.all("feImage"), { attr: { x: W / 2 - 1, y: H / 2 - 1, width: 2, height: 2 } }, { attr: { x: (W - side) / 2, y: (H - side) / 2, width: side, height: side }, duration: d, ease, immediateRender: false }, t);
+      tl.fromTo(f.all("feDisplacementMap"), { attr: { scale: Math.max(W, H) * 0.012 } }, { attr: { scale: Math.max(W, H) * 0.06 }, duration: d, ease: "none", immediateRender: false }, t);
+      tl.fromTo(n, { scale: n === el ? 1.07 : 1 }, { scale: n === el ? 1 : 1.07, duration: n === el ? d : d * 0.3, ease: "sine.inOut", immediateRender: false }, t);      // a little larger, so no ring pulls the frame's edge in
+      tl.set(n, { filter: "none", scale: 1 }, t + d + 0.001); };
+    if (prev) bend(prev);
+    on(tl, el, t); bend(el);
+    tl.fromTo(el, { clipPath: "circle(0px at 50% 50%)" }, { clipPath: `circle(${far.toFixed(0)}px at 50% 50%)`, duration: d, ease, immediateRender: false }, t); tl.set(el, { clipPath: "none" }, t + d + 0.001);
+    return d;
+  };
+  /** the picture burns away like paper: holes with a glowing edge and a charred rim open where the noise is highest, and the next scene is behind them */
+  R["fx-burn"] = (tl, el, prev, t, W, H, k, seed) => {
+    const d = 1.05; on(tl, el, t); if (!prev) return d;
+    const HARD = 26, keep = (hole, soft) => { const s = HARD / (soft || 1); return `0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ${s} 0 0 0 ${(-s * hole).toFixed(3)}`; };
+    // from the hole outwards: white-hot, orange, char, then the picture itself, which darkens towards the char
+    const rims = [["#fff3b0", 0, 1], ["#ff8a00", 0.016, 1], ["#c22a00", 0.036, 1.4], ["#140a06", 0.052, 1.6]], from = 0.08, to = 0.8;
+    const f = lens(prev, `<feTurbulence type="fractalNoise" baseFrequency="${(5.5 / Math.max(W, H)).toFixed(5)}" numOctaves="5" seed="${1 + Math.round(rnd(seed, 1) * 90)}" result="n"/>`
+      + rims.map(([c, o, s], i) => `<feColorMatrix in="n" values="${keep(from + o, s)}" result="k${i}"/><feFlood flood-color="${c}"/><feComposite in2="k${i}" operator="in" result="c${i}"/>`).join("")
+      + `<feColorMatrix in="n" values="${keep(from + 0.075, 4)}" result="kp"/><feComposite in="SourceGraphic" in2="kp" operator="in" result="p"/><feMerge>${rims.map((_, i) => `<feMergeNode in="c${i}"/>`).join("")}<feMergeNode in="p"/></feMerge>`);
+    tl.set(prev, { filter: f.url, zIndex: 3 }, t);
+    [...rims.map(([, o, s]) => [o, s]), [0.075, 4]].forEach(([o, s], i) => tl.fromTo(f.all("feColorMatrix")[i], { attr: { values: keep(from + o, s) } }, { attr: { values: keep(to + o, s) }, duration: d, ease: "sine.in", immediateRender: false }, t));
+    tl.set(prev, { filter: "none", zIndex: "auto", opacity: 0 }, t + d + 0.001);
+    return d;
+  };
   R["fx-tv-off"] = (tl, el, prev, t) => { if (prev) { tl.set(prev, { zIndex: 3 }, t); leave(tl, prev, { scaleY: 1, scaleX: 1, filter: "brightness(1)" }, { scaleY: 0.006, filter: "brightness(4)" }, 0.22, t, "power3.in"); tl.to(prev, { scaleX: 0, duration: 0.14, ease: "power2.in" }, t + 0.22); } tl.set(el, { opacity: 0 }, t); tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.2, immediateRender: false }, t + 0.38); return 0.58; };
   R["fx-strips"] = (tl, el, prev, t, W, H) => { on(tl, el, t); tl.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.01 }, t + 0.32); const cs = ["var(--accent)", "var(--accent2)", "var(--ink)"]; cs.forEach((c, i) => { const s = veil(el, { background: c, zIndex: String(15 + i) }); tl.set(s, { opacity: 0 }, 0); tl.fromTo(s, { xPercent: -101, opacity: 1 }, { xPercent: 0, opacity: 1, duration: 0.3, ease: "power3.inOut", immediateRender: false }, t + i * 0.06); tl.to(s, { xPercent: 101, duration: 0.3, ease: "power3.inOut" }, t + 0.36 + (2 - i) * 0.06); tl.set(s, { opacity: 0 }, t + 0.8); }); return 0.8; };
   R["fx-paint"] = (tl, el, prev, t, W, H, k, seed) => { on(tl, el, t); const n = 6; tl.set(el, { opacity: 0 }, t); tl.set(el, { opacity: 1 }, t + 0.42); for (let i = 0; i < n; i++) { const s = veil(el, { inset: "auto", left: "-10%", width: "120%", top: (i * 100) / n - 1 + "%", height: 100 / n + 3 + "%", background: i % 2 ? "var(--accent)" : "var(--accent2)", borderRadius: "40% 8% 30% 12%", transformOrigin: "0% 50%" }); tl.set(s, { opacity: 0 }, 0); tl.set(s, { opacity: 1, transformOrigin: "0% 50%" }, t); tl.fromTo(s, { scaleX: 0 }, { scaleX: 1, duration: 0.3, ease: "power2.inOut", immediateRender: false }, t + i * 0.025); tl.set(s, { transformOrigin: "100% 50%" }, t + 0.44); tl.to(s, { scaleX: 0, duration: 0.3, ease: "power2.inOut" }, t + 0.45 + i * 0.025); tl.set(s, { opacity: 0 }, t + 0.92); } return 0.92; };

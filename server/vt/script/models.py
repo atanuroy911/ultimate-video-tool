@@ -100,7 +100,7 @@ class ScriptScene(BaseModel):
     layout: Literal["stack", "split", "hero", "grid", "side", "lower", "upper"] = "stack"
     transition_in: Literal["cut", "fade", "slide_up", "slide_left", "zoom", "wipe", "whip"] = "fade"
     transition_effect: str = Field(default="auto", max_length=64, description="how this scene comes in, when the kind of cut means something: fx-whip-left or fx-whip-up (next, and next), "
-                                   "fx-cross-zoom (going into it), fx-light-leak (the mood turns), fx-glitch (trouble), circle-match-iris (a reveal), none (a plain cut), or any transition id of style.motion_kit; "
+                                   "fx-cross-zoom (going into it), fx-light-leak (the mood turns), fx-glitch (trouble), circle-match-iris (a reveal), fx-ripple (one small act that changes everything), fx-burn (it is lost, or over for good), none (a plain cut), or any transition id of style.motion_kit; "
                                    "auto lets the style choose")
 
     @field_validator("transition_effect")

@@ -245,6 +245,8 @@ function VTStage(options = {}) {
       const width = w || W * 0.4, end = until ?? D + 9, to = { x: x ?? W / 2, y: y ?? H / 2, z, w: width, ry, rx: 0, rz };
       me.before = (now) => { const v = Math.min(back((now - at) / 0.55, 1.1), 1 - (now > end ? clamp((now - end) / 0.4) ** 2 * (3 - 2 * clamp((now - end) / 0.4)) : 0)); const on = now >= at && now <= end + 0.4, a = from();
         for (const p in to) c[p] = mix(a[p], to[p], v); c.r = (r * c.w) / width; c.shadow = clamp(v); c.opacity = on ? 1 : 0; c.drift = clamp(v) * 0.6; };
+      // for the layout check: what the edges of this part run through on the picture itself
+      VTStage.lifts.push({ id: me.id, at, end: Math.min(end, D), area: [...area], picture: (now) => { const got = screenAt(me, now); return got && images.get(got.url).im; } });
       return c;
     },
     /** the words of a text arrive one by one, each at its own second: move = "up", "pop" or "slam"; box = the numbers of the words that get a coloured box */
@@ -278,6 +280,7 @@ function VTStage(options = {}) {
   };
   return st;
 }
+VTStage.lifts = [];
 VTStage.quiet = false;                 // the layout check asks where things are 50 times and needs no picture of them
 window.VTStage = VTStage;
 window.THREE = THREE;

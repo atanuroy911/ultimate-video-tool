@@ -147,10 +147,12 @@
   {"id": "fx-dots", "name": "Dots", "group": "Shapes", "sound": "whoosh"},
   {"id": "fx-stairs", "name": "Stairs", "group": "Shapes", "sound": "whoosh"},
   {"id": "fx-liquid", "name": "Liquid", "group": "Shapes", "sound": "whoosh"},
+  {"id": "fx-ripple", "name": "Water ripple", "group": "Shapes", "sound": "whoosh"},
   {"id": "fx-strips", "name": "Colour strips", "group": "Shapes", "peak": 0.2, "sound": "whoosh"},
   {"id": "fx-paint", "name": "Paint rollers", "group": "Shapes", "sound": "whoosh"},
   {"id": "fx-flash", "name": "Flash", "group": "Light", "sound": "camera"},
   {"id": "fx-film-burn", "name": "Film burn", "group": "Light", "sound": "subdrop"},
+  {"id": "fx-burn", "name": "Burn away", "group": "Light", "sound": "subdrop"},
   {"id": "fx-light-leak", "name": "Light leak", "group": "Light", "sound": ""},
   {"id": "fx-glitch", "name": "Glitch", "group": "Digital", "sound": "glitch"},
   {"id": "fx-tv-off", "name": "TV off", "group": "Digital", "sound": "glitch"}

@@ -203,6 +203,37 @@ def test_a_cut_moves_the_old_scene_in_the_export_too(video, tmp_path):
     assert said == [["1", True, True]] * 2
 
 
+@pytest.mark.parametrize("cut", ["fx-ripple", "fx-burn"])
+def test_a_cut_that_bends_or_burns_both_scenes_is_in_the_exported_picture(tmp_path, cut):
+    """Drawn with the browser's own picture filters, frame by frame as an export draws them: the old scene, both at once, then the new one with nothing left over."""
+    from PIL import Image
+
+    from vt.compose.composer import resolve_composition, write_composition
+    from vt.project import load_theme
+    from vt.render.hyperframes import snapshot
+    from vt.schema import ScenesFile
+
+    words = [Word(id=f"w{i}", text=f"w{i}", start=i * 0.5, end=i * 0.5 + 0.4) for i in range(8)]
+    beats = Beats(beats=[Beat(id="b1", word_ids=[w.id for w in words[:4]], start=0, end=1.9, text="x"), Beat(id="b2", word_ids=[w.id for w in words[4:]], start=2, end=3.9, text="y")])
+    sf = ScenesFile.model_validate({"scenes": [{"id": f"s{i}", "beats": [f"b{i}"], "layout": "hero", "elements": [], "caption": {"show": False}, "backdrop": {"media": f"shot:{i}", "motion": "none"}} for i in (1, 2)]})
+    media = {}
+    for i, colour in ((1, "#0000ff"), (2, "#00a000")):
+        Image.new("RGB", (1920, 1080), colour).save(tmp_path / f"{i}.png")
+        media[f"shot:{i}"] = {"src": f"media/{i}.png", "kind": "image", "role": "shot", "w": 1920, "h": 1080, "fx": 0.5, "fy": 0.5, "trim": 0, "loop": False, "shots": [], "faces": [], "_abs": str(tmp_path / f"{i}.png")}
+    theme = load_theme("paper")
+    data = resolve_composition(sf, Transcript(words=words), beats, theme, "16:9", 4.0, None, media=media)
+    data["scenes"][1]["tx"] = cut
+    start = data["scenes"][1]["start"]
+    page = write_composition(tmp_path / "c", data, theme)
+    shares = []
+    for f in snapshot(page.parent, tmp_path / "f", [start - 0.1, start + 0.6, start + 1.3], gpu=False):
+        px = list(Image.open(f).convert("RGB").resize((192, 108)).getdata())
+        shares.append([sum(abs(p[0] - c[0]) + abs(p[1] - c[1]) + abs(p[2] - c[2]) < 60 for p in px) / len(px) for c in ((0, 0, 255), (0, 160, 0))])
+    before, during, after = shares
+    assert before[0] > 0.97 and after[1] > 0.97, shares
+    assert during[0] > 0.05 and during[1] > 0.05, shares
+
+
 def test_a_clip_shows_its_last_frame_past_its_end(video):
     import io
 
@@ -235,6 +266,33 @@ def test_the_example_scene_the_director_learns_from_is_a_good_one(video, aspect,
     assert shots.problems("s", html, aspect_size=size) == []
     got = shots.facts(_write(video, html))
     assert got["shapes"] == ["disc", "phone", "total"] and got["faults"] == []
+
+
+def test_a_lifted_part_whose_edge_cuts_through_words_is_told_where_to_cut(video):
+    """"Today" stood cut in half above the lifted total in two films (2026-12-26)."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    im = Image.new("RGB", (720, 1560), "#0c1322")
+    d, font = ImageDraw.Draw(im), ImageFont.load_default(60)
+    d.text((40, 300), "Spent by everyone today", font=font, fill="#fff")                    # letters from about 0.20 to 0.23 of the height
+    d.rounded_rectangle((40, 500, 680, 800), 30, fill="#0fc98b")
+    d.text((80, 600), "1,250 in all", font=font, fill="#fff")                               # and from 80 to about 400 of the width
+    im.save(video.dir / "media" / "home.png")
+    meta = video.meta()
+    meta.media.append(MediaItem(id="home", file="media/home.png", kind="image", width=720, height=1560))
+    video.save_meta(meta)
+
+    def said(name, area):
+        page = (PAGE % (60, "media:home")).replace("st.start(tl);", f"st.lift(tl, ph, {{ id: 'total', area: {area}, at: 0.4, x: 1400, y: 560, w: 700 }}); st.start(tl);")
+        return [f["says"] for f in shots.facts(_write(video, page, name))["faults"] if "lifted part" in f["says"]]
+
+    assert said("clear", [0.03, 0.27, 0.97, 0.55]) == [], "through empty space"
+    assert said("border", [0.056, 0.3205, 0.944, 0.5128]) == [], "along the card's own border"
+    top = said("top", [0.03, 0.213, 0.97, 0.55])
+    assert len(top) == 1 and 'top edge of the lifted part "total"' in top[0] and "nearest clear place is 0." in top[0]
+    better = float(top[0].rsplit(" ", 1)[1])
+    assert said("better", [0.03, better, 0.97, 0.55]) == [], "the place it names is a clear one"
+    assert any("right edge" in x for x in said("side", [0.03, 0.27, 0.3, 0.55]))
 
 
 def test_lines_of_a_tall_face_are_measured_by_their_letters(video):

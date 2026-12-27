@@ -103,6 +103,42 @@ export function shotFacts() {
       }
     });
   }
+  // A part lifted off a screen (st.lift) whose edge runs through a line of text: "Today" stood cut in half in two films (2026-12-26). Letters are strokes: thin
+  // things that differ from both their sides. An edge along a card's border or through an icon meets none or a few, through a line of text many.
+  const WIDE = 720, cutsOf = (im, area) => {
+    const c = document.createElement("canvas"); c.width = WIDE; c.height = Math.max(1, Math.round(WIDE * im.naturalHeight / im.naturalWidth));
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, c.width, c.height);
+    const px = g.getImageData(0, 0, c.width, c.height).data, h = c.height, thin = WIDE * 0.022, STRONG = 38;
+    const light = (x, y) => { const i = (y * WIDE + x) * 4; return px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; };
+    const strokes = (y, x0, x1) => {                                      // the middles of the thin strokes a row meets
+      const turns = []; let low = light(x0, y), high = low, way = 0;
+      for (let x = x0 + 1; x <= x1; x++) {
+        const v = light(x, y);
+        if (way >= 0 && v > high) high = v; if (way <= 0 && v < low) low = v;
+        if (way >= 0 && high - v > STRONG) { turns.push(x); way = -1; low = v; } else if (way <= 0 && v - low > STRONG) { turns.push(x); way = 1; high = v; }
+      }
+      const out = []; for (let i = 1; i < turns.length; i++) if (turns[i] - turns[i - 1] <= thin) { out.push((turns[i] + turns[i - 1]) / 2); i++; }
+      return out;
+    };
+    const [l, t, r, b] = area, X = (v) => Math.min(WIDE - 1, Math.max(0, Math.round(v * WIDE))), Y = (v) => Math.min(h - 1, Math.max(0, Math.round(v * h)));
+    const level = (y) => strokes(y, X(l), X(r)).length >= 4;
+    const upright = (x) => { let run = 0; for (let y = Y(t); y <= Y(b); y++) { const s = strokes(y, Math.max(0, x - 32), Math.min(WIDE - 1, x + 32)); run = s.some((v) => v < x && v > x - 14) && s.some((v) => v >= x && v < x + 14) ? run + 1 : 0; if (run >= 5) return true; } return false; };
+    // the nearest place, a little further out or in, where a few lines in a row are clear
+    const near = (at, size, cut, reach) => { for (let d = 1; d <= reach; d++) for (const s of [-1, 1]) { const v = at + d * s; if (v < 2 || v > size - 3) continue; if (![-4, -2, 0, 2, 4].some((k) => cut(v + k))) return Math.round((v / size) * 1000) / 1000; } return null; };
+    const out = [];
+    for (const [side, v] of [["top", t], ["bottom", b]]) if (v > 0.004 && v < 0.996 && level(Y(v))) out.push([side, v, near(Y(v), h, level, Math.round(h * 0.12))]);
+    for (const [side, v] of [["left", l], ["right", r]]) if (v > 0.004 && v < 0.996 && upright(X(v))) out.push([side, v, near(X(v), WIDE, upright, Math.round(WIDE * 0.12))]);
+    return out;
+  };
+  for (const p of (window.VTStage && window.VTStage.lifts) || []) {
+    try {
+      const from = Math.min(p.at + 0.6, p.end), all = [0, 0.5, 1].map((k) => { const t = from + (p.end - from) * k, im = p.picture(t); return im && im.naturalWidth ? cutsOf(im, p.area) : []; });
+      for (const side of ["top", "bottom", "left", "right"]) {             // a recording may scroll past an edge for a moment: only what stays is said
+        const met = all.map((c) => c.find((x) => x[0] === side)).filter(Boolean); if (met.length < 2) continue;
+        say(from, "lift" + p.id + side, `the ${side} edge of the lifted part "${p.id}" (${side} ${met[0][1]} in its area) cuts through a line of text on the screen` + (met[0][2] === null ? ": choose a part with clear space around it" : `: the nearest clear place is ${met[0][2]}`));
+      }
+    } catch { /* a picture that may not be read is not measured */ }
+  }
   // how much of the frame the finished picture uses, down to where the captions begin
   tl.time(steps * STEP);
   const parts = named.filter((e) => strength(e) > 0.3 && !named.some((o) => o !== e && e.contains(o))).flatMap((e) => texts.includes(e) ? letters(e) : [e.getBoundingClientRect()].map((b) => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })))

@@ -107,7 +107,7 @@ timeline by itself, so do not write window.__timelines). Everything is in the fr
   Things drift a little by themselves (drift: 0 stops it). The id is what the person selects in the editor.
 - st.show(ph, 'media:rec@0-2.4', from, until): the screen plays that piece between these seconds of the scene, faster or slower as needed: skip the waiting, land the tap on its word.
   st.tap(ph, 0.5, 0.9, at): a finger on the screen. st.lift(tl, ph, {id: 'total', area: [0.03, 0.4, 0.97, 0.6], at, until, x, y, w}): that part comes off the screen and grows
-  (its edges run through empty space or along a card's border, never through a line of text); a whole app screen
+  (its edges run through empty space or along a card's border, never through a line of text: the look at the scene measures it and names the nearest clear place); a whole app screen
   is too small to read in a feed (the total on a phone is a few pixels high there), so in a film about an app the moment its answer appears, a sum, a message, a name, is lifted off.
 - st.words(tl, 'line-1', [0.1, 0.42, 0.9], {move: 'up' | 'pop' | 'slam', box: [2], boxColor: '#0a0f1f', boxInk: '#fff'}): the words of that text arrive one by one, each at its own second;
   box puts the key word in a colour. A scene whose own texts bring every spoken word this way takes "captions": false: small captions over the phone would only say it again. In every other scene they stay:

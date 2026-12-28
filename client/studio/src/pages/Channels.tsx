@@ -63,7 +63,7 @@ function NewChannel({ taken, onClose, onMade }: { taken: string[]; onClose: () =
   };
   return (
     <Modal title="New channel" onClose={onClose} footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={!name.trim() || busy} onClick={make}>Add channel</button></>}>
-      <div className="col" style={{ gap: 12 }}>
+      <div className="col u-gap-12">
         <label className="field">Name<input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Your channel's name" /></label>
         <Seg value={language} onChange={setLanguage} label="Language" options={[{ value: "bn", label: "Bangla" }, { value: "en", label: "English" }]} />
       </div>
@@ -132,7 +132,7 @@ function ChannelEditor({ channel, onSaved, onDeleted }: { channel: Channel; onSa
         <Row label="Language"><Seg value={c.language} onChange={(v) => edit((x) => ({ ...x, language: v }))} label="Language" options={[{ value: "bn", label: "Bangla" }, { value: "en", label: "English" }, { value: "auto", label: "Either" }]} /></Row>
         <Row label="Long videos"><Seg value={c.long} onChange={(v) => edit((x) => ({ ...x, long: v }))} label="Long videos" options={[{ value: "16:9", label: "Wide" }, { value: "1:1", label: "Square" }, { value: "9:16", label: "Upright" }]} /></Row>
         <Row label="Name title" stack>
-          <div className="row wrap" style={{ gap: 8 }}>
+          <div className="row wrap u-gap-8">
             <input value={c.brand.person} placeholder="Name" aria-label="Name on the title" onChange={(e) => setBrand("person", e.target.value)} />
             <input value={c.brand.role} placeholder="Role" aria-label="Role on the title" className="bn" onChange={(e) => setBrand("role", e.target.value)} />
           </div>
@@ -201,8 +201,8 @@ function SeriesPhotos({ channel, series, onClose }: { channel: string; series: C
   const remove = (m: MediaItem) => del(`${url}/${m.id}`).then(refetch, (e) => toast(e.message, "err"));
   return (
     <Modal title={`${series.name}: photos and clips`} wide onClose={onClose} footer={<button className="btn primary" onClick={onClose}>Done</button>}>
-      <div className="col" style={{ gap: 14 }}>
-        <div className="row wrap" style={{ gap: 12 }}>
+      <div className="col u-gap-14">
+        <div className="row wrap u-gap-12">
           <label className="btn">{left ? <Spinner size={14} /> : <Upload size={15} />} {left ? `Adding, ${left} to go` : "Add photos and clips"}
             <input type="file" multiple hidden disabled={!!left} accept=".jpg,.jpeg,.png,.webp,.gif,.mp4,.mov,.m4v,.webm,.mkv" onChange={(e) => { add(e.target.files); e.target.value = ""; }} /></label>
           <span className="small muted grow">{!items.length ? "Every new video of this series starts with them." : bare ? `${bare} without a day or a place. Fill them in so each is shown at the right moment.` : `${items.length} ready.`}</span>
@@ -213,7 +213,7 @@ function SeriesPhotos({ channel, series, onClose }: { channel: string; series: C
               <div className="series-photo">{m.kind === "image" ? <img src={m.url} alt={m.caption} loading="lazy" /> : <video src={m.url} muted preload="metadata" />}
                 <button className="btn icon sm" aria-label={`Remove ${m.caption || m.id}`} onClick={() => remove(m)}><Trash2 size={13} /></button></div>
               <input className="bn" defaultValue={m.caption} placeholder="What it shows" aria-label="What it shows" maxLength={80} onBlur={(e) => save(m, "caption", e.target.value)} />
-              <div className="row" style={{ gap: 6 }}>
+              <div className="row u-gap-6">
                 <input className="bn grow" key={`p${m.place}`} defaultValue={m.place} placeholder="Place" aria-label="Place" maxLength={60} onBlur={(e) => save(m, "place", e.target.value)} />
                 <input key={`t${m.taken}`} defaultValue={m.taken} placeholder="Day or year" aria-label="Day or year" maxLength={20} onBlur={(e) => save(m, "taken", e.target.value)} />
               </div>
@@ -267,18 +267,18 @@ function Make({ channel, dirty }: { channel: Channel; dirty: boolean }) {
       <Row label="Shape"><Seg value={aspect} onChange={setAspect} label="Shape" options={[{ value: "16:9", label: "Wide" }, { value: "9:16", label: "Upright" }]} />
         {!!channel.series.length && <select value={series} aria-label="Series" onChange={(e) => setSeries(e.target.value)}><option value="">No series</option>{channel.series.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>}</Row>
       <Row label="Card text" stack>
-        <div className="row wrap" style={{ gap: 8 }}>
+        <div className="row wrap u-gap-8">
           <input value={text.number} placeholder="Number (Episode 3)" className="bn" aria-label="Number" onChange={(e) => setText({ ...text, number: e.target.value })} />
           <input value={text.title} placeholder="Title" className="bn grow" aria-label="Title" onChange={(e) => setText({ ...text, title: e.target.value })} />
         </div>
       </Row>
       <Row label="Motion pieces">
-        <div className="row wrap" style={{ gap: 6 }}>
+        <div className="row wrap u-gap-6">
           {PIECES.map(([k, l]) => <button key={k} className="btn sm" disabled={!!busy || dirty} onClick={() => piece(k)}>{busy === k ? <Spinner size={12} /> : null}{l}</button>)}
         </div>
       </Row>
       <Row label="Thumbnail words" stack>
-        <div className="row wrap" style={{ gap: 8 }}>
+        <div className="row wrap u-gap-8">
           <input value={words} className="bn grow" placeholder="Three to five words" aria-label="Thumbnail words" onChange={(e) => setWords(e.target.value)} />
           <input value={highlight} className="bn" placeholder="Word to colour" aria-label="Highlighted word" onChange={(e) => setHighlight(e.target.value)} />
           <button className="btn sm primary" disabled={!words.trim() || !!busy || dirty} onClick={thumbs}>{busy === "thumbs" ? <Spinner size={12} /> : <Sparkles size={14} />} Three thumbnails</button>

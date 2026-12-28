@@ -102,22 +102,22 @@ export default function Shell() {
         director={{ name: firstDirector?.label ?? aiName, ready: !!ai?.available, waiting: mcp?.pending ?? 0, title: `Decisions are made by: ${aiName}.${mcp?.connected ? ` Claude Code also connected (${mcp.seconds_ago}s ago).` : ""} Change it in Settings.` }} />
       {finding && <FindBox onClose={() => setFinding(false)} onDark={flipDark} />}
       {stale && (
-        <div className="banner err" role="alert" style={{ margin: "8px 18px 0" }}>
+        <div className="banner err u-m-8-18-0" role="alert">
           <div className="grow"><strong>This Studio server is older than the page you are looking at.</strong>
             <div className="small muted">Some buttons (Check, Check and fix, voice editing, duplicate...) would fail with “405 Method Not Allowed”. Close the Studio and start it again with <code>vt studio</code>, then reload this page.</div></div>
         </div>
       )}
       {link === "lost" && (
-        <div className={`banner warn`} role="alert" style={{ margin: "8px 18px 0" }} data-testid="link-lost">
+        <div className={`banner warn u-m-8-18-0`} role="alert" data-testid="link-lost">
           <div className="grow"><strong>Lost the connection to the server.</strong>
             <div className="small muted">Trying again every few seconds. Check that the server computer is on and on the same network. Nothing you made is lost.</div></div>
         </div>
       )}
       {link === "back" && (
-        <div className="banner ok" role="status" style={{ margin: "8px 18px 0" }} data-testid="link-back"><div className="grow"><strong>Connected again.</strong></div></div>
+        <div className="banner ok u-m-8-18-0" role="status" data-testid="link-back"><div className="grow"><strong>Connected again.</strong></div></div>
       )}
       <main className="page" id="main">
-        {!editing&&serverSetup&&!serverSetup.done&&!setupLater&&<div className="banner" style={{margin:'12px 18px'}} role="status"><div className="grow"><strong>Finish setting up {serverSetup.server?.name||'your server'}</strong><div className="small muted">{Object.values(serverSetup.existing||{}).some(urls=>urls.length)?'AI programs were found on it. Choose which ones to use.':"Its AI programs aren't set up yet. Videos still work, with simpler pictures and text."}</div></div><button className="btn sm primary" onClick={()=>setSetupOpen(true)}>Set up</button><button className="btn ghost sm" onClick={()=>setSetupLater(true)}>Not now</button></div>}
+        {!editing&&serverSetup&&!serverSetup.done&&!setupLater&&<div className="banner u-m-12-18" role="status"><div className="grow"><strong>Finish setting up {serverSetup.server?.name||'your server'}</strong><div className="small muted">{Object.values(serverSetup.existing||{}).some(urls=>urls.length)?'AI programs were found on it. Choose which ones to use.':"Its AI programs aren't set up yet. Videos still work, with simpler pictures and text."}</div></div><button className="btn sm primary" onClick={()=>setSetupOpen(true)}>Set up</button><button className="btn ghost sm" onClick={()=>setSetupLater(true)}>Not now</button></div>}
         {!editing && <UpdateCheck />}
         <Suspense fallback={<div className="page-inner muted page-wait">Loading…</div>}>
           <Outlet />

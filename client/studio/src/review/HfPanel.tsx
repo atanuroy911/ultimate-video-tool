@@ -89,7 +89,7 @@ export default function HfPanel({ selection, empty, ...act }: PanelActions & { s
           previewIframeRef={undefined}
           {...(act.motion ?? {})}
         /></Shell>
-      ) : <div style={{ padding: 12, font: "13px system-ui", color: "var(--text-muted)" }}>{empty}</div>,
+      ) : <div className="u-p-12 u-font-system-13 u-c-text-muted">{empty}</div>,
     );
   });
 

@@ -31,7 +31,7 @@ function Group({ title, set, hint, children }: { title: string; set: boolean; hi
     <details className="transform-group" open={shown} onToggle={(e) => setShown(e.currentTarget.open)} data-testid={`group-${slug(title)}`}>
       <summary><strong>{title}</strong>{set && <span className="small muted"> · changed</span>}</summary>
       {hint && <p className="small muted">{hint}</p>}
-      <div className="col" style={{ gap: 4 }}>{children}</div>
+      <div className="col u-gap-4">{children}</div>
     </details>
   );
 }
@@ -48,7 +48,7 @@ export default function TransformControls({ value, patch, pinning, onPin, bounds
   const names = ["Top left", "Top right", "Bottom right", "Bottom left"];
   const frame = (key: PointKey) => () => patch({keyframes:saveMotionPoint({...value,y:value.y??defaultY},timeStore.t,bounds?.start ?? value.start ?? 0,bounds?.end ?? value.end ?? 0,key)});
   return (
-    <div className="col transform-controls" style={{ gap: 6 }}>
+    <div className="col transform-controls u-gap-6">
       <h3>Move &amp; size</h3>
       <Value onKeyframe={frame("x")} label="Left ↔ right" value={value.x ?? 0.5} def={0.5} min={0} max={1} step={1} unit="%" shown={100} onChange={(v) => patch({ x: v })} />
       <Value onKeyframe={frame("y")} label="Top ↔ bottom" value={value.y ?? defaultY} def={defaultY} min={0} max={1} step={1} unit="%" shown={100} onChange={(v) => patch({ y: v })} />
@@ -61,7 +61,7 @@ export default function TransformControls({ value, patch, pinning, onPin, bounds
         <Value onKeyframe={frame("stretch_y")} label="Stretch up and down" value={get("stretch_y")} def={1} min={0.1} max={5} step={1} unit="%" shown={100} onChange={(v) => set({ stretch_y: v })} />
         <Value onKeyframe={frame("skew_x")} label="Slant sideways" value={get("skew_x")} def={0} min={-60} max={60} step={1} unit="°" onChange={(v) => set({ skew_x: v })} />
         <Value onKeyframe={frame("skew_y")} label="Slant up and down" value={get("skew_y")} def={0} min={-60} max={60} step={1} unit="°" onChange={(v) => set({ skew_y: v })} />
-        <div className="row wrap" style={{ gap: 6 }}>
+        <div className="row wrap u-gap-6">
           <button className="btn sm" aria-pressed={!!get("flip_x")} onClick={() => set({ flip_x: !get("flip_x") })}><FlipHorizontal2 size={14} /> Mirror left ↔ right</button>
           <button className="btn sm" aria-pressed={!!get("flip_y")} onClick={() => set({ flip_y: !get("flip_y") })}><FlipVertical2 size={14} /> Mirror top ↔ bottom</button>
         </div>
@@ -85,12 +85,12 @@ export default function TransformControls({ value, patch, pinning, onPin, bounds
       </Group>
 
       <Group title="Corner pin (warp)" set={hasTransform({ warp: t.warp })} hint="Move each corner on its own, to fit a screen, a sign or a wall.">
-        <div className="row wrap" style={{ gap: 6 }}>
+        <div className="row wrap u-gap-6">
           {onPin && <button className="btn sm" aria-pressed={!!pinning} onClick={() => onPin(!pinning)}>{pinning ? "Done pinning" : "Pin the corners on the picture"}</button>}
           <button className="btn ghost sm" disabled={!t.warp} onClick={() => set({ warp: null })}>Reset corners</button>
         </div>
         {pins.map((c, i) => (
-          <div key={names[i]} className="col" style={{ gap: 2 }}>
+          <div key={names[i]} className="col u-gap-2">
             <span className="small muted">{names[i]}</span>
             <Value label={`${names[i]} across`} value={c[0]} def={0} min={-1} max={1} step={1} unit="%" shown={100} onChange={(v) => setPin(i, 0, v)} />
             <Value label={`${names[i]} up and down`} value={c[1]} def={0} min={-1} max={1} step={1} unit="%" shown={100} onChange={(v) => setPin(i, 1, v)} />

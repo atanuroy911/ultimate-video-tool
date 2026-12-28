@@ -14,7 +14,7 @@ export default function SoundPanel({ r }: { r: Review }) {
   const set = (patch: Record<string, unknown>) => r.patchProject({ options: patch });
   const music = o.music ?? "";
   return (
-    <div className="col" style={{ gap: 8 }} data-testid="sound-panel">
+    <div className="col u-gap-8" data-testid="sound-panel">
       <h3><Music2 size={14} /> {t("ed.snd.title")}</h3>
       <label className="small muted" htmlFor="ce-music">{t("ed.snd.music")}</label>
       <select id="ce-music" className="ce-select" value={music} onChange={(e) => set({ music: e.target.value || null })} aria-label={t("ed.snd.music")}>

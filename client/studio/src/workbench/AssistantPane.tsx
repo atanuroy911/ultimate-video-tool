@@ -27,7 +27,7 @@ export default function AssistantPane({ r, tab, onTab, onClose, seek, pickScene,
   const [opened, setOpened] = useState<AgentKind[]>([]);
   useEffect(() => { if (desktop) (window as any).vtDesktop.agents.status("codex").then((s: { found: boolean; adapter: boolean }) => setCodex(s.found && s.adapter), () => {}); }, [desktop]);
   useEffect(() => { if (tab !== "director") setOpened((all) => (all.includes(tab as AgentKind) ? all : [...all, tab as AgentKind])); }, [tab]);
-  const opening = (what: string) => <div className="row muted" style={{ padding: 12 }}><Spinner /> {what}</div>;
+  const opening = (what: string) => <div className="row muted u-p-12"><Spinner /> {what}</div>;
   return (
     <div className="wb-assistant-body" role="region" aria-label="Assistant">
       <div className="wb-pane-heading">
@@ -40,7 +40,7 @@ export default function AssistantPane({ r, tab, onTab, onClose, seek, pickScene,
         <button className="btn ghost icon sm" aria-label="Close the assistant" onClick={onClose}><X size={16} /></button>
       </div>
       <div className="wb-assistant-scroll">
-        {opened.map((k) => <div key={k} style={{ height: "100%", display: tab === k ? undefined : "none" }}><Suspense fallback={opening("Opening…")}>
+        {opened.map((k) => <div key={k} className="u-h-full" style={{ display: tab === k ? undefined : "none" }}><Suspense fallback={opening("Opening…")}>
           <AgentChat kind={k} active={tab === k} projectId={id} title={p.title || id} onChanged={r.reloadAll} onLink={(l) => {
             if (l.kind === "time") seek(l.t);
             else if (l.kind === "range") seek(l.from);
@@ -48,7 +48,7 @@ export default function AssistantPane({ r, tab, onTab, onClose, seek, pickScene,
             else { pickScene(l.scene); setSelEl({ scene: l.scene, index: l.index }); onShowInspector(); }
           }} />
         </Suspense></div>)}
-        <div style={{ height: "100%", display: tab === "director" ? undefined : "none" }}>
+        <div className="u-h-full" style={{ display: tab === "director" ? undefined : "none" }}>
           <Suspense fallback={opening("Opening the chat…")}>
             <DirectorChat projectId={id}
               onStarted={r.beginDirectorChange}

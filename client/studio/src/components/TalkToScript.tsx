@@ -23,17 +23,17 @@ export default function TalkToScript({ talk: first, onUse, onClose }: { talk: st
       : <><button type="button" className="btn" onClick={onClose}>Cancel</button><button type="button" className="btn primary" disabled={busy || !talk.trim()} onClick={go}>{busy ? <><Spinner size={14} /> Rewriting…</> : "Rewrite"}</button></>}>
       {out ? (
         <div className="col">
-          <p className="small muted" style={{ margin: 0 }}>About {Math.max(1, Math.round(words / 145))} {Math.round(words / 145) > 1 ? "minutes" : "minute"} when read aloud. Change anything, then use it.</p>
+          <p className="small muted u-m-0">About {Math.max(1, Math.round(words / 145))} {Math.round(words / 145) > 1 ? "minutes" : "minute"} when read aloud. Change anything, then use it.</p>
           <textarea className="bn" rows={14} value={out.script} aria-label="The new script" onChange={(e) => setOut({ ...out, script: e.target.value })} />
           {out.check.length > 0 && <p className="banner warn" role="status">Check {out.check.length === 1 ? "this number" : "these numbers"}: {out.check.join(", ")}. {out.check.length === 1 ? "It is" : "They are"} not written that way in your talk.</p>}
-          {length === "long" && /\[R\]/.test(out.script) && <p className="small muted" style={{ margin: 0 }}>Lines with <code>[R]</code> also become a short clip, under Make short clips. The mark is never read out.</p>}
-          {out.left_out.length > 0 && <p className="small muted" style={{ margin: 0 }}>Left out: {out.left_out.join("; ")}.</p>}
+          {length === "long" && /\[R\]/.test(out.script) && <p className="small muted u-m-0">Lines with <code>[R]</code> also become a short clip, under Make short clips. The mark is never read out.</p>}
+          {out.left_out.length > 0 && <p className="small muted u-m-0">Left out: {out.left_out.join("; ")}.</p>}
         </div>
       ) : (
         <div className="col">
-          <p className="small muted" style={{ margin: 0 }}>A talk is made for a room. This puts the surprise first, drops the greeting and the outline, and keeps your facts.</p>
+          <p className="small muted u-m-0">A talk is made for a room. This puts the surprise first, drops the greeting and the outline, and keeps your facts.</p>
           <textarea className="bn" rows={11} autoFocus value={talk} maxLength={40000} disabled={busy} aria-label="Your talk" placeholder="Paste what you said, or the notes you spoke from." onChange={(e) => setTalk(e.target.value)} />
-          <div className="row wrap" style={{ gap: 16 }}>
+          <div className="row wrap u-gap-16">
             <Seg<Length> label="Length" value={length} onChange={setLength} options={[{ value: "long", label: "3 to 5 minutes" }, { value: "short", label: "About a minute" }]} />
             <Seg<Language> label="Language" value={language} onChange={setLanguage} options={[{ value: "", label: "Same language" }, { value: "bn", label: "Bangla" }, { value: "en", label: "English" }]} />
           </div>

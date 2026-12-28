@@ -156,7 +156,7 @@ export default function SetupWizard({ onClose }: { onClose: () => void }) {
     const models = e.id === "comfy" ? m?.pictures : m?.language;
     return (
       <Group key={e.id} title={`${plain(e.id, e.label)} (${PROGRAM[e.id]})`}>
-        <div className="ios-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
+        <div className="ios-row u-flex-column u-items-stretch u-gap-8">
           <div className="choice-pills" role="radiogroup" aria-label={`${plain(e.id, e.label)}: how to get it`}
             onKeyDown={(ev) => {                                       // a radio group: arrows choose, only the chosen one is in the Tab order
               const order: Mode[] = ["local", "remote", "off"], k = order.indexOf(mode);
@@ -299,7 +299,7 @@ function Connect({ id, label, url, setUrl, where }: { id: string; label: string;
   useEffect(() => { if (url && !tried.current) { tried.current = true; test(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps -- a found program connects by itself
   return (
     <Group title={`Your ${label} (${id === 'comfy' ? 'ComfyUI' : 'Ollama'})`}>
-      <Row label={t("setup.address")} stack><input type="text" value={url} onChange={(e) => {setUrl(e.target.value);setConnectedUrl('');setSays('');setNeedsModel(false);}} aria-label={`${label}: ${t("setup.address")}`} spellCheck={false} style={{ width: "100%" }} /><span className="small muted">{url === usual ? `The usual address on ${where}. Change it only if the program runs elsewhere, then press Connect.` : url ? `Found on ${where}. Change it only if the program runs on a different computer.` : "Type the address the program shows when it starts, then press Connect."}</span></Row>
+      <Row label={t("setup.address")} stack><input type="text" value={url} onChange={(e) => {setUrl(e.target.value);setConnectedUrl('');setSays('');setNeedsModel(false);}} aria-label={`${label}: ${t("setup.address")}`} spellCheck={false} className="u-w-full" /><span className="small muted">{url === usual ? `The usual address on ${where}. Change it only if the program runs elsewhere, then press Connect.` : url ? `Found on ${where}. Change it only if the program runs on a different computer.` : "Type the address the program shows when it starts, then press Connect."}</span></Row>
       <div className="ios-row engine-test">
         <button className="btn sm" onClick={test} disabled={busy || !url.trim()}>{busy ? t("setup.testing") : connectedUrl ? "Connect again" : 'Connect'}</button>
         {says && <p className={`status-line ${connectedUrl ? "ok" : "bad"}`} role="status"><i aria-hidden />{says}</p>}
@@ -314,13 +314,13 @@ function Connect({ id, label, url, setUrl, where }: { id: string; label: string;
 function Install({ plans, job, total, problems, onStart, onCancel }: { plans: Plan[] | null; job: Job | null; total: number; problems: string[]; onStart: () => void; onCancel: () => void }) {
   const t = useT();
   const plain = (id: string) => { const k = "setup.p." + id; const v = t(k); return v === k ? id : v; };
-  if (!plans) return <p className="small muted row" style={{ gap: 8 }}><Spinner size={14} /> Working out what to download…</p>;
+  if (!plans) return <p className="small muted row u-gap-8"><Spinner size={14} /> Working out what to download…</p>;
   const list = (
     <details className="setup-more" open={!job}>
       <summary className="small">What downloads ({gb(total)})</summary>
       {plans.map((p) => (
         <Group key={p.engine} title={plain(p.engine)} note={p.notes.join(" ")}>
-          {p.items.map((i) => <Row key={i.name} label={<span className="row" style={{ gap: 6 }}>{i.done ? <CircleCheck size={14} className="ok-icon" aria-hidden /> : <Download size={14} aria-hidden />}{i.name}</span>}>{i.done ? t("setup.already") : gb(i.size_gb)}</Row>)}
+          {p.items.map((i) => <Row key={i.name} label={<span className="row u-gap-6">{i.done ? <CircleCheck size={14} className="ok-icon" aria-hidden /> : <Download size={14} aria-hidden />}{i.name}</span>}>{i.done ? t("setup.already") : gb(i.size_gb)}</Row>)}
         </Group>
       ))}
     </details>
@@ -368,7 +368,7 @@ function Try({ ids, waiting }: { ids: string[]; waiting: boolean }) {
   };
   useEffect(() => { if (!waiting) ids.forEach(run); }, [waiting, ids.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!ids.length) return <p className="muted">{t("setup.nothingconnected")}</p>;
-  if (waiting) return <p className="small muted row" style={{ gap: 8 }}><Spinner size={14} /> Waiting for the install to finish…</p>;
+  if (waiting) return <p className="small muted row u-gap-8"><Spinner size={14} /> Waiting for the install to finish…</p>;
   return (
     <div className="pick-list">
       {ids.map((id) => {

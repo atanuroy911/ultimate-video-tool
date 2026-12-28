@@ -74,7 +74,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="page-inner settings-organized" data-section={section} style={{ maxWidth: 1060 }}>
+    <div className="page-inner settings-organized u-max-w-1060" data-section={section}>
       <h1>Settings</h1>
       {saving && <p role="status" className="small muted">Saving your choices…</p>}
       <div className="settings-layout">
@@ -84,16 +84,16 @@ export default function SettingsPage() {
         ))}
       </nav>
       <div className="settings-body">
-      <section id="general" className="card card-pad col" style={{ gap: 12 }}>
+      <section id="general" className="card card-pad col u-gap-12">
         <h2>How new videos start</h2>
-        <label className="row" style={{ gap: 12 }}>
+        <label className="row u-gap-12">
           <input type="checkbox" className="ios-switch" checked={settings.autopilot !== false} onChange={(e) => save({ autopilot: e.target.checked })} aria-label="Autopilot" />
-          <span className="col" style={{ gap: 2 }}>
+          <span className="col u-gap-2">
             <strong>Finish the video automatically</strong>
             <span className="small muted">After you speak, the app edits, renders, checks and writes the title by itself, and opens the finished video. Off: it stops at the editor.</span>
           </span>
         </label>
-        <div className="col" style={{ gap: 6 }} data-testid="plan-review-setting">
+        <div className="col u-gap-6" data-testid="plan-review-setting">
           <strong>Show me the plan first</strong>
           <Seg<"when_expensive" | "always" | "never"> label="Show me the plan first" value={(settings.plan_review as any) || "when_expensive"} onChange={(v) => save({ plan_review: v })}
             options={[{ value: "when_expensive", label: "When it is big" }, { value: "always", label: "Always" }, { value: "never", label: "Never" }]} />
@@ -108,12 +108,12 @@ export default function SettingsPage() {
               {settings.default_theme && settings.default_theme.startsWith("auto-") && <option value={settings.default_theme}>The look of one of your videos</option>}
             </select>
           </Field>
-          <div className="col" style={{ gap: 5 }}>
-            <span className="small muted" style={{ fontWeight: 600 }}>Shape</span>
+          <div className="col u-gap-6">
+            <span className="small muted u-fw-600">Shape</span>
             <Seg value={settings.default_aspect} onChange={(v) => save({ default_aspect: v })} label="Default shape" options={[{ value: "9:16", label: "9:16" }, { value: "1:1", label: "1:1" }, { value: "16:9", label: "16:9" }]} />
           </div>
-          <div className="col" style={{ gap: 5 }}>
-            <span className="small muted" style={{ fontWeight: 600 }}>Pace</span>
+          <div className="col u-gap-6">
+            <span className="small muted u-fw-600">Pace</span>
             <Seg value={settings.default_pace as any} onChange={(v) => save({ default_pace: v })} label="Default pace" options={[{ value: "calm", label: "Calm" }, { value: "normal", label: "Normal" }, { value: "fast", label: "Fast" }]} />
           </div>
           <Field label="Music">
@@ -126,9 +126,9 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section id="elevenlabs" className="card card-pad col" style={{ gap: 10 }}>
+      <section id="elevenlabs" className="card card-pad col u-gap-10">
         <h2>ElevenLabs</h2>
-        <p className="small muted" style={{ margin: 0 }}>Your account's voices appear in the voice list of every new video. Each sentence uses your ElevenLabs credits.</p>
+        <p className="small muted u-m-0">Your account's voices appear in the voice list of every new video. Each sentence uses your ElevenLabs credits.</p>
         <label className="field">API key{(settings as any).stock_keys?.elevenlabs ? " (saved)" : ""}
           <input type="password" autoComplete="off" data-testid="elevenlabs-key" placeholder={(settings as any).stock_keys?.elevenlabs ? "••••••••" : "From elevenlabs.io, Developers, API keys"} onBlur={(e) => { if (e.target.value) { save({ elevenlabs_key: e.target.value, stock_keys: { ...(settings as any).stock_keys, elevenlabs: true } } as any); e.target.value = ""; } }} />
         </label>
@@ -136,9 +136,9 @@ export default function SettingsPage() {
 
       <div id="voices"><MyVoices /></div>
 
-      <section id="speech" className="card card-pad col" style={{ gap: 12 }}>
+      <section id="speech" className="card card-pad col u-gap-12">
         <h2>Speech recognition</h2>
-        <p className="muted" style={{ margin: 0 }}>How recordings are turned into words. A bigger one is more accurate. Download one once; it is used automatically.</p>
+        <p className="muted u-m-0">How recordings are turned into words. A bigger one is more accurate. Download one once; it is used automatically.</p>
         <table className="table">
           <thead><tr><th>Speech reader</th><th>Size</th><th /></tr></thead>
           <tbody>
@@ -148,9 +148,9 @@ export default function SettingsPage() {
                 <tr key={m.key}>
                   <td><strong>{SPEECH[m.key] || m.key}</strong></td>
                   <td className="muted">{(/~?\s*([\d.]+\s*[GM]B)/.exec(m.note || "") || [])[1] || ""}</td>
-                  <td style={{ width: 200 }}>
+                  <td className="u-w-200">
                     {m.installed ? <span className="chip ok"><Check size={12} /> Installed</span> : job ? (
-                      <div className="col" style={{ gap: 4 }}><ProgressBar frac={job.frac} /><span className="small muted">{job.msg || "Downloading…"}</span></div>
+                      <div className="col u-gap-4"><ProgressBar frac={job.frac} /><span className="small muted">{job.msg || "Downloading…"}</span></div>
                     ) : (
                       <button className="btn sm" onClick={() => post(`/api/models/${m.key}/pull`).then(() => toast("Download started. It can take several minutes."))}><Download size={13} /> Download</button>
                     )}
@@ -163,7 +163,7 @@ export default function SettingsPage() {
         <span className="small muted">Saved on the server. Without a graphics card, reading speech takes longer.</span>
       </section>
 
-      <div id="ai" className="col" style={{ gap: 22 }}>
+      <div id="ai" className="col u-gap-24">
       <DirectorSettings settings={settings} directors={directors.data?.directors} loading={directors.loading} onSave={save} />
       <HelperCard />
       <span className="small muted">Claude today: {directors.data?.claude_usage_today.calls || 0} requests, {Math.max(1, Math.round((directors.data?.claude_usage_today.seconds || 0) / 60))} min of work.</span>
@@ -173,7 +173,7 @@ export default function SettingsPage() {
 
 
 
-      <section id="system" className="card card-pad col" style={{ gap: 8 }}>
+      <section id="system" className="card card-pad col u-gap-8">
         <div className="row">
           <h2 className="grow">Is everything working?</h2>
           <button className="btn sm" onClick={() => doctor.refetch()}><RefreshCw size={13} /> Re-check</button>
@@ -183,7 +183,7 @@ export default function SettingsPage() {
           const plain = explainCheck(d);
           return <li key={d.name}>
             {d.ok ? <Check size={17} color="var(--ok)" aria-label="Ready" /> : <X size={17} color="var(--warn)" aria-label="Needs attention" />}
-            <div className="col" style={{ gap: 4 }}><strong>{plain.title}</strong><span className="small muted">{plain.message}</span>
+            <div className="col u-gap-4"><strong>{plain.title}</strong><span className="small muted">{plain.message}</span>
               <details><summary>Technical details</summary><p className="small muted">{d.detail}</p>{!d.ok && d.fix && <code>{d.fix}</code>}</details>
             </div>
           </li>;

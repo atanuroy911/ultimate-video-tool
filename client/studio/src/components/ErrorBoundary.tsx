@@ -9,10 +9,10 @@ class Catch extends Component<{ children: ReactNode }, { broke: boolean }> {
   render() {
     if (!this.state.broke) return this.props.children;
     return (
-      <div className="page-inner" role="alert" style={{ maxWidth: 560, margin: "12vh auto", padding: "0 16px" }}>
+      <div className="page-inner u-max-w-560 u-m-12vh-auto u-p-0-16" role="alert">
         <h2>Something went wrong on this page</h2>
         <p className="muted">Your videos are safe. Reload the page to try again, or go back to your videos. If it keeps happening, Settings → Is everything working? shows what the server sees.</p>
-        <div className="row" style={{ gap: 8 }}>
+        <div className="row u-gap-8">
           <button className="btn primary" onClick={() => window.location.reload()}>Reload this page</button>
           <a className="btn" href="/">Your videos</a>
         </div>

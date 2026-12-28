@@ -18,7 +18,7 @@ import { Check2, Modal } from "../ui";
 function Num({ label, value, min, max, step, unit, layers, onSet, fmt }: { label: string; value: number; min: number; max: number; step: number; unit?: string; layers: Layers; onSet: (v: number) => void; fmt?: (v: number) => string }) {
   const save = () => layers.commit();
   return (
-    <label className="field"><span>{label} <em className="muted" style={{ fontStyle: "normal" }}>{fmt ? fmt(value) : `${value}${unit ?? ""}`}</em></span>
+    <label className="field"><span>{label} <em className="muted u-style-normal">{fmt ? fmt(value) : `${value}${unit ?? ""}`}</em></span>
       <input type="range" min={min} max={max} step={step} value={value} aria-label={label} onChange={(e) => onSet(+e.target.value)} onPointerUp={save} onBlur={save} onKeyUp={(e) => (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End") && save()} />
     </label>
   );
@@ -74,7 +74,7 @@ export default function LayerInspector({ project, layers, clip, media, total, on
 
   return (
     <div>
-      <div style={{ padding: "12px 14px 4px" }}>
+      <div className="u-p-12-14-4">
         <h2>{clip.type === "text" ? "Text layer" : clip.type === "graphic" ? preset?.name ?? "Graphic" : clip.type === "audio" ? "Sound layer" : "Picture / video layer"}</h2>
         <span className="small muted">{track?.name} · {clip.start.toFixed(2)}–{(clip.start + clip.dur).toFixed(2)} s{m ? ` · ${m.caption || m.id}` : ""}</span>
         {(clip.type === "text" || clip.type === "graphic") && <div><SaveToEffects layers={layers} clip={clip} name={(clip.type === "text" ? clip.text ?? "" : preset?.name ?? "").split("\n")[0].slice(0, 40)} project={project} /></div>}
@@ -83,7 +83,7 @@ export default function LayerInspector({ project, layers, clip, media, total, on
       <div className="inspector-section-tabs" role="tablist" aria-label="Layer controls">
         {(wholePicture?[['content','Effect'],['timing','Timing']]:visual?[['content','Content'],['position','Position'],['motion','Motion'],['timing','Timing']]:[['content','Sound'],['timing','Timing']]).map(([id,label])=><button key={id} role="tab" aria-selected={active===id} className={`btn sm ${active===id?'primary':'ghost'}`} onClick={()=>setSection(id)}>{label}</button>)}
       </div>
-      <fieldset disabled={track?.locked} style={{border:0,padding:0,margin:0,minWidth:0}}>
+      <fieldset disabled={track?.locked} className="u-border-0 u-p-0 u-m-0 u-min-w-0">
       {active==="timing"&&<Panel title="Timing & trimming">
         <p className="small muted">Set exactly when this clip appears and disappears. Trimming a video also trims its source footage.</p>
         <div className="ed-time-fields">
@@ -99,7 +99,7 @@ export default function LayerInspector({ project, layers, clip, media, total, on
               else e.target.value = (side === "start" ? clip.start : clip.start + clip.dur).toFixed(3);
             }} /></label>)}
         </div>
-        <div className="row wrap" style={{ gap: 6 }}>
+        <div className="row wrap u-gap-6">
           <button className="btn sm" disabled={!canSplit} onClick={() => { const r = Ops.split(layers.doc, clip.id, timeStore.t); if (r) { layers.commit(r.doc); onSelect(r.ids[1]); } }} title="Split at the playhead"><Scissors size={13} /> Split here</button>
           <button className="btn sm" onClick={() => { const r = Ops.duplicate(layers.doc, clip.id, total); if (r) { layers.commit(r.doc); onSelect(r.id); } }}><Copy size={13} /> Duplicate</button>
           <button className="btn sm danger" onClick={() => { layers.commit(Ops.remove(layers.doc, clip.id)); onSelect(null); }}><Trash2 size={13} /> Delete</button>
@@ -114,22 +114,22 @@ export default function LayerInspector({ project, layers, clip, media, total, on
           <label className="field"><span>What it says</span>
             <textarea rows={3} className="bn" value={clip.text ?? ""} aria-label="Text of the layer" onChange={(e) => set({ text: e.target.value })} onBlur={(e) => e.target.value.trim() ? layers.commit() : layers.commit(Ops.patchClip(layers.doc, clip.id, { text: "Your text" }))} />
           </label>
-          {fx && <div className="row" style={{ gap: 12 }}>
+          {fx && <div className="row u-gap-12">
             <Pick label="Look" value={clip.look} items={fx.looks} none="Plain" onPick={(look) => { const l = fx.looks.find((x) => x.id === look); commitNow({ look, ...(l ? { style: { color: l.color ?? clip.style!.color, color2: l.color2, bg: null } as any } : {}) }); }} />
             <label className="field"><span>Typeface</span><select value={clip.style?.font ?? ""} aria-label="Typeface" onChange={(e) => commitNow({ style: { font: e.target.value || undefined } as any })}><option value="">{clip.look ? "The look's own" : "The video's own"}</option>{fx.fonts.map((f) => <option key={f}>{f}</option>)}</select></label>
           </div>}
           <Num label="Size" value={clip.style?.size ?? 0.06} min={0.02} max={0.2} step={0.005} layers={layers} onSet={(v) => set({ style: { size: v } as any })} fmt={(v) => `${Math.round(v * 100)}`} />
-          <div className="row" style={{ gap: 12 }}>
+          <div className="row u-gap-12">
             <label className="field"><span>Colour</span><input type="color" value={clip.style?.color ?? "#ffffff"} aria-label="Text colour" onChange={(e) => set({ style: { color: e.target.value } as any })} onBlur={() => layers.commit()} /></label>
             {clip.style?.color2 && colour("color2", "Second colour")}
             <label className="field"><span>Plate</span>
-              <span className="row" style={{ gap: 6 }}>
+              <span className="row u-gap-6">
                 <input type="checkbox" checked={!!clip.style?.bg} aria-label="Plate behind the text" onChange={(e) => commitNow({ style: { bg: e.target.checked ? "#111111" : null } as any })} />
                 {clip.style?.bg && <input type="color" value={clip.style.bg} aria-label="Plate colour" onChange={(e) => set({ style: { bg: e.target.value } as any })} onBlur={() => layers.commit()} />}
               </span>
             </label>
           </div>
-          <div className="row" style={{ gap: 6 }} role="group" aria-label="Alignment">
+          <div className="row u-gap-6" role="group" aria-label="Alignment">
             {(["left", "center", "right"] as const).map((a) => <button key={a} className={`btn sm ${clip.style?.align === a ? "primary" : ""}`} aria-pressed={clip.style?.align === a} onClick={() => commitNow({ style: { align: a } as any })}>{a}</button>)}
           </div>
         </Panel>
@@ -140,7 +140,7 @@ export default function LayerInspector({ project, layers, clip, media, total, on
           {preset.text !== undefined && <label className="field"><span>{preset.id === "route-map" ? "Places, one on each line" : preset.text.includes("\n") ? "What it says, line by line" : "What it says"}</span>
             <textarea rows={Math.max(2, preset.text.split("\n").length)} className="bn" value={clip.text ?? ""} aria-label="Words in the graphic" onChange={(e) => set({ text: e.target.value })} onBlur={() => layers.commit()} /></label>}
           {preset.id === "route-map" && <PlaceNotes text={clip.text ?? ""} />}
-          <div className="row" style={{ gap: 12 }}>
+          <div className="row u-gap-12">
             {preset.color && colour("color", "Colour")}{preset.color2 && colour("color2", "Second colour")}{preset.ink && colour("ink", "Lettering")}
           </div>
           {wholePicture && <span className="small muted">It lasts as long as its clip. Drag the clip's edges on the timeline to change that.</span>}
@@ -167,14 +167,14 @@ export default function LayerInspector({ project, layers, clip, media, total, on
           </div>}
           {clip.type === "media" && (
             <label className="field"><span>Height</span>
-              <span className="row" style={{ gap: 8 }}>
+              <span className="row u-gap-8">
                 <input type="checkbox" checked={clip.h == null} aria-label="Keep the picture's own shape" onChange={(e) => commitNow({ h: e.target.checked ? null : 0.5 })} /> <span className="small muted">keep its own shape</span>
               </span>
             </label>
           )}
           {clip.type === "media" && clip.h != null && <Num label="Height" value={clip.h} min={0.05} max={2} step={0.01} layers={layers} onSet={(v) => set({ h: v })} fmt={pct} />}
           {clip.type === "media" && clip.h != null && (
-            <div className="row" style={{ gap: 6 }} role="group" aria-label="Fit">
+            <div className="row u-gap-6" role="group" aria-label="Fit">
               {(["cover", "contain"] as const).map((f) => <button key={f} className={`btn sm ${clip.fit === f ? "primary" : ""}`} aria-pressed={clip.fit === f} onClick={() => commitNow({ fit: f })}>{f === "cover" ? "Fill the box" : "Fit inside"}</button>)}
             </div>
           )}
@@ -183,7 +183,7 @@ export default function LayerInspector({ project, layers, clip, media, total, on
               {[["none", "None"], ["zoom_in", "Slow zoom in"], ["zoom_out", "Slow zoom out"], ["slide_left", "Slide in from the right"], ["slide_right", "Slide in from the left"], ["slide_up", "Slide in from below"], ["slide_down", "Slide in from above"], ["pulse", "Gentle pulse"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
-          <div className="row" style={{ gap: 6 }}>
+          <div className="row u-gap-6">
             <button className="btn sm" onClick={() => commitNow({ x: 0.5, y: 0.5, w: 1, h: null })}>Full frame</button>
             <button className="btn sm" onClick={() => commitNow({ x: 0.8, y: 0.2, w: 0.3, h: null })}>Corner picture</button>
           </div>

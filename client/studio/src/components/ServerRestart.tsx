@@ -19,11 +19,11 @@ export default function ServerRestart() {
   finally{setSending(false);}
  };
  if(!state.available)return null;                          // restarting is done in the server app on that computer: nothing to offer here
- return <section className="card card-pad row" aria-label="Restart server" data-testid="server-restart" style={{gap:16,alignItems:"center",flexWrap:"wrap"}}>
-  <span className="col grow" style={{gap:2,minWidth:220}}>
+ return <section className="card card-pad row u-gap-16 u-items-center u-flex-wrap" aria-label="Restart server" data-testid="server-restart">
+  <span className="col grow u-gap-2 u-min-w-220">
    <strong>Restart server</strong>
    <span className="small muted">{state.busy?"Available when no videos are being made.":state.note}</span>
-   {state.error&&<span className="small" role="alert" style={{color:"var(--err)"}}>{state.error}</span>}
+   {state.error&&<span className="small u-c-err" role="alert">{state.error}</span>}
   </span>
   <button className="btn" onClick={restart} disabled={sending||state.busy||state.restarting}>{state.restarting?"Restarting…":"Restart"}</button>
  </section>;

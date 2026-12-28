@@ -356,7 +356,7 @@ const Preview = forwardRef<PlayerHandle, Props>(function Preview(p, ref) {
           ref={frame}
           title="Video preview"
           src={`/media/${p.projectId}/composition/${tag}/index.html?v=${encodeURIComponent(p.reloadKey)}`}
-          style={{ width: sz.w, height: sz.h, transform: `scale(${scale})`, pointerEvents: "none" }}
+          className="u-pointer-none" style={{ width: sz.w, height: sz.h, transform: `scale(${scale})` }}
           sandbox="allow-scripts allow-same-origin"
         />
         {/* PLAN-ONE-EDITOR E1: HyperFrames' handles on our preview (select, move, resize, rotate, snap). The corner-pin warp is ours alone. */}

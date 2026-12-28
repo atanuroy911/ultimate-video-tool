@@ -175,7 +175,7 @@ export default forwardRef<InspectorHandle, {
   return (
     <div className="inspector">
       {!props.bare && <div className="row">
-        <div className="col grow" style={{ gap: 2 }}>
+        <div className="col grow u-gap-2">
           <h2>Scene {index + 1}</h2>
           <span className="small muted">
             {props.time ? `${fmtTime(props.time.start)}–${fmtTime(props.time.end)} · ${(props.time.end - props.time.start).toFixed(1)}s` : ""}
@@ -187,7 +187,7 @@ export default forwardRef<InspectorHandle, {
 
       <Section id="onscreen" title={`On screen (${els.length})`} reveal={revealEls}
         actions={<button className="btn ghost sm" disabled={!cat} onClick={() => setMenu(true)}><Plus size={14} /> Add</button>}>
-        <div className="col" style={{ gap: 8 }}>
+        <div className="col u-gap-8">
           {els.length === 0 && <div className="small muted">No visuals in this scene. The captions carry it. Add an element or ask your assistant below.</div>}
           {failed && differs && !dirty.current && (
             <div className="banner warn small">
@@ -214,7 +214,7 @@ export default forwardRef<InspectorHandle, {
                 >
                   {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                   <strong>{spec?.name || e.type.replace(/_/g, " ")}</strong>
-                  <span className="muted small bn grow" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <span className="muted small bn grow u-ellipsis">
                     {summary(e)}
                   </span>
                   <button className="btn ghost icon sm" disabled={i === 0} aria-label="Move up" onClick={(ev) => { ev.stopPropagation(); const n = [...els]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; commit(n, true); }}>
@@ -265,7 +265,7 @@ export default forwardRef<InspectorHandle, {
       {props.direction && <Section id="direction" title="Direction" defaultOpen={false}>{props.direction}</Section>}
 
       {scene.stick && (<Section id="characters" title={`Characters ${(scene.stick.cast ?? []).length}`} reveal={revealChars}>
-        <div className="col" style={{ gap: 14 }} aria-label="Stick figures">
+        <div className="col u-gap-14" aria-label="Stick figures">
           <CastEditor cast={scene.stick.cast ?? []} onChange={r.patchCast} />
           <ActionEditor focusIndex={props.focusAction}
             sceneId={scene.id}
@@ -279,7 +279,7 @@ export default forwardRef<InspectorHandle, {
       </Section>)}
 
       <Section id="timing" title="Timing">
-      {props.time && <div className="col" style={{gap:8}}><TimeRangeFields label="Scene" start={props.time.start} end={props.time.end} total={r.timing.duration} fixedStart={index===0} fixedEnd={index===r.plan!.scenes.length-1} onChange={range=>{
+      {props.time && <div className="col u-gap-8"><TimeRangeFields label="Scene" start={props.time.start} end={props.time.end} total={r.timing.duration} fixedStart={index===0} fixedEnd={index===r.plan!.scenes.length-1} onChange={range=>{
         if(range.start!==props.time!.start && index>0) r.moveEdge(r.plan!.scenes[index-1].id,range.start);
         if(range.end!==props.time!.end && index<r.plan!.scenes.length-1) r.moveEdge(scene.id,range.end);
       }}/><button className="btn sm" onClick={()=>r.splitAt(scene.id, (props.time!.start+props.time!.end)/2)}>Split this scene in half</button></div>}
@@ -294,7 +294,7 @@ export default forwardRef<InspectorHandle, {
             set={(v) => { if (v && typeof v === "object") { const { id: _i, beats: _b, start: _s, elements: _e, ...rest } = v as any; r.patchScene(scene.id, rest); } }} />
         </details>
 
-        <div className="col" style={{ gap: 6 }}>
+        <div className="col u-gap-6">
           <h3>Layout</h3>
           <Seg value={scene.layout} onChange={(v) => r.patchScene(scene.id, { layout: v })} options={[{ value: "stack", label: "Stack" }, { value: "split", label: "Split" }, { value: "hero", label: "Hero" }, { value: "grid", label: "Grid" }, { value: "side", label: "Side" }, { value: "lower", label: "Lower" }, { value: "upper", label: "Upper" }]} label="Layout" wrap />
           <span className="small muted">{cat?.layouts[scene.layout]}</span>
@@ -312,7 +312,7 @@ export default forwardRef<InspectorHandle, {
         </label>
         {([['transition_effect','Transition style','transitions'],['camera_move','Camera movement','cameras']] as const).map(([key,label,group])=><MovePicker key={key} label={label} kind={group} value={scene[key]??'auto'} items={cat?.motion?.[group]??[]} plain={[{id:'auto',name:'Automatic'},{id:'none',name:'None'}]} onPick={id=>r.patchScene(scene.id,{[key]:id})}/>)}
 
-        <div className="col" style={{ gap: 6 }}>
+        <div className="col u-gap-6">
           <label className="check"><input type="checkbox" checked={scene.caption.show !== false} onChange={(e) => r.patchScene(scene.id, { caption: { ...scene.caption, show: e.target.checked } })} /><span>Captions in this scene</span></label>
           <label className="field">
             <span>Caption height · {scene.caption.y == null ? "Usual place" : `${Math.round(scene.caption.y * 100)}% down`}</span>
@@ -326,7 +326,7 @@ export default forwardRef<InspectorHandle, {
             {hlWords.map((w) => (
               <span key={w.id} className="chip accent bn">
                 {w.text}
-                <button className="btn ghost icon sm" style={{ width: 18, height: 18 }} aria-label={`Remove highlight ${w.text}`} onClick={() => r.patchScene(scene.id, { caption: { ...scene.caption, highlight_words: scene.caption.highlight_words.filter((x) => x !== w.id) } })}>
+                <button className="btn ghost icon sm u-w-18 u-h-18" aria-label={`Remove highlight ${w.text}`} onClick={() => r.patchScene(scene.id, { caption: { ...scene.caption, highlight_words: scene.caption.highlight_words.filter((x) => x !== w.id) } })}>
                   <X size={11} />
                 </button>
               </span>

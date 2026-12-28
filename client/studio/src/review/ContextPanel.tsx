@@ -53,20 +53,20 @@ export default function ContextPanel({ id }: { id: string }) {
       {!c ? (
         <span className="small muted">Not read yet. <button className="btn sm" disabled={busy} onClick={refresh}>{busy ? <Spinner /> : null} Read the video</button></span>
       ) : (
-        <div className="col" style={{ gap: 10 }}>
+        <div className="col u-gap-10">
           {v.data?.stale && <div className="banner" role="status">The words changed since this was read. <button className="btn sm" disabled={busy} onClick={refresh}>Read again</button></div>}
-          <label className="field"><span>Topic <em className="muted" style={{ fontStyle: "normal" }}>({c.source === "ai" ? "understood with the AI" : c.source === "failed" ? "could not be read" : "rough, from the words"})</em></span>
+          <label className="field"><span>Topic <em className="muted u-style-normal">({c.source === "ai" ? "understood with the AI" : c.source === "failed" ? "could not be read" : "rough, from the words"})</em></span>
             <input type="text" value={topic} aria-label="Topic of the video" maxLength={80} onChange={(e) => setTopic(e.target.value)} onBlur={saveTopic} onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()} />
           </label>
           {c.summary && <span className="small muted">{c.summary}</span>}
-          {c.domain.length > 0 && <div className="row wrap" style={{ gap: 6 }} aria-label="Fields">{c.domain.map((d) => <span key={d} className="chip">{d}</span>)}</div>}
-          <div className="col" style={{ gap: 6 }}>
+          {c.domain.length > 0 && <div className="row wrap u-gap-6" aria-label="Fields">{c.domain.map((d) => <span key={d} className="chip">{d}</span>)}</div>}
+          <div className="col u-gap-6">
             <strong className="small">Named things</strong>
             {c.entities.length === 0 && <span className="small muted">None found.</span>}
             {c.entities.map((e) => (
-              <div key={e.name} className="row" style={{ gap: 6, alignItems: "center" }}>
-                <span style={{ minWidth: 90, fontWeight: 600 }}>{e.name}</span>
-                <select value={e.type} aria-label={`What ${e.name} is`} onChange={(ev) => fix(e.name, { type: ev.target.value })} style={{ flex: 1 }}>
+              <div key={e.name} className="row u-gap-6 u-items-center">
+                <span className="u-min-w-90 u-fw-600">{e.name}</span>
+                <select value={e.type} aria-label={`What ${e.name} is`} onChange={(ev) => fix(e.name, { type: ev.target.value })} className="u-fill">
                   {TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
                 <span className="small muted" title={`Said ${e.mentions.length} time(s)`}>{e.mentions.length}x</span>
@@ -75,9 +75,9 @@ export default function ContextPanel({ id }: { id: string }) {
             ))}
           </div>
           {c.sections.length > 0 && (
-            <div className="col" style={{ gap: 4 }}>
+            <div className="col u-gap-4">
               <strong className="small">Sections</strong>
-              <ol style={{ margin: 0, paddingLeft: 18 }}>{c.sections.map((s, i) => <li key={i} className="small">{s.title || `Sentences ${s.start_beat.replace("b", "")}-${s.end_beat.replace("b", "")}`}</li>)}</ol>
+              <ol className="u-m-0 u-pl-18">{c.sections.map((s, i) => <li key={i} className="small">{s.title || `Sentences ${s.start_beat.replace("b", "")}-${s.end_beat.replace("b", "")}`}</li>)}</ol>
             </div>
           )}
           {c.notes.length > 0 && <details><summary className="small muted">Notes</summary>{c.notes.map((n, i) => <div key={i} className="small muted">{n}</div>)}</details>}

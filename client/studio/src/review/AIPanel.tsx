@@ -126,10 +126,10 @@ export default function AIPanel({ r, id, scene, kind, onClose, onChat, onTools, 
         <span className="small muted">The AI reads the words with their context and suggests fixes for recognition mistakes. Nothing changes until you accept it; timings never change.</span>
         <Button onClick={() => job("polish", `/api/projects/${id}/polish`, () => polish.refetch())} disabled={!!busy}>{busy === "polish" ? <Spinner /> : <Check size={15} />} Look for mistakes</Button>
         {pending.length > 0 && (
-          <div className="col" style={{ gap: 6 }} aria-label="Transcript suggestions">
+          <div className="col u-gap-6" aria-label="Transcript suggestions">
             <div className="row"><span className="small muted grow">{pending.length} suggestion{pending.length === 1 ? "" : "s"}</span><Button size="sm" onClick={() => decide(pending.map((x) => x.id), [])}>Accept all</Button></div>
             {pending.map((x) => (
-              <div key={x.id} className="row small" style={{ gap: 6 }}>
+              <div key={x.id} className="row small u-gap-6">
                 <span className="bn grow"><s>{x.old}</s> → <strong>{x.text}</strong>{x.why ? <span className="muted"> · {x.why}</span> : null}</span>
                 <Button size="sm" onClick={() => decide([x.id], [])} aria-label={`Accept ${x.text}`}>Accept</Button>
                 <Button size="sm" variant="ghost" onClick={() => decide([], [x.id])} aria-label={`Reject ${x.text}`}>Reject</Button>
@@ -148,10 +148,10 @@ export default function AIPanel({ r, id, scene, kind, onClose, onChat, onTools, 
           <Button onClick={() => job("pics", `/api/projects/${id}/qa?pictures=true`, () => qa.refetch())} disabled={!!busy || !ai.data?.images} title="The vision model looks at the candidate pictures and picks the best one">Judge pictures</Button>
         </div>
         {qa.data && qa.data.scenes.length > 0 && (
-          <div className="col" style={{ gap: 4 }} aria-label="Frame check results">
+          <div className="col u-gap-4" aria-label="Frame check results">
             <span className="small muted">{qa.data.bad.length === 0 ? "No problems found." : `${qa.data.bad.length} of ${qa.data.scenes.length} scenes need a look`}{qa.data.model ? ` · ${qa.data.model}` : ""}</span>
             {qa.data.scenes.filter((s) => !s.ok).map((s) => (
-              <button key={s.id} className="banner warn small qa-bad" style={{ textAlign: "left" }} onClick={() => { r.reloadAll(); onClose(); window.dispatchEvent(new CustomEvent("vt-select-scene", { detail: s.id })); }}>
+              <button key={s.id} className="banner warn small qa-bad u-text-left" onClick={() => { r.reloadAll(); onClose(); window.dispatchEvent(new CustomEvent("vt-select-scene", { detail: s.id })); }}>
                 {s.frame && <img className="qa-frame" src={`/api/projects/${id}/qa/frame/${encodeURIComponent(s.frame)}?v=${encodeURIComponent(qa.data!.at || "")}`} alt={`The frame checked in scene ${(r.plan?.scenes.findIndex((x) => x.id === s.id) ?? 0) + 1}`} loading="lazy" />}
                 <span><strong>Scene {(r.plan?.scenes.findIndex((x) => x.id === s.id) ?? 0) + 1}</strong>: {s.problems.join(", ").replace(/_/g, " ")}{s.fix_hint ? ` · ${s.fix_hint}` : ""}</span>
               </button>

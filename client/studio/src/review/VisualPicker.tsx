@@ -14,7 +14,7 @@ interface Visual {
 }
 
 function Glyph({ v, size = 26 }: { v: Visual; size?: number }) {
-  if (v.svg) return <span style={{ width: size, height: size, display: "inline-grid" }} dangerouslySetInnerHTML={{ __html: v.svg.replace("<svg", `<svg width="${size}" height="${size}"`) }} />;
+  if (v.svg) return <span className="u-display-inline-grid" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: v.svg.replace("<svg", `<svg width="${size}" height="${size}"`) }} />;
   return <PackIcon inner={v.inner} size={size} />;
 }
 
@@ -71,14 +71,14 @@ export default function VisualPicker({ value, onChange, kind, label }: { value: 
         )}
       </span>
       {current && (
-        <div className="row" style={{ gap: 10 }}>
+        <div className="row u-gap-10">
           <Glyph v={current} size={34} />
-          <span className="small muted" style={{ fontWeight: 400 }}>{current.label}{current.label_bn ? ` · ${current.label_bn}` : ""}</span>
+          <span className="small muted u-fw-400">{current.label}{current.label_bn ? ` · ${current.label_bn}` : ""}</span>
         </div>
       )}
-      <div style={{ position: "relative" }}>
-        <Search size={14} style={{ position: "absolute", left: 9, top: 11, color: "var(--muted)" }} />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by meaning, e.g. stone, পাথর, savings" style={{ paddingLeft: 30 }} aria-label={`Search ${label}`} />
+      <div className="u-pos-relative">
+        <Search size={14} className="u-pos-absolute u-left-9 u-top-11 u-c-muted" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by meaning, e.g. stone, পাথর, savings" className="u-pl-30" aria-label={`Search ${label}`} />
       </div>
       {q.trim() && (
         <div className="icon-grid" role="listbox" aria-label={`${label} results`} aria-busy={busy}>
@@ -87,7 +87,7 @@ export default function VisualPicker({ value, onChange, kind, label }: { value: 
               <Glyph v={h} />
             </button>
           ))}
-          {!busy && hits.length === 0 && <span className="small muted" style={{ gridColumn: "1 / -1", padding: 8 }}>Nothing found</span>}
+          {!busy && hits.length === 0 && <span className="small muted u-all-columns u-p-8">Nothing found</span>}
         </div>
       )}
     </div>

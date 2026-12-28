@@ -32,7 +32,7 @@ function AssistantRow({ kind, a }: { kind: string; a: Assistant }) {
   const checking = !a.found && a.reason === "Checking…";
   return (
     <li data-testid={`helper-${kind}`}>
-      <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
+      <span className="col grow u-gap-2 u-min-w-0">
         <strong>{NAMES[kind] || kind}</strong>
         {a.found && a.logged_in && a.version && <span className="small muted">{a.version}</span>}
         {a.found && !a.logged_in && <span className="small muted">{a.reason}</span>}
@@ -59,7 +59,7 @@ export default function HelperCard() {
     return (
       <section className="card card-pad col helper-card" aria-labelledby="helper-title" data-testid="helper-card" data-state="no-app">
         <h2 id="helper-title">{t("helper.title")}</h2>
-        <p className="muted" style={{ margin: 0 }}>{t("helper.needs_app")}</p>
+        <p className="muted u-m-0">{t("helper.needs_app")}</p>
       </section>
     );
   }
@@ -77,27 +77,27 @@ export default function HelperCard() {
   const servers = s?.servers || [];
   const toggle = () => { if (s && s.installed && !busy) act("autostart", () => b.setAutostart(!s.autostart)); };
   return (
-    <section className="card card-pad col helper-card" aria-labelledby="helper-title" data-testid="helper-card" data-state={s ? (s.running ? "running" : "stopped") : "loading"} style={{ gap: 14 }}>
-      <div className="row" style={{ gap: 10, alignItems: "center" }}>
+    <section className="card card-pad col helper-card u-gap-14" aria-labelledby="helper-title" data-testid="helper-card" data-state={s ? (s.running ? "running" : "stopped") : "loading"}>
+      <div className="row u-gap-10 u-items-center">
         <h2 id="helper-title" className="grow">{t("helper.title")}</h2>
         <span role="status">
           {!s ? <Spinner /> : s.running ? <span className="chip ok" data-testid="helper-state"><span className="dot ok" /> {t("helper.running")}</span> : <span className="chip warn" data-testid="helper-state">{t("helper.stopped")}</span>}
         </span>
       </div>
-      <p className="muted" style={{ margin: 0 }}>{t("helper.what")}</p>
+      <p className="muted u-m-0">{t("helper.what")}</p>
 
       {s && !s.running && (
-        <div className="col" style={{ gap: 8 }}>
-          <p className="small muted" style={{ margin: 0 }}>{t("helper.stop_note")}</p>
+        <div className="col u-gap-8">
+          <p className="small muted u-m-0">{t("helper.stop_note")}</p>
           <div><button className="btn primary" disabled={!!busy} onClick={() => act("start", b.start)} data-testid="helper-start">{busy === "start" ? <Spinner /> : t("helper.start")}</button></div>
         </div>
       )}
 
       {s?.running && (
         <>
-          <div className="col" style={{ gap: 4 }}>
+          <div className="col u-gap-4">
             <h3 className="helper-heading">{t("helper.servers")}</h3>
-            {servers.length === 0 ? <p className="small muted" style={{ margin: 0 }}>{t("helper.no_servers")}</p> : (
+            {servers.length === 0 ? <p className="small muted u-m-0">{t("helper.no_servers")}</p> : (
               <ul className="helper-list" data-testid="helper-servers">
                 {servers.map((v) => (
                   <li key={v.server} className="helper-server">
@@ -114,7 +114,7 @@ export default function HelperCard() {
             )}
           </div>
 
-          <div className="col" style={{ gap: 4 }}>
+          <div className="col u-gap-4">
             <h3 className="helper-heading">{t("helper.on_this_pc")}</h3>
             <ul className="helper-list" data-testid="helper-assistants">
               {Object.entries(s.assistants || {}).map(([kind, a]) => <AssistantRow key={kind} kind={kind} a={a} />)}
@@ -125,8 +125,8 @@ export default function HelperCard() {
 
       {s && (
         <div className={`switch-row${s.installed ? "" : " off"}`} onClick={toggle}>
-          <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
-            <span id="helper-keep" style={{ fontWeight: 600 }}>{t("helper.keep")}</span>
+          <span className="col grow u-gap-2 u-min-w-0">
+            <span id="helper-keep" className="u-fw-600">{t("helper.keep")}</span>
             <span className="small muted">{s.installed ? t("helper.keep.sub") : t("helper.keep.dev")}</span>
           </span>
           <button type="button" role="switch" aria-checked={s.autostart} aria-labelledby="helper-keep" className="switch" disabled={!s.installed || !!busy}
@@ -135,7 +135,7 @@ export default function HelperCard() {
       )}
 
       {s?.running && (
-        <div className="row" style={{ gap: 8 }}>
+        <div className="row u-gap-8">
           <button className="btn sm" disabled={!!busy} onClick={() => act("refresh", b.refresh)} data-testid="helper-refresh">{busy === "refresh" ? <Spinner /> : <><RefreshCw size={13} /> {t("helper.check_again")}</>}</button>
           <button className="btn sm ghost" disabled={!!busy} onClick={() => act("stop", b.stop)} data-testid="helper-stop">{busy === "stop" ? <Spinner /> : t("helper.stop")}</button>
         </div>

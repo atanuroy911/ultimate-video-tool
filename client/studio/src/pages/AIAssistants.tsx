@@ -37,10 +37,10 @@ const copy = (text: string) => copyText(text);
 
 function Snippet({ label, text }: { label: string; text: string }) {
   return (
-    <div className="col" style={{ gap: 4 }}>
-      <span className="small muted" style={{ fontWeight: 600 }}>{label}</span>
+    <div className="col u-gap-4">
+      <span className="small muted u-fw-600">{label}</span>
       <div className="row">
-        <pre className="code grow" tabIndex={0} style={{ margin: 0, maxHeight: 130, overflow: "auto" }}>{text}</pre>
+        <pre className="code grow u-m-0 u-max-h-130 u-overflow-auto" tabIndex={0}>{text}</pre>
         <button className="btn sm" onClick={() => copy(text)} aria-label={`Copy ${label}`}><Copy size={13} /> Copy</button>
       </div>
     </div>
@@ -85,11 +85,11 @@ function OneClickAssistants() {
     }
   };
   return (
-    <div className="col" style={{ gap: 8 }} data-testid="one-click-assistants">
+    <div className="col u-gap-8" data-testid="one-click-assistants">
       {rows === null && <div className="row muted"><Spinner /> Looking for assistants on this computer…</div>}
       {rows?.map((r) => (
-        <div key={r.id} className="row" style={{ gap: 12, alignItems: "center", padding: "10px 12px", borderRadius: 12, background: "var(--panel, transparent)", border: "1px solid var(--border)" }}>
-          <span className="col grow" style={{ gap: 2 }}>
+        <div key={r.id} className="row u-gap-12 u-items-center u-p-10-12 u-r-12 u-bg-panel u-border-line">
+          <span className="col grow u-gap-2">
             <strong>{r.label}</strong>
             <span className="small muted">
               {r.connected ? <><Check size={12} /> Connected{r.to && r.to !== "here" ? " to this server" : ""}. {r.restart ? "Restart it once to load the tools." : "Ask it to make a video."}</>
@@ -125,8 +125,8 @@ function NetworkAssistant() {
     }
   };
   return (
-    <div className="col" style={{ gap: 10 }} data-testid="network-assistant">
-      <span style={{ fontWeight: 600 }}>{onServerItself ? "An assistant on another computer" : "An assistant on this device"}</span>
+    <div className="col u-gap-10" data-testid="network-assistant">
+      <span className="u-fw-600">{onServerItself ? "An assistant on another computer" : "An assistant on this device"}</span>
       <span className="small muted">
         Claude Code, Cursor and others on {onServerItself ? "another computer" : "this device"} can use this server's tools over the network. Nothing to sign in to: the
         computer only has to be on the same network as this server.
@@ -160,9 +160,9 @@ function ProviderCard({ id, icon, title, subtitle, selected, status, onSelect, c
       <div className="provider-card-header" role="radio" aria-checked={selected} tabIndex={0} aria-label={title}
         onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onSelect())}>
         <div className={`provider-icon ${selected ? "selected" : ""}`}>{icon}</div>
-        <div className="col grow" style={{ gap: 2, minWidth: 0 }}>
-          <div className="row" style={{ gap: 8 }}>
-            <strong style={{ fontSize: 14 }}>{title}</strong>
+        <div className="col grow u-gap-2 u-min-w-0">
+          <div className="row u-gap-8">
+            <strong className="u-fs-15">{title}</strong>
             {status}
           </div>
           <span className="small muted">{subtitle}</span>
@@ -255,7 +255,7 @@ export default function AIAssistants() {
     },
     {
       id: "off",
-      icon: <span style={{ fontSize: 18, lineHeight: 1 }}>✕</span>,
+      icon: <span className="u-fs-20 u-lh-1">✕</span>,
       title: "Off",
       subtitle: "Use built-in rules only, no AI",
     },
@@ -265,7 +265,7 @@ export default function AIAssistants() {
     <>
       <details className="card card-pad ai-server-details" data-testid="server-details">
         <summary>Writing AI on the server</summary>
-      <section className="col" style={{ gap: 16 }} aria-label="Server AI connection">
+      <section className="col u-gap-16" aria-label="Server AI connection">
         <div className="row">
           <h3 className="grow">Connection</h3>
           {st.data && (
@@ -274,7 +274,7 @@ export default function AIAssistants() {
             </span>
           )}
         </div>
-        <p className="muted" style={{ margin: 0 }}>
+        <p className="muted u-m-0">
           Connection and account settings for AI steps that run on the server. Your next director is shown in the order above.
         </p>
 
@@ -287,12 +287,12 @@ export default function AIAssistants() {
             if (p.id === "auto") {
               const ready = llmStatus?.reachable && llmStatus?.model_ready;
               statusNode = llmStatus ? (
-                <span className={`chip ${llmStatus.llm_mode === "off" ? "" : ready ? "ok" : "warn"}`} style={{ fontSize: 11 }}>
+                <span className={`chip ${llmStatus.llm_mode === "off" ? "" : ready ? "ok" : "warn"} u-fs-11`}>
                   {llmStatus.llm_mode === "off" ? "Off" : ready ? <><Check size={10} /> Ready</> : llmStatus.reachable ? "Model not ready" : "Not running"}
                 </span>
               ) : null;
               bodyNode = (
-                <div className="col" style={{ gap: 12 }}>
+                <div className="col u-gap-12">
                   {ollamaModelList.length > 0 ? (
                     <Field label="AI version">
                       <select value={currentOllamaModel} onChange={(e) => save({ ollama_model: e.target.value })}>
@@ -320,16 +320,16 @@ export default function AIAssistants() {
               const cl = st.data?.claude;
               const ready = !!cl?.logged_in || (p.id === "best" && !!llmStatus?.reachable && !!llmStatus?.model_ready && llmStatus?.llm_mode !== "off");
               statusNode = cl || llmStatus ? (
-                <span className={`chip ${ready ? "ok" : "warn"}`} style={{ fontSize: 11 }}>
+                <span className={`chip ${ready ? "ok" : "warn"} u-fs-11`}>
                   {ready ? <><Check size={10} /> Ready</> : "Needs attention"}
                 </span>
               ) : null;
               bodyNode = cl ? (
-                <div className="col" style={{ gap: 10 }}>
+                <div className="col u-gap-10">
                   {!cl.logged_in && <span className="small muted">{cl.reason}</span>}
                   {p.id === "best" && <span className="small muted">Uses Claude while ready, falls back to Ollama automatically. Pictures are always processed by the local model.</span>}
                   {p.id === "claude_cli" && <span className="small muted">Your Claude subscription, no API key. What the AI reads is sent to Anthropic as when you use Claude yourself.</span>}
-                  <div className="row wrap" style={{ gap: 12 }}>
+                  <div className="row wrap u-gap-12">
                     <Field label="Model"><input type="text" defaultValue={cl.model} placeholder="sonnet" onBlur={(e) => save({ claude_cli_model: e.target.value.trim() || "sonnet" })} /></Field>
                     <Field label="Calls per day"><input type="number" min={1} max={5000} defaultValue={cl.daily_cap} onBlur={(e) => save({ claude_cli_daily_cap: Math.max(1, Number(e.target.value) || 200) })} /></Field>
                     <span className="small muted" role="status">Today: {cl.calls_today} calls · ~${cl.cost_usd_today.toFixed(2)}</span>
@@ -339,14 +339,14 @@ export default function AIAssistants() {
               ) : null;
             } else if (p.id === "anthropic") {
               bodyNode = (
-                <div className="row wrap" style={{ gap: 12 }}>
+                <div className="row wrap u-gap-12">
                   <Field label="Model"><input type="text" defaultValue={s?.anthropic_model} placeholder="claude-sonnet-4-5" onBlur={(e) => save({ anthropic_model: e.target.value })} /></Field>
                   <Field label={s?.anthropic_key_set ? "Key (saved)" : "Key"}><input type="password" placeholder={s?.anthropic_key_set ? "••••••••" : "sk-ant-…"} onBlur={(e) => e.target.value && save({ anthropic_key: e.target.value })} /></Field>
                 </div>
               );
             } else if (p.id === "openai") {
               bodyNode = (
-                <div className="row wrap" style={{ gap: 12 }}>
+                <div className="row wrap u-gap-12">
                   <Field label="Address"><input type="text" defaultValue={s?.openai_url} placeholder="https://api.openai.com/v1" onBlur={(e) => save({ openai_url: e.target.value })} /></Field>
                   <Field label="Model"><input type="text" defaultValue={s?.openai_model} placeholder="gpt-4o-mini" onBlur={(e) => save({ openai_model: e.target.value })} /></Field>
                   <Field label={s?.openai_key_set ? "Key (saved)" : "Key"}><input type="password" placeholder={s?.openai_key_set ? "••••••••" : "sk-…"} onBlur={(e) => e.target.value && save({ openai_key: e.target.value })} /></Field>
@@ -371,8 +371,8 @@ export default function AIAssistants() {
           })}
         </div>
 
-        <div className="row" style={{ borderTop: "0.5px solid var(--border)", paddingTop: 12, flexWrap: "wrap", gap: 10 }}>
-          <label className="row" style={{ gap: 6 }}>
+        <div className="row u-hairline-t u-pt-12 u-flex-wrap u-gap-10">
+          <label className="row u-gap-6">
             <input type="checkbox" checked={!!s?.ai_script} onChange={(e) => save({ ai_script: e.target.checked })} />
             <span>Let AI direct all video types (not only stick-figure videos)</span>
           </label>
@@ -384,12 +384,12 @@ export default function AIAssistants() {
       </section>
       </details>
 
-      <section className="card card-pad col" style={{ gap: 12 }} aria-label="AI assistants">
+      <section className="card card-pad col u-gap-12" aria-label="AI assistants">
         <div className="row">
           <h2 className="grow">Use your own AI assistant</h2>
           <button className="btn sm" onClick={() => con.refetch()}><RefreshCw size={13} /> Refresh</button>
         </div>
-        <p className="muted" style={{ margin: 0 }}>
+        <p className="muted u-m-0">
           Claude and Codex can make and edit videos with your own subscription. One click connects them.
         </p>
         <OneClickAssistants />
@@ -398,28 +398,28 @@ export default function AIAssistants() {
         {onServerItself && con.data && (
           <>
             <details>
-              <summary style={{ cursor: "pointer", fontWeight: 600 }}>Set up Claude Code or Codex by hand</summary>
-              <div className="col" style={{ gap: 10, marginTop: 10 }}>
+              <summary className="u-cursor-pointer u-fw-600">Set up Claude Code or Codex by hand</summary>
+              <div className="col u-gap-10 u-mt-10">
                 <Snippet label="Claude Code (terminal or VS Code): run once" text={con.data.claude_code} />
                 <Snippet label="Codex (terminal or IDE): run once" text={con.data.codex} />
               </div>
             </details>
             <details data-testid="other-assistants">
-              <summary style={{ cursor: "pointer", fontWeight: 600 }}>Other assistants: Cursor, Windsurf, VS Code, Gemini</summary>
+              <summary className="u-cursor-pointer u-fw-600">Other assistants: Cursor, Windsurf, VS Code, Gemini</summary>
             <Snippet label="Cursor (.cursor/mcp.json) / Windsurf" text={j(con.data.cursor)} />
             <Snippet label="VS Code Copilot agent mode (.vscode/mcp.json)" text={j(con.data.vscode)} />
             <Snippet label="Gemini CLI (~/.gemini/settings.json)" text={j(con.data.gemini_cli)} />
             </details>
             <details>
-              <summary style={{ cursor: "pointer", fontWeight: 600 }}>ChatGPT and other online assistants</summary>
-              <div className="col" style={{ gap: 10, marginTop: 10 }}>
-                <p className="small muted" style={{ margin: 0 }}>{con.data.chatgpt}</p>
+              <summary className="u-cursor-pointer u-fw-600">ChatGPT and other online assistants</summary>
+              <div className="col u-gap-10 u-mt-10">
+                <p className="small muted u-m-0">{con.data.chatgpt}</p>
                 <Snippet label="1. Start the HTTP server" text={con.data.http_command} />
                 <Snippet label="2. Address (before the tunnel)" text={con.data.http_url} />
-                <div className="col" style={{ gap: 4 }}>
-                  <span className="small muted" style={{ fontWeight: 600 }}>3. Token (send as "Authorization: Bearer …")</span>
+                <div className="col u-gap-4">
+                  <span className="small muted u-fw-600">3. Token (send as "Authorization: Bearer …")</span>
                   <div className="row">
-                    <pre className="code grow" tabIndex={0} style={{ margin: 0 }}>{showToken ? con.data.token : "•".repeat(24)}</pre>
+                    <pre className="code grow u-m-0" tabIndex={0}>{showToken ? con.data.token : "•".repeat(24)}</pre>
                     <button className="btn sm" onClick={() => setShowToken(!showToken)}>{showToken ? "Hide" : "Show"}</button>
                     <button className="btn sm" onClick={() => copy(con.data!.token)}><Copy size={13} /> Copy</button>
                     <button className="btn sm danger" onClick={() => post("/api/mcp/token/revoke").then(() => { con.refetch(); toast("Old token revoked", "ok"); })}>Revoke</button>
@@ -427,7 +427,7 @@ export default function AIAssistants() {
                 </div>
               </div>
             </details>
-            <p className="small muted" style={{ margin: 0 }}>
+            <p className="small muted u-m-0">
               Another chat assistant? In a video, choose <strong>Ask any chat assistant</strong>, paste the message into it, and paste its answer back.
             </p>
           </>

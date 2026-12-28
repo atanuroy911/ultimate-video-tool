@@ -33,17 +33,17 @@ export default function ComfySettings() {
   const data = status.data;
   const gpu = data?.devices?.[0];
   return (
-    <section className="card card-pad col" style={{ gap: 12 }} aria-label="ComfyUI settings">
+    <section className="card card-pad col u-gap-12" aria-label="ComfyUI settings">
       <div className="row wrap">
-        <h2 className="grow"><Clapperboard size={18} style={{ verticalAlign: -3 }} /> ComfyUI settings</h2>
+        <h2 className="grow"><Clapperboard size={18} className="u-va-neg-3" /> ComfyUI settings</h2>
         {status.loading && !data ? <Spinner /> : <span className={`chip ${data?.ok ? "ok" : data?.asleep ? "" : "warn"}`}>{data?.ok ? <><Check size={12} /> Connected{data.version ? ` · ${data.version}` : ""}</> : data?.asleep ? (data.error?.startsWith("Starting") ? "Starting" : "Resting") : "Not reachable"}</span>}
       </div>
-      <p className="muted" style={{ margin: 0 }}>
+      <p className="muted u-m-0">
         ComfyUI draws pictures and turns them into short clips. Only the picture and its description are sent to it.
       </p>
-      <div className="row wrap" style={{ gap: 12, alignItems: "flex-end" }}>
+      <div className="row wrap u-gap-12 u-items-flex-end">
         <Field label="Address" hint="Where ComfyUI is running">
-          <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} spellCheck={false} style={{ width: "100%", minWidth: 0 }} aria-label="ComfyUI address" />
+          <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} spellCheck={false} className="u-w-full u-min-w-0" aria-label="ComfyUI address" />
         </Field>
         <button className="btn" disabled={saving || status.loading} onClick={() => status.refetch()}>{saving || status.loading ? <Spinner /> : <RefreshCw size={14} />} Check connection</button>
       </div>
@@ -53,9 +53,9 @@ export default function ComfySettings() {
           <span className="small muted">
             {gpu ? `${gpu.name.replace(/^cuda:\d+\s*/, "").replace(/\s*:\s*cudaMallocAsync$/, "")} · ${Math.round(gpu.vram_free / 1e9)} of ${Math.round(gpu.vram_total / 1e9)} GB free` : "No GPU reported"} · {data.queue_running ?? 0} running, {data.queue_pending ?? 0} waiting
           </span>
-          <div className="col" style={{ gap: 6 }}>
+          <div className="col u-gap-6">
             {data.workflows.map((w) => (
-              <div key={w.id} className="row" style={{ gap: 8 }}>
+              <div key={w.id} className="row u-gap-8">
                 <strong>{w.label}</strong>
                 <span className={`chip ${w.ready === false ? "warn" : w.status === "verified" ? "ok" : ""}`}>{w.ready === false ? "Not installed" : w.status === "verified" ? "Tested" : "Untested"}</span>
                 <span className="small muted grow">{w.ready === false ? w.problems?.[0] : w.notes}</span>

@@ -24,7 +24,7 @@ export default function StartStep({ plan, busy, edit, checks, later, setLater }:
           {checks.slice(0, 5).map((c) => <Row key={c} label={<span className="small">{c}</span>} />)}
         </Group>
       )}
-      <label className="row small" style={{ gap: 8 }}><input type="checkbox" checked={later} onChange={(e) => setLater(e.target.checked)} /> {tt("pl.dontshow")}</label>
+      <label className="row small u-gap-8"><input type="checkbox" checked={later} onChange={(e) => setLater(e.target.checked)} /> {tt("pl.dontshow")}</label>
     </>
   );
 }

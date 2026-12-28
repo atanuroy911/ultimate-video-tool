@@ -80,14 +80,14 @@ function IconPicker({ value, onChange, icons, allowCoin }: { value: string; onCh
   const [q, setQ] = useState("");
   const names = useMemo(() => Object.keys(icons).filter((n) => n.includes(q.toLowerCase())), [icons, q]);
   return (
-    <div className="col" style={{ gap: 6 }}>
-      <div style={{ position: "relative" }}>
-        <Search size={14} style={{ position: "absolute", left: 9, top: 11, color: "var(--muted)" }} />
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search icons (selected: ${value})`} style={{ paddingLeft: 30 }} aria-label="Search icons" />
+    <div className="col u-gap-6">
+      <div className="u-pos-relative">
+        <Search size={14} className="u-pos-absolute u-left-9 u-top-11 u-c-muted" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search icons (selected: ${value})`} className="u-pl-30" aria-label="Search icons" />
       </div>
       <div className="icon-grid" role="listbox" aria-label="Icons">
         {allowCoin && (
-          <button type="button" className={value === "coin" ? "on" : ""} onClick={() => onChange("coin")} title="coin" aria-label="coin" style={{ fontWeight: 800 }}>
+          <button type="button" className={`${value === "coin" ? "on" : ""} u-fw-800`} onClick={() => onChange("coin")} title="coin" aria-label="coin">
             ৳
           </button>
         )}
@@ -105,7 +105,7 @@ function Counter({ value, max }: { value: string; max?: number }) {
   if (!max) return null;
   const n = [...value].length;
   if (n <= max * 0.8) return null;                                      // a counter only when it matters: near the limit or over it
-  return <span className="small" style={{ color: n > max ? "var(--err)" : n > max * 0.8 ? "var(--warn)" : "var(--muted)", fontWeight: 400 }}>{n}/{max}</span>;
+  return <span className="small u-fw-400" style={{ color: n > max ? "var(--err)" : n > max * 0.8 ? "var(--warn)" : "var(--muted)" }}>{n}/{max}</span>;
 }
 
 function CharacterPosition({ label: name, value, fallback, optional = false, onChange }: { label: string; value?: number | null; fallback: number; optional?: boolean; onChange: (v: number | null) => void }) {
@@ -214,7 +214,7 @@ function Node({ k, schema, value, onChange, ctx }: { k: string; schema: Schema; 
         ) : (
           <input type="text" value={v} onChange={(e) => onChange(e.target.value)} className="bn" />
         )}
-        {s.description && <span className="small muted" style={{ fontWeight: 400 }}>{s.description}</span>}
+        {s.description && <span className="small muted u-fw-400">{s.description}</span>}
       </label>
     );
   }
@@ -229,7 +229,7 @@ function Node({ k, schema, value, onChange, ctx }: { k: string; schema: Schema; 
               <button type="button" className="btn sm icon" aria-label="Decrease" onClick={() => onChange(Math.max(s.minimum, (value ?? 0) - 1))}>
                 <Minus size={14} />
               </button>
-              <strong style={{ minWidth: 24, textAlign: "center" }}>{value}</strong>
+              <strong className="u-min-w-24 u-text-center">{value}</strong>
               <button type="button" className="btn sm icon" aria-label="Increase" onClick={() => onChange(Math.min(s.maximum, (value ?? 0) + 1))}>
                 <Plus size={14} />
               </button>
@@ -252,11 +252,11 @@ function Node({ k, schema, value, onChange, ctx }: { k: string; schema: Schema; 
       <div className="field">
         <span className="row">
           <span className="grow">{label(k)}</span>
-          <span className="small muted" style={{ fontWeight: 400 }}>{items.length}/{max}</span>
+          <span className="small muted u-fw-400">{items.length}/{max}</span>
         </span>
-        <div className="col" style={{ gap: 8 }}>
+        <div className="col u-gap-8">
           {items.map((it, i) => (
-            <div key={i} className="row" style={{ alignItems: "flex-start" }}>
+            <div key={i} className="row u-items-flex-start">
               <div className="grow">
                 {item.type === "object" ? (
                   item.properties?.who && item.properties?.pose ? <CharacterFields schema={item} value={it} onChange={v => onChange(items.map((x, j) => j === i ? v : x))} ctx={ctx} index={i} /> : <div className="sub">
@@ -323,7 +323,7 @@ export default function SchemaForm(props: {
   const cartoonGroups: Record<string,string[]> = {cast:["character_style","cast","bubble","speaker"],set:["set","world","framing","lighting","camera"],props:["props","artifacts"],text:["labels"],motion:["cues"]};
   const cartoonContent = props.spec.type === "cartoon" && props.section === "content";
   return (
-    <div className="col" style={{ gap: 12 }}>
+    <div className="col u-gap-12">
       {cartoonContent&&<nav className="workflow-tabs compact" aria-label="Cartoon controls">{[["cast","Characters"],["set","Scene"],["props","Props"],["text","Text"],["motion","Actions"]].map(([v,label])=><button key={v} className={cartoonTab===v?'selected':''} aria-pressed={cartoonTab===v} onClick={()=>setCartoonTab(v)}>{label}</button>)}</nav>}
       {keys.filter(k=>(!props.section || (props.section==="timing" ? ["at_word","until_word"].includes(k) : !["at_word","until_word"].includes(k)))&&(!cartoonContent||cartoonGroups[cartoonTab].includes(k))).map((k) => (
         <Node key={k} k={k} schema={fields[k] || { type: "string" }} value={(props.value as any)[k]} onChange={(v) => {

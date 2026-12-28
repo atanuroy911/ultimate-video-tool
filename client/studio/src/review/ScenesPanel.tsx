@@ -146,7 +146,7 @@ export default function ScenesPanel({ r, selected, onSelect, seek, query = "" }:
               setConfirmDel(menu.sid);
               setMenu(null);
             }}
-            style={{ color: "var(--err)" }}
+            className="u-c-err"
           >
             <Trash2 size={14} /> Delete scene
           </button>
@@ -155,13 +155,12 @@ export default function ScenesPanel({ r, selected, onSelect, seek, query = "" }:
 
       {splitFor && (
         <Modal title="Split scene" onClose={() => setSplitFor(null)}>
-          <p style={{ margin: 0 }} className="muted">Choose the sentence where the new scene should start.</p>
+          <p className="muted u-m-0">Choose the sentence where the new scene should start.</p>
           <div className="col">
             {(scenes.find((s) => s.id === splitFor)?.beats ?? []).slice(1).map((bid) => (
               <button
                 key={bid}
-                className="btn bn"
-                style={{ justifyContent: "flex-start", height: "auto", padding: "8px 12px", whiteSpace: "normal", textAlign: "left" }}
+                className="btn bn u-justify-flex-start u-h-auto u-p-8-12 u-ws-normal u-text-left"
                 onClick={async () => {
                   await r.splitScene(splitFor, bid);
                   setSplitFor(null);
@@ -192,7 +191,7 @@ export default function ScenesPanel({ r, selected, onSelect, seek, query = "" }:
             </>
           }
         >
-          <p style={{ margin: 0 }}>Its visuals are removed. The spoken part stays and joins the neighbouring scene, so no audio is lost. You can undo this.</p>
+          <p className="u-m-0">Its visuals are removed. The spoken part stays and joins the neighbouring scene, so no audio is lost. You can undo this.</p>
         </Modal>
       )}
     </div>

@@ -134,23 +134,23 @@ export default function ExportPage() {
     <div className="page-inner">
       <div className="row wrap">
         <Link className="btn ghost" to={`/p/${id}`}><ArrowLeft size={15} /> Back to review</Link>
-        <h1 className="grow bn" style={{ marginLeft: 8, minWidth: 220 }}>Export · {p?.title}</h1>
+        <h1 className="grow bn u-ml-8 u-min-w-220">Export · {p?.title}</h1>
         <button className="btn magic" onClick={() => setRedoOpen(true)}><Wand2 size={15} /> Direct again</button>
       </div>
 
       <div className="two-col">
-        <div className="card card-pad col" style={{ gap: 14 }}>
-          <div className="col" style={{ gap: 5 }}>
-            <span className="small muted" style={{ fontWeight: 600 }}>Where will you post it?</span>
+        <div className="card card-pad col u-gap-14">
+          <div className="col u-gap-6">
+            <span className="small muted u-fw-600">Where will you post it?</span>
             <Seg<Preset> value={preset} onChange={pick} wrap label="Export preset" options={(Object.keys(PRESETS) as Preset[]).map((k) => ({ value: k, label: PRESETS[k].label }))} />
             <span className="small muted">{PRESETS[preset].hint}</span>
           </div>
           {(otherShapes.length > 0 || drawing) && (
-            <div className="row wrap" style={{ gap: 8 }} data-testid="drawn-shapes">
+            <div className="row wrap u-gap-8" data-testid="drawn-shapes">
               {drawing ? (<>
                 <span className="small muted grow" role="status">{shapesJob.msg || "Drawing the scenes for the new shape"}</span>
                 <button className="btn sm" onClick={() => post(`/api/jobs/${shapesJob.id}/cancel`).catch((e) => toast(e.message, "err"))}>Stop</button>
-                <div style={{ flexBasis: "100%" }}><ProgressBar frac={shapesJob.frac} /></div>
+                <div className="u-basis-full"><ProgressBar frac={shapesJob.frac} /></div>
               </>) : (<>
                 <span className="small muted grow">{shapesJob?.status === "error" && shapesJob.error ? shapesJob.error : `Some scenes were drawn for ${p?.aspect}, so in ${otherShapes.join(" and ")} they are shown smaller. The director can draw them again to fill it. A short film takes a few minutes.`}</span>
                 <button className="btn sm" onClick={drawShapes}><Sparkles size={14} /> Draw them for {otherShapes.join(" and ")}</button>
@@ -161,18 +161,18 @@ export default function ExportPage() {
           {more && (
             <Steps label="Export options" onClose={() => setMore(false)} start={0}
               steps={[
-                { title: "Size and quality", subtitle: "How big the picture is, and how sharp.", body: (<div className="col" style={{ gap: 14 }}>
-          <div className="col" style={{ gap: 5 }}>
-            <span className="small muted" style={{ fontWeight: 600 }}>Shape</span>
+                { title: "Size and quality", subtitle: "How big the picture is, and how sharp.", body: (<div className="col u-gap-14">
+          <div className="col u-gap-6">
+            <span className="small muted u-fw-600">Shape</span>
             <Seg value={aspects} onChange={setAspects} options={[{ value: "9:16", label: "9:16 vertical" }, { value: "1:1", label: "1:1 square" }, { value: "16:9", label: "16:9 wide" }, { value: "both", label: "All three" }]} />
           </div>
-          <div className="row wrap" style={{ gap: 18 }}>
-            <div className="col" style={{ gap: 5 }}>
-              <span className="small muted" style={{ fontWeight: 600 }}>Resolution</span>
+          <div className="row wrap u-gap-18">
+            <div className="col u-gap-6">
+              <span className="small muted u-fw-600">Resolution</span>
               <Seg value={res} onChange={setRes} options={[{ value: "720", label: "720p" }, { value: "1080", label: "1080p" }]} />
             </div>
-            <div className="col" style={{ gap: 5 }}>
-              <span className="small muted" style={{ fontWeight: 600 }}>Frame rate</span>
+            <div className="col u-gap-6">
+              <span className="small muted u-fw-600">Frame rate</span>
               <Seg value={fps} onChange={setFps} options={[{ value: "30", label: "30 fps" }, { value: "60", label: "60 fps" }]} />
             </div>
           </div>
@@ -183,11 +183,11 @@ export default function ExportPage() {
               <option value="delivery">High</option>
             </select>
           </Field>
-          <div className="col" style={{ gap: 6 }}>
+          <div className="col u-gap-6">
             <strong className="small">Graphics acceleration · Automatic</strong>
             {gpuInfo.data?.available ? (
-              <div className="row small" style={{ alignItems: "center", gap: 6, color: "var(--ok)", background: "var(--fill)", padding: "6px 10px", borderRadius: 8 }}>
-                <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "var(--ok)", flexShrink: 0 }} />
+              <div className="row small u-items-center u-gap-6 u-c-ok u-bg-fill u-p-6-10 u-r-8">
+                <span className="u-display-inline-block u-w-8 u-h-8 u-r-50pc u-bg-ok u-shrink-0" />
                 <span>{gpuInfo.data.name} detected. The renderer uses available graphics acceleration automatically.</span>
               </div>
             ) : gpuInfo.data ? (
@@ -195,12 +195,12 @@ export default function ExportPage() {
             ) : null}
           </div>
 </div>) },
-                { title: "Words", subtitle: "Captions and the voice.", body: (<div className="col" style={{ gap: 14 }}>
+                { title: "Words", subtitle: "Captions and the voice.", body: (<div className="col u-gap-14">
           <Check2 checked={captions} onChange={setCaptions}>Burn captions into the video</Check2>
           <Check2 checked={cleanVoice} onChange={setCleanVoice}>Clean up the voice (less noise, clearer, more even)</Check2>
           <Check2 checked={srt} onChange={setSrt}>Also save a subtitle file (.srt)</Check2>
 </div>) },
-                { title: "Sound", subtitle: "Music under the voice, and sound effects.", body: (<div className="col" style={{ gap: 14 }}>
+                { title: "Sound", subtitle: "Music under the voice, and sound effects.", body: (<div className="col u-gap-14">
           <Field label="Background music">
             <select value={mus} onChange={(e) => setMus(e.target.value)}>
               <option value="none">No music</option>
@@ -208,7 +208,7 @@ export default function ExportPage() {
             </select>
           </Field>
           <details>
-            <summary style={{ cursor: "pointer", fontWeight: 600 }}>Get free music</summary>
+            <summary className="u-cursor-pointer u-fw-600">Get free music</summary>
             <p className="small muted">Public-domain and Creative Commons tracks with a checked link. Installing one adds it to the list above and puts its credit in the export's credits file.</p>
             <CatalogList kind="audio" role="music" action="Install" label="Free music"
               onPick={async (e) => { const r = await post<{ music: string }>(`/api/catalog/${e.id}/music`); toast("Installed. Choose it in the music list.", "ok", 3500); refetchMusic(); setMus(r.music); }} />
@@ -225,13 +225,13 @@ export default function ExportPage() {
           </button>
         </div>
 
-        <div className="col" style={{ gap: 16 }}>
+        <div className="col u-gap-16">
           {job && (job.status === "running" || job.status === "queued") && (
             <div className="card card-pad col">
               <strong>{STAGE[job.stage?.split(" ")[0]] || "Working"}</strong>
               <ProgressBar frac={job.frac} />
               <span className="small muted">{Math.round(job.frac * 100)}% · {job.msg}{eta != null ? ` · about ${Math.ceil(eta)}s left` : ""}</span>
-              <button className="btn sm" style={{ alignSelf: "flex-start" }} onClick={() => post(`/api/jobs/${job.id}/cancel`)}>Cancel</button>
+              <button className="btn sm u-self-flex-start" onClick={() => post(`/api/jobs/${job.id}/cancel`)}>Cancel</button>
             </div>
           )}
           {job?.status === "error" && <div className="banner err"><strong>Export failed:</strong> {job.error}</div>}
@@ -246,27 +246,27 @@ export default function ExportPage() {
                 {latest.acceleration.warnings.length ? "Some graphics acceleration could not be used for this export." : "Graphics acceleration requested automatically."}
                 {latest.acceleration.selected_device && ` Selected card: ${latest.acceleration.selected_device.name}.`}
                 <details><summary>Acceleration details</summary>
-                  {latest.acceleration.browser_probe && <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{latest.acceleration.browser_probe}</p>}
-                  {latest.acceleration.warnings.map((warning,index)=><p key={index} style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{warning}</p>)}
+                  {latest.acceleration.browser_probe && <p className="u-ws-pre-wrap u-overflow-wrap-anywhere">{latest.acceleration.browser_probe}</p>}
+                  {latest.acceleration.warnings.map((warning,index)=><p key={index} className="u-ws-pre-wrap u-overflow-wrap-anywhere">{warning}</p>)}
                 </details>
               </div>}
-              <section className="col" aria-label="Quality check" style={{ gap: 6 }}>
-                <div className="row" style={{ alignItems: "center" }}>
+              <section className="col u-gap-6" aria-label="Quality check">
+                <div className="row u-items-center">
                   <strong className="grow">Quality check</strong>
-                  {latest.retention && <span className="small" style={{ fontVariantNumeric: "tabular-nums" }} title="100 is best. Made from how soon something appears, how long nothing changes, empty stretches, silence and reading speed.">Score {latest.retention.score}/100</span>}
+                  {latest.retention && <span className="small u-tabular" title="100 is best. Made from how soon something appears, how long nothing changes, empty stretches, silence and reading speed.">Score {latest.retention.score}/100</span>}
                   <button className="btn sm ghost" disabled={scoring} onClick={() => { setScoring(true); post(`/api/projects/${id}/retention?name=${encodeURIComponent(latest.name)}`).then(() => files.refetch()).catch((e: any) => toast(e.errors?.[0] || e.message, "err")).finally(() => setScoring(false)); }}>{scoring ? <Spinner /> : null} {latest.retention ? "Check again" : "Check now"}</button>
                 </div>
                 {latest.retention ? (
                   <>
-                    <div role="progressbar" aria-label="Retention score" aria-valuenow={latest.retention.score} aria-valuemin={0} aria-valuemax={100} style={{ height: 8, borderRadius: 4, background: "var(--fill)", overflow: "hidden" }}>
-                      <div style={{ width: `${latest.retention.score}%`, height: "100%", background: latest.retention.risk <= 15 ? "var(--ok)" : latest.retention.risk <= 35 ? "var(--warn)" : "var(--err)" }} />
+                    <div role="progressbar" aria-label="Retention score" aria-valuenow={latest.retention.score} aria-valuemin={0} aria-valuemax={100} className="u-h-8 u-r-4 u-bg-fill u-overflow-hidden">
+                      <div className="u-h-full" style={{ width: `${latest.retention.score}%`, background: latest.retention.risk <= 15 ? "var(--ok)" : latest.retention.risk <= 35 ? "var(--warn)" : "var(--err)" }} />
                     </div>
                     <span className="small">{latest.retention.verdict}</span>
                     {latest.retention.worst.length > 0 && (
-                      <ul style={{ margin: 0, paddingLeft: 0, listStyle: "none" }} aria-label="Moments to look at">
+                      <ul className="u-m-0 u-pl-0 u-list-none" aria-label="Moments to look at">
                         {latest.retention.worst.map((m, i) => (
-                          <li key={i} className="row" style={{ gap: 8, alignItems: "baseline" }}>
-                            <button className="btn sm ghost" style={{ fontVariantNumeric: "tabular-nums" }} onClick={() => { if (outVideo.current) { outVideo.current.currentTime = m.t0; outVideo.current.play().catch(() => {}); } }} aria-label={`Show ${m.t0.toFixed(1)} seconds`}>{m.t0.toFixed(1)} s</button>
+                          <li key={i} className="row u-gap-8 u-items-baseline">
+                            <button className="btn sm ghost u-tabular" onClick={() => { if (outVideo.current) { outVideo.current.currentTime = m.t0; outVideo.current.play().catch(() => {}); } }} aria-label={`Show ${m.t0.toFixed(1)} seconds`}>{m.t0.toFixed(1)} s</button>
                             <span className="small grow">{m.message}</span>
                           </li>
                         ))}
@@ -283,11 +283,11 @@ export default function ExportPage() {
                 <button className="btn" onClick={() => copyText(latest.path, "Path copied")}><Copy size={14} /> Copy path</button>
               </div>
               {latest.credits && (
-                <section className="col" style={{ gap: 6 }} aria-label="Credits">
+                <section className="col u-gap-6" aria-label="Credits">
                   <strong>Credits</strong>
                   <span className="small muted">The licences of the music and media in this video ask for this. Put it in your post's description.</span>
                   <pre className="credits-text">{latest.credits.trim()}</pre>
-                  <button className="btn sm" style={{ alignSelf: "flex-start" }} onClick={() => copyText(latest.credits!.trim(), "Credits copied")}><Copy size={13} /> Copy credits</button>
+                  <button className="btn sm u-self-flex-start" onClick={() => copyText(latest.credits!.trim(), "Credits copied")}><Copy size={13} /> Copy credits</button>
                 </section>
               )}
             </div>
@@ -310,17 +310,17 @@ export default function ExportPage() {
             </div>
             {!kit.data?.kit && <span className="small muted">The AI writes a title, description and hashtags from what is said, and picks a cover frame with a short hook on it.</span>}
             {kit.data?.kit && (
-              <div className="col" style={{ gap: 10 }}>
-                {kit.data.kit.cover_url && <img src={kit.data.kit.cover_url} alt="Cover" style={{ maxWidth: 180, borderRadius: 10, alignSelf: "flex-start" }} />}
+              <div className="col u-gap-10">
+                {kit.data.kit.cover_url && <img src={kit.data.kit.cover_url} alt="Cover" className="u-max-w-180 u-r-12 u-self-flex-start" />}
                 {([["Title", kit.data.kit.title], ["Description", kit.data.kit.description], ["Hashtags", kit.data.kit.hashtags.map((h) => "#" + h).join(" ")]] as [string, string][]).map(([k, v]) => (
-                  <div key={k} className="col" style={{ gap: 3 }}>
-                    <span className="small muted" style={{ fontWeight: 600 }}>{k}</span>
-                    <div className="row"><div className="grow bn" style={{ whiteSpace: "pre-wrap" }}>{v}</div><button className="btn sm" onClick={() => copyText(v)} aria-label={`Copy ${k}`}><Copy size={13} /></button></div>
+                  <div key={k} className="col u-gap-4">
+                    <span className="small muted u-fw-600">{k}</span>
+                    <div className="row"><div className="grow bn u-ws-pre-wrap">{v}</div><button className="btn sm" onClick={() => copyText(v)} aria-label={`Copy ${k}`}><Copy size={13} /></button></div>
                   </div>
                 ))}
-                {!!kit.data.kit.check?.length && <div className="col" style={{ gap: 3 }}>
-                  <span className="small muted" style={{ fontWeight: 600 }}>Check before posting</span>
-                  <ul className="small bn" style={{ margin: 0, paddingLeft: 18 }}>{kit.data.kit.check.map((c) => <li key={c}>{c}</li>)}</ul></div>}
+                {!!kit.data.kit.check?.length && <div className="col u-gap-4">
+                  <span className="small muted u-fw-600">Check before posting</span>
+                  <ul className="small bn u-m-0 u-pl-18">{kit.data.kit.check.map((c) => <li key={c}>{c}</li>)}</ul></div>}
                 <span className="small muted">Written by {kit.data.kit.source === "ai" ? "the AI" : "the built-in rules"}.{kit.data.kit.cover_error ? ` No cover: ${kit.data.kit.cover_error}` : ""}</span>
               </div>
             )}

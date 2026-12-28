@@ -59,7 +59,7 @@ export default function PictureTools({ pid, sid, media, onChanged }: { pid: stri
             </div>
           )}
           <label className="small muted" htmlFor="draw-text">{tr("ed.pic.describe")}</label>
-          <textarea id="draw-text" className="bn" rows={3} value={draw} onChange={(e) => setDraw(e.target.value)} style={{ width: "100%" }} />
+          <textarea id="draw-text" className="bn u-w-full" rows={3} value={draw} onChange={(e) => setDraw(e.target.value)} />
           <button className="btn sm primary" disabled={!changed} onClick={() => again({ draw })} data-testid="draw-described"><Brush size={13} /> {tr("ed.pic.drawthis")}</button>
         </>
       )}

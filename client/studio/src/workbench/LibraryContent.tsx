@@ -54,6 +54,6 @@ export default function LibraryContent({ r, tab, scriptView, setScriptView, quer
         {soundView === "music" ? <SoundPanel r={r} /> : <SoundsList pid={id} layers={layers} query={query} total={r.timing.duration || 0} playhead={playhead} selectLayer={selectLayer} onSounds={onSounds} />}
       </div>;
     case "media":
-      return <div className="col" style={{ padding: 12, gap: 12 }}><MediaGrid items={media} query={query} onOpenBin={onOpenBin} onAdd={onAddToTimeline} /></div>;
+      return <div className="col u-p-12 u-gap-12"><MediaGrid items={media} query={query} onOpenBin={onOpenBin} onAdd={onAddToTimeline} /></div>;
   }
 }

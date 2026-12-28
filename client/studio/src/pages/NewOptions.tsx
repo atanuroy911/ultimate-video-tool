@@ -171,7 +171,7 @@ export function OptionPage({ id, c }: { id: OptionId; c: OptionsCtx }) {
         </>
       );
     case "style":
-      return <>{c.legacy("style")}{c.style === "reel" && <label className="field" style={{ marginTop: 18 }}>Closing line (optional)<input value={c.endCard} maxLength={40} onChange={(e) => c.setEndCard(e.target.value)} placeholder="e.g. Save this for later" /><span className="small muted">Shown over the last picture. Leave blank to keep only your script.</span></label>}</>;
+      return <>{c.legacy("style")}{c.style === "reel" && <label className="field u-mt-18">Closing line (optional)<input value={c.endCard} maxLength={40} onChange={(e) => c.setEndCard(e.target.value)} placeholder="e.g. Save this for later" /><span className="small muted">Shown over the last picture. Leave blank to keep only your script.</span></label>}</>;
     case "edit":
       return (
         <Grid label="Edit this recording" wide>

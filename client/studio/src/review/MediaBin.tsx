@@ -128,7 +128,7 @@ export default function MediaBin({ id, onClose, onChange, onAddToTimeline, onAsk
 
   return (
     <Modal title="Media" onClose={onClose} wide footer={<button className="btn primary" onClick={onClose}>Done</button>}>
-      <div className="col" style={{ gap: 14 }}>
+      <div className="col u-gap-14">
         <nav className="workflow-tabs compact" aria-label="Media source">{([['files','Your files'],['library','Free library'],['motion','Create motion'],['sounds','Audio']] as const).map(([key,label])=><button key={key} className={tab===key?'selected':''} aria-pressed={tab===key} onClick={()=>setTab(key)}>{label}</button>)}</nav>
         {tab==='files'&&<>
         <div className="row">
@@ -168,7 +168,7 @@ export default function MediaBin({ id, onClose, onChange, onAddToTimeline, onAsk
 
             </div>
           ))}
-          {media.data && media.data.length === 0 && <div className="muted small" style={{ gridColumn: "1 / -1" }}>Add pictures or video clips to get started.</div>}
+          {media.data && media.data.length === 0 && <div className="muted small u-all-columns">Add pictures or video clips to get started.</div>}
         </div>
 
         {picked&&<div className="media-selection col"><div className="row wrap"><strong className="grow">{picked.caption||picked.id}</strong>{onAddToTimeline&&<button className="btn primary" aria-label={`Put ${picked.id} on the timeline`} onClick={()=>onAddToTimeline(picked)}><LayersIcon size={14}/> Add to timeline</button>}{onAsk&&<button className="btn" onClick={()=>{onAsk({kind:"media",media:picked.id,label:(picked.caption||picked.id).slice(0,120)});onClose();}}><MessageSquare size={14}/> Ask the assistant about this</button>}</div>
@@ -178,17 +178,17 @@ export default function MediaBin({ id, onClose, onChange, onAddToTimeline, onAsk
         </>}
         {tab==='motion'&&<MotionClip projectId={id} media={media.data ?? []} onChange={refresh} onAddToTimeline={onAddToTimeline} />}
 
-        {tab==='sounds'&&<div className="group" style={{ gap: 10 }}>
+        {tab==='sounds'&&<div className="group u-gap-10">
           <div className="row">
             <button className="btn" disabled={busy} onClick={() => soundIn.current?.click()}><Upload size={14} /> Add audio files…</button>
             <input ref={soundIn} type="file" multiple hidden accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus" onChange={(e) => e.target.files && uploadSounds(e.target.files)} />
           </div>
-          <div className="col" style={{ gap: 6 }} {...((sounds.data?.length ?? 0) > 0 ? { role: "list", "aria-label": "Sounds" } : {})}>
+          <div className="col u-gap-6" {...((sounds.data?.length ?? 0) > 0 ? { role: "list", "aria-label": "Sounds" } : {})}>
             {(sounds.data ?? []).map((m) => (
-              <div key={m.id} className="row" role="listitem" style={{ gap: 8 }}>
+              <div key={m.id} className="row u-gap-8" role="listitem">
                 <AudioLines size={15} aria-hidden />
-                <audio src={m.url} controls preload="none" style={{ height: 30, maxWidth: 220 }} aria-label={`Play ${m.caption || m.id}`} />
-                <span className="grow small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.caption || m.id} · {m.duration.toFixed(1)}s{m.credit ? ` · © ${m.credit}` : ""}</span>
+                <audio src={m.url} controls preload="none" className="u-h-30 u-max-w-220" aria-label={`Play ${m.caption || m.id}`} />
+                <span className="grow small u-ellipsis">{m.caption || m.id} · {m.duration.toFixed(1)}s{m.credit ? ` · © ${m.credit}` : ""}</span>
                 {onAddToTimeline && <button className="btn sm" aria-label={`Put ${m.id} on the timeline`} onClick={() => onAddToTimeline(m)}><LayersIcon size={13} /> Add to timeline</button>}
                 <button className="btn sm ghost" aria-label={`Remove ${m.id}`} onClick={() => del(`/api/projects/${id}/sounds/${m.id}`).then(refresh).catch((e: any) => toast(e.errors?.[0] || e.message, "err"))}><Trash2 size={13} /></button>
               </div>
@@ -196,7 +196,7 @@ export default function MediaBin({ id, onClose, onChange, onAddToTimeline, onAsk
             {sounds.data && sounds.data.length === 0 && <span className="small muted">No sounds yet.</span>}
           </div>
           <details>
-            <summary style={{ cursor: "pointer", fontWeight: 600 }}>Free music and sound library</summary>
+            <summary className="u-cursor-pointer u-fw-600">Free music and sound library</summary>
             <CatalogList kind="audio" action="Add to this video" label="Free music"
               onPick={async (e) => { const r = await post<{ id: string }>(`/api/projects/${id}/catalog/${e.id}/add`); toast(`Added ${r.id}`, "ok", 2500); refresh(); }} />
           </details>
@@ -204,28 +204,28 @@ export default function MediaBin({ id, onClose, onChange, onAddToTimeline, onAsk
 
         }
         {tab==='library'&&<>
-        <section className="group" style={{ gap: 10 }}>
+        <section className="group u-gap-10">
           <h3>Ready to use</h3><span className="small muted">Credits are saved with your video.</span>
           <CatalogList kind="video" action="Add to this video" label="Free videos"
             onPick={async (e) => { const r = await post<{ id: string }>(`/api/projects/${id}/catalog/${e.id}/add`); toast(`Added ${r.id}`, "ok", 2500); refresh(); }} />
         </section>
 
-        <div className="group" style={{ gap: 10 }}>
+        <div className="group u-gap-10">
           <h3>Free stock footage</h3>
           {!hasStock ? (
             <span className="small muted">Connect Pexels or Pixabay in Settings to search more photos and clips.</span>
           ) : (
             <>
               <div className="row wrap">
-                <div style={{ position: "relative", flex: 1, minWidth: 200 }}>
-                  <Search size={14} style={{ position: "absolute", left: 9, top: 11, color: "var(--muted)" }} />
-                  <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && find()} placeholder="e.g. village market, office meeting" style={{ paddingLeft: 30 }} aria-label="Stock search" />
+                <div className="u-pos-relative u-fill u-min-w-200">
+                  <Search size={14} className="u-pos-absolute u-left-9 u-top-11 u-c-muted" />
+                  <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && find()} placeholder="e.g. village market, office meeting" className="u-pl-30" aria-label="Stock search" />
                 </div>
                 <Seg value={kind} onChange={setKind} label="Kind" options={[{ value: "image", label: "Photos" }, { value: "clipart", label: "Clipart" }, { value: "video", label: "Videos" }]} />
                 <button className="btn" onClick={find} disabled={searching || !q.trim()}>{searching ? <Spinner /> : <Search size={14} />} Search</button>
               </div>
               {ideas.length > 0 && (
-                <div className="row wrap" style={{ gap: 6 }} aria-label="Ideas from your script">
+                <div className="row wrap u-gap-6" aria-label="Ideas from your script">
                   <span className="small muted">From your script:</span>
                   {ideas.map((w) => (
                     <button key={w} className="btn sm ghost" onClick={() => setQ(w)}>{w}</button>

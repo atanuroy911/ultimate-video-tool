@@ -14,11 +14,11 @@ export default function HookCard({ pid, onApplied }: { pid: string; onApplied: (
   if (!d || !d.weak || !d.proposals.length) return null;
   const apply = (p: Proposal) => post(`/api/projects/${pid}/hook/apply`, { script: p.script }).then(() => { toast(t("ed.hook.making"), "ok"); onApplied(); }).catch((e) => toast(e.errors?.[0] || e.message, "err", 8000));
   return (
-    <div className="card card-pad col" style={{ gap: 8 }} data-testid="hook-card">
+    <div className="card card-pad col u-gap-8" data-testid="hook-card">
       <strong className="small"><Sparkles size={13} /> {t("ed.hook.title")}</strong>
       <span className="small muted bn">{t("ed.hook.now")}: “{d.first}”</span>
       {d.proposals.map((p) => (
-        <div key={p.id} className="col" style={{ gap: 4 }}>
+        <div key={p.id} className="col u-gap-4">
           <span className="small">{p.why}</span>
           <span className="small muted bn">“{p.script.split(/(?<=[.!?])\s+/)[0]}”</span>
           <button className="btn sm" onClick={() => apply(p)}>{t("ed.hook.use")}</button>

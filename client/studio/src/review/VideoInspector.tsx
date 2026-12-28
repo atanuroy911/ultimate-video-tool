@@ -24,11 +24,11 @@ export default function VideoInspector({ r, p, useCases, onRedirect, onRepace }:
   return (
     <div>
       <RedoModal id={p.id} title={p.title} open={restyle} onClose={() => setRestyle(false)} />
-      <div style={{ padding: "12px 14px 4px" }}>
+      <div className="u-p-12-14-4">
         <h2>Video</h2>
       </div>
       <Panel title="Style">
-        <div className="col" style={{ gap: 6 }}>
+        <div className="col u-gap-6">
           <div className="row"><strong className="grow">{tile.name}</strong><button className="btn sm" onClick={() => setRestyle(true)}>Change style…</button></div>
           {p.style_choice?.slug && p.theme === `style-${p.style_choice.slug}` && <span className="small muted">The director chose it: {p.style_choice.why}</span>}
         </div>
@@ -47,7 +47,7 @@ export default function VideoInspector({ r, p, useCases, onRedirect, onRepace }:
       {speaker && (
         <Panel title="The speaker's picture">
           <span className="small muted">This video was made from a video, so the speaker's own picture is kept (cut like the voice). The speaker is shown where the words need no picture of their own, and always at the start.</span>
-          <div className="row wrap" style={{ gap: 6 }}>
+          <div className="row wrap u-gap-6">
             <button className="btn sm" onClick={() => post(`/api/projects/${p.id}/aroll/apply`).then((x: any) => { r.reloadAll(); toast(`The speaker is on ${x.scenes} scene${x.scenes === 1 ? "" : "s"}`, "ok", 3000); }).catch((e: any) => toast(e.errors?.[0] || e.message, "err"))}>Show the speaker where it fits</button>
             <button className="btn sm ghost" onClick={() => post(`/api/projects/${p.id}/aroll/apply?on=false`).then(() => { r.reloadAll(); toast("Graphics only", "ok", 2500); }).catch((e: any) => toast(e.errors?.[0] || e.message, "err"))}>Graphics only</button>
           </div>
@@ -55,12 +55,12 @@ export default function VideoInspector({ r, p, useCases, onRedirect, onRepace }:
       )}
       <ContextPanel id={p.id} />
       <Panel title="Pace and shape">
-        <div className="col" style={{ gap: 5 }}>
-          <span className="small muted" style={{ fontWeight: 600 }}>How tightly pauses are cut</span>
+        <div className="col u-gap-6">
+          <span className="small muted u-fw-600">How tightly pauses are cut</span>
           <Segmented value={p.pace} label="Pace" onChange={(v) => r.patchProject({ pace: v }).then((res: any) => res?.needs_reprocess_from && onRepace(v, res.needs_reprocess_from))} options={[{ value: "calm", label: "Calm" }, { value: "normal", label: "Normal" }, { value: "fast", label: "Fast" }]} />
         </div>
-        <div className="col" style={{ gap: 5 }}>
-          <span className="small muted" style={{ fontWeight: 600 }}>Shape</span>
+        <div className="col u-gap-6">
+          <span className="small muted u-fw-600">Shape</span>
           <Segmented value={p.aspect} label="Shape" onChange={(v) => r.patchProject({ aspect: v })} options={[{ value: "9:16", label: "9:16" }, { value: "1:1", label: "1:1" }, { value: "16:9", label: "16:9" }]} />
         </div>
       </Panel>
@@ -91,8 +91,8 @@ function VideoColours({ p, theme, onPatch }: { p: ProjectSummary; theme: Theme; 
   const val = (k: string) => mine[k] ?? theme.color[k];
   const extra: string[] = mine.extra ?? theme.color.extra ?? [], inks: string[] = mine.inks ?? theme.color.inks ?? [];
   return (
-    <div className="col" style={{ gap: 6 }}>
-      <div className="row"><span className="small muted grow" style={{ fontWeight: 600 }}>Colours</span>
+    <div className="col u-gap-6">
+      <div className="row"><span className="small muted grow u-fw-600">Colours</span>
         {Object.keys(mine).length > 0 && <button className="btn sm ghost" onClick={() => { setMine({}); onPatch({}); }}>Use the style's colours</button>}
       </div>
       <Wells items={MAIN.map(([k, l]) => [k, l, val(k)])} onChange={(k, v) => change({ ...mine, [k]: v })} />

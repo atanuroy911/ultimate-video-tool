@@ -52,8 +52,8 @@ export default function QualityCheck({ pid, judges, file, onChecked }: { pid: st
     }
   };
   return (
-    <div className="card card-pad col" style={{ gap: 8 }} aria-label="Quality checks" data-testid="quality">
-      <div className="row" style={{ alignItems: "center", gap: 8 }}>
+    <div className="card card-pad col u-gap-8" aria-label="Quality checks" data-testid="quality">
+      <div className="row u-items-center u-gap-8">
         <strong className="small grow">Quality checks</strong>
         <button className="btn sm ghost" onClick={run} disabled={busy || !file} data-testid="quality-run">{busy ? "Checking…" : judges ? "Check again" : "Check it"}</button>
         <button className="btn sm" onClick={() => setRate(true)} data-testid="quality-rate"><ClipboardCheck size={13} /> Rate it</button>
@@ -68,7 +68,7 @@ export default function QualityCheck({ pid, judges, file, onChecked }: { pid: st
       )}
       {!judges && <span className="small muted">Not checked yet.</span>}
       {look && look.left.length > 0 && (
-        <div className="col" style={{ gap: 3 }} data-testid="look-left">
+        <div className="col u-gap-4" data-testid="look-left">
           <span className="small"><strong>Left to look at</strong>{!look.current && " (the plan has changed since the director looked)"}</span>
           {look.left.flatMap((r) => r.facts.map((f, i) => <span key={`${r.scene}-${i}`} className="small muted">Scene {r.number ?? r.scene}: {f}</span>))}
         </div>
@@ -78,13 +78,13 @@ export default function QualityCheck({ pid, judges, file, onChecked }: { pid: st
       {look && (look.fixed?.length ?? 0) > 0 && (
         <details data-testid="look-fixed">
           <summary className="small">The director fixed {look.fixed!.length} {look.fixed!.length === 1 ? "thing" : "things"}</summary>
-          <div className="col" style={{ gap: 3, marginTop: 4 }}>
+          <div className="col u-gap-4 u-mt-4">
             {look.fixed!.map((r, i) => <span key={i} className="small muted">Scene {r.number ?? r.scene}: {r.what}</span>)}
           </div>
         </details>
       )}
       {look && look.changed.length > 0 && (
-        <div className="col" style={{ gap: 3 }} data-testid="look-changed">
+        <div className="col u-gap-4" data-testid="look-changed">
           <span className="small"><strong>Changed by the layout guard</strong>{!look.guard_current && " (the plan has changed since)"}</span>
           {look.changed.map((r) => <span key={r.scene} className="small muted">Scene {r.number ?? r.scene}: {r.says.join("; ")}.</span>)}
           <span className="small muted">The rules planned this video, so the guard hides or shrinks what does not fit. A video an AI directs is never changed this way: the director is told and fixes it.</span>
@@ -111,11 +111,11 @@ function RateSheet({ pid, onClose }: { pid: string; onClose: () => void }) {
   };
   return (
     <Sheet title="Rate this video" onClose={onClose} footer={<button className="btn primary" onClick={save} data-testid="rate-save">Save</button>}>
-      <div className="col" style={{ gap: 14 }}>
+      <div className="col u-gap-14">
         {c.questions.map((q) => (
-          <fieldset key={q.id} className="col" style={{ gap: 6, border: 0, padding: 0, margin: 0 }}>
-            <legend className="small" style={{ fontWeight: 600 }}>{q.q}</legend>
-            <div className="row" style={{ gap: 6 }} role="radiogroup" aria-label={q.q}>
+          <fieldset key={q.id} className="col u-gap-6 u-border-0 u-p-0 u-m-0">
+            <legend className="small u-fw-600">{q.q}</legend>
+            <div className="row u-gap-6" role="radiogroup" aria-label={q.q}>
               {["yes", "no"].map((v) => (
                 <button key={v} role="radio" aria-checked={c.answers[q.id] === v} className={`btn sm ${c.answers[q.id] === v ? "primary" : ""}`} onClick={() => set(q.id, v)} data-testid={`rate-${q.id}-${v}`}>{v === "yes" ? "Yes" : "No"}</button>
               ))}

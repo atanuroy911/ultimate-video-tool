@@ -50,34 +50,34 @@ export default function FindEngines({ onUsed }: { onUsed: () => void }) {
   const ollama = (found?.instances ?? []).filter((i) => i.engine === "ollama");
   const running = job && (job.status === "queued" || job.status === "running");
   return (
-    <div className="col" style={{ gap: 10 }} data-testid="find-engines">
-      <div className="row wrap" style={{ gap: 8 }}>
+    <div className="col u-gap-10" data-testid="find-engines">
+      <div className="row wrap u-gap-8">
         <strong className="grow">Find ComfyUI</strong>
         <input type="text" value={host} onChange={(e) => setHost(e.target.value)} placeholder="This server, or another computer's address" aria-label="Computer to search"
-          spellCheck={false} style={{ minWidth: 220 }} onKeyDown={(e) => { if (e.key === "Enter") scan(); }} />
-        <label className="small row" style={{ gap: 4 }}><input type="checkbox" checked={deep} onChange={(e) => setDeep(e.target.checked)} /> All ports</label>
+          spellCheck={false} className="u-min-w-220" onKeyDown={(e) => { if (e.key === "Enter") scan(); }} />
+        <label className="small row u-gap-4"><input type="checkbox" checked={deep} onChange={(e) => setDeep(e.target.checked)} /> All ports</label>
         <button className="btn sm" onClick={scan} disabled={busy} data-testid="find">{busy ? <Spinner /> : <><Search size={14} /> Search</>}</button>
       </div>
       {found && !comfy.length && !busy && (
-        <p className="small muted" style={{ margin: 0 }} data-testid="none-found">No ComfyUI found on {found.host}{deep ? "" : ". Try All ports"}. Or install one with Set up… under AI programs.</p>
+        <p className="small muted u-m-0" data-testid="none-found">No ComfyUI found on {found.host}{deep ? "" : ". Try All ports"}. Or install one with Set up… under AI programs.</p>
       )}
       {comfy.map((i) => (
         <div key={i.url} className="engine-card" data-instance={i.url}>
-          <div className="col grow" style={{ gap: 2, minWidth: 0 }}>
+          <div className="col grow u-gap-2 u-min-w-0">
             <strong>{i.gpu || "No graphics card"}{i.size_gb ? ` · ${i.size_gb} GB` : ""}</strong>
             <span className="small muted">ComfyUI {i.version} · {i.url.replace(/^https?:\/\//, "")}{i.ram_gb ? ` · RAM ${Math.round(i.ram_gb)} GB` : ""}{i.busy ? " · busy now" : ""}</span>
-            {i.public && <span className="small" style={{ color: "var(--warn)" }}><Globe size={12} style={{ verticalAlign: -2 }} /> Published at {i.public}: other people may be using it.</span>}
-            <span className="small">{i.fit?.recipe ? <>Pictures: <strong>{i.fit.label}</strong>. {i.fit.why}.</> : <span style={{ color: "var(--err)" }}>{i.fit?.why}</span>}</span>
-            {(i.fit?.warnings ?? []).map((w) => <span key={w} className="small" style={{ color: "var(--warn)" }}>{w}</span>)}
+            {i.public && <span className="small u-c-warn"><Globe size={12} className="u-va-neg-2" /> Published at {i.public}: other people may be using it.</span>}
+            <span className="small">{i.fit?.recipe ? <>Pictures: <strong>{i.fit.label}</strong>. {i.fit.why}.</> : <span className="u-c-err">{i.fit?.why}</span>}</span>
+            {(i.fit?.warnings ?? []).map((w) => <span key={w} className="small u-c-warn">{w}</span>)}
           </div>
           <button className="btn sm" disabled={!i.fit?.recipe || !!running} onClick={() => choose(i)}>Use this one</button>
         </div>
       ))}
       {plan && (
-        <div className="card card-pad col" style={{ gap: 6 }} data-testid="prepare-plan">
+        <div className="card card-pad col u-gap-6" data-testid="prepare-plan">
           <strong>Pictures on {plan.url.replace(/^https?:\/\//, "")}</strong>
           <PrepareComfy url={plan.url} onReady={() => { toast("Ready: pictures are drawn there now"); setPlan(null); onUsed(); scan(); }} />
-          <button className="btn sm ghost" style={{ alignSelf: "flex-start" }} onClick={() => setPlan(null)}>Not now</button>
+          <button className="btn sm ghost u-self-flex-start" onClick={() => setPlan(null)}>Not now</button>
         </div>
       )}
       {ollama.length > 0 && <span className="small muted">Writing AI found: {ollama.map((o) => `Ollama ${o.version} at ${o.url.replace(/^https?:\/\//, "")}`).join(", ")}.</span>}

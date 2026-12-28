@@ -44,7 +44,7 @@ export default function PrepareComfy({url,onReady}:{url:string;onReady?:()=>void
       {plan.download_gb>0?<>
         {plan.model_locations.length>1&&<label className="field">Save the models in<select value={folder} disabled={busy||running} onChange={e=>setFolder(e.target.value)}><option value="">The folders this ComfyUI uses now</option>{plan.model_locations.map(p=><option key={p} value={p}>{p}</option>)}</select></label>}
         <details className="setup-more"><summary className="small">What downloads ({plan.download_gb} GB)</summary>
-          {plan.files.map(f=><span key={f.file} className="small row" style={{gap:6}}>{f.have?<CircleCheck size={14} className="ok-icon" aria-hidden/>:<Download size={14} aria-hidden/>}{f.file}{f.have?' · already there':` · ${f.gb} GB`}</span>)}
+          {plan.files.map(f=><span key={f.file} className="small row u-gap-6">{f.have?<CircleCheck size={14} className="ok-icon" aria-hidden/>:<Download size={14} aria-hidden/>}{f.file}{f.have?' · already there':` · ${f.gb} GB`}</span>)}
         </details>
       </>:<p className="status-line ok"><i aria-hidden />It already has every file this model needs.</p>}
       {plan.problems.map(p=><p key={p} className="small status-line bad" role="alert"><i aria-hidden />{p}</p>)}

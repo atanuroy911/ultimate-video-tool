@@ -35,8 +35,8 @@ function ColorRow({ label, value, onChange }: { label: string; value: string | u
   const v = value ?? "";
   const hex = /^#[0-9a-f]{6}$/i.test(v);
   return (
-    <div className="col" style={{ gap: 4 }}>
-      <span className="small muted" style={{ fontWeight: 600 }}>{label}</span>
+    <div className="col u-gap-4">
+      <span className="small muted u-fw-600">{label}</span>
       <div className="color-row">
         <input type="color" value={hex ? v : "#888888"} onChange={(e) => onChange(e.target.value)} aria-label={`${label} colour`} disabled={!hex && v !== ""} />
         <input type="text" value={v} onChange={(e) => onChange(e.target.value)} spellCheck={false} aria-label={`${label} value`} />
@@ -182,8 +182,8 @@ export default function ThemesPage() {
     const stack = (draft.font as any)[role] ?? draft.font.headline;
     const latin = stack[0], bn = stack[1] ?? "Hind Siliguri";
     return (
-      <div key={role} className="row wrap" style={{ gap: 10 }}>
-        <span style={{ width: 90, fontWeight: 600 }}>{label}</span>
+      <div key={role} className="row wrap u-gap-10">
+        <span className="u-w-90 u-fw-600">{label}</span>
         <label className="field grow"><span>English / numerals</span>
           <select value={latin} onChange={(e) => set(["font", role], [e.target.value, bn])}>{(allFonts || [latin]).map((f) => <option key={f}>{f}</option>)}</select>
         </label>
@@ -196,7 +196,7 @@ export default function ThemesPage() {
 
   const isDefault = settings.default_theme === name;
   return (
-    <div className="themes" style={{ height: "100%" }}>
+    <div className="themes u-h-full">
       <section aria-label="Theme list">
         <div className="panel-head"><h3 className="grow">Looks</h3></div>
         {(list || []).map((t) => (
@@ -206,7 +206,7 @@ export default function ThemesPage() {
             {settings.default_theme === t.name && <Star size={14} color="var(--accent)" fill="var(--accent)" aria-label="Default" />}
           </div>
         ))}
-        <div className="col" style={{ padding: 12, gap: 8 }}>
+        <div className="col u-p-12 u-gap-8">
           <button className="btn" onClick={() => fileIn.current?.click()}><Upload size={14} /> Import theme…</button>
           <input ref={fileIn} type="file" accept=".vttheme,.json,application/zip,application/json" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
         </div>
@@ -216,7 +216,7 @@ export default function ThemesPage() {
         {!draft ? <div className="muted">Loading…</div> : (
           <>
             <div className="row wrap">
-              <h1 className="grow">{draft.label || draft.name}{dirty && <span className="chip warn" style={{ marginLeft: 10 }}>unsaved changes</span>}</h1>
+              <h1 className="grow">{draft.label || draft.name}{dirty && <span className="chip warn u-ml-10">unsaved changes</span>}</h1>
               <button className="btn primary" disabled={!dirty || BUILTIN.has(name)} onClick={save} title={BUILTIN.has(name) ? "Built-in themes are read-only. Use Save as new." : ""}><Save size={14} /> Save</button>
               <button className="btn" onClick={() => { setNewName(BUILTIN.has(name) ? "" : name + "-2"); setSaveAs(true); }}><Copy size={14} /> Save as new…</button>
               <button className="btn" onClick={() => { settingsStore.set((s) => ({ ...s, default_theme: name })); put("/api/settings", { default_theme: name }).then(() => toast("Default theme set", "ok")); }} disabled={isDefault}><Star size={14} /> {isDefault ? "Default" : "Set as default"}</button>
@@ -282,19 +282,19 @@ export default function ThemesPage() {
 
             <div className="group">
               <h3>Background &amp; motion</h3>
-              <div className="row wrap" style={{ gap: 16 }}>
+              <div className="row wrap u-gap-16">
                 <Field label="Background"><select value={draft.background.kind} onChange={(e) => set(["background", "kind"], e.target.value)}>{["paper", "flat", "gradient", "grid", "dots", "stripes", "checks", "waves", "rings", "mesh", "aurora"].map((k) => <option key={k}>{k}</option>)}</select></Field>
                 <Field label="Motion"><select value={draft.motion.preset} onChange={(e) => set(["motion", "preset"], e.target.value)}><option value="snappy">Snappy</option><option value="smooth">Smooth</option><option value="bouncy">Bouncy</option></select></Field>
               </div>
               <div className="colors">
                 <Range label="Paper grain" value={draft.background.grain} min={0} max={1} step={0.05} onChange={(v) => set(["background", "grain"], v)} />
-                <label className="check" style={{ alignSelf: "end" }}><input type="checkbox" checked={draft.background.arcs} onChange={(e) => set(["background", "arcs"], e.target.checked)} /> Decorative arcs</label>
+                <label className="check u-self-end"><input type="checkbox" checked={draft.background.arcs} onChange={(e) => set(["background", "arcs"], e.target.checked)} /> Decorative arcs</label>
               </div>
             </div>
 
             <div className="group">
               <h3>Captions</h3>
-              <div className="row wrap" style={{ gap: 16 }}>
+              <div className="row wrap u-gap-16">
                 <Field label="Style"><select value={draft.caption.style} onChange={(e) => set(["caption", "style"], e.target.value)}><option value="box">Box</option><option value="pill">Pill</option><option value="underline">Plain + underline highlight</option><option value="none">No background</option></select></Field>
                 <Field label="Reveal"><select value={draft.caption.reveal} onChange={(e) => set(["caption", "reveal"], e.target.value)}><option value="line">Whole line at once</option><option value="words">Word by word</option></select></Field>
               </div>
@@ -304,7 +304,7 @@ export default function ThemesPage() {
                 <Range label="Distance from bottom, vertical" value={draft.caption.safe_bottom.portrait} min={60} max={520} onChange={(v) => set(["caption", "safe_bottom", "portrait"], v)} unit="px" />
                 <Range label="Distance from bottom, wide" value={draft.caption.safe_bottom.landscape} min={20} max={240} onChange={(v) => set(["caption", "safe_bottom", "landscape"], v)} unit="px" />
               </div>
-              <Field label="Currency symbol for coins"><input type="text" value={draft.currency} maxLength={3} onChange={(e) => set(["currency"], e.target.value)} style={{ width: 80 }} /></Field>
+              <Field label="Currency symbol for coins"><input type="text" value={draft.currency} maxLength={3} onChange={(e) => set(["currency"], e.target.value)} className="u-w-80" /></Field>
             </div>
           </>
         )}

@@ -20,8 +20,8 @@ export function Wells({ items, onChange }: { items: [string, string, string | un
 /** A list of unnamed colours (a style's own details, or the inks its pictures print in). */
 export function Swatches({ label, hint, list, onChange }: { label: string; hint: string; list: string[]; onChange: (l: string[]) => void }) {
   return (
-    <div className="col swatch-set" style={{ gap: 6 }}>
-      <span className="small muted" style={{ fontWeight: 600 }}>{label}</span>
+    <div className="col swatch-set u-gap-6">
+      <span className="small muted u-fw-600">{label}</span>
       <div className="swatch-wells">
         {list.map((c, i) => (
           <label key={i} className="well" style={{ background: c }} title={c}>

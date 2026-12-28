@@ -35,21 +35,21 @@ export default function ConnectedComputers() {
   }
   const computers = [...byComputer.entries()].map(([id, c]) => ({ id, ...c }));
   return (
-    <section className="card card-pad col" style={{ gap: 12 }} aria-labelledby="computers-title" data-testid="connected-computers">
+    <section className="card card-pad col u-gap-12" aria-labelledby="computers-title" data-testid="connected-computers">
       <h2 id="computers-title">{t("computers.title")}</h2>
-      <p className="muted" style={{ margin: 0 }}>{t("computers.what")}</p>
-      {list.data && computers.length === 0 && <p className="small muted" style={{ margin: 0 }} data-testid="computers-empty">{t("computers.empty")}</p>}
+      <p className="muted u-m-0">{t("computers.what")}</p>
+      {list.data && computers.length === 0 && <p className="small muted u-m-0" data-testid="computers-empty">{t("computers.empty")}</p>}
       {computers.length > 0 && (
         <ul className="helper-list">
           {computers.map((c) => {
             const connected = c.items.some((i) => i.last_seen === undefined);
             return (
               <li key={c.id} data-testid="computer-row" data-connected={connected}>
-                <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
+                <span className="col grow u-gap-2 u-min-w-0">
                   <strong>{c.name}</strong>
                   {!connected && <span className="small muted">{t("computers.not_connected")}{c.items[0].last_seen ? ` · ${t("computers.last_seen")} ${ago(c.items[0].last_seen)}` : ""}</span>}
                 </span>
-                <span className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+                <span className="row u-gap-6 u-flex-wrap">
                   {c.items.map((i) => connected
                     ? <span key={i.id} className={`chip ${i.available ? "ok" : "warn"}`}>{i.available ? <Check size={12} /> : null} {NAMES[i.kind]} · {i.available ? t("computers.ready") : t("computers.sign_in")}</span>
                     : <span key={i.id} className="chip">{NAMES[i.kind]}</span>)}

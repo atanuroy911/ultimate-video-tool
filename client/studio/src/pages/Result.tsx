@@ -167,9 +167,9 @@ export default function ResultPage() {
           )}
         </div>
 
-        <div className="col" style={{ gap: 14 }}>
-          <div className="col" style={{ gap: 4 }}>
-            <h1 className="bn" style={{ margin: 0 }}>{p.title}</h1>
+        <div className="col u-gap-14">
+          <div className="col u-gap-4">
+            <h1 className="bn u-m-0">{p.title}</h1>
           </div>
 
           {main && (
@@ -197,9 +197,9 @@ export default function ResultPage() {
           {looks && (
             <div className="row wrap" aria-label="Choose a look">
               {(themes || []).filter((th) => !th.name.startsWith("auto-")).slice(0, 8).map((th) => (
-                <button key={th.name} className={`theme-item ${p.theme === th.name ? "sel" : ""}`} style={{ margin: 0 }} onClick={() => changeLook(th.name)} disabled={busy}>
+                <button key={th.name} className={`theme-item ${p.theme === th.name ? "sel" : ""} u-m-0`} onClick={() => changeLook(th.name)} disabled={busy}>
                   <span className="swatches">{[th.color.bg, th.color.accent, th.color.accent2, th.color.ink].map((c, i) => <i key={i} style={{ background: c }} />)}</span>
-                  <span style={{ fontWeight: 600 }}>{th.label || th.name}</span>
+                  <span className="u-fw-600">{th.label || th.name}</span>
                 </button>
               ))}
             </div>
@@ -221,18 +221,18 @@ export default function ResultPage() {
 
           <details className="result-disclosure" aria-label="Talk to the director">
             <summary>Talk to the director</summary>
-            <div className="col result-disclosure-body" style={{ gap: 10 }}>
+            <div className="col result-disclosure-body u-gap-10">
             {(director.data?.messages || []).slice(-4).map((m, i) => (
               m.from === "viewer test" ? <ViewerNotes key={i} text={m.text} /> : <span key={i} className={`small bn ${m.from === "director" ? "" : "muted"}`}><span className="who-says">{m.from === "director" ? "Director: " : "You: "}</span>{m.text}</span>
             ))}
-            <form className="row" style={{ gap: 6 }} onSubmit={(e) => { e.preventDefault(); ask(note); }}>
+            <form className="row u-gap-6" onSubmit={(e) => { e.preventDefault(); ask(note); }}>
               <input className="grow bn" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. make it funnier, less talking" aria-label="Note for the director" disabled={busy} />
               <button className="btn sm primary" disabled={busy || !note.trim()}>Send</button>
             </form>
             {!(director.data?.messages || []).length && (
-              <div className="row wrap" style={{ gap: 6 }}>
+              <div className="row wrap u-gap-6">
                 {["Make it funnier", "Less talking, more action", "More energy at the start"].map((s) => (
-                  <button key={s} className="chip" style={{ cursor: "pointer", border: 0 }} disabled={busy} onClick={() => ask(s)}>{s}</button>
+                  <button key={s} className="chip u-cursor-pointer u-border-0" disabled={busy} onClick={() => ask(s)}>{s}</button>
                 ))}
               </div>
             )}
@@ -246,9 +246,9 @@ export default function ResultPage() {
           {dec.data && (dec.data.retakes.length > 0 || dec.data.tighten.cuts.length > 0 || dec.data.revise) && (
             <details className="result-disclosure" aria-label="What changed in this cut">
               <summary>What changed in this cut</summary>
-              <div className="col result-disclosure-body" style={{ gap: 10 }}>
+              <div className="col result-disclosure-body u-gap-10">
               {dec.data.revise && (
-                <div className="col" style={{ gap: 6 }}>
+                <div className="col u-gap-6">
                   <span className="small">
                     {dec.data.revise.kept
                       ? `Watched it back like a viewer and fixed the slow moments.`
@@ -257,7 +257,7 @@ export default function ResultPage() {
                 </div>
               )}
               {dec.data.retakes.length > 0 && (
-                <div className="col" style={{ gap: 4 }}>
+                <div className="col u-gap-4">
                   <div className="row small">
                     <span className="grow">{dec.data.retakes.length} retake{dec.data.retakes.length === 1 ? "" : "s"} and false start{dec.data.retakes.length === 1 ? "" : "s"}</span>
                     <button className="btn sm ghost" disabled={busy} onClick={() => restore("retakes")}>Put back</button>
@@ -266,7 +266,7 @@ export default function ResultPage() {
                 </div>
               )}
               {dec.data.tighten.cuts.length > 0 && (
-                <div className="col" style={{ gap: 4 }}>
+                <div className="col u-gap-4">
                   <div className="row small">
                     <span className="grow">{dec.data.tighten.cuts.length} sentence{dec.data.tighten.cuts.length === 1 ? "" : "s"} dropped to keep it near {Math.round(dec.data.tighten.target || 60)} s</span>
                     <button className="btn sm ghost" disabled={busy} onClick={() => restore("tighten")}>Put back</button>
@@ -278,22 +278,22 @@ export default function ResultPage() {
             </details>
           )}
 
-          {main && <details className="result-disclosure"><summary>Share this video</summary><div className="col result-disclosure-body" style={{ gap: 14 }}>
+          {main && <details className="result-disclosure"><summary>Share this video</summary><div className="col result-disclosure-body u-gap-14">
           {kit.data?.kit && (
-            <div className="card card-pad col" style={{ gap: 10 }}>
+            <div className="card card-pad col u-gap-10">
               <strong className="small">Ready to post</strong>
               {([["Title", kit.data.kit.title], ["Description", kit.data.kit.description], ["Hashtags", kit.data.kit.hashtags.map((h) => "#" + h).join(" ")]] as [string, string][]).map(([k, v]) => (
-                <div key={k} className="row" style={{ alignItems: "flex-start", gap: 8 }}>
-                  <div className="col grow" style={{ gap: 2 }}>
+                <div key={k} className="row u-items-flex-start u-gap-8">
+                  <div className="col grow u-gap-2">
                     <span className="small muted">{k}</span>
-                    <span className="small bn" style={{ whiteSpace: "pre-wrap" }}>{v}</span>
+                    <span className="small bn u-ws-pre-wrap">{v}</span>
                   </div>
                   <button className="btn sm icon ghost" aria-label={`Copy ${k.toLowerCase()}`} onClick={() => copyText(v)}><Copy size={13} /></button>
                 </div>
               ))}
-              {!!kit.data.kit.check?.length && <div className="col" style={{ gap: 3 }}>
-                <span className="small muted" style={{ fontWeight: 600 }}>Check before posting</span>
-                <ul className="small bn" style={{ margin: 0, paddingLeft: 18 }}>{kit.data.kit.check.map((c) => <li key={c}>{c}</li>)}</ul></div>}
+              {!!kit.data.kit.check?.length && <div className="col u-gap-4">
+                <span className="small muted u-fw-600">Check before posting</span>
+                <ul className="small bn u-m-0 u-pl-18">{kit.data.kit.check.map((c) => <li key={c}>{c}</li>)}</ul></div>}
             </div>
           )}
           <SocialDispatch projectId={id!} videoFilename={main.name} defaultTitle={kit.data?.kit?.title || p.title} defaultDescription={kit.data?.kit?.description || main.credits?.trim() || ""} defaultTags={kit.data?.kit?.hashtags || []} />

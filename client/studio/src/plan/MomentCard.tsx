@@ -36,20 +36,20 @@ export default function MomentCard({ m, index, urls, busy, onEdit, onPreview, in
             : m.medium === "card" || m.medium === "repeat" ? <span className="pl-frame-word bn">{beatWord || m.text.split(" ")[0]}</span>
             : <span className="pl-frame-empty"><ImageIcon size={22} aria-hidden /><small>{tt("pl.notdrawn")}</small></span>}
         </div>
-        <div className="col grow" style={{ gap: 8, minWidth: 0 }}>
+        <div className="col grow u-gap-8 u-min-w-0">
           <p className="pl-said bn">{m.text}</p>
           {beatWord && <span className="small muted">{tt("pl.changeson")} <strong className="bn">{beatWord}</strong> ({m.beat.time.toFixed(1)} s)</span>}
           <MediumPicker value={m.medium} first={index0} disabled={locked || busy} onChange={(to) => onEdit({ op: "set_medium", moment: m.id, medium: to as Medium })} />
           <span className="small muted">{tt("pl.why")}: {m.why}</span>
           {m.medium === "made" && (
-            <label className="col" style={{ gap: 4 }}>
+            <label className="col u-gap-4">
               <span className="small"><Sparkles size={12} aria-hidden /> {tt("pl.willshow")}</span>
               <textarea className="bn" rows={2} value={draw} disabled={locked} onChange={(e) => setDraw(e.target.value)} onBlur={() => draw.trim() && draw !== m.draw && onEdit({ op: "set_prompt", moment: m.id, text: draw })}
                 aria-label={`What the picture of moment ${index + 1} shows`} data-testid={`draw-${m.id}`} />
             </label>
           )}
           {mine.map((n) => <span key={n} className="small pl-note" role="status">{n}</span>)}
-          <div className="row wrap" style={{ gap: 8 }}>
+          <div className="row wrap u-gap-8">
             {m.medium === "made" && <button className="btn sm" type="button" disabled={busy} onClick={() => onPreview(true)} data-testid={`preview-${m.id}`}>{tt("pl.preview")}</button>}
             {m.alternatives.filter((a) => a.medium !== m.medium && !(a.medium === "repeat" && index0)).slice(0, 2).map((a) => (
               <button key={a.medium} className="btn sm ghost" type="button" disabled={locked || busy} title={a.why} onClick={() => onEdit({ op: "choose_alternative", moment: m.id, medium: a.medium })}>

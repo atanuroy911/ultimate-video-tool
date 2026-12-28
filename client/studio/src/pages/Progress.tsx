@@ -109,20 +109,20 @@ export default function ProgressPage() {
   };
 
   if (projectError && !project) return (                       // the server cannot say what this video is: say so, with a way on, never a spinner with no end
-    <div className="page-inner making" style={{ maxWidth: 640 }}>
-      <div className="card card-pad col" role="alert" style={{ gap: 12 }}>
-        <h1 style={{ margin: 0 }}>Could not open this video</h1>
-        <p className="muted" style={{ margin: 0 }}>{projectError}</p>
-        <div className="row wrap" style={{ gap: 8 }}><button className="btn" onClick={refetch}>Try again</button><Link className="btn ghost" to="/">Your videos</Link></div>
+    <div className="page-inner making u-max-w-640">
+      <div className="card card-pad col u-gap-12" role="alert">
+        <h1 className="u-m-0">Could not open this video</h1>
+        <p className="muted u-m-0">{projectError}</p>
+        <div className="row wrap u-gap-8"><button className="btn" onClick={refetch}>Try again</button><Link className="btn ghost" to="/">Your videos</Link></div>
       </div>
     </div>
   );
 
   return (
-    <div className="page-inner making" style={{ maxWidth: 640 }}>
-      <div className="card card-pad col" style={{ gap: 16 }}>
+    <div className="page-inner making u-max-w-640">
+      <div className="card card-pad col u-gap-16">
         <span className="small muted bn">{project?.title}</span>
-        <h1 style={{ margin: 0 }} aria-live="polite">
+        <h1 className="u-m-0" aria-live="polite">
           {review ? t("pr.ready") : interrupted ? "The server stopped" : cancelled ? "Making this video was stopped" : failed ? "Something went wrong" : done ? "Your video is ready" : SAY[cur] || "Getting started"}
           {!failed && !done && !review && "…"}
         </h1>
@@ -132,7 +132,7 @@ export default function ProgressPage() {
           {left !== null && <span>about {fmt(left)} left</span>}
         </div>
         {review && (
-          <div className="col" style={{ gap: 10, alignItems: "flex-start" }}>
+          <div className="col u-gap-10 u-items-flex-start">
             <span className="small muted">{t("pr.note")}</span>
             <button className="btn primary" onClick={() => setPlanOpen(true)} data-testid="open-plan">{t("pr.look")}</button>
           </div>
@@ -140,7 +140,7 @@ export default function ProgressPage() {
         {!failed && !done && !review && <span className="small muted">You can leave this page; it keeps going. Nothing needs your attention.</span>}
 
         {failed && (
-          <div className="banner err col" style={{ alignItems: "flex-start" }}>
+          <div className="banner err col u-items-flex-start">
             <strong>{job?.error || (interrupted || cancelled ? "You can continue; completed stages are kept." : "The job failed.")}</strong>
             <div className="row wrap">
               <button className="btn" onClick={() => retry(!interrupted && !cancelled && cur && !FINISH.includes(cur) ? cur : undefined)}>{interrupted || cancelled ? "Continue" : "Try again"}</button>
@@ -160,15 +160,15 @@ export default function ProgressPage() {
       </div>
 
       {id && !review && <LiveBoard pid={id} />}
-      <button className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setDetails(!details)} aria-expanded={details}>
+      <button className="btn ghost sm u-self-flex-start" onClick={() => setDetails(!details)} aria-expanded={details}>
         <ChevronDown size={14} style={{ transform: details ? "rotate(180deg)" : undefined }} /> What it is doing
       </button>
       {id && <DirectorLogButton pid={id} />}
       {details && (
-        <div className="card card-pad col" style={{ gap: 8 }}>
+        <div className="card card-pad col u-gap-8">
           {stages.map((k, i) => (
-            <div key={k} className="row small" style={{ gap: 8, opacity: i > curIdx && !done ? 0.5 : 1 }}>
-              <span style={{ width: 16 }}>{done || i < curIdx ? "✓" : i === curIdx ? (failed ? <AlertTriangle size={13} color="var(--err)" /> : "•") : ""}</span>
+            <div key={k} className="row small u-gap-8" style={{ opacity: i > curIdx && !done ? 0.5 : 1 }}>
+              <span className="u-w-16">{done || i < curIdx ? "✓" : i === curIdx ? (failed ? <AlertTriangle size={13} color="var(--err)" /> : "•") : ""}</span>
               <span className="grow">{SAY[k] || k}</span>
               {i === curIdx && !done && <span className="muted">{Math.round((job?.frac ?? 0) * 100)}%</span>}
             </div>

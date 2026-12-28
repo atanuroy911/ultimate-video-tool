@@ -54,8 +54,8 @@ export default function TransformHandles({ at, scale, mode, scene, index, width,
   const live = { onPointerMove: move, onPointerUp: end, onPointerCancel: end };
   const pinning = mode === "warp";
   return (
-    <svg ref={svg} className="xform" width={width} height={height} data-testid="transform-handles" aria-label="Handles for the selected picture" style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", touchAction: "none", overflow: "visible" }}>
-      <polygon points={quad.map(px).join(" ")} className="xform-body" data-testid="handle-move" style={{ pointerEvents: "all", cursor: "move" }} onPointerDown={begin("move")} onClick={(e) => e.stopPropagation()} {...live}><title>Drag to move</title></polygon>
+    <svg ref={svg} className="xform u-pos-absolute u-left-0 u-top-0 u-pointer-none u-touch-action-none u-overflow-visible" width={width} height={height} data-testid="transform-handles" aria-label="Handles for the selected picture">
+      <polygon points={quad.map(px).join(" ")} className="xform-body u-pointer-all u-cursor-move" data-testid="handle-move" onPointerDown={begin("move")} onClick={(e) => e.stopPropagation()} {...live}><title>Drag to move</title></polygon>
       {quad.map((p, i) => (
         <g key={i} style={{ pointerEvents: "all", cursor: pinning ? "crosshair" : "nwse-resize" }} onPointerDown={begin(pinning ? "pin" : "scale", i as 0 | 1 | 2 | 3)} onClick={(e) => e.stopPropagation()} {...live} data-testid={pinning ? `handle-pin-${i}` : `handle-scale-${i}`}>
           <circle cx={p[0] * scale} cy={p[1] * scale} r={22} fill="transparent" />

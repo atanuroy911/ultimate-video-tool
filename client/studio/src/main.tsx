@@ -58,6 +58,7 @@ import "@fontsource-variable/inter";
 import "./tokens.css";
 import "./styles.css";
 import "./shell.css";
+import "./utilities.css";
 import { markNative } from "./native";
 import ErrorBoundary from "./components/ErrorBoundary";
 

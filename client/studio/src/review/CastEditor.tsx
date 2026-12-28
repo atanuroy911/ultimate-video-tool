@@ -46,14 +46,14 @@ function CharacterCard(props: { character: StickCast; options: CastOptions; onCh
     <div className="el-card cast-card">
       <button type="button" className="cast-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         {playedBy === "toon" && character.art ? <img src={`/bundled/cartoon/characters/${character.art}.svg`} alt="" className="cast-face" /> : <span className="cast-face" style={{ color: style.color || DEFAULT_INK }}>{face}</span>}
-        <span className="col grow" style={{ gap: 0, textAlign: "left" }}>
+        <span className="col grow u-gap-0 u-text-left">
           <strong className="bn">{character.name || character.id}</strong>
           <span className="small muted">{playedBy === "person" ? `Stick figure · ${style.height ?? "adult"}` : playedBy === "toon" ? `Cartoon · ${character.art ?? "choose"}` : `Animal · ${options.animals.find((a) => a.code === character.emoji)?.name ?? "choose"}`}</span>
         </span>
         <span className="small muted">{open ? "Done" : "Edit"}</span>
       </button>
       {open && (
-        <div className="el-body col" style={{ gap: 12 }}>
+        <div className="el-body col u-gap-12">
           <input type="text" className="bn" aria-label={`Name of ${character.id}`} defaultValue={character.name ?? ""} placeholder="Name" maxLength={14}
             onBlur={(e) => e.target.value !== (character.name ?? "") && onChange({ name: e.target.value })} />
           <Seg<PlayedBy> value={playedBy} label="Played by" onChange={(kind) => onChange(kind === "toon" ? { kind, art: character.art ?? options.toons[0]?.id } : kind === "emoji" ? { kind, emoji: character.emoji ?? options.animals[0]?.code } : { kind })}
@@ -62,7 +62,7 @@ function CharacterCard(props: { character: StickCast; options: CastOptions; onCh
           {playedBy === "person" && (
             <>
               <Seg value={style.height ?? "adult"} label="Age" onChange={(v) => changeStyle("height", v)} options={options.heights.map((h) => ({ value: h, label: h === "child" ? "Child" : h === "elder" ? "Elder" : "Adult" }))} />
-              <div className="row wrap" style={{ gap: 12 }}>
+              <div className="row wrap u-gap-12">
                 <ColourField label="Lines" ariaLabel={`Colour of ${character.name || character.id}`} value={style.color} fallback={DEFAULT_INK} onChange={(c) => changeStyle("color", c)} />
                 <ColourField label="Clothes" value={style.shirt} fallback="#3b82f6" onChange={(c) => changeStyle("shirt", c)} />
                 <ColourField label="Skin" value={style.skin} fallback="#f2c9a0" onChange={(c) => changeStyle("skin", c)} />
@@ -111,7 +111,7 @@ export default function CastEditor(props: { cast: StickCast[]; onChange: (charac
   const { data: options } = useFetch<CastOptions>("/api/cast-options");
   if (!options || !props.cast.length) return null;
   return (
-    <div className="col" style={{ gap: 8 }} aria-label="Characters">
+    <div className="col u-gap-8" aria-label="Characters">
       {props.cast.map((character) => <CharacterCard key={character.id} character={character} options={options} onChange={(patch) => props.onChange(character.id, patch)} />)}
     </div>
   );

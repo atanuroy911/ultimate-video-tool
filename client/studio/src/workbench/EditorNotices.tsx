@@ -29,21 +29,21 @@ export default function EditorNotices({ r, sceneIndexById }: { r: Review; sceneI
   return (
     <>
       {p.plan_notice && (
-        <div className="banner warn" style={{ margin: "8px 12px 0" }}>
+        <div className="banner warn u-m-8-12-0">
           <div className="grow"><strong>Your scene plan was replaced</strong><div className="small muted">{p.plan_notice.message}</div></div>
           <button className="btn sm" onClick={() => del(`/api/projects/${id}/plan-notice`).then(r.reloadAll)}>Got it</button>
         </div>
       )}
       {p.ai_notice && (
-        <div className="banner warn" style={{ margin: "8px 12px 0" }}>
+        <div className="banner warn u-m-8-12-0">
           <div className="grow"><strong>The built-in rules directed this video</strong><div className="small muted">{p.ai_notice.message} Try ⋯ → Direct this video again, or check the AI in Settings. Video settings → Details shows what it answered.</div></div>
           <Link className="btn sm" to="/settings">Settings</Link>
         </div>
       )}
       {!!p.notices?.length && (
-        <div className="banner" role="status" style={{ margin: "8px 12px 0" }}>
+        <div className="banner u-m-8-12-0" role="status">
           <div className="grow"><strong>{p.notices.length === 1 ? "One extra was skipped" : `${p.notices.length} extras were skipped`}</strong>
-            <ul className="small muted" style={{ margin: "4px 0 0", paddingLeft: 18 }}>{p.notices.map((n, i) => <li key={i} title={n.error}>{n.message}</li>)}</ul></div>
+            <ul className="small muted u-m-4-0-0 u-pl-18">{p.notices.map((n, i) => <li key={i} title={n.error}>{n.message}</li>)}</ul></div>
           <button className="btn sm" onClick={() => del(`/api/projects/${id}/notices`).then(r.reloadAll)}>Got it</button>
         </div>
       )}
@@ -53,7 +53,7 @@ export default function EditorNotices({ r, sceneIndexById }: { r: Review; sceneI
         const what = n === 1 ? `scene ${(sceneIndexById[awayChange.changed[0]] ?? -1) + 1 || awayChange.changed[0] || awayChange.removed[0]}` : `${n} scenes`;
         const when = new Date(awayChange.last * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         return (
-          <div className="banner" role="status" style={{ margin: "8px 12px 0" }} data-testid="away-change">
+          <div className="banner u-m-8-12-0" role="status" data-testid="away-change">
             <div className="grow"><strong>{who} changed {what} while the editor was closed</strong><div className="small muted">Last change at {when}. Undo puts the video back as it was before {who === "An assistant" ? "it" : who} started.</div></div>
             <button className="btn sm" onClick={() => post(`/api/projects/${id}/agent-change/undo`).then(() => { setAwayChange(null); toast(`Undid ${who}'s change`, "ok"); r.reloadAll(); }).catch((e) => toast(e.message, "err"))}>Undo {who}'s change</button>
             <button className="btn sm ghost" onClick={() => post(`/api/projects/${id}/agent-change/keep`).then(() => setAwayChange(null)).catch(() => setAwayChange(null))}>Keep</button>

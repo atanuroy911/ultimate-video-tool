@@ -88,18 +88,18 @@ export default function GpuChoice({ mode = "page", onAnswered, onSkip }: { mode?
 
   const page = mode === "page";
   const frame = page ? "card card-pad col gpu-card" : "col gpu-card";                        // as a step of the setup wizard it has no frame and no title of its own: the wizard shows them
-  const head = page ? <div className="row" style={{ alignItems: "center" }}><h2 className="grow"><Gauge size={18} style={{ verticalAlign: -3 }} aria-hidden /> {t("gpu.title")}</h2>{saving && <Spinner />}</div> : null;
+  const head = page ? <div className="row u-items-center"><h2 className="grow"><Gauge size={18} className="u-va-neg-3" aria-hidden /> {t("gpu.title")}</h2>{saving && <Spinner />}</div> : null;
   if (error) return (
-    <section className={frame} style={{ gap: 8 }} aria-label={t("gpu.title")} data-testid="gpu-assignment">
+    <section className={`${frame} u-gap-8`} aria-label={t("gpu.title")} data-testid="gpu-assignment">
       {head}
-      <p className="small muted" style={{ margin: 0 }}>{t("gpu.unavailable")} ({error})</p>
+      <p className="small muted u-m-0">{t("gpu.unavailable")} ({error})</p>
     </section>
   );
   if (!d) return <section className={frame} aria-label={t("gpu.title")}><Spinner /></section>;
   if (!d.cards.length) return mode === "setup" ? null : (
-    <section className={frame} style={{ gap: 8 }} aria-label={t("gpu.title")} data-testid="gpu-assignment">
+    <section className={`${frame} u-gap-8`} aria-label={t("gpu.title")} data-testid="gpu-assignment">
       {head}
-      <p className="small muted" style={{ margin: 0 }}>{t("gpu.none")}</p>
+      <p className="small muted u-m-0">{t("gpu.none")}</p>
     </section>
   );
 
@@ -109,12 +109,12 @@ export default function GpuChoice({ mode = "page", onAnswered, onSkip }: { mode?
     : t("gpu.card.idle"));
   const cardOption = (c: Card) => <option key={c.uuid} value={c.uuid}>{`${cardName(c, d.cards)} (${fill(t("gpu.card.mem"), { free: c.free_gb, total: c.total_gb })})`}</option>;
   const row = (id: "primary" | JobKey, hint: string, value: string, first: { value: string; label: string }, job?: Job) => (       // a plain function, not a component: the list stays put while the page refreshes
-    <div key={id} className="row wrap" style={{ gap: 10, alignItems: "center", padding: "8px 0" }}>
-      <label htmlFor={`gpu-${id}`} className="col" style={{ gap: 2, flex: "1 1 220px", minWidth: 0 }}>
+    <div key={id} className="row wrap u-gap-10 u-items-center u-p-8-0">
+      <label htmlFor={`gpu-${id}`} className="col u-gap-2 u-flex-1-1-220 u-min-w-0">
         <strong>{t("gpu.job." + id)}</strong>
         <span className="small muted">{hint}{job?.name ? ` ${fill(t("gpu.job.uses"), { card: job.name || "" })}` : ""}</span>
       </label>
-      <select id={`gpu-${id}`} value={value} onChange={(e) => choose(id, e.target.value)} disabled={saving} style={{ flex: "1 1 260px", minHeight: 44 }}>
+      <select id={`gpu-${id}`} value={value} onChange={(e) => choose(id, e.target.value)} disabled={saving} className="u-flex-1-1-260 u-min-h-44">
         <option value={first.value}>{first.label}</option>
         {on.map(cardOption)}
       </select>
@@ -122,26 +122,26 @@ export default function GpuChoice({ mode = "page", onAnswered, onSkip }: { mode?
   );
 
   return (
-    <section className={frame} style={{ gap: 8 }} aria-label={t("gpu.title")} data-testid="gpu-assignment" data-mode={mode}>
+    <section className={`${frame} u-gap-8`} aria-label={t("gpu.title")} data-testid="gpu-assignment" data-mode={mode}>
       {head}
-      {page && <p className="muted" style={{ margin: 0 }}>{t("gpu.intro")}</p>}
+      {page && <p className="muted u-m-0">{t("gpu.intro")}</p>}
 
       {d.needs_choice && (
-        <div className="notice" role="note" data-testid="gpu-needs-choice" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-          <span className="grow" style={{ flex: "1 1 240px" }}>{fill(t("gpu.needs_choice"), { card: allowedNames(d) })}</span>
+        <div className="notice u-display-flex u-gap-10 u-items-center u-flex-wrap" role="note" data-testid="gpu-needs-choice">
+          <span className="grow u-flex-1-1-240">{fill(t("gpu.needs_choice"), { card: allowedNames(d) })}</span>
           {mode === "page" && <button className="btn sm" disabled={saving} onClick={() => keep(d)} data-testid="gpu-keep">{t("gpu.keep")}</button>}
         </div>
       )}
-      {!d.needs_choice && on.length === 0 && <p className="notice warn" role="note" style={{ margin: 0 }} data-testid="gpu-none-on">{t("gpu.none_warn")}</p>}
-      {d.restart_needed && <p className="notice" role="note" style={{ margin: 0 }} data-testid="gpu-restart">{t("gpu.restart")}</p>}
-      {d.pinned_by_launcher != null && <p className="small muted" style={{ margin: 0 }}>{pinnedNote(d, t)}</p>}
+      {!d.needs_choice && on.length === 0 && <p className="notice warn u-m-0" role="note" data-testid="gpu-none-on">{t("gpu.none_warn")}</p>}
+      {d.restart_needed && <p className="notice u-m-0" role="note" data-testid="gpu-restart">{t("gpu.restart")}</p>}
+      {d.pinned_by_launcher != null && <p className="small muted u-m-0">{pinnedNote(d, t)}</p>}
 
       <h3 className="helper-heading" id="gpu-cards-title">{t("gpu.cards.title")}</h3>
       <ul className="helper-list" data-testid="gpu-cards" aria-labelledby="gpu-cards-title">
         {d.cards.map((c) => (
           <li key={c.uuid} className="gpu-row" data-testid={`gpu-card-${c.index}`} data-allowed={c.allowed}>
-            <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
-              <span id={`gpu-name-${c.index}`} style={{ fontWeight: 600 }}>{cardName(c, d.cards)}</span>
+            <span className="col grow u-gap-2 u-min-w-0">
+              <span id={`gpu-name-${c.index}`} className="u-fw-600">{cardName(c, d.cards)}</span>
               <span className="small muted">{fill(t("gpu.card.mem"), { free: c.free_gb, total: c.total_gb })}</span>
               <span className="small muted" data-testid={`gpu-using-${c.index}`}>{usingText(c)}</span>
             </span>
@@ -152,29 +152,29 @@ export default function GpuChoice({ mode = "page", onAnswered, onSkip }: { mode?
       </ul>
 
       {mode === "setup" && (
-        <div className="row wrap" style={{ gap: 8 }}>
+        <div className="row wrap u-gap-8">
           <button className="btn primary" disabled={saving} onClick={async () => { if (await keep(d)) onAnswered?.(); }} data-testid="gpu-use-these">{t("gpu.use_these")}</button>
           <button className="btn ghost" disabled={saving} onClick={() => onSkip?.()} data-testid="gpu-not-now">{t("gpu.not_now")}</button>
         </div>
       )}
 
       {mode === "page" && on.length >= 2 && (
-        <div className="col" style={{ gap: 2, paddingTop: 8, borderTop: "1px solid var(--border)" }} data-testid="gpu-jobs">
+        <div className="col u-gap-2 u-pt-8 u-border-t" data-testid="gpu-jobs">
           <h3 className="helper-heading">{t("gpu.jobs.title")}</h3>
-          <p className="small muted" style={{ margin: 0 }}>{t("gpu.jobs.intro")}</p>
+          <p className="small muted u-m-0">{t("gpu.jobs.intro")}</p>
           {row("primary", t("gpu.job.primary.hint"), d.saved.primary, { value: "auto", label: t("gpu.auto") })}
           {JOBS.map((j) => row(j, t(`gpu.job.${j}.hint`), d.saved[j], { value: "primary", label: t("gpu.same_primary") }, d.jobs[j]))}
         </div>
       )}
 
       {mode === "page" && (d.engines || []).length > 0 && (
-        <div className="col" style={{ gap: 4, paddingTop: 8, borderTop: "1px solid var(--border)" }} data-testid="gpu-engines">
+        <div className="col u-gap-4 u-pt-8 u-border-t" data-testid="gpu-engines">
           <h3 className="helper-heading">{t("gpu.engines.title")}</h3>
           <ul className="helper-list">
             {(d.engines || []).map((e) => (
               <li key={e.id} data-testid={`engine-${e.id}`} data-code={e.code}>
-                <span className="col grow" style={{ gap: 2, minWidth: 0 }}>
-                  <span style={{ fontWeight: 600 }}>{engineName(e.id)}</span>
+                <span className="col grow u-gap-2 u-min-w-0">
+                  <span className="u-fw-600">{engineName(e.id)}</span>
                   <span className="small muted">{e.message}</span>
                   {e.offer_own && !e.own_installed && <span className="small muted">{t("gpu.engine.not_installed")}</span>}
                 </span>
@@ -187,7 +187,7 @@ export default function GpuChoice({ mode = "page", onAnswered, onSkip }: { mode?
         </div>
       )}
       <p className="sr-only" role="status" aria-atomic="true">{said}</p>
-      {said && mode === "setup" && <p className="small muted" style={{ margin: 0 }} aria-hidden><Check size={12} /> {said}</p>}
+      {said && mode === "setup" && <p className="small muted u-m-0" aria-hidden><Check size={12} /> {said}</p>}
     </section>
   );
 }

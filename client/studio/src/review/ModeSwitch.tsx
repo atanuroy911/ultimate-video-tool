@@ -62,7 +62,7 @@ export default function ModeSwitch({ r }: { r: Review }) {
       label="Mode"
       value={speakerShown ? "speaker" : "graphics"}
       onChange={(value) => setSpeaker(value === "speaker")}
-      options={[{ value: "speaker", label: <span className="row" style={{ gap: 4 }}><UserSquare size={13} /> Talking head</span> }, { value: "graphics", label: "Graphics only" }]}
+      options={[{ value: "speaker", label: <span className="row u-gap-4"><UserSquare size={13} /> Talking head</span> }, { value: "graphics", label: "Graphics only" }]}
     />
   );
 }

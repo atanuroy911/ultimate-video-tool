@@ -41,7 +41,7 @@ export function Panel({ title, children, defaultOpen = true, actions, id }: { ti
     <section className="ds-panel" id={id}>
       <header>
         <button type="button" className="ds-panel-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <ChevronDown size={14} style={{ transform: open ? "none" : "rotate(-90deg)", transition: "transform .2s" }} />
+          <ChevronDown size={14} className="u-turn" style={{ transform: open ? "none" : "rotate(-90deg)" }} />
           <h3>{title}</h3>
         </button>
         {actions}
@@ -116,7 +116,7 @@ export function ContextMenu({ at, onClose, label, children }: { at: { x: number;
     };
   }, []);
   return createPortal(
-    <div ref={menu} className="ds-menu fixed" role="menu" aria-label={label} tabIndex={-1} style={{ ...pos, outline: "none" }} onKeyDown={menuKeys} onContextMenu={(e) => e.preventDefault()}>
+    <div ref={menu} className="ds-menu fixed u-outline-none" role="menu" aria-label={label} tabIndex={-1} style={{ ...pos }} onKeyDown={menuKeys} onContextMenu={(e) => e.preventDefault()}>
       <PopCtx.Provider value={onClose}>{children}</PopCtx.Provider>
     </div>, document.body);
 }
@@ -344,7 +344,7 @@ export function Steps({ label, steps, onClose, onDone, onStep, start = 0, doneLa
                 className={k === i ? "on" : ""} disabled={k !== i && !reachable(k)} onClick={() => setI(k)} />
             ))}
           </div>
-          <div className="row" style={{ gap: 8 }}>
+          <div className="row u-gap-8">
             {i > 0 && <button type="button" className="btn" onClick={() => setI(i - 1)}>{t("ds.back")}</button>}
             {!forward.hidden && (
               <button type="button" className={forward.primary === false ? "btn" : "btn primary"} disabled={nextLocked && !forward.onClick}

@@ -69,22 +69,22 @@ export default function LocalAI() {
   if (!st) return null;
   const ready = st.reachable && st.model_ready;
   return (
-    <section className="card card-pad col" style={{ gap: 12 }} aria-label="Writing AI settings">
+    <section className="card card-pad col u-gap-12" aria-label="Writing AI settings">
       <div className="row wrap">
-        <h2 className="grow"><Cpu size={18} style={{ verticalAlign: -3 }} /> Writing AI settings</h2>
+        <h2 className="grow"><Cpu size={18} className="u-va-neg-3" /> Writing AI settings</h2>
         <span className={`chip ${st.llm_mode === "off" ? "" : ready ? "ok" : "warn"}`}>
           {st.llm_mode === "off" ? "Off" : ready ? <><Check size={12} /> Ready · {st.model}</> : st.reachable ? `Model ${st.model} not downloaded` : "Not running"}
         </span>
       </div>
-      <p className="muted" style={{ margin: 0 }}>
+      <p className="muted u-m-0">
         Ollama plans scenes and picks pictures. It can run on this server or on another computer with a graphics card. Only your script is sent to it.
       </p>
       <Seg value={st.llm_mode} onChange={(v) => save({ llm_mode: v })} label="Local AI" options={[{ value: "auto", label: "On (automatic)" }, { value: "off", label: "Off (rules only)" }]} />
       {st.llm_mode === "auto" && (
         <>
-          <div className="row wrap" style={{ gap: 12, alignItems: "flex-start" }}>
+          <div className="row wrap u-gap-12 u-items-flex-start">
             <Field label="Address" hint="Where Ollama is running">
-              <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} onBlur={() => url !== st.ollama_url && save({ ollama_url: url.trim() })} spellCheck={false} style={{ minWidth: 280 }} />
+              <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} onBlur={() => url !== st.ollama_url && save({ ollama_url: url.trim() })} spellCheck={false} className="u-min-w-280" />
             </Field>
             <Field label="AI version">
               <select value={st.ollama_model} onChange={(e) => save({ ollama_model: e.target.value })}>
@@ -98,7 +98,7 @@ export default function LocalAI() {
             <button className="btn" disabled={!ready || testing} onClick={test}>{testing ? <Spinner /> : <Zap size={14} />} Ask it something</button>
           </div>
           {!ready && st.local && (
-            <div className="banner small col" style={{ gap: 8 }}>
+            <div className="banner small col u-gap-8">
               <span>
                 {st.engine_installed ? "The local AI engine is installed" : "No local AI engine was found"}
                 {st.reachable ? ` but the model “${st.model}” is not downloaded.` : "."}{" "}
@@ -106,7 +106,7 @@ export default function LocalAI() {
               </span>
               <div className="row"><button className="btn primary" disabled={busy || !!running} onClick={install}>{running ? <Spinner /> : null} Set up the local AI</button></div>
               {running && setup && <><ProgressBar frac={setup.frac ?? 0} /><span className="small muted">{setup.msg}</span></>}
-              {setup?.status === "error" && <span className="small" style={{ color: "var(--err)" }}>{setup.error}</span>}
+              {setup?.status === "error" && <span className="small u-c-err">{setup.error}</span>}
             </div>
           )}
           {!ready && !st.local && <div className="banner warn small">The server at {st.ollama_url} does not answer. Check the address, or that Ollama is running there and allows network access (set OLLAMA_HOST=0.0.0.0).</div>}

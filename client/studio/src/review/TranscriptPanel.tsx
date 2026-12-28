@@ -87,13 +87,13 @@ export default function TranscriptPanel(props: {
   return (
     <div className="transcript-wrap" ref={wrap} onWheel={() => setFollow(false)} onTouchMove={() => setFollow(false)} onPointerDown={(e) => e.target === e.currentTarget && setFollow(false)}>
     <div className="transcript">
-      <div className="row" style={{ margin: "8px 0 2px" }}>
+      <div className="row u-m-8-0-2">
         <h3 className="grow">Transcript</h3>
         <button className="btn sm" onClick={nextReview} disabled={!review.length} title="Jump to words the recognizer was unsure about">
           <AlertTriangle size={13} color="var(--warn)" /> {review.length ? `Next to check (${review.length})` : "Nothing to check"}
         </button>
       </div>
-      <span className="small muted" style={{ marginBottom: 6 }}>
+      <span className="small muted u-mb-6">
         Click a word to jump there · double-click to fix the spelling · right-click for more. Underlined words are ones the recognizer was unsure about.
       </span>
 
@@ -103,18 +103,17 @@ export default function TranscriptPanel(props: {
         return (
           <div key={beat.id} ref={(el) => { beatRefs.current[beat.id] = el; }} className={`beat ${info?.first ? "sceneStart" : ""} ${curBeat === beat.id ? "cur" : ""}`}>
             <div className="gutter">
-              {info?.first && <strong style={{ color: "var(--accent)" }}>Scene {info.index + 1}</strong>}
+              {info?.first && <strong className="u-c-accent">Scene {info.index + 1}</strong>}
               <span>{fmtTime(beat.start)}</span>
               {info && !info.first && (
-                <button className="btn ghost sm" style={{ padding: "0 6px", height: 24 }} onClick={() => r.splitScene(info.id, beat.id)} title="Start a new scene at this sentence">
+                <button className="btn ghost sm u-p-0-6 u-h-24" onClick={() => r.splitScene(info.id, beat.id)} title="Start a new scene at this sentence">
                   <SplitSquareVertical size={12} /> Split
                 </button>
               )}
               {prevScene && (
-                <div className="row" style={{ gap: 2 }}>
+                <div className="row u-gap-2">
                   <button
-                    className="btn ghost icon sm"
-                    style={{ width: 24, height: 24 }}
+                    className="btn ghost icon sm u-w-24 u-h-24"
                     disabled={prevScene.beats.length < 2}
                     onClick={() => r.moveBoundary(prevScene.id, prevScene.beats[prevScene.beats.length - 1])}
                     title="Start this scene one sentence earlier"
@@ -123,8 +122,7 @@ export default function TranscriptPanel(props: {
                     <ArrowUpToLine size={12} />
                   </button>
                   <button
-                    className="btn ghost icon sm"
-                    style={{ width: 24, height: 24 }}
+                    className="btn ghost icon sm u-w-24 u-h-24"
                     disabled={(info?.count ?? 0) < 2}
                     onClick={() => r.moveBoundary(prevScene.id, scenes[info!.index].beats[1])}
                     title="Start this scene one sentence later"
@@ -217,7 +215,7 @@ export default function TranscriptPanel(props: {
             </>
           }
         >
-          <p style={{ margin: 0 }} className="muted">Every time the recognizer hears “{gloss.text}” in this video, write it as:</p>
+          <p className="muted u-m-0">Every time the recognizer hears “{gloss.text}” in this video, write it as:</p>
           <input type="text" className="bn" value={glossVal} onChange={(e) => setGlossVal(e.target.value)} autoFocus aria-label="Replacement" />
         </Modal>
       )}

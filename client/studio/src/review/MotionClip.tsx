@@ -24,11 +24,11 @@ function Framing({ still, shape, focus, onFocus }: { still: MediaItem; shape: nu
   const left = Math.min(Math.max(focus.x - w / 2, 0), 1 - w);
   const top = Math.min(Math.max(focus.y - h / 2, 0), 1 - h);
   return (
-    <div className="col" style={{ gap: 4 }}>
-      <div role="button" tabIndex={0} aria-label="Click where the subject is" style={{ position: "relative", width: 260, maxWidth: "100%", cursor: "crosshair", overflow: "hidden", borderRadius: 10, lineHeight: 0 }}
+    <div className="col u-gap-4">
+      <div role="button" tabIndex={0} aria-label="Click where the subject is" className="u-pos-relative u-w-260 u-max-w-full u-cursor-crosshair u-overflow-hidden u-r-12 u-lh-0"
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onFocus((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }}>
-        <img src={still.url} alt="" style={{ width: "100%", display: "block" }} draggable={false} />
-        <div style={{ position: "absolute", left: `${left * 100}%`, top: `${top * 100}%`, width: `${w * 100}%`, height: `${h * 100}%`, boxShadow: "0 0 0 999px var(--scrim-soft)", outline: "2px solid var(--on-picture)", pointerEvents: "none" }} />
+        <img src={still.url} alt="" className="u-w-full u-display-block" draggable={false} />
+        <div className="u-pos-absolute u-dim-around u-outline-on-picture u-pointer-none" style={{ left: `${left * 100}%`, top: `${top * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }} />
       </div>
       <span className="small muted">The bright window is what the clip will show. Click where the subject is.</span>
     </div>
@@ -94,7 +94,7 @@ export default function MotionClip({ projectId, media, onChange, onAddToTimeline
   if (status.loading && !status.data) return null;
   if (!status.data?.ok && !status.data?.asleep) {
     return (
-      <div className="group" style={{ gap: 6 }}>
+      <div className="group u-gap-6">
         <h3>Generate motion clip</h3>
         <span className="small muted">ComfyUI is not reachable{status.data?.url ? ` at ${status.data.url}` : ""}. Set its address in Settings to turn pictures into short clips.</span>
       </div>
@@ -105,9 +105,9 @@ export default function MotionClip({ projectId, media, onChange, onAddToTimeline
   const mediaById = new Map(media.map((m) => [m.id, m]));
 
   return (
-    <div className="group" style={{ gap: 10 }} aria-label="Generate motion clip">
-      <h3><Clapperboard size={15} style={{ verticalAlign: "-2px" }} /> Generate motion clip</h3>
-      <p className="small muted" style={{ margin: 0 }}>
+    <div className="group u-gap-10" aria-label="Generate motion clip">
+      <h3><Clapperboard size={15} className="u-va-neg-2" /> Generate motion clip</h3>
+      <p className="small muted u-m-0">
         Pick a picture and say what should move. The server makes a few seconds of silent footage; your voice and captions stay as they are.
         {gpu ? ` ${gpu.name.replace(/^cuda:\d+\s*/, "").replace(/\s*:\s*cudaMallocAsync$/, "")}, ${gigabytes(gpu.vram_free)} free` : ""}{status.data.queue_pending ? ` · ${status.data.queue_pending} waiting in its queue` : ""}.
       </p>
@@ -116,30 +116,30 @@ export default function MotionClip({ projectId, media, onChange, onAddToTimeline
         <span className="small muted">Add a picture above first: it becomes the first frame of the clip.</span>
       ) : (
         <>
-          <div className="row wrap" role="radiogroup" aria-label="First frame" style={{ gap: 8 }}>
+          <div className="row wrap u-gap-8" role="radiogroup" aria-label="First frame">
             {stills.map((m) => (
-              <button key={m.id} type="button" role="radio" aria-checked={still === m.id} className={`tf-choice ${still === m.id ? "sel" : ""}`} style={{ padding: 4, width: 76 }} onClick={() => setStill(m.id)} title={m.caption || m.id}>
-                <img src={m.url} alt={m.caption || m.id} style={{ width: "100%", aspectRatio: "1", objectFit: "cover", borderRadius: 8 }} />
+              <button key={m.id} type="button" role="radio" aria-checked={still === m.id} className={`tf-choice ${still === m.id ? "sel" : ""} u-p-4 u-w-76`} onClick={() => setStill(m.id)} title={m.caption || m.id}>
+                <img src={m.url} alt={m.caption || m.id} className="u-w-full u-aspect-1 u-fit-cover u-r-8" />
               </button>
             ))}
           </div>
           {stillItem && workflow?.sizes[aspect] && <Framing still={stillItem} shape={workflow.sizes[aspect]} focus={focus ?? { x: stillItem.fx ?? 0.5, y: stillItem.fy ?? 0.5 }} onFocus={(x, y) => setFocus({ x, y })} />}
           <textarea rows={2} value={prompt} maxLength={600} onChange={(e) => setPrompt(e.target.value)} aria-label="What should happen" disabled={working}
             placeholder="What moves, and how the camera moves: “the fox trots through the snow, slow push-in”" />
-          <div className="row wrap" style={{ gap: 10 }}>
-            <label className="field" style={{ minWidth: 170 }}><span>Engine</span>
+          <div className="row wrap u-gap-10">
+            <label className="field u-min-w-170"><span>Engine</span>
               <select value={workflow?.id ?? ""} onChange={(e) => setWorkflowId(e.target.value)} disabled={working} aria-label="Engine">
                 {workflows.map((w) => <option key={w.id} value={w.id} disabled={w.ready === false}>{w.label}{w.ready === false ? " (not installed)" : w.status !== "verified" ? " (untested)" : ""}</option>)}
               </select>
             </label>
             <Seg value={aspect} onChange={setAspect} label="Shape" options={[{ value: "9:16", label: "Vertical" }, { value: "16:9", label: "Wide" }]} />
             <Seg value={String(seconds)} onChange={(v) => setSeconds(Number(v))} label="Length" options={SECONDS.map((s) => ({ value: String(s), label: `${s} s` }))} />
-            <label className="field" style={{ width: 120 }}><span>Seed (optional)</span>
+            <label className="field u-w-120"><span>Seed (optional)</span>
               <input type="number" min={0} value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="random" disabled={working} aria-label="Seed" />
             </label>
           </div>
           {workflow && workflow.ready === false && workflow.problems?.length ? <div className="banner warn small">{workflow.label} cannot run on this server: {workflow.problems[0]}</div> : null}
-          <div className="row" style={{ gap: 8 }}>
+          <div className="row u-gap-8">
             {working ? (
               <>
                 <button className="btn" disabled><Spinner /> {job?.msg || "Working"}{job && job.frac > 0 ? ` ${Math.round(job.frac * 100)}%` : ""}</button>
@@ -154,17 +154,17 @@ export default function MotionClip({ projectId, media, onChange, onAddToTimeline
       )}
 
       {made.length > 0 && (
-        <div className="col" style={{ gap: 8 }}>
-          <span className="small muted" style={{ fontWeight: 600 }}>Made so far</span>
+        <div className="col u-gap-8">
+          <span className="small muted u-fw-600">Made so far</span>
           {made.map((c) => {
             const item = mediaById.get(c.media);
             return (
-              <div key={c.key + c.seed} className="row" style={{ gap: 10, alignItems: "flex-start" }}>
-                {item ? <video src={item.url} muted loop playsInline controls preload="metadata" style={{ width: 96, borderRadius: 8 }} /> : <div className="muted small" style={{ width: 96 }}>removed</div>}
-                <div className="col grow" style={{ gap: 4, minWidth: 0 }}>
-                  <span className="small bn" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={c.prompt}>{c.prompt}</span>
+              <div key={c.key + c.seed} className="row u-gap-10 u-items-flex-start">
+                {item ? <video src={item.url} muted loop playsInline controls preload="metadata" className="u-w-96 u-r-8" /> : <div className="muted small u-w-96">removed</div>}
+                <div className="col grow u-gap-4 u-min-w-0">
+                  <span className="small bn u-ellipsis" title={c.prompt}>{c.prompt}</span>
                   <span className="small muted">{c.workflow} · {c.aspect} · {c.frames} frames · seed {c.seed} · {Math.round(c.seconds_taken)} s to make</span>
-                  <div className="row" style={{ gap: 6 }}>
+                  <div className="row u-gap-6">
                     {item && onAddToTimeline && <button className="btn sm" onClick={() => onAddToTimeline(item)}><LayersIcon size={13} /> Use in the video</button>}
                     <button className="btn sm ghost" disabled={working} onClick={() => { const from = c.source_media && mediaById.has(c.source_media) ? c.source_media : still; setPrompt(c.prompt); setSeed(""); setStill(from); start("", c.prompt, from); }} title="The same picture and words, a different random result"><RefreshCw size={13} /> Regenerate</button>
                     <button className="btn sm ghost" disabled={working} onClick={() => { setPrompt(c.prompt); setSeed(String(c.seed)); }} title="Use this seed again to fine-tune the words"><Dices size={13} /> Reuse seed</button>

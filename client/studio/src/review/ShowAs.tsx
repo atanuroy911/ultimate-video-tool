@@ -48,9 +48,9 @@ export default function ShowAs({ r, id, scene, media }: { r: Review; id: string;
 
   if (!all.length) return null;
   return (
-    <div className="col" style={{ gap: 6 }}>
-      <h3 className="row" style={{ gap: 6 }}><LayoutTemplate size={14} /> Show as</h3>
-      <div className="row wrap" role="group" aria-label="Show this scene as" style={{ gap: 6 }}>
+    <div className="col u-gap-6">
+      <h3 className="row u-gap-6"><LayoutTemplate size={14} /> Show as</h3>
+      <div className="row wrap u-gap-6" role="group" aria-label="Show this scene as">
         {all.map((o) => (
           <button key={o.id} type="button" className={`btn sm ${o.current ? "primary" : ""}`} aria-pressed={o.current} disabled={!!busy} onClick={() => apply(o)} title={o.current ? "How it is shown now" : `Fit ${Math.round(o.fit * 100)}%`}>
             {busy === o.id ? "…" : o.label}

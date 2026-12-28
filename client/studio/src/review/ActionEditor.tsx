@@ -166,8 +166,8 @@ export default function ActionEditor(props: {
     verb === "point" || verb === "look_at" || verb === "high_five" || verb === "handshake" || verb === "hug" || verb === "push" || verb === "pull" || verb === "give" || verb === "throw";
 
   return (
-    <div className="col action-editor" style={{ gap: 10 }}>
-      <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+    <div className="col action-editor u-gap-10">
+      <div className="row u-justify-space-between u-items-center">
         <h3>Stick Actions & Poses ({actions.length})</h3>
         <button
           type="button"
@@ -184,15 +184,15 @@ export default function ActionEditor(props: {
       </div>
 
       {adding && (
-        <div className="card card-pad col" style={{ gap: 10, border: "1.5px solid var(--accent)", background: "var(--accent-soft)" }}>
-          <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <div className="card card-pad col u-gap-10 u-border-accent u-bg-accent-soft">
+          <div className="row u-justify-space-between u-items-center">
             <strong>New Animation Action</strong>
             <button type="button" className="btn ghost sm" onClick={() => setAdding(false)}>
               Cancel
             </button>
           </div>
 
-          <div className="row wrap" style={{ gap: 8 }}>
+          <div className="row wrap u-gap-8">
             <label className="field grow">
               <span>Who</span>
               <select value={newWho} onChange={(e) => setNewWho(e.target.value)}>
@@ -218,8 +218,7 @@ export default function ActionEditor(props: {
             {playheadWord && words.some((w) => w.id === playheadWord) && (
               <button
                 type="button"
-                className="btn sm"
-                style={{ alignSelf: "flex-end" }}
+                className="btn sm u-self-flex-end"
                 onClick={() => setNewWord(playheadWord)}
                 title="Anchor at word currently under playhead"
               >
@@ -228,9 +227,9 @@ export default function ActionEditor(props: {
             )}
           </div>
 
-          <div className="col" style={{ gap: 4 }}>
+          <div className="col u-gap-4">
             <span className="small muted">Pose / Verb Category</span>
-            <div className="row wrap" style={{ gap: 4 }}>
+            <div className="row wrap u-gap-4">
               {VERB_CATEGORIES.map((cat) => (
                 <button
                   key={cat.name}
@@ -292,7 +291,7 @@ export default function ActionEditor(props: {
       )}
 
       {actions.length === 0 && !adding && (
-        <div className="small muted" style={{ padding: "8px 0" }}>
+        <div className="small muted u-p-8-0">
           No stick animations defined for this scene. Click &ldquo;Add Action&rdquo; to make characters walk, talk, point, or react!
         </div>
       )}
@@ -303,18 +302,17 @@ export default function ActionEditor(props: {
         const anchorText = wordMap.get(act.at_word) || act.at_word;
 
         return (
-          <div key={idx} className={`el-card ${isOpen ? "picked" : ""}`} style={{ padding: "8px 12px" }}>
+          <div key={idx} className={`el-card ${isOpen ? "picked" : ""} u-p-8-12`}>
             <div
-              className="row"
-              style={{ alignItems: "center", gap: 8, cursor: "pointer" }}
+              className="row u-items-center u-gap-8 u-cursor-pointer"
               onClick={() => setOpenIndex(isOpen ? null : idx)}
             >
               {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-              <span className="chip" style={{ fontWeight: 600 }}>
+              <span className="chip u-fw-600">
                 {act.who}
               </span>
-              <strong style={{ fontSize: 13 }}>{verbInfo?.label || act.do.replace("_", " ")}</strong>
-              <span className="muted small bn grow" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <strong className="u-fs-13">{verbInfo?.label || act.do.replace("_", " ")}</strong>
+              <span className="muted small bn grow u-ellipsis">
                 at &ldquo;{anchorText}&rdquo;{act.bubble ? ` · “${act.bubble}”` : act.target ? ` → ${act.target}` : ""}
               </span>
               <button
@@ -331,8 +329,8 @@ export default function ActionEditor(props: {
             </div>
 
             {isOpen && (
-              <div className="col" style={{ gap: 8, marginTop: 10, paddingTop: 8, borderTop: "1px solid var(--border)" }}>
-                <div className="row wrap" style={{ gap: 8 }}>
+              <div className="col u-gap-8 u-mt-10 u-pt-8 u-border-t">
+                <div className="row wrap u-gap-8">
                   <label className="field grow">
                     <span>Character</span>
                     <select
@@ -440,7 +438,7 @@ export default function ActionEditor(props: {
                 )}
 
                 {act.do === "walk_in" && (
-                  <div className="row" style={{ gap: 8 }}>
+                  <div className="row u-gap-8">
                     <label className="field grow">
                       <span>From side</span>
                       <select

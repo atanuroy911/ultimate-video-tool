@@ -123,7 +123,7 @@ function JobCard({ job, now, open, onToggle }: { job: JobInfo; now: number; open
         </div>
       )}
       {!live && (
-        <p className="jobcard-meta small muted" style={{ margin: 0 }}>
+        <p className="jobcard-meta small muted u-m-0">
           {job.status === "error" ? job.error : elapsed ? `Took ${secs(elapsed)}` : ""}
         </p>
       )}

@@ -22,10 +22,10 @@ export function ReachGate({ children }: { children: React.ReactNode }) {
 function Refused({ name, address }: { name: string; address: string }) {
   const desktop = (window as any).vtDesktop?.server;
   return (
-    <div className="col" style={{ minHeight: "100vh", alignItems: "center", justifyContent: "center", padding: 16 }} data-testid="refused-screen">
-      <div className="col" style={{ gap: 12, maxWidth: 440, width: "100%" }} role="alert">
-        <h1 style={{ margin: 0 }}>This server needs its key</h1>
-        <p className="muted" style={{ margin: 0 }}>
+    <div className="col u-min-h-100vh u-items-center u-justify-center u-p-16" data-testid="refused-screen">
+      <div className="col u-gap-12 u-max-w-440 u-w-full" role="alert">
+        <h1 className="u-m-0">This server needs its key</h1>
+        <p className="muted u-m-0">
           <strong>{name}</strong> at <strong>{address}</strong> asks other computers for its key. Open the server window on that computer, choose <strong>Copy key</strong>, then choose the server again and paste the key.
         </p>
         {desktop && <button className="btn primary" onClick={() => desktop.choose()} data-testid="refused-change">Choose the server and enter the key</button>}

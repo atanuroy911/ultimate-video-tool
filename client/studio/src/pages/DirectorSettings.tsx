@@ -25,7 +25,7 @@ export default function DirectorSettings({ settings, directors, loading, onSave 
   const next = ordered.find(d => d.available);
   const value = order.join(",");
   const missing = order.filter(kind => ["claude-client", "codex-client"].includes(kind) && !ordered.some(d => d.kind === kind));
-  return <section className="card card-pad col director-settings" style={{ gap: 16 }} aria-labelledby="directors-title">
+  return <section className="card card-pad col director-settings u-gap-16" aria-labelledby="directors-title">
     <h2 id="directors-title">Who directs your videos</h2>
     <div className="director-next" role="status" data-testid="next-director">
       {loading ? <><Spinner /> Checking which directors are ready…</> : directors ? <>
@@ -40,7 +40,7 @@ export default function DirectorSettings({ settings, directors, loading, onSave 
       </select>
     </Field>
     <ol className="director-order" aria-label="Director fallback order">{ordered.map(d => <li key={d.id} data-director={d.id}>
-      <div className="col grow" style={{ gap: 4 }}><strong>{d.label}</strong><span className="small muted">{d.available ? (d.id === next?.id ? "First ready choice in your order." : "Ready if an earlier director cannot finish.") :
+      <div className="col grow u-gap-4"><strong>{d.label}</strong><span className="small muted">{d.available ? (d.id === next?.id ? "First ready choice in your order." : "Ready if an earlier director cannot finish.") :
         d.kind.endsWith("-client") ? "Open Ultimate Video Tool on that computer and sign in to the assistant." : d.id === "local" ? "Check the Writing AI on the Server page." : "Sign in to Claude Code on the server."}</span></div>
       <span className={`chip ${d.available ? "ok" : "warn"}`}>{d.available ? "Ready" : "Needs attention"}</span>
     </li>)}</ol>
@@ -71,8 +71,8 @@ function HouseRules() {
     <summary><strong>What every director is told</strong>{rules.length > 0 && <span className="small muted"> · {rules.length} rule{rules.length === 1 ? "" : "s"}</span>}</summary>
     {q.loading && <span className="small muted"><Spinner size={12} /> Loading…</span>}
     {q.error && <span className="small muted">Could not load the rules. Reconnect to the server and open this again.</span>}
-    <ol className="col" style={{ gap: 10, margin: "10px 0 0", paddingLeft: 20 }}>
-      {rules.map(r => <li key={r.id} className="col" style={{ gap: 2 }}>
+    <ol className="col u-gap-10 u-m-10-0-0 u-pl-20">
+      {rules.map(r => <li key={r.id} className="col u-gap-2">
         <span>{r.say}</span>
         <span className="small muted">{(r.scopes || []).length ? `For ${r.scopes.map(x => SCOPE[x] ?? x).join(", ")}. ` : ""}Why: {r.why}</span>
       </li>)}

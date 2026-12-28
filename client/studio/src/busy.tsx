@@ -87,7 +87,7 @@ export function BusyLayer() {
           <>
             <h2 id="busy-title">{main.title} did not work</h2>
             <p id="busy-step" className="busy-error">{main.error}</p>
-            <div className="row" style={{ justifyContent: "center" }}><button className="btn primary" onClick={() => end(main)}><X size={14} /> Close</button></div>
+            <div className="row u-justify-center"><button className="btn primary" onClick={() => end(main)}><X size={14} /> Close</button></div>
           </>
         ) : (
           <>
@@ -105,7 +105,7 @@ export function BusyLayer() {
                 {rest.map((o) => <li key={o.id}><span>{o.title}</span>{o.step ? <span className="muted"> · {o.step}</span> : null}</li>)}
               </ul>
             )}
-            <div className="row" style={{ justifyContent: "center", gap: 8 }}>
+            <div className="row u-justify-center u-gap-8">
               {main.cancellable && <button className="btn" onClick={() => cancelOp(main)}>Cancel</button>}
               {main.jobId && <button className="btn ghost" onClick={() => dismiss(main)}>Keep working while it runs</button>}
             </div>

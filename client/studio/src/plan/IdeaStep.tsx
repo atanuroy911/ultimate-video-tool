@@ -34,8 +34,8 @@ export default function IdeaStep({ plan, busy, edit, ask }: { plan: Plan; busy: 
       </Group>
       <Group title={tt("pl.ask")} note={said || tt("pl.ask.note")}>
         <Row label="" stack>
-          <form className="row" style={{ gap: 8 }} onSubmit={async (e) => { e.preventDefault(); if (!text.trim()) return; setSaid((await ask(text)) || ""); setText(""); }}>
-            <input type="text" className="grow" value={text} placeholder={tt("pl.ask.ph")} onChange={(e) => setText(e.target.value)} aria-label={tt("pl.ask.aria")} data-testid="ask-director" disabled={busy} style={{ maxWidth: "none" }} />
+          <form className="row u-gap-8" onSubmit={async (e) => { e.preventDefault(); if (!text.trim()) return; setSaid((await ask(text)) || ""); setText(""); }}>
+            <input type="text" className="grow u-max-w-none" value={text} placeholder={tt("pl.ask.ph")} onChange={(e) => setText(e.target.value)} aria-label={tt("pl.ask.aria")} data-testid="ask-director" disabled={busy} />
             <button className="btn sm primary" type="submit" disabled={busy || !text.trim()}>{tt("pl.ask.btn")}</button>
           </form>
         </Row>

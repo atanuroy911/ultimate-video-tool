@@ -117,5 +117,5 @@ export default function HfShotCanvas({ frame, selected, onPick, onChange, revisi
     );
   });
 
-  return <div ref={host} className="hf-canvas" style={{ position: "absolute", inset: 0 }} />;
+  return <div ref={host} className="hf-canvas u-pos-absolute u-inset-0" />;
 }

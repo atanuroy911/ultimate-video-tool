@@ -18,15 +18,15 @@ export default function ServerPage() {
   useEffect(() => { fetch("/.well-known/video-tool").then((r) => (r.ok ? r.json() : null)).then(setCard).catch(() => setCard(null)); }, []);
   const native = (window as any).vtDesktop?.server;
   return (
-    <div className="page-inner" style={{ maxWidth: 1060 }}>
-      <div className="row wrap" style={{ gap: 12, alignItems: "flex-end" }}>
-        <div className="col grow" style={{ gap: 2 }}>
-          <h1 style={{ marginBottom: 0 }}>{card?.name || "Server"}</h1>
-          <p className="muted" style={{ margin: 0 }}>The computer that makes your videos.</p>
+    <div className="page-inner u-max-w-1060">
+      <div className="row wrap u-gap-12 u-items-flex-end">
+        <div className="col grow u-gap-2">
+          <h1 className="u-mb-0">{card?.name || "Server"}</h1>
+          <p className="muted u-m-0">The computer that makes your videos.</p>
         </div>
         {native && <button className="btn sm" onClick={() => native.choose()}>Switch server…</button>}
       </div>
-      <div className="col" style={{ gap: 18, marginTop: 18 }}>
+      <div className="col u-gap-18 u-mt-18">
         <JobsPanel />
         <Engines />
         <GpuChoice />
@@ -35,7 +35,7 @@ export default function ServerPage() {
         <ServerRestart />
         <details className="card card-pad settings-more" data-testid="server-advanced">
           <summary><strong>Advanced</strong> <span className="small muted">find programs, share this server, program settings</span></summary>
-          <div className="col" style={{ gap: 18, marginTop: 14 }}>
+          <div className="col u-gap-18 u-mt-14">
             <EnginesAdvanced />
             <LocalAI />
             <ComfySettings />

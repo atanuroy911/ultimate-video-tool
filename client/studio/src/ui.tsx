@@ -60,7 +60,7 @@ export function Field(props: { label: string; children: React.ReactNode; hint?: 
     <label className="field">
       <span>{props.label}</span>
       {props.children}
-      {props.hint && <span className="small muted" style={{ fontWeight: 400 }}>{props.hint}</span>}
+      {props.hint && <span className="small muted u-fw-400">{props.hint}</span>}
     </label>
   );
 }
@@ -167,7 +167,7 @@ export function PackIcon({ inner, size = 20 }: { inner?: string; size?: number }
   return inner ? (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: inner }} />
   ) : (
-    <span style={{ width: size, height: size, display: "inline-block" }} />
+    <span className="u-display-inline-block" style={{ width: size, height: size }} />
   );
 }
 

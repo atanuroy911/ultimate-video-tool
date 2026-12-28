@@ -6,9 +6,9 @@ import type { Review } from "./useReview";
 export default function CaptionLook({ r }: { r: Review }) {
   const current = (r.project.data as any)?.options?.caption_style ?? "theme";
   return (
-    <div className="caption-look col" style={{ gap: 6, padding: "12px 16px 4px" }}>
+    <div className="caption-look col u-gap-6 u-p-12-16-4">
       <strong className="small">Caption look</strong>
-      <div className="row wrap" style={{ gap: 6 }} role="group" aria-label="Caption look" data-testid="caption-looks">
+      <div className="row wrap u-gap-6" role="group" aria-label="Caption look" data-testid="caption-looks">
         {Object.entries(CAPTION_LABELS).map(([id, label]) => (
           <button key={id} type="button" className={`btn sm ${current === id ? "primary" : ""}`} aria-pressed={current === id}
             onClick={() => current !== id && r.patchProject({ options: { caption_style: id } })}>{label}</button>

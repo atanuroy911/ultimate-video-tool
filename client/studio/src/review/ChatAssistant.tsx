@@ -42,20 +42,20 @@ export default function ChatAssistant({ id, kind, onClose, onApplied }: { id: st
 
   return (
     <Modal title="Ask any chat assistant" onClose={onClose} wide footer={<button className="btn primary" disabled={busy || !answer.trim()} onClick={apply}>{busy ? <Spinner /> : null} Apply the answer</button>}>
-      <div className="col" style={{ gap: 12 }}>
-        <p className="muted" style={{ margin: 0 }}>
+      <div className="col u-gap-12">
+        <p className="muted u-m-0">
           1. Copy the message below into ChatGPT, Gemini, Claude.ai or any assistant. 2. Paste its JSON answer here. If something is wrong you will see exactly what to ask it to fix.
         </p>
         <div className="row">
           <button className="btn" onClick={load} disabled={busy}><Copy size={14} /> Copy the message for the assistant</button>
           {msg && <span className="small muted">{msg.length.toLocaleString()} characters copied</span>}
         </div>
-        <textarea aria-label="Assistant's answer" rows={10} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Paste the assistant's answer here (JSON)" style={{ width: "100%", fontFamily: "monospace" }} />
+        <textarea aria-label="Assistant's answer" rows={10} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Paste the assistant's answer here (JSON)" className="u-w-full u-mono" />
         {errs.length > 0 && (
           <div className="banner err" role="alert">
             <div className="grow">
               <strong>Not accepted yet. Send this back to the assistant:</strong>
-              <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{errs.map((e, i) => <li key={i}>{e}</li>)}</ul>
+              <ul className="u-m-6-0-0 u-pl-18">{errs.map((e, i) => <li key={i}>{e}</li>)}</ul>
             </div>
             <button className="btn sm" onClick={() => copyText("Please fix exactly these problems and answer again with the complete JSON:\n- " + errs.join("\n- "))}><Copy size={13} /> Copy</button>
           </div>

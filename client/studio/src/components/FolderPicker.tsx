@@ -57,7 +57,7 @@ export default function FolderPicker({ value, placeholder, onChange, label, wher
               {busy && <Spinner size={14} />}
             </div>
           )}
-          {error && <p className="small" role="alert" style={{ color: "var(--err)", margin: 0 }}>{error}</p>}
+          {error && <p className="small u-c-err u-m-0" role="alert">{error}</p>}
           {at?.path && (
             <ul className="folder-pick-list">
               {at.folders.length === 0 && <li className="small muted">No folders in here.</li>}
@@ -70,9 +70,9 @@ export default function FolderPicker({ value, placeholder, onChange, label, wher
             <div className="folder-pick-actions">
               {newName === null
                 ? <button type="button" className="btn sm ghost" onClick={() => setNewName("Video Tool")} disabled={!at.writable}><FolderPlus size={14} /> New folder</button>
-                : <span className="row" style={{ gap: 6 }}><input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && make()} aria-label="New folder name" autoFocus style={{ width: 160 }} /><button type="button" className="btn sm" onClick={make}>Make</button><button type="button" className="btn sm ghost" onClick={() => setNewName(null)}>Cancel</button></span>}
+                : <span className="row u-gap-6"><input type="text" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && make()} aria-label="New folder name" autoFocus className="u-w-160" /><button type="button" className="btn sm" onClick={make}>Make</button><button type="button" className="btn sm ghost" onClick={() => setNewName(null)}>Cancel</button></span>}
               <span className="grow" />
-              {!at.writable && <span className="small" style={{ color: "var(--warn)" }}>Video Tool can't save here.</span>}
+              {!at.writable && <span className="small u-c-warn">Video Tool can't save here.</span>}
               <button type="button" className="btn sm primary" disabled={!at.writable} onClick={() => { onChange(at.path); setOpen(false); }}>Use this folder</button>
             </div>
           )}

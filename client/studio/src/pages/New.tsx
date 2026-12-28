@@ -188,7 +188,7 @@ function Choice(props: { letter: string; selected: boolean; title: string; about
     <button type="button" role="radio" aria-checked={props.selected} className={`tf-choice ${props.selected ? "sel" : ""}`} onClick={props.onPick}>
       <kbd>{props.letter}</kbd>
       {props.icon && <span className="tf-icon">{props.icon}</span>}
-      <span className="col grow" style={{ gap: 2 }}>
+      <span className="col grow u-gap-2">
         <strong>{props.title}</strong>
         {props.about && <span className="small muted">{props.about}</span>}
       </span>
@@ -537,9 +537,9 @@ export default function NewPage() {
       question: t("tf.source.q"),
       hint: t("tf.source.hint"),
       body: () => (
-        <div className="col" style={{ gap: 18 }}>
-          <div className="col" style={{ alignItems: "center", gap: 10 }}>
-            <div className="row" style={{ gap: 18 }}>
+        <div className="col u-gap-18">
+          <div className="col u-items-center u-gap-10">
+            <div className="row u-gap-18">
               {(recorder.state === "idle" || recorder.state === "recorded") && !file && (
                 <button className="rec-btn big" onClick={recorder.state === "recorded" ? recorder.retake : recorder.start} aria-label={recorder.state === "recorded" ? "Record again" : "Start recording"}>
                   {recorder.state === "recorded" ? <RotateCcw size={30} /> : <Mic size={40} />}
@@ -560,47 +560,47 @@ export default function NewPage() {
             {recording && (
               <>
                 <div className="rec-time" aria-live="off">{fmtTime(recorder.seconds)}</div>
-                <div className="meter" style={{ width: "min(360px, 100%)" }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(recorder.level * 100)} aria-label="Input level"><i style={{ width: `${recorder.level * 100}%` }} /></div>
+                <div className="meter u-w-min-360-full" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(recorder.level * 100)} aria-label="Input level"><i style={{ width: `${recorder.level * 100}%` }} /></div>
               </>
             )}
             {recorder.state === "idle" && !file && <span className="small muted">{t("tf.source.tap")}</span>}
             {recorder.state === "idle" && !file && recorder.devices.length > 1 && (
-              <label className="small muted row" style={{ gap: 6 }}>Microphone
+              <label className="small muted row u-gap-6">Microphone
                 <select value={recorder.deviceId} onChange={(e) => recorder.setDeviceId(e.target.value)} aria-label="Microphone">
                   <option value="">Default</option>
                   {recorder.devices.map((d) => <option key={d.deviceId} value={d.deviceId}>{d.label || `Microphone ${d.deviceId.slice(0, 4)}`}</option>)}
                 </select>
               </label>
             )}
-            {recorder.state === "recorded" && recorder.url && <audio controls src={recorder.url} style={{ width: "min(420px, 100%)" }} />}
-            {recorder.state === "recorded" && promptedScript && <div className="row small muted" style={{ gap: 6 }}>The captions will use the exact words of your script.
+            {recorder.state === "recorded" && recorder.url && <audio controls src={recorder.url} className="u-w-min-420-full" />}
+            {recorder.state === "recorded" && promptedScript && <div className="row small muted u-gap-6">The captions will use the exact words of your script.
               <button type="button" className="btn sm ghost" onClick={() => setTypedText("")}>I said something else</button></div>}
-            {recorder.warn && <div className="banner warn" style={{ width: "100%" }}>{recorder.warn}</div>}
-            {recorder.error && <div className="banner err" style={{ width: "100%" }}>{recorder.error}</div>}
+            {recorder.warn && <div className="banner warn u-w-full">{recorder.warn}</div>}
+            {recorder.error && <div className="banner err u-w-full">{recorder.error}</div>}
           </div>
           {!recording && recorder.state !== "recorded" && (
             file ? (
-              <div className="col" style={{ gap: 8, width: "100%" }}>
+              <div className="col u-gap-8 u-w-full">
                 <div className="row file-chip">
                   {isVideoFile(file) ? <Video size={16} /> : <Music size={16} />} <strong className="grow">{file.name}</strong>
-                  {inspecting && <span className="small muted row" style={{ gap: 6 }}><Spinner size={13} /> {t("tf.looking")}</span>}
+                  {inspecting && <span className="small muted row u-gap-6"><Spinner size={13} /> {t("tf.looking")}</span>}
                   <button className="btn sm ghost" onClick={() => { setFile(null); setSubtitles(null); setReadScript(null); }}>{t("tf.remove")}</button>
                 </div>
                 <input ref={subtitlesInput} type="file" accept=".srt,.vtt" hidden aria-label="Choose a subtitle file" onChange={(e) => { setSubtitles(e.target.files?.[0] || null); e.target.value = ""; }} />
                 {subtitles ? (
                   <div className="row file-chip" data-testid="srt-chip">
-                    <Subtitles size={16} /> <span className="grow"><strong>{subtitles.name}</strong><span className="small muted" style={{ display: "block" }}>Your words and timing will be used. No transcription.</span></span>
+                    <Subtitles size={16} /> <span className="grow"><strong>{subtitles.name}</strong><span className="small muted u-display-block">Your words and timing will be used. No transcription.</span></span>
                     <button className="btn sm ghost" onClick={() => setSubtitles(null)}>{t("tf.remove")}</button>
                   </div>
                 ) : readScript !== null ? (
-                  <div className="col" style={{ gap: 6 }}>
+                  <div className="col u-gap-6">
                     <textarea rows={5} className="bn" value={readScript} autoFocus maxLength={60000} aria-label="The script you read"
                       placeholder={"Paste the script you read. The captions will use its exact words.\nযে স্ক্রিপ্ট পড়েছেন, এখানে দিন।"} onChange={(e) => setReadScript(e.target.value)} />
-                    <p className="small muted" style={{ margin: 0 }}>Start a line with <code>[R]</code> to have it in a short clip too, or <code>[R1]</code>, <code>[R2]</code> to choose the order. The marks are never read as words.</p>
-                    <button type="button" className="btn ghost sm" style={{ alignSelf: "flex-start" }} onClick={() => setReadScript(null)}>{t("tf.remove")}</button>
+                    <p className="small muted u-m-0">Start a line with <code>[R]</code> to have it in a short clip too, or <code>[R1]</code>, <code>[R2]</code> to choose the order. The marks are never read as words.</p>
+                    <button type="button" className="btn ghost sm u-self-flex-start" onClick={() => setReadScript(null)}>{t("tf.remove")}</button>
                   </div>
                 ) : (
-                  <div className="row wrap" style={{ gap: 6 }}>
+                  <div className="row wrap u-gap-6">
                     <button type="button" className="btn ghost sm" onClick={() => setReadScript("")} data-testid="script-add">
                       <CornerDownLeft size={14} /> Add the script you read
                     </button>
@@ -628,15 +628,15 @@ export default function NewPage() {
                   const over = len > MAX;
                   const warn = len > MAX * 0.8;
                   return (
-                    <div className="row" style={{ justifyContent: "flex-end", gap: 8 }}>
-                      {over && <span className="small" style={{ color: "var(--err)", fontWeight: 600 }}>Too long — trim {len - MAX} character{len - MAX !== 1 ? "s" : ""} to continue.</span>}
-                      <span className="small" style={{ color: over ? "var(--err)" : warn ? "var(--warn)" : "var(--muted)", fontWeight: over || warn ? 600 : 400, fontVariantNumeric: "tabular-nums" }}>
+                    <div className="row u-justify-flex-end u-gap-8">
+                      {over && <span className="small u-c-err u-fw-600">Too long — trim {len - MAX} character{len - MAX !== 1 ? "s" : ""} to continue.</span>}
+                      <span className="small u-tabular" style={{ color: over ? "var(--err)" : warn ? "var(--warn)" : "var(--muted)", fontWeight: over || warn ? 600 : 400 }}>
                         {len.toLocaleString()} / {MAX.toLocaleString()}
                       </span>
                     </div>
                   );
                 })()}
-                <div className="row wrap" style={{ justifyContent: "center" }}>
+                <div className="row wrap u-justify-center">
                   <button type="button" className="btn sm" onClick={() => fileInput.current?.click()}><Upload size={14} /> {t("tf.source.choose")}</button>
                   {!LINK.test(trimmedText) && <button type="button" className="btn sm" onClick={() => setFromTalk(true)}><Sparkles size={14} /> Start from a talk</button>}
                   <span className="small muted">{t("tf.source.drop")}</span>
@@ -680,7 +680,7 @@ export default function NewPage() {
       hint: speakerStays ? t("tf.style.hint.speaker") : "Point at a style to see it move. You can change it later.",
       body: () => (
 <><StyleChoices value={style} theme={theme} onChange={(pick) => { setStyle(pick.kind); setTheme(pick.theme); }} />
-        {style==="cartoon"&&<div style={{marginTop:18}}><h3 className="field-title">Character look</h3><PictureChoices label="Character look" value={cartoonTemplate} onChange={setCartoonTemplate} options={CARTOON_LOOKS.map((l)=>({...l,visual:<ElementExample kind="cartoon" look={l.value}/>}))}/><p className="small muted">Each picture is drawn by the same engine as your video. Change scenes, props and text later in the editor.</p></div>}</>
+        {style==="cartoon"&&<div className="u-mt-18"><h3 className="field-title">Character look</h3><PictureChoices label="Character look" value={cartoonTemplate} onChange={setCartoonTemplate} options={CARTOON_LOOKS.map((l)=>({...l,visual:<ElementExample kind="cartoon" look={l.value}/>}))}/><p className="small muted">Each picture is drawn by the same engine as your video. Change scenes, props and text later in the editor.</p></div>}</>
       ),
     },
     director: {
@@ -699,12 +699,12 @@ export default function NewPage() {
       question: t("tf.sound.q"),
       hint: t("tf.sound.hint"),
       body: () => (
-        <div className="col" style={{ gap: 18 }}>
+        <div className="col u-gap-18">
           <div className="col tf-choices" role="radiogroup" aria-label={t("tf.row.music")}>
             {choice(musicTrack === "auto", t("tf.music.auto"), t("tf.music.auto.about"), () => setMusicTrack("auto"), <Music size={20} />)}
             {choice(musicTrack === "", t("tf.music.none"), undefined, () => setMusicTrack(""), <VolumeX size={20} />)}
           </div>
-          <div className="row wrap" style={{ gap: 8 }}>
+          <div className="row wrap u-gap-8">
             <select value={musicTrack === "auto" || musicTrack === "" ? "" : musicTrack} onChange={(e) => setMusicTrack(e.target.value || "auto")} aria-label="A particular track">
               <option value="">{t("tf.music.pick")}</option>
               {(music || []).map((m) => <option key={m.id} value={m.id}>{m.title} · {m.mood}</option>)}
@@ -744,10 +744,10 @@ export default function NewPage() {
       question: "That’s it. Ready to create?",
       hint: "The app will direct, edit, caption, add pictures and choose music automatically.",
       body: () => (
-        <div className="col" style={{ gap: 14 }}>
+        <div className="col u-gap-14">
           <div className="tf-auto-card">
             <span className="tf-auto-icon"><Sparkles size={20} /></span>
-            <span className="col grow" style={{ gap: 3 }}>
+            <span className="col grow u-gap-4">
               <strong>Your video, your choices</strong>
               <span className="small muted">Review the choices below. Automatic lets the app choose for this video.</span>
             </span>
@@ -815,7 +815,7 @@ export default function NewPage() {
             <button className="btn primary" disabled={!canContinue} onClick={goNext}>{t("tf.ok")} <CornerDownLeft size={14} /></button>
           </div>
         )}
-        {step === "ready" && <button className="btn ghost" style={{ alignSelf: "flex-start" }} onClick={goBack}><ChevronLeft size={16} /> Change where it will be posted</button>}
+        {step === "ready" && <button className="btn ghost u-self-flex-start" onClick={goBack}><ChevronLeft size={16} /> Change where it will be posted</button>}
         </>)}
       </div>
 

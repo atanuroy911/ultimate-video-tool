@@ -25,7 +25,7 @@ export default function Requests({ r, sceneIndexById }: { r: Review; sceneIndexB
 
   if (!queued.length && !withAlts.length) return null;
   return (
-    <div className="col" style={{ padding: "10px 16px 0", gap: 8 }}>
+    <div className="col u-p-10-16-0 u-gap-8">
       {queued.length > 0 && (
         <div className="banner">
           <Sparkles size={16} color="var(--accent)" />
@@ -64,12 +64,12 @@ export default function Requests({ r, sceneIndexById }: { r: Review; sceneIndexB
 
       {alt && (
         <Modal title="Choose a version" wide onClose={() => setAlt(null)}>
-          <div className="grid-cards" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))" }}>
+          <div className="grid-cards u-cards-230">
             {alt.items.map((s, i) => (
               <div key={i} className="card card-pad col">
                 <strong>Option {i + 1}</strong>
                 <span className="small muted">{sceneSummary(s)}</span>
-                <div className="col" style={{ gap: 4 }}>
+                <div className="col u-gap-4">
                   {s.elements.map((e, k) => (
                     <span key={k} className="small bn">
                       <span className="chip accent">{e.type.replace("_", " ")}</span> {String(e.text ?? e.value ?? e.label ?? e.name ?? "").slice(0, 30)}

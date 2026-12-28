@@ -124,7 +124,7 @@ export default function EffectsPanel({ r, layers, query, scene, idx, selectLayer
       {part === "looks" && <Groups kind="looks" items={fx.looks} query={query} current={clip?.look} none={clip?.look ? () => change({ look: undefined }) : undefined} onPick={pickLook} />}
       {part === "motion" && <Groups key={when} kind={when} items={fx[when]} query={query} current={motionNow} none={movable && motionNow ? () => change({ [FIELD[when]]: undefined }) : undefined} onPick={pickMotion} />}
       {part === "transitions" && <>
-        <div className="row wrap" style={{ gap: 6 }}>
+        <div className="row wrap u-gap-6">
           <button type="button" className="btn sm" disabled={!cut} title="Use the cut of the selected scene for every scene" onClick={() => everywhere(() => cut!)}>Use on every scene</button>
           <button type="button" className="btn sm" onClick={mix}>Mix them</button>
           <button type="button" className="btn sm ghost" onClick={() => everywhere(() => "auto")}>Automatic</button>

@@ -60,7 +60,7 @@ const level = (n: number | null | undefined) => (n == null ? "var(--accent)" : n
 
 function Meter({ value, label }: { value: number | null | undefined; label: string }) {
   return (
-    <div className="bar" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value ?? 0)} style={{ flex: 1, minWidth: 80 }}>
+    <div className="bar u-fill u-min-w-80" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value ?? 0)}>
       <i style={{ width: `${Math.max(0, Math.min(100, value ?? 0))}%`, background: level(value) }} />
     </div>
   );
@@ -68,13 +68,13 @@ function Meter({ value, label }: { value: number | null | undefined; label: stri
 
 function Line({ label, value, detail, note }: { label: string; value: number | null | undefined; detail: string; note?: string }) {
   return (
-    <div className="col" style={{ gap: 3 }}>
-      <div className="row" style={{ gap: 10, alignItems: "center" }}>
-        <strong style={{ width: 84 }}>{label}</strong>
+    <div className="col u-gap-4">
+      <div className="row u-gap-10 u-items-center">
+        <strong className="u-w-84">{label}</strong>
         <Meter value={value} label={label} />
-        <span style={{ width: 44, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{pct(value)}</span>
+        <span className="u-w-44 u-text-right u-tabular">{pct(value)}</span>
       </div>
-      <span className="small muted" style={{ marginLeft: 94 }}>{detail}{note ? ` · ${note}` : ""}</span>
+      <span className="small muted u-ml-94">{detail}{note ? ` · ${note}` : ""}</span>
     </div>
   );
 }
@@ -119,9 +119,9 @@ export default function SystemPanel() {
 
   if (!s) {
     return (
-      <section className="card card-pad col" style={{ gap: 8 }} aria-label="Activity" data-testid="system-panel">
-        <h2><Cpu size={18} style={{ verticalAlign: -3 }} /> System</h2>
-        <p className="small muted" style={{ margin: 0 }} data-testid="system-note">
+      <section className="card card-pad col u-gap-8" aria-label="Activity" data-testid="system-panel">
+        <h2><Cpu size={18} className="u-va-neg-3" /> System</h2>
+        <p className="small muted u-m-0" data-testid="system-note">
           {failed ? "This server cannot report how busy it is yet. Update the server to see its processor, memory and graphics-card numbers here." : "Reading this computer's numbers…"}
         </p>
       </section>
@@ -132,17 +132,17 @@ export default function SystemPanel() {
   const using = s.summary.gpu_in_use.length ? s.summary.gpu_in_use.join(" and ") : null;
   const usable = s.summary.gpus_video_tool_can_use;
   return (
-    <section className="card card-pad col" style={{ gap: 14 }} aria-label="Activity" data-testid="system-panel">
-      <div className="row wrap" style={{ gap: 8, alignItems: "center" }}>
-        <h2 className="grow"><Cpu size={18} style={{ verticalAlign: -3 }} /> Activity</h2>
+    <section className="card card-pad col u-gap-14" aria-label="Activity" data-testid="system-panel">
+      <div className="row wrap u-gap-8 u-items-center">
+        <h2 className="grow"><Cpu size={18} className="u-va-neg-3" /> Activity</h2>
         <span className={`small ${stale ? "" : "muted"}`} style={stale ? { color: "var(--warn)" } : undefined} data-testid="system-age">
           {pausedHere ? "Paused" : stale ? `No update for ${ago ?? "?"} s` : "Live"}
         </span>
-        <button className="btn sm" onClick={() => setPausedHere((p) => !p)} aria-pressed={pausedHere} style={{ minHeight: 44, minWidth: 44 }}>
+        <button className="btn sm u-min-h-44 u-min-w-44" onClick={() => setPausedHere((p) => !p)} aria-pressed={pausedHere}>
           {pausedHere ? <><Play size={13} aria-hidden /> Resume</> : <><Pause size={13} aria-hidden /> Pause</>}
         </button>
       </div>
-      <p className="small" style={{ margin: 0 }} data-testid="system-summary">
+      <p className="small u-m-0" data-testid="system-summary">
         {s.host.name} · {s.host.os}. {usable.length ? <>{using ? <>Working on <strong>{using}</strong>.</> : "Idle."}{(s.summary.busy_with_other_programs || []).length ? <> Other programs are using <strong>{(s.summary.busy_with_other_programs || []).join(" and ")}</strong>.</> : ""}</> : "Video Tool uses the processor: it may not use any graphics card."}
       </p>
       <Line label="Processor" value={s.cpu.percent} detail={`${s.cpu.model}, ${s.cpu.cores} threads`} note={s.cpu.video_tool_percent != null ? `Video Tool ${pct(s.cpu.video_tool_percent)}` : undefined} />
@@ -150,9 +150,9 @@ export default function SystemPanel() {
         note={[s.memory.video_tool_gb != null ? `Video Tool ${s.memory.video_tool_gb} GB` : "", s.memory.swap_total_gb ? `swap ${s.memory.swap_used_gb}/${s.memory.swap_total_gb} GB` : ""].filter(Boolean).join(" · ") || undefined} />
       <Line label="Disk" value={s.disk.percent} detail={`${s.disk.free_gb} GB free of ${s.disk.total_gb} GB`} note={s.disk.path} />
       {s.gpus.map((g) => (
-        <div key={g.index} className="col" style={{ gap: 6, paddingTop: 10, borderTop: "1px solid var(--border)" }} data-gpu={g.index}>
-          <div className="row wrap" style={{ gap: 8, alignItems: "center" }}>
-            <h3 className="grow" style={{ margin: 0, fontSize: 15, textTransform: "none", letterSpacing: 0 }}>{g.name}</h3>
+        <div key={g.index} className="col u-gap-6 u-pt-10 u-border-t" data-gpu={g.index}>
+          <div className="row wrap u-gap-8 u-items-center">
+            <h3 className="grow u-m-0 u-fs-15 u-case-none u-ls-0">{g.name}</h3>
             {s.assignment?.render === g.index && <span className="chip accent">Renders videos</span>}
             {s.assignment?.speech === g.index && <span className="chip accent">Transcribes speech</span>}
             {!g.usable_by_video_tool && <span className="chip">Not used by Video Tool</span>}
@@ -160,17 +160,17 @@ export default function SystemPanel() {
           <Line label="In use" value={g.percent} detail={[g.temperature_c != null ? `${Math.round(g.temperature_c)} °C` : "", g.power_w != null ? `${Math.round(g.power_w)}${g.power_limit_w ? ` of ${Math.round(g.power_limit_w)}` : ""} W` : "", g.clock_mhz != null ? `${Math.round(g.clock_mhz)} MHz` : ""].filter(Boolean).join(" · ") || "graphics card"} />
           <Line label="Memory" value={g.memory_total_gb ? (g.memory_used_gb / g.memory_total_gb) * 100 : null} detail={`${g.memory_used_gb} of ${g.memory_total_gb} GB`} />
           {g.programs.length > 0 && (
-            <div className="row wrap" style={{ gap: 6, marginLeft: 94 }}>
+            <div className="row wrap u-gap-6 u-ml-94">
               {g.programs.map((p) => <span key={p.pid} className={`chip ${p.ours ? "accent" : ""}`} title={`process ${p.pid}`}>{p.label} · {p.gb} GB{p.percent != null ? ` · ${Math.round(p.percent)}%` : ""}</span>)}
             </div>
           )}
         </div>
       ))}
       {(s.engines.comfy || s.engines.ollama) && (
-        <div className="col" style={{ gap: 4, paddingTop: 10, borderTop: "1px solid var(--border)" }}>
-          <h3 style={{ margin: 0, fontSize: 15, textTransform: "none", letterSpacing: 0 }}>AI programs</h3>
-          {s.engines.comfy && <span className="small">Pictures (ComfyUI): {s.engines.comfy.ok ? <>draws on <strong>{(s.engines.comfy.gpus || []).map((x) => `${x.name}${x.vram_free_gb != null ? ` (${x.vram_free_gb} GB free)` : ""}`).join(", ") || "the processor"}</strong></> : <span style={{ color: "var(--err)" }}>not answering</span>}</span>}
-          {s.engines.ollama && <span className="small">Writing AI (Ollama): {s.engines.ollama.ok ? ((s.engines.ollama.loaded || []).length ? (s.engines.ollama.loaded || []).map((m) => `${m.model}${m.gb_on_card != null ? ` (${m.gb_on_card} GB on the card)` : ""}`).join(", ") : "nothing loaded right now") : <span style={{ color: "var(--err)" }}>not answering</span>}</span>}
+        <div className="col u-gap-4 u-pt-10 u-border-t">
+          <h3 className="u-m-0 u-fs-15 u-case-none u-ls-0">AI programs</h3>
+          {s.engines.comfy && <span className="small">Pictures (ComfyUI): {s.engines.comfy.ok ? <>draws on <strong>{(s.engines.comfy.gpus || []).map((x) => `${x.name}${x.vram_free_gb != null ? ` (${x.vram_free_gb} GB free)` : ""}`).join(", ") || "the processor"}</strong></> : <span className="u-c-err">not answering</span>}</span>}
+          {s.engines.ollama && <span className="small">Writing AI (Ollama): {s.engines.ollama.ok ? ((s.engines.ollama.loaded || []).length ? (s.engines.ollama.loaded || []).map((m) => `${m.model}${m.gb_on_card != null ? ` (${m.gb_on_card} GB on the card)` : ""}`).join(", ") : "nothing loaded right now") : <span className="u-c-err">not answering</span>}</span>}
         </div>
       )}
       <p className="sr-only" role="status" aria-atomic="true">{said}</p>

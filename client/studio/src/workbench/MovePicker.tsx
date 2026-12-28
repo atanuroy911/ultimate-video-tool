@@ -52,7 +52,7 @@ export default function MovePicker({ label, kind, value, items, plain, onPick }:
           onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); close(true); } e.stopPropagation(); }}
           onBlur={(e) => { if (e.relatedTarget && !panel.current?.contains(e.relatedTarget as Node) && e.relatedTarget !== button.current) close(false); }}>
           <input type="search" value={q} placeholder="Search" aria-label={`Search: ${label}`} onChange={(e) => setQ(e.target.value)} />
-          {!q && <div className="row wrap" style={{ gap: 6 }}>{plain.map((p) => <button key={p.id} type="button" className={`btn sm ${p.id === value ? "primary" : ""}`} aria-pressed={p.id === value} onClick={() => pick(p.id)}>{p.name}</button>)}</div>}
+          {!q && <div className="row wrap u-gap-6">{plain.map((p) => <button key={p.id} type="button" className={`btn sm ${p.id === value ? "primary" : ""}`} aria-pressed={p.id === value} onClick={() => pick(p.id)}>{p.name}</button>)}</div>}
           <div className="mv-list">
             {groups.map(([g, list]) => <section key={g} className="fx-group"><h3>{g}</h3><ul className="fx-grid">{list.map((i) => <FxTile key={i.id} kind={kind} item={i} on={i.id === value} onPick={() => pick(i.id)} />)}</ul></section>)}
             {!groups.length && <p className="small muted" role="status">Nothing matches “{q}”.</p>}

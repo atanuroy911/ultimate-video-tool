@@ -5,7 +5,7 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "test:workbench": "node --test tests/workbench-dock.test.mjs tests/workbench-shortcuts.test.mjs tests/shot-edit.test.mjs tests/assistant-links.test.mjs tests/agent-markdown.test.mjs tests/mention.test.mjs tests/agent-turns.test.mjs tests/assistant-refs.test.mjs",
+    "test:workbench": "node --test tests/workbench-dock.test.mjs tests/workbench-shortcuts.test.mjs tests/shot-edit.test.mjs tests/assistant-links.test.mjs tests/agent-markdown.test.mjs tests/mention.test.mjs tests/agent-turns.test.mjs tests/assistant-refs.test.mjs tests/fixed-sizes.test.mjs",
     "test:timeline": "node --test tests/timeline-editing.test.mjs tests/layer-saving.test.mjs tests/free-editing.test.mjs tests/direction-recovery.test.mjs tests/media-runtime.test.mjs tests/element-transform.test.mjs tests/occ-bridge.test.mjs tests/caption-lod.test.mjs tests/hf-motion.test.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -45,6 +45,7 @@
     "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.21",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",

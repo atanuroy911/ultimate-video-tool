@@ -15,7 +15,7 @@ export default function MomentsStep({ plan, urls, busy, edit, preview, notes }: 
   return (
     <>
       <Seg<"all" | "made" | "look"> label={tt("pl.show")} value={filter} onChange={setFilter} options={[{ value: "all", label: tt("pl.all").replace("{n}", String(plan.moments.length)) }, { value: "made", label: tt("pl.m.made") }, { value: "look", label: tt("pl.needslook") }]} />
-      <div className="col" style={{ gap: 12 }}>
+      <div className="col u-gap-12">
         {shown.length === 0 && <p className="muted">{tt("pl.nothing")}</p>}
         {shown.map(({ m, i }) => (
           <MomentCard key={m.id} m={m} index={i} index0={i === 0} last={i === plan.moments.length - 1} urls={urls} busy={busy} notes={notes} onEdit={edit} onPreview={(s) => preview(m.id, s)} />

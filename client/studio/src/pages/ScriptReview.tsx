@@ -146,8 +146,8 @@ export default function ScriptReviewPage() {
   const rounds = v.rounds.length;
 
   return (
-    <div className="page-inner sr" style={{ maxWidth: 920 }}>
-      <Link className="btn ghost" style={{ alignSelf: "flex-start" }} to={`/p/${id}`}><ArrowLeft size={15} /> Back to the video</Link>
+    <div className="page-inner sr u-max-w-920">
+      <Link className="btn ghost u-self-flex-start" to={`/p/${id}`}><ArrowLeft size={15} /> Back to the video</Link>
       <header className="sr-head">
         <div>
           <h1>Director’s script</h1>

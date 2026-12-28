@@ -45,14 +45,14 @@ export default function RedoModal({ id, title, open, onClose, defaultScope = "pl
     }catch(e:any){toast(e.message || "Could not start. Try again.","err");setBusy(false);}
   };
   return <div className="modal-back" onClick={e=>e.target===e.currentTarget&&!busy&&onClose()}>
-    <div className="modal" style={{maxWidth:820}} role="dialog" aria-modal="true" aria-labelledby="redo-title">
+    <div className="modal u-max-w-820" role="dialog" aria-modal="true" aria-labelledby="redo-title">
       <div className="modal-head">
         <div className="col grow"><strong id="redo-title">Direct again</strong>{title&&<span className="small muted">{title}</span>}</div>
         <button className="btn icon ghost" aria-label="Close" disabled={busy} onClick={onClose}><X size={16}/></button>
       </div>
       <div className="modal-body col">
         <p>Choose who directs this video and how it is drawn. Your original recording stays available.</p>
-        <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
+        <fieldset disabled={busy} className="u-border-0 u-p-0 u-m-0 u-min-w-0">
           <legend>Director</legend>
           {directors.error ? <div role="alert">{directors.error}<button className="btn" onClick={directors.refetch}>Try again</button></div> :
            directors.loading ? <Spinner/> : <DirectorChoices value={director} onChange={setDirector} directors={directors.data?.directors || []}/>}

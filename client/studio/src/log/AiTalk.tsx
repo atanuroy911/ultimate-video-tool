@@ -76,10 +76,10 @@ export function AiTalk({ pid }: { pid: string }) {
   }, [pid]);
   if (error) return <div className="banner err small">{error}</div>;
   if (!rows) return <p className="muted small">Loading…</p>;
-  if (!rows.length) return <p className="muted small" style={{ padding: 12 }}>No AI has been asked anything for this video yet. Videos made before this update have no record.</p>;
+  if (!rows.length) return <p className="muted small u-p-12">No AI has been asked anything for this video yet. Videos made before this update have no record.</p>;
   const minds = Array.from(new Set(rows.map(name)));
   return (
-    <div className="col" style={{ gap: 10 }} data-testid="ai-talk">
+    <div className="col u-gap-10" data-testid="ai-talk">
       <p className="small talk-minds"><strong>{minds.length === 1 ? "One AI worked on this video:" : `${minds.length} AIs worked on this video:`}</strong> {minds.join(", ")}</p>
       {Array.from(new Set(rows.map(r=>r.stage))).map(stage=><section key={stage||"other"} className="col" aria-label={STAGE[stage]||stage||"Other steps"}><h3>{STAGE[stage]||stage||"Other steps"}</h3><ul className="talk-list">{rows.filter(r=>r.stage===stage).map(r=><Row key={r.seq} pid={pid} row={r}/>)}</ul></section>)}
     </div>

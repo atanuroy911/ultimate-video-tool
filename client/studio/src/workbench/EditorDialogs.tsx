@@ -57,13 +57,13 @@ export default function EditorDialogs({ r, id, kind, title, scene, dialogs: { op
       <Sheet title="Keyboard shortcuts" onClose={() => set.keys(false)}>
         {[{ label: "Editor", rows: SHORTCUTS }, ...TIMELINE_KEYS.map((g) => ({ ...g, label: `Timeline: ${g.label.toLowerCase()}` }))].map((g) => (
           <section key={g.label} className="keys-group"><h3 className="ds-menu-label">{g.label}</h3>
-            <table className="table"><tbody>{g.rows.map(([k, d]) => <tr key={k + d}><td style={{ width: 190 }}><span className="kbd">{k}</span></td><td>{d}</td></tr>)}</tbody></table>
+            <table className="table"><tbody>{g.rows.map(([k, d]) => <tr key={k + d}><td className="u-w-190"><span className="kbd">{k}</span></td><td>{d}</td></tr>)}</tbody></table>
           </section>))}
       </Sheet>
     )}
     {open.del && scene && (
       <Modal title="Delete this scene?" onClose={() => set.del(false)} footer={<><button className="btn" onClick={() => set.del(false)}>Cancel</button><button className="btn danger" onClick={() => { r.removeScene(scene.id); set.del(false); }}>Delete</button></>}>
-        <p style={{ margin: 0 }}>Its sentences are given to the neighbouring scene. You can undo this.</p>
+        <p className="u-m-0">Its sentences are given to the neighbouring scene. You can undo this.</p>
       </Modal>
     )}
     {open.repace && (
@@ -72,7 +72,7 @@ export default function EditorDialogs({ r, id, kind, title, scene, dialogs: { op
           <button className="btn" onClick={() => set.repace(null)}>Not now</button>
           <button className="btn primary" onClick={async () => { await post(`/api/projects/${id}/run`, { from_stage: open.repace!.from }); progress(); }}>Re-cut now</button>
         </>}>
-        <p style={{ margin: 0 }}>Changing the pace changes where silences are cut, so timings move. Your word fixes and scene edits are kept where they still fit.</p>
+        <p className="u-m-0">Changing the pace changes where silences are cut, so timings move. Your word fixes and scene edits are kept where they still fit.</p>
       </Modal>
     )}
   </>);

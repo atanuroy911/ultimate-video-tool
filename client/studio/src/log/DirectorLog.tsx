@@ -30,7 +30,7 @@ export function DirectorLogButton({ pid, label = "Details" }: { pid: string; lab
       <button className="btn ghost sm" onClick={() => setOpen(true)} aria-haspopup="dialog" data-testid="log-open">
         <ListTree size={14} /> {label}
         {running.length > 0 && <span className="log-live" aria-label="running" />}
-        {problems > 0 && <span className="small" style={{ color: "var(--err)" }}> · {problems} to look at</span>}
+        {problems > 0 && <span className="small u-c-err"> · {problems} to look at</span>}
       </button>
       {open && <DirectorLog pid={pid} onClose={() => setOpen(false)} />}
     </>
@@ -61,8 +61,8 @@ export function DirectorLog({ pid, onClose }: { pid: string; onClose: () => void
 
   return (
     <Sheet title="Details" onClose={onClose}>
-      <div className="col" style={{ gap: 10 }} data-testid="director-log">
-        <div className="row wrap" style={{ gap: 8 }}>
+      <div className="col u-gap-10" data-testid="director-log">
+        <div className="row wrap u-gap-8">
           <Seg<Filter>
             label="Show"
             value={filter}
@@ -72,12 +72,12 @@ export function DirectorLog({ pid, onClose }: { pid: string; onClose: () => void
           {filter !== "ai" && <input className="input grow" type="search" placeholder="Search" aria-label="Search the log" value={q} onChange={(e) => setQ(e.target.value)} />}
         </div>
         {filter === "ai" ? <AiTalk pid={pid} /> : <>
-        <div className="row wrap small" style={{ gap: 14 }}>
-          <label className="row" style={{ gap: 6 }}>
+        <div className="row wrap small u-gap-14">
+          <label className="row u-gap-6">
             <input type="checkbox" className="ios-switch" checked={technical} onChange={(e) => setTechnical(e.target.checked)} />
             Technical output
           </label>
-          <label className="row" style={{ gap: 6 }}>
+          <label className="row u-gap-6">
             <input type="checkbox" className="ios-switch" checked={pause} onChange={(e) => setPause(e.target.checked)} />
             Pause scrolling
           </label>
@@ -88,7 +88,7 @@ export function DirectorLog({ pid, onClose }: { pid: string; onClose: () => void
         {error && <div className="banner err small">{error} <button className="btn ghost sm" onClick={reload}>Try again</button></div>}
         <ul className="log-list" aria-label="What the director did" aria-live="off">
           {shown.length === 0 && running.length === 0 && (
-            <li className="muted small" style={{ padding: 12 }}>{entries.length ? "Nothing matches." : "Nothing has been recorded for this video yet."}</li>
+            <li className="muted small u-p-12">{entries.length ? "Nothing matches." : "Nothing has been recorded for this video yet."}</li>
           )}
           {shown.map((e) => <LogRow key={e.seq} entry={e} start={start} showTechnical={technical} />)}
           {running.map((r) => <RunningRow key={r.id} call={r} pid={pid} />)}

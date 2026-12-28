@@ -83,32 +83,32 @@ export default function ScriptPanel({ r, time, playing, seek }: { r: Review; tim
   };
 
   return (
-    <div className="script-panel" style={{ display: "flex", flexDirection: "column", height: "100%", minHeight: 0 }}>
-      <div className="row" style={{ padding: "10px 12px", gap: 6, flexWrap: "wrap", borderBottom: "0.5px solid var(--border)" }}>
+    <div className="script-panel u-display-flex u-flex-column u-h-full u-min-h-0">
+      <div className="row u-p-10-12 u-gap-6 u-flex-wrap u-hairline-b">
         <button className="btn sm" onClick={() => setAll(true)}><ClipboardPaste size={13} /> Paste all text</button>
         <button className="btn sm ghost" onClick={() => copyText(rows.map((x) => x.text).join("\n"), "Text copied")}><Copy size={13} /> Copy</button>
         <button className="btn sm ghost" onClick={undo} aria-label="Undo the last text change"><Undo2 size={13} /> Undo</button>
-        <span className="small muted" style={{ flex: "1 1 100%" }}>Paste the correct text into a sentence and press Ctrl+Enter or click away. Timing stays with the voice.</span>
+        <span className="small muted u-flex-1-1-full">Paste the correct text into a sentence and press Ctrl+Enter or click away. Timing stays with the voice.</span>
       </div>
       <div ref={wrap} style={{ overflow: "auto", flex: 1, padding: "6px 10px 40px", position: "relative" }} {...(rows.length ? { role: "list", "aria-label": "Sentences" } : {})}>
         {rows.map((x, i) => (
-          <div key={x.id} ref={(el) => { refs.current[x.id] = el; }} role="listitem" className={`script-row ${cur === x.id ? "cur" : ""}`}
-            style={{ display: "flex", flexWrap: "wrap", gap: 8, padding: "6px 4px", borderRadius: 8, background: cur === x.id ? "var(--accent-soft)" : "transparent" }}>
-            <button className="btn ghost sm" style={{ flex: "0 0 auto", fontVariantNumeric: "tabular-nums", minWidth: 44 }} onClick={() => seek(x.start)} title="Go to this sentence" aria-label={`Go to sentence ${i + 1}`}>{fmtTime(x.start)}</button>
-            <textarea aria-label={`Sentence ${i + 1}`} className="bn" rows={Math.max(1, Math.min(6, Math.ceil((drafts[x.id] ?? x.text).length / 34)))} value={drafts[x.id] ?? x.text}
+          <div key={x.id} ref={(el) => { refs.current[x.id] = el; }} role="listitem" className={`script-row ${cur === x.id ? "cur" : ""} u-display-flex u-flex-wrap u-gap-8 u-p-6-4 u-r-8`}
+            style={{ background: cur === x.id ? "var(--accent-soft)" : "transparent" }}>
+            <button className="btn ghost sm u-flex-0-0-auto u-tabular u-min-w-44" onClick={() => seek(x.start)} title="Go to this sentence" aria-label={`Go to sentence ${i + 1}`}>{fmtTime(x.start)}</button>
+            <textarea aria-label={`Sentence ${i + 1}`} className="bn u-fill u-resize-none u-font-inherit u-hairline u-r-8 u-p-6-8 u-bg-raised u-c-inherit" rows={Math.max(1, Math.min(6, Math.ceil((drafts[x.id] ?? x.text).length / 34)))} value={drafts[x.id] ?? x.text}
               onChange={(e) => setDrafts((d) => ({ ...d, [x.id]: e.target.value }))} onBlur={(e) => drafts[x.id] != null && save(x.id, e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } e.stopPropagation(); }}
-              style={{ flex: 1, resize: "none", font: "inherit", border: "0.5px solid var(--border)", borderRadius: 8, padding: "6px 8px", background: "var(--bg-elev, var(--bg))", color: "inherit", outline: drafts[x.id] != null ? "2px solid var(--accent)" : "none" }} />
+              style={{ outline: drafts[x.id] != null ? "2px solid var(--accent)" : "none" }} />
             {saving === x.id && <Spinner />}
             {canSay && (
-              <button className="btn ghost sm" style={{ flex: "0 0 auto" }} disabled={saying !== null} aria-expanded={own.data?.available ? open === x.id : undefined}
+              <button className="btn ghost sm u-flex-0-0-auto" disabled={saying !== null} aria-expanded={own.data?.available ? open === x.id : undefined}
                 onClick={() => { if (!own.data?.available) return sayAgain(x.id, x.start, x.end, drafts[x.id] ?? x.text); setDelivery(""); setSound(""); setOpen(open === x.id ? null : x.id); }}
                 aria-label={`Say sentence ${i + 1} again`} title={own.data?.available ? "Say it again" : `Say this sentence again in ${voice!.name}'s voice (the original is muted)`}>{saying === x.id ? <Spinner /> : <Mic size={13} />}</button>
             )}
             {open === x.id && (
-              <div className="col" style={{ flex: "1 1 100%", gap: 8, padding: "2px 0 8px 52px" }}>
+              <div className="col u-flex-1-1-full u-gap-8 u-p-2-0-8-52">
                 {own.data?.directs && <input aria-label="How to say it" placeholder="How to say it, e.g. whispering" maxLength={120} value={delivery} onChange={(e) => setDelivery(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />}
-                <div className="row wrap" style={{ gap: 6 }}>
+                <div className="row wrap u-gap-6">
                   {(own.data?.sounds ?? []).map((s) => <button key={s} type="button" className={`btn sm ${sound === s ? "primary" : "ghost"}`} aria-pressed={sound === s} onClick={() => setSound(sound === s ? "" : s)}>{s}</button>)}
                   <span className="grow" />
                   <button type="button" className="btn sm primary" disabled={saying !== null} onClick={() => sayAgain(x.id, x.start, x.end, drafts[x.id] ?? x.text)}>Say it again</button>
@@ -117,7 +117,7 @@ export default function ScriptPanel({ r, time, playing, seek }: { r: Review; tim
             )}
           </div>
         ))}
-        {!rows.length && <p className="muted small" style={{ padding: 14 }}>There is no text yet. Process the audio first.</p>}
+        {!rows.length && <p className="muted small u-p-14">There is no text yet. Process the audio first.</p>}
       </div>
       {all && <PasteAll r={r} onClose={() => setAll(false)} />}
     </div>
@@ -140,13 +140,13 @@ function PasteAll({ r, onClose }: { r: Review; onClose: () => void }) {
     <Modal title="Paste the whole correct text" onClose={onClose} wide footer={<>
       <button className="btn" disabled={busy || !text.trim()} onClick={check}>{busy ? <Spinner /> : null} Show what changes</button>
       <button className="btn primary" disabled={busy || !res || !res.changed} onClick={apply}>Apply {res?.changed ? `${res.changed} changes` : ""}</button></>}>
-      <div className="col" style={{ gap: 10 }}>
-        <p className="muted small" style={{ margin: 0 }}>Words that match keep their real time. Different words are lined up around them. Nothing is applied until you press Apply.</p>
-        <textarea aria-label="The correct text" rows={9} value={text} onChange={(e) => { setText(e.target.value); setRes(null); }} className="bn" style={{ width: "100%", font: "inherit" }} placeholder="Paste the full correct text here" />
+      <div className="col u-gap-10">
+        <p className="muted small u-m-0">Words that match keep their real time. Different words are lined up around them. Nothing is applied until you press Apply.</p>
+        <textarea aria-label="The correct text" rows={9} value={text} onChange={(e) => { setText(e.target.value); setRes(null); }} className="bn u-w-full u-font-inherit" placeholder="Paste the full correct text here" />
         {res && (
-          <div role="status" style={{ maxHeight: 200, overflow: "auto" }}>
+          <div role="status" className="u-max-h-200 u-overflow-auto">
             <strong>{res.changed ? `${res.changed} word${res.changed === 1 ? "" : "s"} will change` : "Nothing would change"}</strong>
-            <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{res.changes.slice(0, 80).map((c) => <li key={c.id}><s className="muted">{c.from}</s> {c.to == null ? <em>removed</em> : <>→ {c.to}</>}</li>)}</ul>
+            <ul className="u-m-6-0-0 u-pl-18">{res.changes.slice(0, 80).map((c) => <li key={c.id}><s className="muted">{c.from}</s> {c.to == null ? <em>removed</em> : <>→ {c.to}</>}</li>)}</ul>
           </div>
         )}
       </div>

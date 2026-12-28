@@ -204,7 +204,7 @@ export default function ProjectsPage() {
           )}
         </div>
         <div className="dash2-info">
-          <div className="col grow" style={{ gap: 2, minWidth: 0 }}>
+          <div className="col grow u-gap-2 u-min-w-0">
             <strong className="bn dash2-title" title={project.title}>{project.title}</strong>
             <span className={`small dash2-status ${status.tone}`}>{MODE_ICON[mode]} {status.text}</span>
           </div>
@@ -236,7 +236,7 @@ export default function ProjectsPage() {
       <StartHere first={!!data && !allProjects.length} />
 
       {/* ── Your videos: title + search ── */}
-      {allProjects.length >= 1 && <div className="row" style={{ flexWrap: "wrap", gap: 12 }}>
+      {allProjects.length >= 1 && <div className="row u-flex-wrap u-gap-12">
         <h1 className="grow dash2-heading">{t("projects.title")}</h1>
         {allProjects.length > 8 && (
         <div className="dash2-search">
@@ -258,7 +258,7 @@ export default function ProjectsPage() {
       {allProjects.length > 8 && <div className={`dash2-filter-wrap ${filtersOpen?"expanded":"collapsed"}`}>
         <button className="btn ghost dash2-filter-toggle" aria-expanded={filtersOpen} aria-controls="video-filters" onClick={()=>setFiltersOpen(v=>!v)}><Filter size={14}/>Filters</button>
         <div className="dash2-filters-bar" id="video-filters">
-        <Filter size={13} style={{ color: "var(--muted)", flexShrink: 0 }} />
+        <Filter size={13} className="u-c-muted u-shrink-0" />
         <div className="dash-filters" role="group" aria-label="Filter by status">
           {filterBtns.filter((f) => f.key === "all" || statusFilter === f.key || statusCounts[f.key]).map((f) => (
             <button key={f.key} className={statusFilter === f.key ? "on" : ""} onClick={() => setStatusFilter(f.key)}>
@@ -280,7 +280,7 @@ export default function ProjectsPage() {
       {/* ── Batch actions bar (when selecting) ── */}
       {selecting && selected.size > 0 && (
         <div className="dash2-batch-bar">
-          <span className="small" style={{ fontWeight: 600 }}>{selected.size} video{selected.size !== 1 ? "s" : ""} selected</span>
+          <span className="small u-fw-600">{selected.size} video{selected.size !== 1 ? "s" : ""} selected</span>
           <button className="btn sm" onClick={selectAll}><CheckSquare size={13} /> Select all ({shownProjects.length})</button>
           <div className="spacer" />
           <button className="btn sm" onClick={clearSelection}>Cancel</button>
@@ -321,19 +321,19 @@ export default function ProjectsPage() {
       {toDelete && (
         <Modal title="Delete this video?" onClose={() => setToDelete(null)}
           footer={<><button className="btn" onClick={() => setToDelete(null)}>{t("common.cancel")}</button><button className="btn danger" onClick={confirmDelete}>{t("common.delete")}</button></>}>
-          <p style={{ margin: 0 }}>"{toDelete.title}" and its recording, transcript and exports will be removed from this computer. This cannot be undone.</p>
+          <p className="u-m-0">"{toDelete.title}" and its recording, transcript and exports will be removed from this computer. This cannot be undone.</p>
         </Modal>
       )}
       {toBatchDelete && (
         <Modal title={`Delete ${selected.size} video${selected.size !== 1 ? "s" : ""}?`} onClose={() => setToBatchDelete(false)}
           footer={<><button className="btn" onClick={() => setToBatchDelete(false)}>{t("common.cancel")}</button><button className="btn danger" onClick={confirmBatchDelete}><Trash2 size={14} /> Delete {selected.size}</button></>}>
-          <p style={{ margin: 0 }}>All recordings, transcripts and exports for these {selected.size} video{selected.size !== 1 ? "s" : ""} will be removed from this computer. This cannot be undone.</p>
+          <p className="u-m-0">All recordings, transcripts and exports for these {selected.size} video{selected.size !== 1 ? "s" : ""} will be removed from this computer. This cannot be undone.</p>
         </Modal>
       )}
       {toRename && (
         <Modal title="Rename" onClose={() => setToRename(null)}
           footer={<><button className="btn" onClick={() => setToRename(null)}>{t("common.cancel")}</button><button className="btn primary" onClick={saveRename} disabled={!newName.trim()}>Save</button></>}>
-          <input type="text" className="bn" autoFocus value={newName} aria-label="New name" onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && saveRename()} style={{ width: "100%" }} />
+          <input type="text" className="bn u-w-full" autoFocus value={newName} aria-label="New name" onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && saveRename()} />
         </Modal>
       )}
       {redoProject && (

@@ -98,7 +98,7 @@ export default function TimelinePane({ r, layers, mediaMap, dur, player, playing
       {soundEvents.data?.available && !soundEvents.data.analyzed && (
         <button type="button" className="btn sm ghost occ-listen" onClick={listen} disabled={listening} title="Find laughter, applause, music and other sounds in the voice">
           {listening ? "Listening…" : "Listen for sounds"}</button>)}
-      <Suspense fallback={<div className="row muted" style={{ padding: 12 }}><Spinner /> Opening the timeline…</div>}>
+      <Suspense fallback={<div className="row muted u-p-12"><Spinner /> Opening the timeline…</div>}>
         <OccTimeline player={player} playing={playing} revision={`${r.rev}-${r.audioRev}-${JSON.stringify(layers.doc).length}-${soundEvents.data?.events.length ?? 0}-${fx ? 1 : 0}`}
           onSave={save} onUndo={() => void r.undo()} onRedo={() => void r.redo()}
           disabled={directorRunning}

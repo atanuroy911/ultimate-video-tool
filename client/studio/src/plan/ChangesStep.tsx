@@ -26,7 +26,7 @@ export default function ChangesStep({ plan, busy, edit }: { plan: Plan; busy: bo
           <Row label="" stack>
             <WordChips moment={m} disabled={busy || m.locked} onPick={(w) => edit({ op: "set_beat", moment: m.id, word: w })} />
             <span className="small muted">{tt("pl.why")}: {m.beat.why}</span>
-            <div className="row wrap" style={{ gap: 8 }}>
+            <div className="row wrap u-gap-8">
               <button className="btn sm" type="button" disabled={busy || m.locked || i === 0} onClick={() => edit({ op: "merge", moment: plan.moments[i - 1].id })}>{tt("pl.remove")}</button>
               <button className="btn sm" type="button" disabled={busy || m.locked || m.sentence_ids.length < 2} onClick={() => edit({ op: "split", moment: m.id, sentence: m.sentence_ids[Math.ceil(m.sentence_ids.length / 2)] })}>{tt("pl.addmid")}</button>
               <button className="btn sm" type="button" disabled={busy || m.locked || i === plan.moments.length - 1} onClick={() => edit({ op: "merge", moment: m.id })}>{tt("pl.joinnext")}</button>

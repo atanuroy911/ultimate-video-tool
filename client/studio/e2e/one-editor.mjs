@@ -1,11 +1,11 @@
 // PLAN-ONE-EDITOR E2: one editor, ours. In a real browser: no whole-video HyperFrames button and no second window anywhere; a scene made of HTML
 // (a code-native shot) offers "Edit this scene's design" in its menu, which opens our own shot editor with HyperFrames' parts inside it (its handles on
 // a still copy, its Design panel, a layers list); a scene without HTML does not offer it.
-//   VT_URL=http://localhost:5174 VT_PROJECT=c6-shot node e2e/one-editor.mjs
+//   VT_URL=http://localhost:5174 VT_MIXED=mixed node e2e/one-editor.mjs
 import { chromium } from "playwright-core";
 import { base, chromePath } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "c6-shot";
+const pid = process.env.VT_MIXED || "mixed";
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };
 const api = async (method, url) => (await fetch(base + url, { method })).json();

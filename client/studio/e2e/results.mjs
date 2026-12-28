@@ -12,6 +12,8 @@ let fail = 0;
 const check = (name, ok, extra = "") => { console.log(ok ? "  ok  " : "  FAIL", name, ok ? "" : extra); if (!ok) fail++; };
 const shot = async (n) => { if (out) await p.screenshot({ path: `${out}/${n}.png`, fullPage: true }); };
 
+await p.goto(`${base}/p/${pid}`, { waitUntil: "load" });                    // the video as it is drawn now: what was on screen is read from it
+await p.frameLocator('iframe[title="Video preview"]').locator(".scene").first().waitFor({ state: "attached", timeout: 45000 });
 await p.goto(`${base}/social?tab=results&video=${pid}`, { waitUntil: "load" });
 await p.getByRole("button", { name: "Type the numbers" }).click();
 await p.getByLabel("Average viewed").fill("52");

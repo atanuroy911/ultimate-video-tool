@@ -35,7 +35,7 @@ check("More holds the director's script", (await page.getByRole("menuitem", { na
 await bar.getByRole("button", { name: "More actions" }).click();                 // closed again by its own button
 // the Library pane (W8.3): one row of tabs, a search that filters the scenes, the tab remembered for this video
 const lib = page.getByRole("complementary", { name: "Library" });
-check("the library has one row of tabs: Scenes, Script, Media, Elements, Sounds", (await lib.getByRole("group", { name: "Library" }).getByRole("button").allInnerTexts()).join(",") === "Scenes,Script,Media,Elements,Sounds");
+check("the library has one row of tabs: Scenes, Script, Media, Elements, Effects, Sounds", (await lib.getByRole("group", { name: "Library" }).getByRole("button").allInnerTexts()).join(",") === "Scenes,Script,Media,Elements,Effects,Sounds");
 const allRows = await lib.locator(".scene-card").count();
 await lib.getByRole("searchbox", { name: "Search scenes" }).fill("2");
 check("searching a number leaves that scene", (await lib.locator(".scene-card").count()) === 1 && (await lib.locator(".scene-card").first().innerText()).startsWith("2"), String(await lib.locator(".scene-card").count()));
@@ -121,7 +121,9 @@ await page.getByLabel("Link or script").fill("A short story about a lost wallet.
 await page.getByRole("button", { name: /^OK/ }).click();                                // the shape question
 await page.getByRole("button", { name: /^OK/ }).click();                                // then every choice at once
 await page.getByRole("button", { name: /^Style/ }).click();                             // the Style tile opens its choices
-check("New video offers stick figures", (await page.getByRole("radio", { name: /Stick figures/ }).count()) >= 1);
+const stickTile = page.locator(".style-gallery").getByText("Stick figures", { exact: true }).first();
+await stickTile.waitFor({ timeout: 15000 }).catch(() => {});
+check("New video offers stick figures", await stickTile.isVisible().catch(() => false));
 await page.goto(`${base}/settings`, { waitUntil: "networkidle" });
 await page.getByRole("button", { name: "Directors & assistants" }).or(page.getByRole("tab", { name: "Directors & assistants" })).first().click();          // Settings has sections now
 await page.waitForTimeout(800);

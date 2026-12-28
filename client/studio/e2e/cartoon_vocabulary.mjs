@@ -4,10 +4,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright-core';
-import {chromePath} from './common.mjs';
+import {chromePath,python} from './common.mjs';
 
 const out=path.resolve('e2e/out/cartoon-vocabulary');
-const python=process.env.VT_PYTHON||path.resolve('../../.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
 const fixture=JSON.parse(execFileSync(python,[path.resolve('../../scripts/lab/cartoon_vocabulary_fixture.py')],{encoding:'utf8',env:{...process.env,PYTHONIOENCODING:'utf-8'}}));
 await fs.mkdir(out,{recursive:true});
 const browser=await chromium.launch({executablePath:chromePath(),args:['--disable-gpu']});

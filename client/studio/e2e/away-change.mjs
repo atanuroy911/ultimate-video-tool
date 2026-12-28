@@ -1,13 +1,12 @@
 // W14.3: Claude changes a scene through its tool while the editor is closed; opening the editor offers "Undo Claude's change" and "Keep".
-// Works on its own copy. The change is made by e2e/mcp-change.py with the workbench Python (VT_PYTHON), as in agent-toast.mjs.
-//   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix VT_PROJECTS=E:/UltimateVideoTool/scratch/c2-projects node e2e/away-change.mjs
+// Works on its own copy. The change is made by e2e/mcp-change.py with the server's Python (VT_PYTHON for another), as in agent-toast.mjs.
+//   VT_URL=http://localhost:5174 VT_PROJECT=reference VT_DATA=<scratch data> node e2e/away-change.mjs
 import { chromium } from "playwright-core";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { base, chromePath, ownCopy } from "./common.mjs";
+import { base, chromePath, ownCopy, python } from "./common.mjs";
 
-const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
-const python = process.env.VT_PYTHON || "E:/UltimateVideoTool/venv-workbench/Scripts/python.exe";
+const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 const claudeChanges = () => execSync(`"${python}" "${fileURLToPath(new URL("./mcp-change.py", import.meta.url))}" ${pid}`, { stdio: "inherit" });
 const tone = async () => (await (await fetch(`${base}/api/projects/${pid}/scenes`)).json()).plan.scenes[0].tone;
 let pass = 0, fail = 0;

@@ -1,11 +1,11 @@
 // W13.3: drag a scene row into the Director's message box -> a scene pill; the media bin's "Ask the assistant about this" -> a media pill;
 // typing @ in the box and choosing a scene adds a pill and its number; all go to the Director with the message. The attach button adds a
 // picture to the media bin and points at it; the box grows to 8 lines. Works on its own copy (the attached picture); the Director's answer is stopped.
-//   VT_URL=http://localhost:5174 VT_PROJECT=c2-mix node e2e/ask-drag.mjs
+//   VT_URL=http://localhost:5174 VT_MIXED=mixed node e2e/ask-drag.mjs
 import { chromium } from "playwright-core";
 import { base, chromePath, ownCopy, openAssistant, showDirector } from "./common.mjs";
 
-const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
+const pid = await ownCopy(process.env.VT_MIXED || "mixed");
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });

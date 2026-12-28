@@ -1847,3 +1847,11 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - Tried with Claude Sonnet: a new wide app film came out of its first review with words over a laptop and "No measured fault is left". Its second, with these changes, drew three scenes again in 197 s and
   left none. Then its eight scenes for 9:16 in 131 s, with nothing measured wrong by the checks of that moment (wide to upright had not been tried before).
 - Not tried: Codex, and a director on the person's computer, with the new review; the new cuts were not clicked in the installed app.
+
+## 2026-12-28: the editor's colours in one place, and the old browser suites at work again
+
+- **Colours:** fixed ones in the editor's code 163 -> 4 (`scripts/dev/raw-colors-baseline.json`); 24 KB of style rules no page uses are gone. Every page was photographed before and after, light and dark, wide and
+  phone: only the meant changes. Six files that draw or pick the video's own colours are named as exempt in `check_raw_colors.mjs`.
+- **Browser suites:** of the 40 in the `OLD` line, 27 work again, 2 are retired, 11 need an AI or a real recording (`DATA`). New sample `samples/build_mixed.py`: a drawn scene, a bar chart, a picture, a finished file.
+  The shot editor has an automatic check on GitHub for the first time. What the suites found is in ISSUES.
+- **Drawn scenes:** the coloured box behind a word is measured against phones and laptops as its letters are.

@@ -1,10 +1,10 @@
 // The shot editor in a real browser (docs/plans/PLAN-CODE-NATIVE-EDITOR.MD, C3): open a scene's code-native shot, select an element by clicking it,
-// drag it, change its text and a knob, undo, and check that only overrides.json changed (never the shot's code). Needs a project whose scene has a shot.
+// drag it, change its text and a knob, undo, and check that only overrides.json changed (never the shot's code). Works on a copy of the mixed sample (samples/build_mixed.py).
 //   VT_URL=http://localhost:5174 VT_PROJECT=<project> VT_SCENE=<scene with a shot> VT_SHOT=<shot id> VT_ELEMENT=<data-vt-id> node e2e/shot-editor.mjs
 import { chromium } from "playwright-core";
 import { base, chromePath, ownCopy } from "./common.mjs";
 
-const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix"), scene = process.env.VT_SCENE || "s3", shot = process.env.VT_SHOT || "steps", target = process.env.VT_ELEMENT || "head";
+const pid = await ownCopy(process.env.VT_MIXED || "mixed"), scene = process.env.VT_SCENE || "s3", shot = process.env.VT_SHOT || "steps", target = process.env.VT_ELEMENT || "head";
 let pass = 0, fail = 0;
 const check = (name, ok, extra = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${name}${extra ? "  " + extra : ""}`); };
 const shotApi = `${base}/api/projects/${pid}/shots/${shot}`;
@@ -55,7 +55,7 @@ await page.waitForTimeout(1500);
 const b1 = await node.boundingBox();
 check("dragging moves the element", Math.abs(b1.x - bs.x - 40) < 4 && Math.abs(b1.y - bs.y + 30) < 4, `${Math.round(b1.x - bs.x)},${Math.round(b1.y - bs.y)}`);
 let saved = (await api("GET", shotApi)).overrides;
-check("the move is saved as an override, in shot pixels", saved.elements?.[target] && Math.abs(saved.elements[target].x - 40 / scale) < 6 && Math.abs(saved.elements[target].y + 30 / scale) < 6, JSON.stringify(saved.elements?.[target]));
+check("the move is saved as an override, in shot pixels", saved.elements?.[target] && Math.abs(saved.elements[target].x - 40 / scale) < 4 / scale && Math.abs(saved.elements[target].y + 30 / scale) < 4 / scale, JSON.stringify(saved.elements?.[target]));
 
 // a corner of HyperFrames' box makes it bigger; its turn handle turns it, and a second turn adds to the first
 const corners = await page.locator('.shot-canvas .hf-canvas div[style*="resize"]').evaluateAll((n) => n.map((x) => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; }));
@@ -130,7 +130,7 @@ if (await knob.count()) {
   saved = (await api("GET", shotApi)).overrides;
   check("a colour knob is saved", Object.values(saved.knobs || {}).includes("#22c55e"), JSON.stringify(saved.knobs));
 }
-await page.screenshot({ path: process.env.VT_SHOT_PNG || "shot-editor.png" });
+await page.screenshot({ path: process.env.VT_SHOT_PNG || "e2e/out/shot-editor.png" });
 
 // C4: the code view. Add an element in the code, save with Ctrl+S: the preview loads it and the visual edits stay.
 await page.getByRole("tab", { name: "Code", exact: true }).click();
@@ -147,8 +147,8 @@ const afterCode = await api("GET", shotApi);
 check("saving sends the code", afterCode.html.includes('data-vt-id="extra"') && afterCode.ids.includes("extra"));
 check("the visual edits survive new code", afterCode.overrides.elements?.[target]?.text === "Edited in the Studio");
 await page.getByRole("tab", { name: "Design", exact: true }).click();
-await page.waitForFunction(() => document.querySelector(".shot-side")?.textContent?.includes("extra"), null, { timeout: 15000 }).catch(() => {});
-check("the preview loads the new code", (await page.locator(".shot-side").textContent()).includes("extra"));
+await page.waitForFunction(() => document.querySelector(".shot-layers")?.textContent?.includes("extra"), null, { timeout: 15000 }).catch(() => {});
+check("the preview loads the new code", (await page.locator(".shot-layers").textContent().catch(() => "")).includes("extra"));
 await page.getByRole("tab", { name: "Code", exact: true }).click();
 await page.locator(".cm-content").click();
 await page.keyboard.press("Control+a");

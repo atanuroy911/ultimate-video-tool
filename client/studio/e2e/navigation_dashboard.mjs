@@ -15,9 +15,9 @@ const ctx=await browser.newContext({viewport:{width,height:950},colorScheme:them
 await ctx.routeWebSocket('**/ws',ws=>ws.send(JSON.stringify({type:'hello',jobs:[]})));
 await ctx.route('**/api/**',r=>{const p=new URL(r.request().url()).pathname;
  if(p==='/api/system/stats')return r.fulfill({status:503,json:{detail:'No hardware in this test'}});
- const data=p==='/api/projects'?[1,2].map(i=>({id:'video'+i,title:'Video '+i,status:'draft',duration:12,scene_count:0,export_count:0,pending_requests:0,aspect:'9:16',created_at:'2026-11-06T10:00:00Z',updated_at:'2026-11-06T10:00:00Z',options:{}})):p==='/api/directors'?{order:[],directors:[]}:p==='/api/setup'?{done:true}:p==='/api/health'?{ok:true,api_version:999}:{};
+ const data=p==='/api/projects'?[1,2,3,4,5,6,7,8,9].map(i=>({id:'video'+i,title:'Video '+i,status:'draft',duration:12,scene_count:0,export_count:0,pending_requests:0,aspect:'9:16',created_at:'2026-11-06T10:00:00Z',updated_at:'2026-11-06T10:00:00Z',options:{}})):p==='/api/directors'?{order:[],directors:[]}:p==='/api/setup'?{done:true}:p==='/api/health'?{ok:true,api_version:999}:{};
  return r.fulfill({json:data});});
-const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/__nav');await page.getByText('Video 1',{exact:true}).waitFor();
+const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/__nav');await page.getByRole('article',{name:'Video 1',exact:true}).waitFor();
 assert.equal(await page.getByRole('button',{name:'New',exact:true}).count(),0);
 const filters=page.getByRole('group',{name:'Filter by status',exact:true});
 if(width===400){assert(!(await filters.isVisible()));await page.getByRole('button',{name:'Filters',exact:true}).click();assert(await filters.isVisible());await page.getByRole('button',{name:'Filters',exact:true}).click();}

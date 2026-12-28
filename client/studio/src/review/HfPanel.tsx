@@ -3,7 +3,7 @@
 // a move, a size or a turn means for its element; the panel itself only shows and asks.
 import { PropertyPanel, type DomEditSelection } from "@hyperframes/studio";
 import hfStyles from "@hyperframes/studio/styles.css?inline";
-import { useEffect, useRef, type ComponentProps, type Context } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type Context } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { toast } from "../store";
 
@@ -64,7 +64,19 @@ export default function HfPanel({ selection, empty, ...act }: PanelActions & { s
     return () => { const r = root.current; root.current = null; setTimeout(() => r?.unmount(), 0); };
   }, []);
 
+  // Some changes draw the picture anew, and for a moment there is no element to show. The panel waits that moment out: taken away and put back, it
+  // came back with another section open than the one the person was working in.
+  const shown = useRef(false);
+  const [gone, setGone] = useState(false);
   useEffect(() => {
+    if (selection) { setGone(false); return; }
+    const timer = setTimeout(() => setGone(true), 4000);
+    return () => clearTimeout(timer);
+  }, [!selection]);
+
+  useEffect(() => {
+    if (!selection && !gone && shown.current) return;
+    shown.current = !!selection;
     const Shell = studioContext("StudioShellContext");
     const noop = () => {};
     root.current?.render(

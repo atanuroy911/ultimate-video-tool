@@ -23,11 +23,12 @@ for (const [n, f] of [["Ready-made", "templates"], ["Text", "looks"], ["Motion",
   await part(n); await p.waitForTimeout(1200); await p.screenshot({ path: `${out}/${f}.png` });
 }
 await part("Ready-made"); await tile("Shock opening");
-let d = await saved((x) => x.clips.length === 3, "the template");
+const drawn = (x) => x.clips.filter((c) => c.type === "graphic" || c.type === "text");                    // its sounds are clips too
+let d = await saved((x) => drawn(x).length === 3, "the template");
 const row = (c) => d.tracks.findIndex((t) => t.id === c.track);
 assert.ok(d.clips.filter((c) => c.type === "graphic").every((c) => row(c) > row(d.clips.find((x) => x.type === "text"))), "the words are above the effects");
 await p.waitForTimeout(1500);                                     // the template is being shown: the playhead is moving
-await part("Text"); await tile("Neon"); d = await saved((x) => x.clips.some((c) => c.look === "neon"), "the look"); assert.equal(d.clips.length, 3, "the look went on the selected text");
+await part("Text"); await tile("Neon"); d = await saved((x) => x.clips.some((c) => c.look === "neon"), "the look"); assert.equal(drawn(d).length, 3, "the look went on the selected text");
 await part("Motion"); await tile("Jelly"); await saved((x) => x.clips.some((c) => c.enter === "fx-jelly"), "the way in");
 await p.locator(".fx-panel button", { hasText: "All along" }).click(); await tile("Heartbeat"); await saved((x) => x.clips.some((c) => c.loop === "heartbeat"), "the loop");
 await part("Graphics"); await tile("Subscribe"); await saved((x) => x.clips.some((c) => c.preset === "subscribe"), "the graphic");

@@ -1,9 +1,9 @@
 // What each account takes: set a rule in Accounts, see it named when posting, and a video that does not belong is pointed out before it goes.
-// Scratch server only (adds two practice accounts and removes them).  VT_PROJECT=<id with an export> node e2e/account_rules.mjs [folder for pictures]
+// Scratch server only (adds two practice accounts and removes them).  VT_MIXED=<a video with an export> node e2e/account_rules.mjs [folder for pictures]
 import { chromium } from "playwright-core";
 import { base, chromePath } from "./common.mjs";
 
-const pid = process.env.VT_PROJECT || "reference", out = process.argv[2];
+const pid = process.env.VT_MIXED || "mixed", out = process.argv[2];
 const add = async (name) => (await (await fetch(`${base}/api/social/accounts/connect/mock`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ platform: "mock", name, credentials: {} }) })).json()).id;
 const ids = [await add("Rule page"), await add("Rule work")];
 const b = await chromium.launch({ executablePath: chromePath() });

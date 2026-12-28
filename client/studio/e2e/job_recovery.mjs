@@ -1,24 +1,13 @@
-// F1: the built Studio with fake API/WebSocket responses; no engine or GPU.
+// F1: the running Studio with fake API/WebSocket responses; no engine or GPU.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
-import { chromePath } from "./common.mjs";
+import { base, chromePath } from "./common.mjs";
 
-const root = fileURLToPath(new URL("../dist/", import.meta.url));
 const out = fileURLToPath(new URL("./out/job-recovery/", import.meta.url));
 fs.mkdirSync(out, { recursive: true });
-const server = createServer((req, res) => {
-  const requested = path.resolve(root, "." + new URL(req.url, "http://localhost").pathname);
-  if (!requested.startsWith(root)) { res.writeHead(403).end(); return; }
-  const file = fs.existsSync(requested) && fs.statSync(requested).isFile() ? requested : path.join(root, "index.html");
-  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
-  res.setHeader("Content-Type", types[path.extname(file)] || "application/octet-stream");
-  fs.createReadStream(file).pipe(res);
-});
-await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
   browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
@@ -51,7 +40,7 @@ try {
     });
     const page = await ctx.newPage();
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto(`http://127.0.0.1:${server.address().port}/p/video/progress`);
+    await page.goto(`${base}/p/video/progress`);
     await page.getByRole("heading", { name: state === "cancelled" ? "Making this video was stopped" : "The server stopped", exact: true }).waitFor({ timeout: 10000 }).catch(async error => {
       console.error(await page.locator("body").innerText(), errors);
       throw error;
@@ -70,5 +59,4 @@ try {
   }
 } finally {
   await browser?.close();
-  await new Promise(resolve => server.close(resolve));
 }

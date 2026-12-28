@@ -5,7 +5,7 @@ import { chromium } from "playwright-core";
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
-import { base, chromePath } from "./common.mjs";
+import { base, chromePath, python } from "./common.mjs";
 
 const OUT = "e2e/out/plan-undo";
 mkdirSync(OUT, { recursive: true });
@@ -13,7 +13,7 @@ const repo = path.resolve("../..");
 let pass = 0, fail = 0;
 const check = (name, cond, extra = "") => { cond ? (pass++, console.log("  ok  ", name)) : (fail++, console.log("  FAIL", name, extra)); };
 const captionY = async () => ((await (await fetch(`${base}/api/projects/reference/scenes`)).json()).plan?.scenes?.[0]?.caption ?? {}).y;
-const assistant = (y) => execFileSync(path.join(repo, ".venv/Scripts/python.exe"), ["-X", "utf8", "-c",
+const assistant = (y) => execFileSync(python, ["-X", "utf8", "-c",
   `from vt.mcp import server as m; f=getattr(m.update_scene,'fn',m.update_scene); sid=m._proj('reference').scenes().scenes[0].id; print(f('reference', sid, {'caption': {'y': ${y}}}))`],
   { cwd: path.join(repo, "server"), env: { ...process.env, CUDA_VISIBLE_DEVICES: "-1" } }).toString();
 

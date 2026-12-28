@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { base, chromePath } from "./common.mjs";
 
 const browser = await chromium.launch({ executablePath: chromePath(), args: ["--disable-gpu"] });
-const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+const page = await (await browser.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
 let pass = 0, fail = 0;
@@ -30,6 +30,7 @@ await page.waitForSelector("[data-testid=rate-hook-yes]");
 check("they come back when it is opened again", (await page.getByTestId("rate-post-no").getAttribute("aria-checked")) === "true");
 await page.goto(`${base}/p/reference`, { waitUntil: "networkidle" });
 await page.getByRole("button", { name: "More actions" }).click(); await page.getByRole("menuitem", { name: "Video settings" }).click();   // the caption look is in Video settings (W8.4)
+if (!(await page.getByTestId("caption-looks").isVisible())) await page.locator('[data-section="video-captions"] .wb-sec-toggle').click();
 check("the caption looks are offered (the New page's eight)", (await page.locator("[data-testid=caption-looks] button").count()) === 8);
 await page.getByRole("button", { name: "One word at a time" }).click();
 await page.waitForTimeout(1500);
@@ -38,8 +39,9 @@ check("choosing one is saved on the project", meta.options.caption_style === "wo
 check("and shown as chosen", (await page.getByRole("button", { name: "One word at a time" }).getAttribute("aria-pressed")) === "true");
 await page.getByTestId("caption-looks").getByRole("button", { name: "Match the theme" }).click();   // back to what the reference project had
 await page.waitForTimeout(1000);
-await page.getByRole("button", { name: "Sounds", exact: true }).click();   // music and sounds: the Library's Sounds tab (also in Video settings)
-check("music and sounds are in the Sound tool", await page.getByTestId("sound-panel").isVisible());
+await page.getByRole("group", { name: "Library" }).getByRole("button", { name: "Sounds", exact: true }).click();   // music and sounds: the Library's Sounds tab (also in Video settings)
+await page.getByRole("group", { name: "Kind of sound" }).getByRole("button", { name: "Music" }).click();
+check("music and its loudness are in the Library's Sounds tab", await page.getByTestId("sound-panel").isVisible());
 await page.getByLabel("Music loudness").fill("30").catch(() => {});
 await page.getByRole("button", { name: "Some" }).click().catch(() => {});
 check("no page errors", errors.length === 0, errors.join("; "));

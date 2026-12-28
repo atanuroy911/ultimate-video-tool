@@ -1,14 +1,13 @@
 // W14: a change made through an MCP tool shows "Claude changed scene ..." in the open Studio; the person's own save says "person" and shows no notice.
-// Needs a scratch server on this computer. The change is made by e2e/mcp-change.py with the workbench Python (VT_PYTHON), on the suite's copy of the
+// Needs a scratch server on this computer. The change is made by e2e/mcp-change.py with the server's Python (VT_PYTHON for another), on the suite's copy of the
 // project; VT_CHANGE replaces it (the copy's id is in $VT_COPY).
-//   VT_URL=http://127.0.0.1:8791 VT_PROJECT=c2-mix VT_PROJECTS=E:/UltimateVideoTool/scratch/c2-projects node e2e/agent-toast.mjs
+//   VT_URL=http://127.0.0.1:8791 VT_PROJECT=reference VT_DATA=<scratch data> node e2e/agent-toast.mjs
 import { chromium } from "playwright-core";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { base, chromePath, ownCopy } from "./common.mjs";
-const pid = await ownCopy(process.env.VT_PROJECT || "c2-mix");
+import { base, chromePath, ownCopy, python } from "./common.mjs";
+const pid = await ownCopy(process.env.VT_PROJECT || "reference");
 process.env.VT_COPY = pid;
-const python = process.env.VT_PYTHON || "E:/UltimateVideoTool/venv-workbench/Scripts/python.exe";
 if (!process.env.VT_CHANGE) process.env.VT_CHANGE = `"${python}" "${fileURLToPath(new URL("./mcp-change.py", import.meta.url))}" ${pid}`;
 let pass = 0, fail = 0;
 const check = (n, ok, x = "") => { (ok ? pass++ : fail++); console.log(`${ok ? "ok  " : "FAIL"} ${n}${x ? "  " + x : ""}`); };

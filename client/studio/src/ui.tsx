@@ -18,11 +18,13 @@ export function Toasts() {
 
 export function Modal(props: { title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean }) {
   const t = useT();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && props.onClose();
+  const close = useRef(props.onClose);
+  close.current = props.onClose;
+  useEffect(() => {                                       // one listener for as long as it is open (see Menu below)
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [props]);
+  }, []);
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && props.onClose()}>
       <div className={`modal ${props.wide ? "wide" : ""}`} role="dialog" aria-modal="true" aria-label={props.title}>
@@ -133,20 +135,24 @@ export async function copyText(text: string, ok: string = "Copied"): Promise<boo
 /** A context menu at a point on screen (closes on outside click, Escape and scroll). */
 export function Menu(props: { x: number; y: number; onClose: () => void; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(props.onClose);
+  close.current = props.onClose;
   useEffect(() => {
     const down = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) props.onClose();
+      if (!ref.current?.contains(e.target as Node)) close.current();
     };
-    const key = (e: KeyboardEvent) => e.key === "Escape" && props.onClose();
+    // first in line, and only for the menu: the editor's own Escape let the scene go, the redraw took this listener away, and the menu stayed open
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); close.current(); } };
+    const scroll = () => close.current();
     window.addEventListener("mousedown", down);
-    window.addEventListener("keydown", key);
-    window.addEventListener("scroll", props.onClose, true);
+    window.addEventListener("keydown", key, true);
+    window.addEventListener("scroll", scroll, true);
     return () => {
       window.removeEventListener("mousedown", down);
-      window.removeEventListener("keydown", key);
-      window.removeEventListener("scroll", props.onClose, true);
+      window.removeEventListener("keydown", key, true);
+      window.removeEventListener("scroll", scroll, true);
     };
-  }, [props]);
+  }, []);
   const left = Math.min(props.x, window.innerWidth - 220);
   const top = Math.min(props.y, window.innerHeight - 260);
   return (

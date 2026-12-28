@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const repo = path.resolve(here, "..", "..");
 export const base = process.env.VT_URL || "http://127.0.0.1:8765";
+/** The server's own Python, for a suite that changes a video the way an assistant does. */
+export const python = process.env.VT_PYTHON || path.join(repo, "..", "server", ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
 
 export function chromePath() {
   if (process.env.VT_CHROME) return process.env.VT_CHROME;
@@ -55,9 +57,10 @@ export async function showElement(page, pid, sid, ei, tag = "9x16") {
     if ((s.src || s.id) !== sid) continue;
     const e = s.elements.find((x, i) => (x._i ?? i) === ei);
     if (!e) continue;
-    const t = Math.round(Math.min(s.end - 0.05, e.at + 1.4) * 100) / 100;          // the slider steps in hundredths
-    await page.locator('input[aria-label="Seek"]').fill(String(t));
-    await page.waitForTimeout(900);
+    const t = Math.round(Math.min(s.end - 0.05, e.at + 1.4) * 100) / 100;
+    await page.goto(`${base}/p/${pid}?t=${t}`, { waitUntil: "load" });               // the editor opens at that moment
+    await page.waitForSelector(".wb .wb-viewer", { timeout: 45000 });
+    await page.waitForTimeout(3000);
     return t;
   }
   return null;

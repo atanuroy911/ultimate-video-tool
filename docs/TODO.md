@@ -4,9 +4,8 @@ One list of what is left, in order. The plan behind each line is linked; how far
 
 ## Next (needs nobody)
 
-- [ ] **Old fixed styling in the editor's code** moved to the shared tokens. PLAN-PERFECT E13
-- [ ] **Old browser suites**: 57 run on GitHub at every change to the editor (`editor-browser.yml`); the 40 in its `OLD` line describe the editor as it
-  was in November or need special sample data. Bring each up to date or remove it.
+- [ ] **Fixed sizes written inside the editor's pages** (about 790 `style={{...}}`) moved to shared classes, page by page. The colours are done: 4 left of 163. PLAN-PERFECT E13
+- [ ] **Browser suites that need special data**: 11 (`DATA` in `editor-browser.yml`) need an AI that answers or a real recording; run them by hand when that part changes.
 - [ ] **App Films from a real app's recording** (the director lifts, taps and times words now, wide and upright). PLAN-APP-FILM
 - [ ] **The editor page's own memory**, second pass. PLAN-RUST R5
 

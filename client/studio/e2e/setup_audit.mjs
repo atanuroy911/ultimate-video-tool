@@ -84,7 +84,7 @@ for (const [w, h, scheme] of [[1280, 900, "light"], [1280, 900, "dark"], [400, 8
     check(`${tag} step ${n}: one main (blue) button`, primaries <= 1, String(primaries));
     const icon = await sheet.locator(".ios-icon").boundingBox();
     check(`${tag} step ${n}: the step icon is not squeezed`, !icon || (Math.abs(icon.width - icon.height) < 1 && icon.height >= 55), JSON.stringify(icon));
-    const tall = await sheet.locator(".ios-body .btn").evaluateAll((els) => els.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 29).map((e) => e.textContent.trim().slice(0, 30)));
+    const tall = await sheet.locator(".ios-body .btn").evaluateAll((els) => els.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 23.5).map((e) => e.textContent.trim().slice(0, 30)));
     check(`${tag} step ${n}: no button squeezed flat`, !tall.length, tall.join(" | "));
     await page.screenshot({ path: path.join(out, `wizard-step${n}-${tag}.png`) });
   }

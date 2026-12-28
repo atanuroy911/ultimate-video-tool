@@ -15,8 +15,9 @@ for(const [width,theme] of [[1280,'light'],[400,'dark']])for(const state of ['re
   return r.fulfill({json:{available:state!=='unavailable',busy:state==='busy',restarting:false,note:state==='unavailable'?'Restart using the server manager.':'Apps reconnect automatically.'}});
  });
  const page=await ctx.newPage();await page.goto('http://127.0.0.1:'+server.httpServer.address().port+'/__restart');await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
- await page.getByTestId('server-restart').waitFor();const button=page.getByRole('button',{name:'Restart server',exact:true});
- if(state==='unavailable')assert.equal(await button.count(),0);else if(state==='busy')assert(await button.isDisabled());else{await button.click();await page.getByRole('button',{name:'Restarting…',exact:true}).waitFor();assert.equal(calls,1);}
+ if(state==='unavailable'){await page.waitForTimeout(800);assert.equal(await page.getByTestId('server-restart').count(),0,'nothing is offered where it cannot be done');await ctx.close();console.log(width+' '+theme+' '+state+' PASS');continue;}
+ await page.getByTestId('server-restart').waitFor();const button=page.getByRole('button',{name:'Restart',exact:true});
+ if(state==='busy')assert(await button.isDisabled());else{await button.click();await page.getByRole('button',{name:'Restarting…',exact:true}).waitFor();assert.equal(calls,1);}
  await page.screenshot({path:path.join(out,width+'-'+theme+'-'+state+'.png'),animations:'disabled'});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await ctx.close();console.log(width+' '+theme+' '+state+' PASS');
 }
 }finally{await browser?.close();await server.close();}

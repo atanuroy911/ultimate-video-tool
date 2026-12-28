@@ -162,7 +162,7 @@ console.log("When nobody has answered yet");
   check("it says nobody has chosen and which one card is used meanwhile", /Choose which cards Video Tool may use\. Until then it uses only NVIDIA GeForce RTX 3060\./.test(await note.innerText()), await note.innerText());
   const dot = page.locator("[data-testid=gpu-choice-dot]:visible");
   await dot.first().waitFor({ timeout: 8000 });
-  check("the Server item in the sidebar has a small dot, named for a screen reader, and there is no banner", (await dot.count()) === 1 && /choice is waiting/.test((await dot.first().getAttribute("aria-label")) || "") && (await page.locator(".banner").count()) === 0);
+  check("the Server item in the sidebar has a small dot, named for a screen reader, and there is no banner about it", (await dot.count()) === 1 && /choice is waiting/.test((await dot.first().getAttribute("aria-label")) || "") && (await page.locator(".banner", { hasText: /graphics|card/i }).count()) === 0);
   await page.getByTestId("gpu-keep").click();
   await page.waitForFunction(() => !document.querySelector("[data-testid=gpu-needs-choice]"));
   check("'Keep this' saves the cards that are on as the answer", JSON.stringify(seen.puts.at(-1)) === JSON.stringify({ allowed: ["GPU-3060"] }), JSON.stringify(seen.puts));

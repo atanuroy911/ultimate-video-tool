@@ -16,11 +16,11 @@ console.log("First open");
   await page.route(/\/api\/setup$/, (r) => r.request().method() === "GET" ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ done: false, step: "welcome", server: { name: "Video Tool", os: "Linux", data_dir: "/home/x" }, existing: { comfy: [], ollama: [] }, hardware: { gpus: [] }, recommended: {}, engines: [], bundle_catalog: {}, steps: ["welcome"], choices: {} }) }) : r.continue());
   await page.goto(base + "/", { waitUntil: "load" });
   await page.waitForTimeout(2500);
-  check("a server not set up yet says so, in words, with a way to set it up", /Set up server/.test(await text(page)) && /engines you need/.test(await text(page)));
-  await page.getByRole("button", { name: "Later" }).click();
-  check("Later puts the banner away", !/Set up server/.test(await text(page)));
+  check("a server not set up yet says so, in words, with a way to set it up", /Finish setting up/.test(await text(page)) && (await page.getByRole("button", { name: "Set up", exact: true }).count()) === 1);
+  await page.getByRole("button", { name: "Not now" }).click();
+  check("Not now puts the banner away", !/Finish setting up/.test(await text(page)));
   await page.reload({ waitUntil: "load" }); await page.waitForTimeout(2500);
-  check("and it stays away after the app is opened again", !/Set up server/.test(await text(page)));
+  check("and it stays away after the app is opened again", !/Finish setting up/.test(await text(page)));
   await page.screenshot({ path: "e2e/out/connection/first-open.png" });
   await page.close();
 }

@@ -31,7 +31,7 @@ export default function UpdateCheck() {
     return () => clearInterval(timer);
   }, [job?.id, working, load]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!c || c.state === "none" || (c.state === "running" && !repairing)) return null;
+  if (!c || !(c.state === "ok" || c.state === "attention" || (c.state === "running" && repairing))) return null;       // also for an answer it does not know: this stands on every page
   const away = () => { setC(null); post("/api/setup/update-check/seen").catch(() => {}); };
   const fetchMissing = () => post<Job>("/api/setup/update-check/download").then(setJob).catch((e) => toast(e.message, "err"));
   const repair = () => post("/api/setup/update-check/repair").then(() => setRepairing(true)).catch((e) => toast(e.message, "err"));
@@ -52,7 +52,7 @@ export default function UpdateCheck() {
       {repairing || working ? <span className="small update-check-busy"><Spinner /> {working ? `${Math.round((job?.frac ?? 0) * 100)} %` : ""}</span> : <>
         <button className="btn sm ghost" onClick={away}>Not now</button>
         {c.repair ? <button className="btn sm primary" onClick={repair}>Repair</button>
-          : c.download.length > 0 && <button className="btn sm primary" onClick={fetchMissing}>Download {c.gb} GB</button>}
+          : c.download?.length > 0 && <button className="btn sm primary" onClick={fetchMissing}>Download {c.gb} GB</button>}
       </>}
     </div>
   );

@@ -31,7 +31,7 @@ try{
   const facts=await page.evaluate(measureFrame,1,{});
   assert(facts.some(f=>f.includes("Maya's face")&&f.includes('100%')),facts.join('\n'));
   await page.locator('.el-tag').evaluate(node=>node.style.left='500px');
-  assert(!(await page.evaluate(measureFrame,1,{})).some(f=>f.includes("Maya's face")));
+  assert(!(await page.evaluate(measureFrame,1,{})).some(f=>f.includes("% of Maya's face")));
   console.log(kind+': face coverage detected; clear face has no warning PASS');
  }
  await reset(`<div class="el el-media_frame" data-el="0" style="width:400px;height:400px"><img data-faces="[[0.4,0.2,0.2,0.2]]" data-person-name="Photo person" data-source-width="800" data-source-height="400" style="width:400px;height:400px;object-fit:cover;object-position:50% 50%"></div><div class="el el-tag" data-el="1" style="left:120px;top:80px;width:160px;height:80px">Picture</div>`);

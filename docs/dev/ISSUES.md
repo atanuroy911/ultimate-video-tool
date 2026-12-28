@@ -2,6 +2,13 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-28 (found by the old browser suites)
+
+- **Fixed: Escape did not close a scene's menu.** The editor's own Escape let the scene go first; the redraw took the menu's listener away before its turn. Menus take Escape first now, and dialogs keep one listener.
+- **Fixed: the Design panel jumped back to its Text section** after a change that draws the picture anew (Blend). It waits that moment out.
+- **Fixed: an unexpected answer to the "Updated" notice took the whole page down.** The notice shows nothing instead.
+- **Fixed: white words on light pink in the plan's cards in the dark theme**, and a purple box on New video.
+
 ## 2026-12-28 (the director's look at its own film)
 
 - **Fixed: a film was called clean while words lay over its laptop.** The last check of the director's review (`video.verify`) and its look at a scene (`scene.look`) measured the cut only,

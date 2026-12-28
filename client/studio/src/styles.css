@@ -386,7 +386,7 @@ pre.code { background: var(--panel-2); border-radius: 12px; padding: 10px 12px; 
 .dash-filters button:disabled { opacity: .4; cursor: default; }
 /* contrast fixes (axe, WCAG AA) */
 [data-theme="dark"] .dash-filters button.on, [data-theme="dark"] button[role="radio"][aria-checked="true"]:not(.seg button) { background: var(--accent); color: var(--on-accent); }
-[data-theme="dark"] .chip { color: var(--text-muted); }
+[data-theme="dark"] .chip { color: color-mix(in srgb, var(--text) 75%, var(--text-muted)); }
 .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .catalog-card { gap: 6px; }
 .catalog-card.bad { opacity: .75; }

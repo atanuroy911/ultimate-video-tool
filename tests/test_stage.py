@@ -105,6 +105,15 @@ def test_the_layout_check_sees_the_phone_and_words_that_run_over_it(video):
     assert any('"line" runs over "phone"' in f["says"] for f in bad["faults"])
 
 
+def test_the_coloured_box_of_a_word_is_measured_too(video):
+    """The letters stand clear of the phone, the box behind them does not."""
+    wide = (PAGE % (60, "")).replace("</style>", "[data-word]:last-child{padding-right:4em !important}</style>")
+    boxed = wide.replace("[0.2, 0.9])", "[0.2, 0.9], { box: [1], boxColor: '#e33' })")
+    assert boxed != wide
+    says = [[f["says"] for f in shots.facts(_write(video, page, name))["faults"] if "runs over" in f["says"]] for name, page in (("plain", wide), ("boxed", boxed))]
+    assert says[0] == [] and len(says[1]) == 1 and 'the coloured box behind the text "line" runs over "phone"' in says[1][0]
+
+
 def test_the_phone_plays_the_right_second_and_moves_with_the_persons_edit(video, tmp_path):
     from PIL import Image
 

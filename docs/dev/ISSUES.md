@@ -9,7 +9,7 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 - **Fixed: Claude on the server could not redraw a scene during its review** (`get_shot`, `write_shot` and `get_shot_frame` were not among its tools), and was not told how.
 - **Fixed: a fault the director kept on purpose still failed the last check** until its review was over.
 - **Fixed: small captions repeated the large words of a drawn scene, on top of its phone.** It is measured, and a review can turn the captions of a drawn scene off (it could only move them).
-- Open: the coloured box behind a word (`st.words`, `box`) may lie over the top of a phone; only the letters are measured.
+- **Fixed: the coloured box behind a word (`st.words`, `box`) could lie over the top of a phone** while its letters stood clear. The box is measured as well.
 
 ## 2026-12-26 (scenes for another shape)
 

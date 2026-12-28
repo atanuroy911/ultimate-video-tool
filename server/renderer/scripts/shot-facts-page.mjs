@@ -48,6 +48,10 @@ export function shotFacts() {
     const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return null; const p = m[1].split(/[ ,/]+/).map(Number); return { c: p.slice(0, 3), a: p[3] === undefined ? 1 : p[3] }; };
   const light = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const contrast = (a, b) => { const x = light(a), y = light(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  // the coloured boxes a text stands on: its own ground, and those behind single words (st.words fills them from the left)
+  const plates = (e) => [e, ...e.querySelectorAll("*")].flatMap((n) => { const s = getComputedStyle(n), b = n.getBoundingClientRect(), bg = rgb(s.backgroundColor), wide = parseFloat(s.backgroundSize);
+    const part = bg && bg.a >= 0.5 ? 1 : s.backgroundImage.includes("gradient") ? (s.backgroundSize.trim().split(" ")[0].endsWith("%") ? Math.min(1, wide / 100) : 1) : 0;
+    return part > 0 && strength(n) > 0.5 && b.width > 1 && b.height > 1 ? [{ x0: b.left, x1: b.left + b.width * part, y0: b.top, y1: b.bottom }] : []; });
   const state = () => all.map((e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e);
     return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height), Math.round(s.opacity * 50), s.strokeDashoffset, s.fill, s.backgroundColor, s.clipPath, s.transform.slice(0, 40), e.children.length ? "" : e.textContent].join(); }).join("|");
 
@@ -89,7 +93,8 @@ export function shotFacts() {
       on.slice(i + 1).forEach((b) => { if (shared(a.b, b.b) > 0.06 * Math.min(total(a.b), total(b.b))) say(t, "tt" + a.id + b.id, `the texts "${a.id}" and "${b.id}" are drawn over each other`); });
       for (const s of boxes) {                                             // a phone, a laptop or a sheet of the 3D stage has no colour of its own to measure: words over it are words over a picture
         if (!["phone", "laptop", "card"].includes(s.dataset.stage) || strength(s) < 0.5) continue;
-        const r = s.getBoundingClientRect(), part = shared(a.b, [{ x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }]) / Math.max(1, total(a.b));
+        const r = s.getBoundingClientRect(), over = [{ x0: r.left, x1: r.right, y0: r.top, y1: r.bottom }], part = shared(a.b, over) / Math.max(1, total(a.b));
+        if (r.width > 6 && part <= 0.04 && plates(a.e).some((p) => shared([p], over) > 0.04 * area(p))) say(t, "plate" + a.id + id(s), `the coloured box behind the text "${a.id}" runs over "${id(s)}": move one of them a little further away`);
         if (r.width > 6 && part > 0.04) say(t, "over" + a.id + id(s), `the text "${a.id}" runs over "${id(s)}": move one of them, or make the text narrower`);
       }
       const ink = rgb(getComputedStyle(a.e).color);

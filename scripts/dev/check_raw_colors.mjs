@@ -25,6 +25,12 @@ const EXEMPT = [
   ["src/components/ColorField.tsx", "colour pickers"],
   ["src/workbench/effects.ts", "the colours an effect is put on the video with"],
   ["src/review/layerOps.ts", "a new text layer's colours in the video"],
+  ["src/components/TitleBar.tsx", "the app's own mark: a drawing"],
+  ["src/review/PosePicture.tsx", "a small figure that shows a pose"],
+  ["src/review/CastEditor.tsx", "a character's clothes, skin and ink in the video"],
+  ["src/review/SchemaForm.tsx", "what a colour picker for a video element starts from"],
+  ["src/components/ColourWells.tsx", "colour pickers for the video"],
+  ["src/pages/Channels.tsx", "the colour picker of a series"],
 ];
 const exempt = (rel) => EXEMPT.some(([p]) => rel.includes(p));
 

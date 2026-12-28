@@ -186,7 +186,7 @@
 .fx-tile-x:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 @media (hover: none) { .fx-tile-x { opacity: 1; } }
 .fx-tile { display: flex; flex-direction: column; gap: 4px; width: 124px; padding: 0; border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; border-radius: var(--r-md); }
-.fx-tile-pic { position: relative; display: block; width: 124px; height: 72px; border-radius: var(--r-md); overflow: hidden; background: #3a4152; color: #fff; font-size: var(--fs-11); isolation: isolate; contain: strict; --font-head: "Inter", "Anek Bangla", sans-serif; --ink: #111827; --accent2: #ffd400; }
+.fx-tile-pic { position: relative; display: block; width: 124px; height: 72px; border-radius: var(--r-md); overflow: hidden; background: var(--sample-tile); color: var(--on-picture); font-size: var(--fs-11); isolation: isolate; contain: strict; --font-head: "Inter", "Anek Bangla", sans-serif; --ink: var(--sample-ink); --accent2: var(--hue-yellow); }
 .fx-tile-name { font-size: var(--fs-12); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fx-tile:hover .fx-tile-pic { box-shadow: 0 0 0 2px var(--border-strong); }
 .fx-tile.on .fx-tile-pic { box-shadow: 0 0 0 2px var(--accent); }

@@ -616,14 +616,10 @@ export default function NewPage() {
                 <textarea rows={trimmedText && !LINK.test(trimmedText) ? 7 : 2} className="bn" value={typedText} onChange={(e) => setTypedText(e.target.value)} aria-label="Link or script"
                   placeholder={"Paste a YouTube link, or write your script here…\nলিংক দিন, অথবা এখানে স্ক্রিপ্ট লিখুন।"} maxLength={6000} />
                 {trimmedText && LINK.test(trimmedText) && (
-                  <div style={{ background: "rgba(99, 102, 241, 0.1)", border: "1px solid rgba(99, 102, 241, 0.25)", borderRadius: 10, padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: "0.85rem" }}>
-                      <Scissors size={16} style={{ color: "var(--accent, #6366f1)" }} />
-                      <span>Want to extract multiple viral Shorts highlights from this video?</span>
-                    </div>
-                    <button type="button" className="btn sm primary" onClick={() => nav(`/shorts?url=${encodeURIComponent(trimmedText)}`)}>
-                      Open Shorts Extractor
-                    </button>
+                  <div className="link-shorts">
+                    <Scissors size={16} aria-hidden="true" />
+                    <span>This video can also become several Shorts.</span>
+                    <button type="button" className="btn sm" onClick={() => nav(`/shorts?url=${encodeURIComponent(trimmedText)}`)}>Make Shorts</button>
                   </div>
                 )}
                 {trimmedText && !LINK.test(trimmedText) && (() => {

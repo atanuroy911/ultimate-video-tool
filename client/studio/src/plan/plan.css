@@ -1,11 +1,8 @@
 /* The plan review: the existing step sheet, wider on a desktop, with the cards, the strip and the board. Colours are paired with words and icons; nothing relies on colour alone. */
 .ios-sheet.wide { width: min(880px, 100%); }
-.pl-m-made { --pl: #d63384; --pl-soft: rgb(214 51 132 / .12); }
+.pl-m-made { --pl: var(--plan-made); --pl-soft: var(--plan-made-soft); }
 .pl-m-repeat { --pl: var(--warn); --pl-soft: color-mix(in srgb, var(--warn) 16%, transparent); }
-.pl-m-card { --pl: #5f5f64; --pl-soft: rgb(120 120 128 / .16); }
-[data-theme="dark"] .pl-m-made { --pl: #ff7ab8; --pl-soft: rgb(255 122 184 / .18); }
-[data-theme="dark"] .pl-m-repeat { --pl: #ffb84d; --pl-soft: rgb(255 184 77 / .18); }
-[data-theme="dark"] .pl-m-card { --pl: #aeaeb3; --pl-soft: rgb(120 120 128 / .3); }
+.pl-m-card { --pl: var(--plan-card); --pl-soft: var(--plan-card-soft); }
 
 .pl-medium { display: flex; flex-wrap: wrap; gap: 6px; }
 .pl-m { border: 1.5px solid var(--border-strong); background: var(--panel-2); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer; min-height: 32px; }
@@ -21,9 +18,9 @@
 .pl-strip { padding: 4px 0 10px; }
 .pl-strip-track { position: relative; height: 56px; background: var(--fill); border-radius: 12px; overflow: hidden; }
 .pl-seg { position: absolute; top: 0; bottom: 0; border: 0; border-left: 1px solid var(--bg); background: var(--pl-soft); color: var(--text); cursor: pointer; padding: 0; display: flex; align-items: flex-end; justify-content: center; min-width: 14px; }
-.pl-seg.on { background: var(--pl); color: #fff; }
+.pl-seg.on { background: var(--pl); color: var(--on-primary); }
 .pl-pin { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--pl); }
-.pl-seg.on .pl-pin { background: #fff; }
+.pl-seg.on .pl-pin { background: var(--on-primary); }
 .pl-seg-n { font-size: 11px; font-weight: 700; padding-bottom: 4px; }
 .pl-seg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 

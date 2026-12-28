@@ -18,7 +18,7 @@
 .shorts-pick-body { flex: 1; min-width: 0; padding: 16px 14px 16px 0; background: none; color: var(--text); border: 0; text-align: left; font: inherit; cursor: pointer; }
 .shorts-pick-body small { display: block; color: var(--muted); margin-top: 6px; }
 .shorts-review { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.shorts-player { background: #09090b; color: #fff; border-radius: 14px; overflow: hidden; display: grid; place-items: center; min-height: 240px; }
+.shorts-player { background: var(--picture); color: var(--on-picture); border-radius: 14px; overflow: hidden; display: grid; place-items: center; min-height: 240px; }
 .shorts-player video { width: 100%; max-height: 420px; object-fit: contain; }
 .shorts-player audio { max-width: 100%; }
 .shorts-review blockquote { margin: 0; padding: 12px 16px; border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 0 10px 10px 0; }

@@ -24,7 +24,7 @@
 .share-video-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .share-video-heading h2 { overflow-wrap: anywhere; margin-bottom: 5px; }
 .share-preview-row { display: grid; grid-template-columns: minmax(120px, 180px) minmax(0, 1fr); align-items: center; gap: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
-.share-film { height: 220px; background: #080809; border-radius: 12px; overflow: hidden; display: grid; place-items: center; color: #aaa; }
+.share-film { height: 220px; background: var(--picture); border-radius: 12px; overflow: hidden; display: grid; place-items: center; color: var(--on-picture-muted); }
 .share-film video, .share-film img { width: 100%; height: 100%; object-fit: contain; }
 .share-preview-row .btn, .share-preview-row .chip { align-self: flex-start; }
 .post-composer { gap: 18px; padding-top: 22px; }
@@ -34,7 +34,7 @@
 .account-choice.on { border-color: var(--accent); background: var(--accent-soft); }
 .account-choice small { display: block; color: var(--muted); font-size: 11px; }
 .platform-mark { width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center; border-radius: 11px; color: var(--text); background: var(--fill); font-size: 20px; font-weight: 700; }
-.platform-youtube { background: #ffeded; color: var(--err); } .platform-instagram { background: #fbeafa; color: #a52183; } .platform-facebook { background: #e9f1ff; color: #1564cf; }
+.platform-youtube { background: var(--youtube-soft); color: var(--err); } .platform-instagram { background: var(--instagram-soft); color: var(--instagram); } .platform-facebook { background: var(--facebook-soft); color: var(--facebook); }
 .platform-mock { background: var(--ok-soft); color: var(--ok); }
 .post-platform { border: 1px solid var(--border); border-radius: 12px; display: grid; gap: 12px; padding: 16px; }
 .post-platform legend { padding: 0 6px; font-weight: 600; }

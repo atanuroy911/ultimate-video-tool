@@ -229,7 +229,7 @@ export function OptionPage({ id, c }: { id: OptionId; c: OptionsCtx }) {
     case "look":
       return (
         <Grid label="Look">
-          <Card selected={c.theme === "auto"} onPick={() => c.setTheme("auto")} title="Automatic" about="Picked to suit the words." visual={<span className="swatch-strip">{["#f26a1f", "#35e0ff", "#12a36b", "#7c4dff"].map((x) => <i key={x} style={{ background: x }} />)}</span>} />
+          <Card selected={c.theme === "auto"} onPick={() => c.setTheme("auto")} title="Automatic" about="Picked to suit the words." visual={<span className="swatch-strip">{["var(--hue-orange)", "var(--hue-cyan)", "var(--hue-green)", "var(--hue-indigo)"].map((x) => <i key={x} style={{ background: x }} />)}</span>} />
           {c.themes.filter((t) => !t.name.startsWith("auto-")).map((t) => (
             <Card key={t.name} selected={c.theme === t.name} onPick={() => c.setTheme(t.name)} title={t.label || t.name} visual={
               <span className="look-frame" style={{ background: t.color.bg, color: t.color.ink }}><b style={{ color: t.color.accent }}>Title</b><i style={{ background: t.color.accent2 }} /><small>Subtitle line</small></span>} />

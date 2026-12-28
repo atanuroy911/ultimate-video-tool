@@ -28,7 +28,7 @@ function Framing({ still, shape, focus, onFocus }: { still: MediaItem; shape: nu
       <div role="button" tabIndex={0} aria-label="Click where the subject is" style={{ position: "relative", width: 260, maxWidth: "100%", cursor: "crosshair", overflow: "hidden", borderRadius: 10, lineHeight: 0 }}
         onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onFocus((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }}>
         <img src={still.url} alt="" style={{ width: "100%", display: "block" }} draggable={false} />
-        <div style={{ position: "absolute", left: `${left * 100}%`, top: `${top * 100}%`, width: `${w * 100}%`, height: `${h * 100}%`, boxShadow: "0 0 0 999px rgba(0,0,0,.5)", outline: "2px solid #fff", pointerEvents: "none" }} />
+        <div style={{ position: "absolute", left: `${left * 100}%`, top: `${top * 100}%`, width: `${w * 100}%`, height: `${h * 100}%`, boxShadow: "0 0 0 999px var(--scrim-soft)", outline: "2px solid var(--on-picture)", pointerEvents: "none" }} />
       </div>
       <span className="small muted">The bright window is what the clip will show. Click where the subject is.</span>
     </div>

@@ -70,6 +70,12 @@
   --tl-playhead: #161619;
   --tl-select: #161619;
   --tl-wave: rgb(255 255 255 / 0.5);
+
+  /* the plan's colours, by how a part of the video is made */
+  --plan-made: #d63384;
+  --plan-made-soft: rgb(214 51 132 / 0.12);
+  --plan-card: #5f5f64;
+  --plan-card-soft: rgb(120 120 128 / 0.16);
 }
 
 [data-theme="dark"] {
@@ -131,6 +137,11 @@
   --tl-playhead: #ffffff;
   --tl-select: #ffffff;
   --tl-wave: rgb(255 255 255 / 0.4);
+
+  --plan-made: #ff7ab8;
+  --plan-made-soft: rgb(255 122 184 / 0.18);
+  --plan-card: #aeaeb3;
+  --plan-card-soft: rgb(120 120 128 / 0.3);
 }
 
 /* Type, size, motion: the same in both themes */
@@ -158,6 +169,40 @@
   --h-control: 28px;
   --scrim: rgb(0 0 0 / 0.72);       /* a dark chip over a picture (a clip's length on a media tile) */
   --on-clip: #ffffff;              /* words on a timeline clip, either theme: check_contrast tests it on every --clip-* */
+  --scrim-soft: rgb(0 0 0 / 0.4);  /* the same over a whole picture, which stays visible */
+  --backdrop: rgb(0 0 0 / 0.32);   /* behind a dialog or a sheet */
+  --picture: #000000;              /* around a film or a picture, either theme */
+  --on-picture: #ffffff;           /* words and lines over a picture or a scrim */
+  --on-picture-muted: #bbbbbb;
+  --shadow-on-picture: 0 1px 8px rgb(0 0 0 / 0.5);
+  --knob: #ffffff;                 /* the round part of a switch or a slider */
+  --knob-shadow: 0 2px 4px rgb(0 0 0 / 0.2), 0 0 1px rgb(0 0 0 / 0.15);
+
+  /* the log of a job: a dark sheet in either theme */
+  --console: #0f1115;
+  --console-text: #d7dae0;
+  --console-dim: #9aa1ae;
+  --console-step: #7fb4ff;
+  --console-warn: #ffd479;
+
+  /* a few hues for icons and small samples: never for words or states */
+  --hue-orange: #f26a1f;
+  --hue-yellow: #ffd60a;
+  --hue-green: #12a36b;
+  --hue-teal: #30b0c7;
+  --hue-cyan: #35e0ff;
+  --hue-indigo: #5e5ce6;
+  --hue-violet: #bf5af2;
+  --hue-pink: #ff375f;
+  --sample-sky: linear-gradient(135deg, #2b3550, #11151f);   /* the scene behind a caption sample */
+  --sample-glow: rgb(99 140 255 / 0.35);
+  --sample-tile: #3a4152;
+  --sample-ink: #111827;
+  --youtube-soft: #ffeded;
+  --instagram: #a52183;
+  --instagram-soft: #fbeafa;
+  --facebook: #1564cf;
+  --facebook-soft: #e9f1ff;
   --h-topbar: 40px;
   --h-title: 0px;                 /* the desktop window's own bar (shell.css: 40px there); layers over the whole window leave it free */
   --w-side: 0px;                  /* the sidebar, where there is one (shell.css) */

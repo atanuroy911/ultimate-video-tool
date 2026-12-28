@@ -1868,3 +1868,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - **Memory (PLAN-RUST R5):** no leak. What cost most was the library's tiles and the light on the home page; both in ISSUES with numbers. Tiles draw a small copy once (`Still`), two files at a time, only when in view.
 - **How to measure it:** a fresh Chrome per reading, driven by bare DevTools commands without `Network.enable`, private memory of the page and of the graphics process. Playwright's recording and its element handles add
   memory that is not the app's.
+
+## 2026-12-29: a film from a real app's recording
+
+- Recorded this app itself (23 s, a computer screen, real clicks) and had Claude Sonnet direct a 17 s Bangla App Film from it, four times, fixing the tool in between, never the film.
+- **Film 1:** words on time, strong colours, but the app stood on a laptop with letters 7 px high in four of eight scenes, cut off by the right edge. **Film 2** (lift works on a laptop, the check says "too small"): the laptop
+  grew, still nothing was lifted, though the check asked for it in every round. The reason was in its talk log: it had never seen the recording. **Film 3** (`look_at_media`): it looked, and lifted a part in four of
+  six scenes; two of the lifts were empty or ran off the frame, which nothing measured. **Film 4** (both measured): 14 minutes of directing and 80 s of review, four parts lifted
+  large and readable, nothing measured left. Still to see in it: the first scene keeps its small captions (its own text leaves out one spoken word), and the headline's lift takes a strip of the page beside it.
+- Lesson: when a director keeps leaving a fault, look at what it was given before telling it louder.

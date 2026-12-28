@@ -48,7 +48,9 @@ video-shotcraft's numbers (Apache-2.0, already in `third_party/`). No code was c
   words on their seconds, larger texts; the upright one (8.5 minutes, its own look at the cut included) also lifts the total, and nothing measured is left to fix
 - [x] No small captions over a scene that says its words itself (2026-12-26): the next wide film by Claude Sonnet, 8 minutes, turned them off in all seven scenes and showed every word; nothing
   measured was left to fix. It used no `lift`
-- [ ] A real app's recording, judged by the owner
+- [x] A film from a real app's recording (2026-12-29): this app itself on a laptop, 17 s, Claude Sonnet, nothing done by hand. It took a look at the recording with rulers (`look_at_media`), lifting off a
+  laptop, and four new measurements (too small to read, a strip cut off, a lifted part that is empty or off the frame); the fourth film had four readable parts and no fault left
+- [ ] The owner's own app and recording, judged by the owner
 - [x] The same film in 9:16, directed for that shape from the start
 - [x] A finished film turned into another shape: one button on the Export page, the video's director draws each scene again for that frame (`vt/direction/shapes.py`).
   Tried with Claude Sonnet on a 9:16 film of seven scenes: all seven drawn for 16:9 in 2 min 23 s, no fault measured. Wide to 9:16 (2026-12-28): eight scenes in 2 min 11 s

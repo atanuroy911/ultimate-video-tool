@@ -5,7 +5,6 @@ One list of what is left, in order. The plan behind each line is linked; how far
 ## Next (needs nobody)
 
 - [ ] **Browser suites that need special data**: 11 (`DATA` in `editor-browser.yml`) need an AI that answers or a real recording; run them by hand when that part changes.
-- [ ] **App Films from a real app's recording** (the director lifts, taps and times words now, wide and upright). PLAN-APP-FILM
 
 ## Proof on real videos
 
@@ -18,6 +17,7 @@ One list of what is left, in order. The plan behind each line is linked; how far
 ## Needs the owner
 
 - [ ] Install the released app, let it fetch its models, make a video, uninstall it. After its next update, see that the first page says setup and models were checked.
+- [ ] An App Film from a recording of the owner's own app (one from this app is made: PLAN-APP-FILM).
 - [ ] A whole film in one of the newest styles, and a real song in Lyric Video.
 - [ ] Which styles and voices are good enough.
 - [ ] Social accounts and app keys; an ElevenLabs key if that voice is wanted.

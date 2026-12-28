@@ -37,12 +37,12 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | sfx files (assets/sfx) | 73 |
 | cartoon characters / scenes (assets/cartoon) | 4, 4 |
 | ComfyUI workflow assets | breeze_clone.json, breeze_design.json, breeze_direction.json, klein_t2i.json, ltx23_i2v.json, omnivoice_clone.json, omnivoice_design.json, qwen21_t2i.json, wan22_5b_i2v.json, wan22_i2v.json, zimage_t2i.json |
-| MCP tools / prompts | 53, 4 |
+| MCP tools / prompts | 54, 4 |
 | REST API | api routes: 329, methods: 333 |
 | downloadable models (vt/models.py) | 5 |
-| python source | files: 322, lines: 61260 |
+| python source | files: 322, lines: 61317 |
 | renderer runtime (js+css) lines | 11640 |
-| studio source | files: 395, lines: 48592, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| studio source | files: 395, lines: 48597, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 118 |
 | pytest files | 243 |
 <!-- facts:end -->

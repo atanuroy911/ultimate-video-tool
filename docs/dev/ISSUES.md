@@ -2,6 +2,14 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-29 (the first film from a real app's recording)
+
+- **Fixed: the director could not see the recording it was filming.** It got captions (what happens, and when), never a picture, and was asked for the place of a part on the screen. `look_at_media` shows it any second with
+  rulers from 0 to 1.
+- **Fixed: only a phone's screen could be lifted.** `st.lift` threw for a laptop; its lid is tilted and stands above the thing's middle. A test compares the pixels of the part before and as it leaves.
+- **Fixed: nothing said that an app was too small to read,** that a narrow strip of a phone or laptop was cut off by the frame, that a lifted part was empty (the recording had moved on), or that it ran off the frame.
+- **Fixed: "1 sentences"** on New video, the script page, the plan and the export page.
+
 ## 2026-12-29 (the editor page's memory)
 
 - **Fixed: the media library kept a player open for every clip and every photo at its full size,** to show tiles 120 px wide. With 20 clips and 10 photos the graphics memory went from 374 to 803 MB; now from 285 to

@@ -73,7 +73,7 @@ R5 is our own page.
 - [ ] **R4 Rust inside the server where measured.** Only for code that profiling shows is slow or memory-heavy (candidates: audio
   peaks and levels, building the composition data, piping frames to the encoder), as Python modules built with PyO3/maturin, one
   at a time, each with a before/after number and the same tests.
-- [ ] **R5 The editor page's own memory.** Measure the production build (not the dev build); find what holds memory (timeline
+- [x] **R5 The editor page's own memory.** Measure the production build (not the dev build); find what holds memory (timeline
   thumbnails and waveforms, the composition frame, undo history) with a heap snapshot; cut what is not needed.
   (2026-12-05, first pass: production build, c2-mix open: renderer 241-258 MB against 76-79 MB for the home page; of the
   difference the preview frame is ~70 MB, loaded code ~70 MB, the timeline ~5 MB; JS heap 28-43 MB. Done: scene thumbnails are
@@ -87,6 +87,8 @@ R5 is our own page.
   the preview, hardware-decoded) and the preview frame ~80 MB. In the Studio a video more than 3 s from the playhead now lets go of its
   source (vt-media.js `syncVideos`; the export, a top-level page, is untouched): editor 338-377 MB; the gain grows with the number of
   video clips in a video.)
+  (2026-12-29, second pass, production build, a fresh Chrome per reading: the page 50 MB at home, about 145 in the editor, and still 147 after a video was opened and left 24 times: no leak. Graphics memory: home
+  229 -> **200 MB** (its soft light), opening a library of 20 clips and 10 photos **+159 MB instead of +429** (`Still.tsx`). What remains in the editor is mostly loaded code, HyperFrames' kit first, see above.)
 
 ## Swift (measured 2026-12-25 in the real window, `client/studio/e2e/swift.mjs`)
 

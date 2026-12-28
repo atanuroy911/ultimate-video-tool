@@ -1,4 +1,5 @@
 import { useT } from "../i18n";
+import { Still } from "../components/Still";
 import { ImageIcon, Lock, Sparkles, Unlock } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MenuItem, Popover } from "../ds";
@@ -32,7 +33,7 @@ export default function MomentCard({ m, index, urls, busy, onEdit, onPreview, in
       </header>
       <div className="pl-card-body">
         <div className="pl-frame">
-          {picture ? <img src={picture} alt={`Picture for moment ${index + 1}`} loading="lazy" />
+          {picture ? <Still src={picture} alt={`Picture for moment ${index + 1}`} />
             : m.medium === "card" || m.medium === "repeat" ? <span className="pl-frame-word bn">{beatWord || m.text.split(" ")[0]}</span>
             : <span className="pl-frame-empty"><ImageIcon size={22} aria-hidden /><small>{tt("pl.notdrawn")}</small></span>}
         </div>

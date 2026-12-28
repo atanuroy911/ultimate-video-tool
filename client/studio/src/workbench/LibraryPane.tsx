@@ -1,6 +1,7 @@
 // The Library pane (docs/plans/PLAN-WORKBENCH.MD W8.3; what moved here: docs/dev/editor-map.md): a search field and a ＋ menu, one row of
 // tabs (Scenes · Script · Media · Elements · Effects · Sounds), and under it the existing panel of the tab chosen. The page gives the panels; this only frames them.
 import { useEffect, useState, type ReactNode } from "react";
+import { Still } from "../components/Still";
 import { Plus, Search, X } from "lucide-react";
 import { MenuItem, Popover } from "../ds";
 import { Seg } from "../ui";
@@ -81,7 +82,7 @@ export function MediaGrid({ items, query, onOpenBin, onAdd }: { items: MediaItem
                 <li key={m.id}>
                   <button type="button" className="wb-media-tile" title={`${name}. Click to put it on the timeline at the playhead`} aria-label={`Add ${name} at the playhead`} onClick={() => onAdd(m)}>
                     <span className="wb-media-thumb">
-                      {m.kind === "image" ? <img src={m.url} alt="" loading="lazy" /> : <video src={m.url} muted preload="metadata" />}
+                      <Still src={m.url} clip={m.kind !== "image"} />
                       {m.kind !== "image" && m.duration > 0 && <span className="wb-media-dur">{fmtTime(m.duration)}</span>}
                     </span>
                     <span className="wb-media-name bn">{name}</span>

@@ -1,4 +1,5 @@
 import { Brush, Image as ImageIcon, RefreshCw } from "lucide-react";
+import { Still } from "../components/Still";
 import { useCallback, useEffect, useState } from "react";
 import { get, post } from "../api";
 import { useT } from "../i18n";
@@ -44,7 +45,7 @@ export default function PictureTools({ pid, sid, media, onChanged }: { pid: stri
           <div className="ce-tries" role="group" aria-label={tr("ed.pic.earlier")}>
             {info.tries.map((t) => (
               <button key={t.media} className={t.current ? "on" : ""} aria-pressed={t.current} title={t.draw} onClick={() => !t.current && use(t.media)}>
-                <img src={t.url} alt={t.draw || tr("ed.pic.anearlier")} />
+                <Still src={t.url} alt={t.draw || tr("ed.pic.anearlier")} />
               </button>
             ))}
           </div>
@@ -54,7 +55,7 @@ export default function PictureTools({ pid, sid, media, onChanged }: { pid: stri
           </div>
           {own && (
             <div className="ce-media" role="group" aria-label={tr("ed.pic.yours")}>
-              {media.filter((m) => m.url).slice(0, 18).map((m) => <button key={m.id} className="ce-own" onClick={() => { use(m.id); setOwn(false); }} title={m.caption || m.id}><img src={m.url} alt={m.caption || m.id} /></button>)}
+              {media.filter((m) => m.url).slice(0, 18).map((m) => <button key={m.id} className="ce-own" onClick={() => { use(m.id); setOwn(false); }} title={m.caption || m.id}><Still src={m.url} alt={m.caption || m.id} /></button>)}
               {!media.length && <span className="muted small">{tr("ed.pic.addfirst")}</span>}
             </div>
           )}

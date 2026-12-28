@@ -2,6 +2,7 @@
 // picture made for the scene (middle: Use, Redraw, Forget), the setup (right: prompt, model, how many, Generate, progress). The pictures are drawn by
 // the picture engine the person chose (ComfyUI); each lands in the media bin too. Using one shows the scene with it (undoable like every edit).
 import { Check, Clapperboard, ImagePlus, Loader2, RefreshCw, Sparkles, Trash2, X } from "lucide-react";
+import { Still } from "../components/Still";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { del, get, post } from "../api";
 import { toast } from "../store";
@@ -19,7 +20,7 @@ const MAX_REFS = 3;
 function Shown({ m, big }: { m: Media; big?: boolean }) {
   return m.kind === "video"
     ? <video src={m.url} muted loop playsInline autoPlay={big} controls={big} onMouseEnter={(e) => !big && e.currentTarget.play().catch(() => {})} onMouseLeave={(e) => !big && e.currentTarget.pause()} />
-    : <img src={m.url} alt={big ? m.caption || "picture" : ""} />;
+    : big ? <img src={m.url} alt={m.caption || "picture"} /> : <Still src={m.url} />;
 }
 
 export default function ScenePictures({ projectId, sceneId, sceneLabel, onClose, onUsed }: {
@@ -200,14 +201,14 @@ export default function ScenePictures({ projectId, sceneId, sceneLabel, onClose,
             <div className="field">Pictures to follow
               <div className="scene-pics-refs">
                 {refs.map((id) => media[id] && (
-                  <button key={id} className="scene-pics-ref on" aria-label={`Stop following ${media[id].caption || "this picture"}`} title="Click to take it away" onClick={() => setRefs((r) => r.filter((x) => x !== id))}><img src={media[id].url} alt="" /></button>
+                  <button key={id} className="scene-pics-ref on" aria-label={`Stop following ${media[id].caption || "this picture"}`} title="Click to take it away" onClick={() => setRefs((r) => r.filter((x) => x !== id))}><Still src={media[id].url} /></button>
                 ))}
                 {refs.length < MAX_REFS && <button className="btn ghost sm" aria-expanded={choosing} onClick={() => setChoosing((c) => !c)} title="The new picture keeps the person, the object or the manner of these pictures"><ImagePlus size={13} /> {choosing ? "Close" : "Add"}</button>}
               </div>
               {choosing && refs.length < MAX_REFS && (
                 <div className="scene-pics-refs choose" role="group" aria-label="Pictures in the media bin">
                   {Object.values(media).filter((m) => m.kind === "image" && !refs.includes(m.id)).map((m) => (
-                    <button key={m.id} className="scene-pics-ref" aria-label={`Follow ${m.caption || "this picture"}`} title={m.caption} onClick={() => { setRefs((r) => [...r, m.id]); setChoosing(false); }}><img src={m.url} alt="" loading="lazy" /></button>
+                    <button key={m.id} className="scene-pics-ref" aria-label={`Follow ${m.caption || "this picture"}`} title={m.caption} onClick={() => { setRefs((r) => [...r, m.id]); setChoosing(false); }}><Still src={m.url} /></button>
                   ))}
                   {!Object.values(media).some((m) => m.kind === "image" && !refs.includes(m.id)) && <p className="small muted">No other pictures in the media bin yet.</p>}
                 </div>

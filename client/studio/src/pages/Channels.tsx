@@ -1,6 +1,7 @@
 /** Channels (PLAN-CREATOR-KIT CK1): who a video is for. Each channel keeps its look (a brand kit the app turns into its own Look), its series,
  *  where its videos are posted, what it never touches, and the motion pieces and thumbnails drawn in its colours. */
 import { Image as ImageIcon, Images, Plus, Save, Sparkles, Trash2, Upload } from "lucide-react";
+import { Still } from "../components/Still";
 import { useEffect, useMemo, useState } from "react";
 import { del, get, patch, post, put, upload } from "../api";
 import { Group, Row } from "../ds";
@@ -210,7 +211,7 @@ function SeriesPhotos({ channel, series, onClose }: { channel: string; series: C
         {!!items.length && <ul className="series-photos">
           {items.map((m) => (
             <li key={m.id}>
-              <div className="series-photo">{m.kind === "image" ? <img src={m.url} alt={m.caption} loading="lazy" /> : <video src={m.url} muted preload="metadata" />}
+              <div className="series-photo"><Still src={m.url} clip={m.kind !== "image"} alt={m.caption} />
                 <button className="btn icon sm" aria-label={`Remove ${m.caption || m.id}`} onClick={() => remove(m)}><Trash2 size={13} /></button></div>
               <input className="bn" defaultValue={m.caption} placeholder="What it shows" aria-label="What it shows" maxLength={80} onBlur={(e) => save(m, "caption", e.target.value)} />
               <div className="row u-gap-6">

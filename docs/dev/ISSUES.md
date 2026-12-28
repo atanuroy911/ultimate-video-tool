@@ -2,6 +2,14 @@
 
 Newest first. Each line: what is wrong, where it was seen, how bad.
 
+## 2026-12-29 (the editor page's memory)
+
+- **Fixed: the media library kept a player open for every clip and every photo at its full size,** to show tiles 120 px wide. With 20 clips and 10 photos the graphics memory went from 374 to 803 MB; now from 285 to
+  444, with no player open. The same for the pickers of pictures, a series' photos, the plan's live board, and a finished video without a cover on the home page (`src/components/Still.tsx`, `e2e/stills.mjs`).
+- **Fixed: the soft light on the home page cost 40 MB of graphics memory.** The browser blurred a whole picture; a 64 px copy is blurred once instead.
+- **Not a fault: "the page grows by 5 MB every time a video is opened".** Seen only under Playwright, which records the network: Chrome then keeps every answer until the page is loaded anew. Driven without recording
+  the page stays at about 147 MB after 24 openings. Elements held by `waitForSelector` look like a leak in the same way.
+
 ## 2026-12-28 (found by the old browser suites)
 
 - **Fixed: on a slow computer the picked part was lost for good after a change.** If the picture was not back when the editor looked for the part, it never looked again: no handles, and "Click this part on the

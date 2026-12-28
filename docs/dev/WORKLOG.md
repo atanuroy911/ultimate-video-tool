@@ -1859,3 +1859,12 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
   the code before), and a list too faint to read on a computer without an NVIDIA card. `crawl` had too little time and `motion` met a missing tab icon.
 - **The second run** (83 of 85) showed that two were not understood yet. `hf-design`: the panel starts over when HyperFrames' name for the element changes. `plan`: a cover took the keyboard while its test typed, and
   its last part waited behind a voice that `new_flow` had left running. `run_e2e.py` stops what a suite left running before the next one starts. Both faults are in ISSUES, each with a check that fails on the old code.
+
+## 2026-12-29: fixed sizes in one place, and a lighter media library
+
+- **Sizes:** 600 of the 645 `style={{...}}` in the editor's pages held fixed values. They are named classes now (`src/utilities.css`, 206 of them); what is left is worked out while the page runs.
+  Odd sizes went to the nearest of the scale: gaps 3, 5 and 22 to 4, 6 and 24, corners 10 to 12, letters 14 and 18 to 15 and 20. `tests/fixed-sizes.test.mjs` fails when a page writes a fixed size again, or a name is
+  unknown or unused. The old and the new build were compared element by element (236,000 in 323 states, wide and phone): no other difference. All 85 browser suites passed on GitHub.
+- **Memory (PLAN-RUST R5):** no leak. What cost most was the library's tiles and the light on the home page; both in ISSUES with numbers. Tiles draw a small copy once (`Still`), two files at a time, only when in view.
+- **How to measure it:** a fresh Chrome per reading, driven by bare DevTools commands without `Network.enable`, private memory of the page and of the graphics process. Playwright's recording and its element handles add
+  memory that is not the app's.

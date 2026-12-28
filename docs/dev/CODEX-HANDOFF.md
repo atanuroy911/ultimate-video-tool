@@ -87,6 +87,7 @@ carries the engine from `server/desktop/`. `server/desktop-rs/` is the server ma
 
 - Python: `%LOCALAPPDATA%\UltimateVideoToolDev\env\workbench\Scripts\python.exe -X utf8`, run from `server/`. Tests: `-m pytest ../tests/test_x.py`, in small groups.
 - Editor: from `client/studio`, `node node_modules/typescript/bin/tsc --noEmit -p .`; from the root `node scripts/dev/check_raw_colors.mjs` and `check_contrast.mjs`.
+- A page writes no fixed size in `style={{...}}`: use a name from `src/utilities.css` (`tests/fixed-sizes.test.mjs`). A picture or clip in a small tile is a `<Still>`, never an `<img>` or `<video>` of the whole file.
 - The first-launch window, all states, without installing anything: `node client/studio/e2e/setup_window.mjs`.
 - Last before a commit: `scripts/check_docs.py --fix-facts`. Many files have CRLF in the working copy: a script that edits them must keep that.
 

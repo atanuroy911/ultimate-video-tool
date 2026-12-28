@@ -1,4 +1,5 @@
 import { Clapperboard, Dices, Layers as LayersIcon, RefreshCw, X } from "lucide-react";
+import { Still } from "../components/Still";
 import { useEffect, useMemo, useState } from "react";
 import { get, post } from "../api";
 import { useFetch } from "../hooks";
@@ -119,7 +120,7 @@ export default function MotionClip({ projectId, media, onChange, onAddToTimeline
           <div className="row wrap u-gap-8" role="radiogroup" aria-label="First frame">
             {stills.map((m) => (
               <button key={m.id} type="button" role="radio" aria-checked={still === m.id} className={`tf-choice ${still === m.id ? "sel" : ""} u-p-4 u-w-76`} onClick={() => setStill(m.id)} title={m.caption || m.id}>
-                <img src={m.url} alt={m.caption || m.id} className="u-w-full u-aspect-1 u-fit-cover u-r-8" />
+                <Still src={m.url} alt={m.caption || m.id} className="u-display-block u-w-full u-aspect-1 u-fit-cover u-r-8" />
               </button>
             ))}
           </div>

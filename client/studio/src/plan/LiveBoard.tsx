@@ -1,4 +1,5 @@
 import { useT } from "../i18n";
+import { Still } from "../components/Still";
 import { AlertTriangle, Check, Clock, Sparkles } from "lucide-react";
 import { useMemo } from "react";
 import { useProject } from "../hooks";
@@ -22,7 +23,7 @@ export default function LiveBoard({ pid }: { pid: string }) {
         {plan.moments.map((m, i) => (
           <li key={m.id} className={`pl-tile ${m.status} pl-m-${m.medium}`} data-status={m.status} data-testid={`tile-${m.id}`}>
             <div className="pl-tile-pic">
-              {urls[m.media] ? <img src={urls[m.media]} alt="" loading="lazy" /> : <span className="pl-tile-word bn">{m.words.find((w) => w.id === m.beat.word_id)?.text ?? ""}</span>}
+              {urls[m.media] ? <Still src={urls[m.media]} /> : <span className="pl-tile-word bn">{m.words.find((w) => w.id === m.beat.word_id)?.text ?? ""}</span>}
               {m.status === "making" && <span className="pl-spin" aria-hidden />}
             </div>
             <div className="pl-tile-foot">

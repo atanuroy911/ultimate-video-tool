@@ -1,4 +1,5 @@
 import { CheckSquare, Film, MoreHorizontal, Search, Square, Trash2, UserSquare, Mic, Type, Download, Filter } from "lucide-react";
+import { Still } from "../components/Still";
 import { openFolder } from "../openFolder";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -39,7 +40,7 @@ function statusLine(project: ProjectSummary, jobFraction: number | null, t: (key
 }
 
 /** Soft light at the top of the page, from the cover of the newest video. */
-const Glow = ({ src }: { src?: string | null }) => (src ? <div className="dash2-glow" aria-hidden><img src={src} alt="" decoding="async" /></div> : null);
+const Glow = ({ src }: { src?: string | null }) => (src ? <div className="dash2-glow" aria-hidden><Still src={src} soft={0.056} /></div> : null);
 
 type StatusFilter = "all" | "ready" | "processing" | "error" | "draft";
 type AspectFilter = "all" | "9:16" | "16:9" | "1:1";
@@ -185,9 +186,9 @@ export default function ProjectsPage() {
         onContextMenu={(e) => { e.preventDefault(); setMenuAt({ project, x: e.clientX, y: e.clientY }); }}>
         <div className="dash2-cover-wrap">
         <button className="dash2-cover" onClick={() => open(project)} aria-label={`Open ${project.title}`} data-shape={project.aspect}>
-          {cover && <img className="dash2-behind" src={cover} alt="" aria-hidden loading="lazy" decoding="async" />}
+          {cover && <Still className="dash2-behind" src={cover} soft={0.11} />}
           {cover ? <img src={cover} alt="" loading="lazy" decoding="async" />
-            : project.last_export_url ? <video src={`${project.last_export_url}#t=1`} preload="metadata" muted playsInline aria-hidden />
+            : project.last_export_url ? <Still src={project.last_export_url} clip at={1} />
             : <Film size={28} />}
           {project.duration ? <span className="dash2-length">{fmtTime(project.duration)}</span> : null}
           {job && <span className="dash2-progress"><ProgressBar frac={job.frac} /></span>}

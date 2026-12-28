@@ -1,4 +1,5 @@
 import { AudioLines, Eraser, Film, Image as ImageIcon, Layers as LayersIcon, MessageSquare, Search, Trash2, Upload } from "lucide-react";
+import { Still } from "../components/Still";
 import { useEffect, useRef, useState } from "react";
 import { del, get, patch, post } from "../api";
 import { useFetch } from "../hooks";
@@ -161,7 +162,7 @@ export default function MediaBin({ id, onClose, onChange, onAddToTimeline, onAsk
           {(media.data ?? []).map((m) => (
             <div key={m.id} className={`media-card ${selected===m.id?"selected":""}`} role="listitem">
               <button className="media-thumb media-thumb-button" aria-label={`Select ${m.caption||m.id}`} onClick={()=>setSelected(m.id)}>
-                {m.kind === "image" ? <img src={m.url} alt={m.caption || m.id} /> : <video src={m.url} muted preload="metadata" />}
+                <Still src={m.url} clip={m.kind !== "image"} alt={m.caption || m.id} />
                 <span className="chip">{m.kind === "image" ? <ImageIcon size={11} /> : <Film size={11} />} {m.role === "a_roll" ? "A-roll (speaker)" : m.kind === "gif" ? "GIF" : m.kind}{m.duration ? ` · ${m.duration.toFixed(1)}s` : ""}</span>
               </button>
               <button className="media-select" aria-pressed={selected===m.id} onClick={()=>setSelected(m.id)}><strong>{m.caption||m.id}</strong><span className="small muted">{selected===m.id?'Selected':'Select'}</span></button>

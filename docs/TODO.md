@@ -1,13 +1,11 @@
 # To do
 
-One list of what is left, in order. The plan behind each line is linked; how far every plan is: [plans/README.md](plans/README.md). Updated 2026-12-28.
+One list of what is left, in order. The plan behind each line is linked; how far every plan is: [plans/README.md](plans/README.md). Updated 2026-12-29.
 
 ## Next (needs nobody)
 
-- [ ] **Fixed sizes written inside the editor's pages** (about 790 `style={{...}}`) moved to shared classes, page by page. The colours are done: 4 left of 163. PLAN-PERFECT E13
 - [ ] **Browser suites that need special data**: 11 (`DATA` in `editor-browser.yml`) need an AI that answers or a real recording; run them by hand when that part changes.
 - [ ] **App Films from a real app's recording** (the director lifts, taps and times words now, wide and upright). PLAN-APP-FILM
-- [ ] **The editor page's own memory**, second pass. PLAN-RUST R5
 
 ## Proof on real videos
 

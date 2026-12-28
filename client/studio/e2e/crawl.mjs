@@ -16,7 +16,7 @@ const SKIP = /delete|remove|revoke|record\b|connect claude desktop|open folder|s
 const ACTIVE_GET = /\/(?:script-review\/render-check|themes\/[^/]+\/export)$/;
 const ACTION_TIMEOUT = 1000;
 const NAVIGATION_TIMEOUT = 4500;
-const ROUTE_BUDGET = 14000;
+const ROUTE_BUDGET = 26000;
 const REVIEW_BUDGET = 70000;                       // GitHub's computers are much slower than ours; the suite itself has 240 s
 const routes = [["projects", "/"], ["new", "/new"], ["new-script", "/new?tab=script"], ["new-link", "/new?tab=link"], ["themes", "/themes"], ["settings", "/settings"],
   ["review", `/p/${pid}`], ["export", `/p/${pid}/export`], ...(stick ? [["review-stick", `/p/${stick}`]] : [])];

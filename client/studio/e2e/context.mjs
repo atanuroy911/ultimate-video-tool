@@ -25,6 +25,7 @@ await page.waitForSelector(".wb .wb-viewer", { timeout: 45000 });
 await page.getByRole("button", { name: "More actions" }).click(); await page.getByRole("menuitem", { name: "Video settings" }).click();      // the video's own inspector (workbench layout)
 await page.getByRole("button", { name: "What the video is about" }).click();
 const topic = page.getByRole("textbox", { name: "Topic of the video" });
+for (let i = 0; i < 40 && (await topic.inputValue()) !== v0.context.topic; i++) await page.waitForTimeout(250);      // the panel asks the server for it
 check("the panel shows the topic", (await topic.inputValue()) === v0.context.topic);
 await topic.fill("about my little shop");
 await topic.press("Enter");

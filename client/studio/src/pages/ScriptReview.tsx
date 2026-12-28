@@ -1,4 +1,5 @@
 import { ArrowLeft, Bot, ShieldCheck, Check, ChevronDown, ChevronRight, Loader2, MessageSquareText, RotateCcw, Send, Sparkles } from "lucide-react";
+import { many } from "../ui";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { get, patch, post } from "../api";
@@ -151,7 +152,7 @@ export default function ScriptReviewPage() {
       <header className="sr-head">
         <div>
           <h1>Director’s script</h1>
-          <p className="muted">{v.title} · {v.scenes.length} scenes · planned by {v.planner === "rules" ? "the built-in director" : v.planner}</p>
+          <p className="muted">{v.title} · {many(v.scenes.length, "scene")} · planned by {v.planner === "rules" ? "the built-in director" : v.planner}</p>
         </div>
         <span className={`sr-state ${v.approved ? "ok" : ""}`}>{v.approved ? <><Check size={13} /> Approved</> : waiting ? <><Loader2 size={13} className="spin" /> Director is answering</> : "In review"}</span>
       </header>

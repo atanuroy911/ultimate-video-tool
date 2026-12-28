@@ -109,6 +109,9 @@ timeline by itself, so do not write window.__timelines). Everything is in the fr
   st.tap(ph, 0.5, 0.9, at): a finger on the screen. st.lift(tl, ph, {id: 'total', area: [0.03, 0.4, 0.97, 0.6], at, until, x, y, w}): that part comes off the screen and grows
   (its edges run through empty space or along a card's border, never through a line of text: the look at the scene measures it and names the nearest clear place); a whole app screen
   is too small to read in a feed (the total on a phone is a few pixels high there), so in a film about an app the moment its answer appears, a sum, a message, a name, is lifted off.
+  It works on a laptop too, and there it matters most: a whole computer app on a laptop is letters 7 px high. Show it whole once, to introduce it; after that each sentence has its own part of
+  the screen (the box being typed in, the button being pressed, the picture that changes; a quarter to a third of the screen's width) lifted large, about half the frame wide, clear of the texts. The laptop itself stays wholly inside the frame, or goes clearly past its edge, and a piece of a recording
+  begins when its page is filled, not on the empty moment before.
 - st.words(tl, 'line-1', [0.1, 0.42, 0.9], {move: 'up' | 'pop' | 'slam', box: [2], boxColor: '#0a0f1f', boxInk: '#fff'}): the words of that text arrive one by one, each at its own second;
   box puts the key word in a colour. A scene whose own texts bring every spoken word this way takes "captions": false: small captions over the phone would only say it again. In every other scene they stay:
   most people watch without sound, and then nothing important of the picture stands under them.

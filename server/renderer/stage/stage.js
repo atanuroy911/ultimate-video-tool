@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const { AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, DirectionalLight, DoubleSide, ExtrudeGeometry, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RingGeometry, Scene, Shape, ShapeGeometry, SRGBColorSpace, Texture, Vector3, WebGLRenderer, Box3 } = THREE;
+const { AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Euler, ExtrudeGeometry, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, PerspectiveCamera, PlaneGeometry, PMREMGenerator, RingGeometry, Scene, Shape, ShapeGeometry, SRGBColorSpace, Texture, Vector3, WebGLRenderer, Box3 } = THREE;
 const rad = (d) => (d * Math.PI) / 180, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
 const easeOut = (k) => 1 - Math.pow(1 - clamp(k), 4), easeIn = (k) => Math.pow(clamp(k), 3), back = (k, c = 1.5) => { k = clamp(k); return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
 
@@ -98,7 +98,11 @@ function VTStage(options = {}) {
     const box = document.createElement('div'); box.dataset.vtId = o.id; box.dataset.stage = kind;
     Object.assign(box.style, { position: 'absolute', left: 0, top: 0, zIndex: String((options.z ?? 2) + 0), background: 'transparent' }); root.appendChild(box); o.box = box;
     if (state.screen) o.shows.push({ at: -1, until: 0, src: need(state.screen) });
-    Object.defineProperty(state, '__thing', { value: o, enumerable: false }); things.push(o); return state;
+    Object.defineProperty(state, '__thing', { value: o, enumerable: false }); things.push(o);
+    // for the layout check: how wide a screen is shown, and what is on it
+    if (kind === 'phone' || kind === 'laptop') VTStage.screens.push({ id: o.id, kind, box, lifted: () => !!o.lifted, width: () => (state.opacity > 0.5 ? (state.w * o.face.w * camera.zoom * far) / (o.unit * Math.max(1, far - state.z - camera.z)) : 0),
+      picture: (t) => { const got = screenAt(o, t); return got && images.get(got.url).im; } });
+    return state;
   }
   const defaults = (p, more) => ({ x: W / 2, y: H / 2, z: 0, rx: 0, ry: 0, rz: 0, dim: 0, shadow: 1, opacity: 1, drift: 1, ...more, ...p });
   const own = (p) => { const { id, ...rest } = p; return rest; };
@@ -139,6 +143,7 @@ function VTStage(options = {}) {
   });
 
   /* ---------- the laptop: w is its width; open goes from 0 (shut) to 1 */
+  const LID = (open) => mix(Math.PI / 2 - 0.02, -0.2, clamp(open));
   const laptop = (p = {}) => thing('laptop', p.id, defaults(own(p), { w: W * 0.42, open: 1, rx: 12, body: p.body || '#cbd3de', ...own(p) }), (s) => {
     const g = new Group(), base = new Mesh(slab(320, 215, 12, 9, 2), metal(s.body, 0.35)); base.rotation.x = -Math.PI / 2; g.add(base);
     const keys = new Mesh(sheet(312, 206, 9), plain({ map: painted('keys', 1248, 824, (c, w, h) => { c.fillStyle = '#c5cedb'; c.fillRect(0, 0, w, h); c.fillStyle = '#111827';
@@ -148,7 +153,7 @@ function VTStage(options = {}) {
     const shell = new Mesh(slab(320, 212, 12, 6, 1.6), metal(s.body, 0.3)), rim = new Mesh(sheet(314, 205, 9), plain({ color: '#05080f' })), screen = new Mesh(sheet(304, 190, 5), plain({ color: '#fff' }));
     lid.add(place(shell, 0, 106, 0), place(rim, 0, 106, 1.75), place(screen, 0, 107, 2.1));
     return { group: g, unit: 320, size: () => [s.w, s.w * 0.78], depth: 0.6, lift: 0.3, face: { w: 304, h: 190, z: 2.6, y: 107, on: lid }, taps: [],
-      dress: (o, t) => { lid.rotation.x = mix(Math.PI / 2 - 0.02, -0.2, clamp(s.open)); const got = screenAt(o, t); dress(screen.material, got, 304, 190); if (got) lightOf(screen.material, 1 - (1 - s.dim) * clamp(s.open * 2.5)); else screen.material.color.set('#0a0f1c'); } };
+      dress: (o, t) => { lid.rotation.x = LID(s.open); const got = screenAt(o, t); dress(screen.material, got, 304, 190); if (got) lightOf(screen.material, 1 - (1 - s.dim) * clamp(s.open * 2.5)); else screen.material.color.set('#0a0f1c'); } };
   });
 
   /* ---------- a sheet with a picture, or a part of one: area = [left, top, right, bottom], 0 to 1 */
@@ -237,16 +242,20 @@ function VTStage(options = {}) {
     },
     /** a part of a screen comes off it, grows until it can be read, and goes back: area = [left, top, right, bottom], 0 to 1 */
     lift(tl, o, { area, at, until, x, y, w, ry = 0, rz = 0, z = 220, id, r = 22, edge = '#1c2c44' }) {
-      const t = o.__thing, f = t.face, s = o; if (t.kind !== 'phone' && t.kind !== 'card') throw new Error('lift works on a phone or a card');
+      const t = o.__thing, f = t.face, s = o; if (!f || !['phone', 'laptop', 'card'].includes(t.kind)) throw new Error('lift works on a phone, a laptop or a card');
       const c = card({ id, w: 2, shadow: 0, area: [...area], r, edge, opacity: 0, drift: 0 }), me = c.__thing;
       me.shows = t.shows;
-      const from = () => { const H0 = s.w * (f.h / f.w), cx = ((area[0] + area[2]) / 2 - 0.5) * s.w, cy = ((area[1] + area[3]) / 2 - 0.5) * H0, a = rad(s.ry), b = rad(s.rz);
+      // a laptop's screen stands on its tilted lid, above the thing's own middle: where the part is follows from the numbers of the moment, never from the last picture drawn
+      const onLid = () => { const p = new Vector3(((area[0] + area[2]) / 2 - 0.5) * f.w, (0.5 - (area[1] + area[3]) / 2) * f.h + f.y, f.z), tilt = LID(s.open), k = s.w / t.unit;
+        p.applyEuler(new Euler(tilt, 0, 0)).add(new Vector3(0, 2, -107)).multiplyScalar(k).applyEuler(new Euler(rad(s.rx), rad(s.ry), rad(-s.rz), 'YXZ'));
+        return { x: s.x + p.x, y: s.y - p.y, z: s.z + p.z, w: (area[2] - area[0]) * f.w * k, ry: s.ry, rx: s.rx + (tilt * 180) / Math.PI, rz: s.rz }; };
+      const from = f.on ? onLid : () => { const H0 = s.w * (f.h / f.w), cx = ((area[0] + area[2]) / 2 - 0.5) * s.w, cy = ((area[1] + area[3]) / 2 - 0.5) * H0, a = rad(s.ry), b = rad(s.rz);
         return { x: s.x + (cx * Math.cos(b) - cy * Math.sin(b)) * Math.cos(a), y: s.y + cx * Math.sin(b) + cy * Math.cos(b), z: s.z + s.w * 0.05 - cx * Math.sin(a), w: (area[2] - area[0]) * s.w, ry: s.ry, rx: s.rx, rz: s.rz }; };
       const width = w || W * 0.4, end = until ?? D + 9, to = { x: x ?? W / 2, y: y ?? H / 2, z, w: width, ry, rx: 0, rz };
       me.before = (now) => { const v = Math.min(back((now - at) / 0.55, 1.1), 1 - (now > end ? clamp((now - end) / 0.4) ** 2 * (3 - 2 * clamp((now - end) / 0.4)) : 0)); const on = now >= at && now <= end + 0.4, a = from();
         for (const p in to) c[p] = mix(a[p], to[p], v); c.r = (r * c.w) / width; c.shadow = clamp(v); c.opacity = on ? 1 : 0; c.drift = clamp(v) * 0.6; };
       // for the layout check: what the edges of this part run through on the picture itself
-      VTStage.lifts.push({ id: me.id, at, end: Math.min(end, D), area: [...area], picture: (now) => { const got = screenAt(me, now); return got && images.get(got.url).im; } });
+      t.lifted = true; VTStage.lifts.push({ id: me.id, at, end: Math.min(end, D), area: [...area], picture: (now) => { const got = screenAt(me, now); return got && images.get(got.url).im; } });
       return c;
     },
     /** the words of a text arrive one by one, each at its own second: move = "up", "pop" or "slam"; box = the numbers of the words that get a coloured box */
@@ -281,6 +290,7 @@ function VTStage(options = {}) {
   return st;
 }
 VTStage.lifts = [];
+VTStage.screens = [];
 VTStage.quiet = false;                 // the layout check asks where things are 50 times and needs no picture of them
 window.VTStage = VTStage;
 window.THREE = THREE;

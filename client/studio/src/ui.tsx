@@ -74,6 +74,9 @@ export function Check2(props: { checked: boolean; onChange: (v: boolean) => void
   );
 }
 
+/** "1 scene", "3 scenes". */
+export const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
+
 export function Spinner({ size = 16 }: { size?: number }) {
   return <Loader2 size={size} className="spin" aria-label="Loading" />;
 }

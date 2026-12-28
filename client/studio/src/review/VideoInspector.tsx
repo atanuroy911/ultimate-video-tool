@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { many } from "../ui";
 import { Swatches, Wells } from "../components/ColourWells";
 import RedoModal from "../components/RedoModal";
 import { tileFor, useStyleTiles } from "../components/StyleChoices";
@@ -66,7 +67,7 @@ export default function VideoInspector({ r, p, useCases, onRedirect, onRepace }:
       </Panel>
       <Panel title="Facts" defaultOpen={false}>
         <div className="small muted">
-          {r.plan?.scenes.length ?? 0} scenes · {r.words.length} words · planner: {r.plan?.planner}
+          {many(r.plan?.scenes.length ?? 0, "scene")} · {many(r.words.length, "word")} · planner: {r.plan?.planner}
           {p.ai_brief?.topic ? <div>Topic: {p.ai_brief.topic}</div> : null}
           {p.ai_brief?.summary ? <div>{p.ai_brief.summary}</div> : null}
         </div>

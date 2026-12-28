@@ -305,6 +305,60 @@ def test_a_lifted_part_whose_edge_cuts_through_words_is_told_where_to_cut(video)
     assert any("right edge" in x for x in said("side", [0.03, 0.27, 0.3, 0.55]))
 
 
+LAPTOP = """<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0647d6}#root{position:relative;width:1920px;height:1080px}[data-vt-id]{position:absolute}</style></head><body>
+<div id="root" data-composition-id="root" data-start="0" data-duration="2" data-width="1920" data-height="1080"></div>
+<script src="runtime/gsap.min.js"></script><script src="runtime/vt-stage.js"></script><script>
+const tl = gsap.timeline({ paused: true }), st = VTStage(), pc = st.laptop({ id: 'pc', x: %s, y: 640, w: %s, open: 1, drift: 0, screen: 'media:app' });
+%s st.start(tl);
+</script></body></html>"""
+
+
+def _computer_app(video):
+    from PIL import Image, ImageDraw
+
+    im = Image.new("RGB", (1600, 1000), "#ffffff")
+    ImageDraw.Draw(im).rectangle((800, 200, 1199, 499), fill="#ff0000")                     # the part a sentence is about: 0.5 to 0.75 of the width, 0.2 to 0.5 of the height
+    im.save(video.dir / "media" / "app.png")
+    meta = video.meta()
+    meta.media.append(MediaItem(id="app", file="media/app.png", kind="image", width=1600, height=1000))
+    video.save_meta(meta)
+
+
+def test_a_part_of_a_computer_app_is_lifted_off_a_laptop(video):
+    """A whole computer app on a laptop is letters 7 px high, and only a phone's screen could be lifted (2026-12-29)."""
+    from PIL import Image
+
+    _computer_app(video)
+
+    def red(name, lift, at):
+        d = _write(video, LAPTOP % (900, 900, lift), name)
+        with Image.open(shots.frames(d, d / "stills", [at])[0]) as im:
+            im = im.convert("RGB").resize((960, 540))
+            px = im.load()
+            hit = [(x * 2, y * 2) for x in range(960) for y in range(540) if px[x, y][0] > 150 and px[x, y][1] < 90 and px[x, y][2] < 90]
+        xs, ys = [x for x, _ in hit], [y for _, y in hit]
+        return min(xs), min(ys), max(xs), max(ys)
+
+    lift = "st.lift(tl, pc, { id: 'part', area: [0.5, 0.2, 0.75, 0.5], at: 1, x: 700, y: 400, w: 900 });"
+    on_screen, leaves, there = red("whole", "", 1.0), red("leaves", lift, 1.0), red("there", lift, 1.9)
+    assert all(abs(a - b) <= 14 for a, b in zip(on_screen, leaves)), f"it leaves from its own place on the screen: {on_screen} {leaves}"
+    assert there[2] - there[0] > 3 * (on_screen[2] - on_screen[0]), f"and grows until it can be read: {on_screen} {there}"
+
+
+def test_a_computer_app_too_small_to_read_is_said(video):
+    _computer_app(video)
+
+    def said(name, x, w, more=""):
+        return [f["says"] for f in shots.facts(_write(video, LAPTOP % (x, w, more), name))["faults"] if '"pc"' in f["says"]]
+
+    small = said("small", 960, 1000)
+    assert len(small) == 1 and "nobody can read it" in small[0] and "st.lift" in small[0]
+    assert said("lifted", 960, 1000, "st.lift(tl, pc, { id: 'part', area: [0.5, 0.2, 0.75, 0.5], at: 0.4, x: 960, y: 400, w: 900 });") == [], "the part that matters is lifted off"
+    assert said("close", 960, 2300) == [], "so close that it fills the frame"
+    cut = said("sliver", 1400, 1000)
+    assert any("narrow strip" in s and "right edge" in s for s in cut), f"a little of it cut off by the edge looks like a mistake: {cut}"
+
+
 def test_lines_of_a_tall_face_are_measured_by_their_letters(video):
     page = PAGE.replace("<style>", '<link rel="stylesheet" href="fonts/fonts.css"><style>').replace("800 150px sans-serif", "800 150px/1.1 'Anek Bangla'") % (60, "")
     two = lambda top: shots.facts(_write(video, page.replace("Two words</div>", f'Two words</div><div class="t" data-vt-id="next" style="left:60px;top:{top}px">Next line</div>'), f"t{top}"))  # noqa: E731

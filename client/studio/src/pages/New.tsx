@@ -19,7 +19,7 @@ interface VoiceEngine {
   note: string;
   voices: { id: string; label: string; lang: string }[];
 }
-import { Seg, Spinner } from "../ui";
+import { Seg, Spinner, many } from "../ui";
 import CatalogList from "../review/CatalogList";
 import ElementExample from "../review/ElementExample";
 import PictureChoices from "../components/PictureChoices";
@@ -511,7 +511,7 @@ export default function NewPage() {
     source === "voice" ? `Your recording · ${fmtTime(recorder.seconds)}`
     : source === "file" ? file!.name
     : source === "link" ? (trimmedText.includes("youtube.com") || trimmedText.includes("youtu.be") ? "YouTube video" : "Video link")
-    : source === "script" ? `A script · ${trimmedText.split(/[।.?!\n]+/).filter((x) => x.trim()).length} sentences`
+    : source === "script" ? `A script · ${many(trimmedText.split(/[।.?!\n]+/).filter((x) => x.trim()).length, "sentence")}`
     : "";
   const modeLabel = mode === "talking_head" ? (speakerStays ? t("tf.mode.talking.speaker") : t("tf.mode.talking.graphics"))
     : mode === "video" ? (speakerStays ? (source === "link" ? t("tf.mode.link.speaker") : t("tf.mode.video.speaker")) : t("tf.mode.video.graphics"))

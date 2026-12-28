@@ -1,7 +1,7 @@
 import { useT } from "../i18n";
 import { useEffect, useState } from "react";
 import { Group, Row } from "../ds";
-import { Seg } from "../ui";
+import { Seg, many } from "../ui";
 import { STYLES, type Plan } from "./types";
 
 /* Step 1: what the director understood. Every line can be changed; the pictures that depend on a change are redrawn only if they were already drawn. */
@@ -29,7 +29,7 @@ export default function IdeaStep({ plan, busy, edit, ask }: { plan: Plan; busy: 
         </Row>
         <Row label={tt("pl.pace")} stack>
           <Seg label={tt("pl.pace")} value={plan.idea.pace} onChange={(v) => edit({ op: "set_pace", value: v })} options={[{ value: "punchy", label: tt("pl.punchy") }, { value: "balanced", label: tt("pl.balanced") }, { value: "calm", label: tt("pl.calm") }]} />
-          <span className="small muted">{plan.moments.length} pictures over {end.toFixed(0)} s: about one every {plan.moments.length ? (end / plan.moments.length).toFixed(1) : 0} s.</span>
+          <span className="small muted">{many(plan.moments.length, "picture")} over {end.toFixed(0)} s: about one every {plan.moments.length ? (end / plan.moments.length).toFixed(1) : 0} s.</span>
         </Row>
       </Group>
       <Group title={tt("pl.ask")} note={said || tt("pl.ask.note")}>

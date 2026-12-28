@@ -145,6 +145,20 @@ export function shotFacts() {
       }
     } catch { /* a picture that may not be read is not measured */ }
   }
+  // An app made for a computer, shown whole on a laptop: 13 px letters came out 7 px high in the first film from a real app's recording (2026-12-29), and nobody could read what it was about.
+  for (const s of (window.VTStage && window.VTStage.screens) || []) {
+    try {
+      let widest = 0, at = null, wide = false; const over = [];
+      for (const k of [0.25, 0.4, 0.55, 0.7, 0.85, 1]) {
+        const t = k === 1 ? steps * STEP : D * k; tl.time(t);
+        const w = s.width(), im = s.picture(t), b = s.box.getBoundingClientRect(); if (w <= 0 || b.right <= 0 || b.left >= W) continue;
+        if (im && im.naturalWidth > im.naturalHeight * 1.2) { wide = true; if (at === null) at = t; widest = Math.max(widest, w); }
+        if (k >= 0.7) over.push([["left", -b.left], ["right", b.right - W]].map(([side, by]) => [side, by / Math.max(1, b.width)]));
+      }
+      if (wide && !s.lifted() && widest < W * 0.72 && D >= 1.2) say(at, "far" + s.id, `the app on "${s.id}" is ${Math.round(widest)} px wide, so what is written in it is a few pixels high and nobody can read it: lift off the part the sentence is about (st.lift), or come so close that this part fills the frame. Only a scene that just introduces the app may stay like this`);
+      for (const side of [0, 1]) if (over.length && over.every((o) => o[side][1] > 0.015 && o[side][1] < 0.2)) say(D * 0.7, "sliver" + s.id, `a narrow strip of "${s.id}" is cut off by the ${over[0][side][0]} edge of the frame, which looks like a mistake: bring it wholly inside, or go clearly closer`);
+    } catch { /* a scene that is not on the stage yet at that moment */ }
+  }
   // how much of the frame the finished picture uses, down to where the captions begin
   tl.time(steps * STEP);
   const parts = named.filter((e) => strength(e) > 0.3 && !named.some((o) => o !== e && e.contains(o))).flatMap((e) => texts.includes(e) ? letters(e) : [e.getBoundingClientRect()].map((b) => ({ x0: b.left, x1: b.right, y0: b.top, y1: b.bottom })))

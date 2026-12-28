@@ -42,7 +42,7 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 | downloadable models (vt/models.py) | 5 |
 | python source | files: 322, lines: 61260 |
 | renderer runtime (js+css) lines | 11640 |
-| studio source | files: 394, lines: 48502, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
+| studio source | files: 394, lines: 48506, pages: AIAssistants, Channels, ComfySettings, DesignStudio, DirectorSettings, Engines, Export, LocalAI, MyVoices, New, NewOptions, Progress, Projects, Result, Review, ScriptReview, Server, Settings, ShortsExtractor, SocialHub, StockKeys, StyleThumbnails, Themes |
 | browser suites (studio/e2e, not helpers) | 117 |
 | pytest files | 243 |
 <!-- facts:end -->
@@ -52,7 +52,7 @@ plan by plan, [plans/README.md](plans/README.md). The older ledger (2026-10-26) 
 - **Video quality is not proven on enough real films.** No whole film has been made in the newest styles, and the ten acceptance videos were never judged by a person.
 - **The installed app has not been taken through a real install, a first video and an uninstall** by a person. Each step has been rehearsed by a machine.
 - **Real recordings**: shorts, retakes and talking heads have few real tests; a real song in Lyric Video has none.
-- **Browser suites**: 57 run on GitHub at every change to the editor (all passed on 2026-12-24). 40 older ones are out of date and do not run ([TODO](TODO.md)).
+- **Browser suites**: 85 run on GitHub at every change to the editor. 11 more need an AI that answers or a real recording and are run by hand ([TODO](TODO.md)).
 - **Picture and clip models** are tested against stand-ins; real pictures need a computer with a picture engine.
 - **Linux** installers are built and started on GitHub, never used by a person. The installers are not signed.
 - **Never run for real**: posting to social accounts, numbers from a YouTube account, ElevenLabs.

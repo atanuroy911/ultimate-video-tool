@@ -10,7 +10,7 @@ const b = await chromium.launch({ executablePath: chromePath(), args: ["--disabl
 const p = await b.newPage({ viewport: { width: 540, height: 960 } });
 const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
-p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+p.on("console", (m) => m.type() === "error" && !/favicon\.ico$/.test(m.location().url) && errors.push(m.text() + " " + (m.location().url ?? "")));
 await p.goto(/^https?:/.test(src) ? src : pathToFileURL(src).href);
 await p.waitForTimeout(2500);
 const info = await p.evaluate(() => {
@@ -28,7 +28,7 @@ const stuck = await p.evaluate(() => {
   for (let f = 0; f <= D.duration * 15; f++) {
     const t = f / 15;
     tl.time(t);
-    document.querySelectorAll(".scene").forEach((el, i) => { const s = D.scenes[i]; if (t > s.end + 0.8 && +getComputedStyle(el).opacity > 0.05) seen[s.id] = seen[s.id] || +t.toFixed(2); });
+    document.querySelectorAll(".layer > .scene").forEach((el, i) => { const s = D.scenes[i]; if (t > s.end + 0.8 && +getComputedStyle(el).opacity > 0.05) seen[s.id] = seen[s.id] || +t.toFixed(2); });
   }
   return seen;
 });
@@ -39,7 +39,7 @@ const plan = await p.evaluate(() => window.__VT__.scenes.flatMap((s, si) => (s.e
 for (const x of plan) {
   await seek(x.at - 0.06);
   const shown = await p.evaluate((x) => {
-    const sc = document.querySelectorAll(".scene")[x.si];
+    const sc = document.querySelectorAll(".layer > .scene")[x.si];
     const w = sc && sc.querySelectorAll(".stage .el")[x.i];
     if (!w) return null;
     const vis = (n) => { let o = 1; for (let e = n; e && e !== document.body; e = e.parentElement) { const cs = getComputedStyle(e); o *= +cs.opacity; if (cs.visibility === "hidden" || cs.display === "none") return 0; } return o; };

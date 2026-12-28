@@ -4,6 +4,9 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
 
 ## 2026-12-28 (found by the old browser suites)
 
+- **Fixed: on a slow computer the picked part was lost for good after a change.** If the picture was not back when the editor looked for the part, it never looked again: no handles, and "Click this part on the
+  picture" in the Design panel. `HfCanvas` and `HfShotCanvas` look until it is there.
+- **Fixed: picture models a computer cannot run were too faint to read** (2.3 to 3.7:1) in the list on `/manage`.
 - **Fixed: Escape did not close a scene's menu.** The editor's own Escape let the scene go first; the redraw took the menu's listener away before its turn. Menus take Escape first now, and dialogs keep one listener.
 - **Fixed: the Design panel jumped back to its Text section** after a change that draws the picture anew (Blend). It waits that moment out.
 - **Fixed: an unexpected answer to the "Updated" notice took the whole page down.** The notice shows nothing instead.

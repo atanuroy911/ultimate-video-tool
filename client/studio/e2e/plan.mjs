@@ -109,7 +109,7 @@ console.log("Plan review");
   const draw = sheet.getByTestId("draw-s1");
   await draw.fill("a dragon of pure Atlantis gold");
   await draw.blur();
-  await page.waitForTimeout(700);
+  await sheet.getByTestId("moment-s1").getByText(/not in what is said/).first().waitFor({ timeout: 15000 }).catch(() => {});
   check("words the speech never says are kept but flagged", /not in what is said/.test(await sheet.getByTestId("moment-s1").innerText()));
   await page.screenshot({ path: `${out}/step3-1280-light.png` });
   await axeCheck(page, "the moment cards");

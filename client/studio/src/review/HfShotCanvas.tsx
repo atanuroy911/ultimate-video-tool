@@ -62,10 +62,12 @@ export default function HfShotCanvas({ frame, selected, onPick, onChange, revisi
     return () => { const r = root.current; root.current = null; setTimeout(() => r?.unmount(), 0); };
   }, []);
 
+  const find = () => (selected ? frame.current?.contentDocument?.querySelector(`[data-vt-id="${CSS.escape(selected)}"]`) as HTMLElement | null | undefined : null) ?? null;
+  const looked = useRef<HTMLElement | null>(null);                        // the node the selection was last made from (null: it was not in the copy)
   useEffect(() => {                                                       // the selected element in the current copy
     let live = true;
-    const doc = frame.current?.contentDocument;
-    const el = selected && doc ? (doc.querySelector(`[data-vt-id="${CSS.escape(selected)}"]`) as HTMLElement | null) : null;
+    const el = find();
+    looked.current = el;
     if (!el) { setSelection(null); return; }
     base.current = el.offsetWidth && el.offsetHeight ? [el.offsetWidth, el.offsetHeight] : null;
     turn0.current = angleOf(el);
@@ -74,10 +76,10 @@ export default function HfShotCanvas({ frame, selected, onPick, onChange, revisi
   }, [selected, revision, rebuilt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {                                                       // a new copy was loaded: the same element, a new node
-    if (!selection) return;
-    const t = window.setInterval(() => { if (!selection.element.isConnected) setRebuilt((n) => n + 1); }, 200);
+    if (!selected) return;                                                // on a slow computer it takes seconds to come: look until it is there
+    const t = window.setInterval(() => { const el = find(); if (el && el !== looked.current) setRebuilt((n) => n + 1); }, 200);
     return () => window.clearInterval(t);
-  }, [selection]);
+  }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { onSelection?.(selection); }, [selection]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => onSelection?.(null), []); // eslint-disable-line react-hooks/exhaustive-deps

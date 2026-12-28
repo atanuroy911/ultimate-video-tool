@@ -1855,3 +1855,5 @@ The owner: "I think UI is becoming cluttered.. we want apple design principles i
 - **Browser suites:** of the 40 in the `OLD` line, 27 work again, 2 are retired, 11 need an AI or a real recording (`DATA`). New sample `samples/build_mixed.py`: a drawn scene, a bar chart, a picture, a finished file.
   The shot editor has an automatic check on GitHub for the first time. What the suites found is in ISSUES.
 - **Drawn scenes:** the coloured box behind a word is measured against phones and laptops as its letters are.
+- **The first full run on GitHub** (80 of 85) found two real faults, both in ISSUES: a picked part lost for good after a slow redraw (`e2e/hf-design.mjs` takes the part off the picture for five seconds and fails on
+  the code before), and a list too faint to read on a computer without an NVIDIA card. The other three were the checks: too little time on GitHub's slower computers (`crawl`, `plan`), a missing tab icon (`motion`).

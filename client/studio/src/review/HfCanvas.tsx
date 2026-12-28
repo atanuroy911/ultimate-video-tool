@@ -93,6 +93,7 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
   const [selection, setSelection] = useState<DomEditSelection | null>(null);
   const [hover, setHover] = useState<DomEditSelection | null>(null);
   const [rebuilt, setRebuilt] = useState(0);
+  const looked = useRef<HTMLElement | null>(null);                        // the node the selection was last made from (null: it was not on the page)
   const base = useRef<[number, number] | null>(null);
   const saved = useRef<{ el: HTMLElement; style: string | null; centre: [number, number] } | null>(null);
 
@@ -118,6 +119,7 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
   useEffect(() => {                                                       // the selected element as HyperFrames sees it
     let live = true;
     const el = elementOf(frame.current, selected);
+    looked.current = el;
     if (!el) { setSelection(null); return; }
     liftCrop(el);
     base.current = el.offsetWidth && el.offsetHeight ? [el.offsetWidth, el.offsetHeight] : null;   // its own box before a resize
@@ -132,10 +134,10 @@ export default function HfCanvas({ frame, selected, onPick, onMiss, start, revis
   useEffect(() => () => setCurrent(null), []);
 
   useEffect(() => {                                                       // the page was built again after a save: the same element, new node
-    if (!selection) return;
-    const t = window.setInterval(() => { if (!selection.element.isConnected) setRebuilt((n) => n + 1); }, 250);
+    if (!selected) return;                                                // on a slow computer it takes seconds to come back: look until it is there
+    const t = window.setInterval(() => { const el = elementOf(frame.current, selected); if (el && el !== looked.current) setRebuilt((n) => n + 1); }, 250);
     return () => window.clearInterval(t);
-  }, [selection]);
+  }, [selected?.scene, selected?.index]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const keep = (el: HTMLElement) => { if (!saved.current || saved.current.el !== el) saved.current = { el, style: el.getAttribute("style"), centre: centreOf(el) }; };
   /** How far a drag moved the element on the picture. HyperFrames gives its offset in the element's own units: where our layout drew the element

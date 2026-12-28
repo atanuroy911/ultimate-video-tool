@@ -38,7 +38,7 @@ h2 .tile{width:28px;height:28px;border-radius:8px;margin-right:8px;vertical-alig
 .programs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.programs button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;background:var(--fill);border-radius:12px}
 .programs button b{display:block}.programs button{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.programs button[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--accent)}
 .models{display:flex;flex-direction:column;gap:6px}.models label{flex-direction:row;align-items:flex-start;gap:10px;margin:0;padding:10px 12px;border-radius:10px;background:var(--fill);font-weight:400;cursor:pointer}
-.models label.on{box-shadow:inset 0 0 0 2px var(--accent)}.models label.off{opacity:.55;cursor:default}.models input{width:auto;margin-top:3px}
+.models label.on{box-shadow:inset 0 0 0 2px var(--accent)}.models label.off{background:none;box-shadow:inset 0 0 0 1px var(--line);cursor:default}.models label.off,.models label.off b{color:var(--muted)}.models label.off input{cursor:default}.models input{width:auto;margin-top:3px}
 .models .grow{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.models b{font-weight:600}.models .size{font-weight:600;color:var(--muted);font-size:12.5px}
 .chip{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:20px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent-text)}.chip svg.i{width:12px;height:12px}
 button.big{min-height:44px;padding:8px 20px;font-size:15px;font-weight:600;display:inline-flex;gap:8px;align-items:center}

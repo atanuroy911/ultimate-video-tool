@@ -120,6 +120,7 @@ It works from the editor, the commands and MCP; the related tests pass; what it 
 - Script voices' word times drift: `fit_script_words` (`server/vt/stages/align.py`) puts typed words back on the speech; never drop a typed word.
 - "Mr." and the like must not end a sentence: `ABBREV` in `server/vt/stages/words.py`.
 - FLUX.2 Klein draws a person twice now and then and garbles any lettering; `picture.drawable` flags it.
+- A browser suite waits for what it expects, never a fixed time: GitHub's computers are several times slower. `DATA` in `editor-browser.yml` names the 11 that need an AI or a real recording.
 - On Windows, a library that looks at its standard input while loading waits for ever if a thread is reading that pipe (see `_serve` in `vt/heavy.py`).
 - What is open and what was fixed lately: [ISSUES.md](ISSUES.md).
 

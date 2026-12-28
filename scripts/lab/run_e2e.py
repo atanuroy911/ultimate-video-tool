@@ -7,11 +7,13 @@ The Studio must already proxy to a scratch server (see `vt_lab.py scratch start`
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -28,6 +30,28 @@ def put_back(keep: Path, ref: Path) -> None:
         except FileExistsError:
             time.sleep(0.5)
     raise SystemExit(f"{ref} is still being written to after 10 seconds")
+
+
+def quiet_server(url: str, seconds: int = 60) -> None:
+    """Stop what the suite before left running (a voice, a video): the next one would wait behind it, or find its own video "already being made"."""
+    def ask(path: str, method: str = "GET"):
+        with urllib.request.urlopen(urllib.request.Request(url.rstrip("/") + path, method=method, data=b"{}" if method == "POST" else None, headers={"content-type": "application/json"}), timeout=15) as r:
+            return json.loads(r.read())
+
+    end, told = time.time() + seconds, set()
+    while time.time() < end:
+        try:
+            left = [j for j in ask("/api/jobs") if j.get("status") in ("queued", "running")]
+            for j in left:
+                if j["id"] not in told:
+                    told.add(j["id"])
+                    ask(f"/api/jobs/{j['id']}/cancel", "POST")
+            if not left:
+                return
+        except (OSError, ValueError):                                 # the server is starting again (a suite restarts it)
+            pass
+        time.sleep(1)
+    print(f"    (something is still running after {seconds} s: " + ", ".join(sorted(told)) + ")", flush=True)
 
 
 def main() -> int:
@@ -62,6 +86,7 @@ def main() -> int:
     queue = list(suites)
     while queue:
         name = queue.pop(0)
+        quiet_server(a.url)
         if keep and keep.is_dir():
             put_back(keep, ref)
         if settings_text is not None:

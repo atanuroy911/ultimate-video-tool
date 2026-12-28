@@ -72,6 +72,7 @@ const TITLES: [RegExp, string][] = [
 ];
 // background work nobody is waiting for (the Studio asks for these by itself): never worth a full-screen layer
 const QUIET = [/\/thumbnails/, /\/open-folder/, /\/catalog\/refresh/, /\/catalog\/[^/]+\/check/, /\/api\/jobs\//, /\/api\/settings/, /\/api\/health/, /\/words\//, /\/duplicate/, /\/layers/, /\/themes\//, /\/glossary/,
+  /\/plan\/edit$/,         // one small change on the plan's sheet: the cover took the keyboard from someone already typing the next one
   /[?&]quiet=1(&|$)/,   // a screen that shows its own progress (the director chat) asks for no full-screen layer
   /\/api\/setup\/try\//, /\/api\/setup\/plan/, /\/api\/setup\/folders/, /\/api\/discover\/prepare\?/];   // the setup screens show their own progress
 

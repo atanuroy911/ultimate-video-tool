@@ -8,7 +8,9 @@ Newest first. Each line: what is wrong, where it was seen, how bad.
   picture" in the Design panel. `HfCanvas` and `HfShotCanvas` look until it is there.
 - **Fixed: picture models a computer cannot run were too faint to read** (2.3 to 3.7:1) in the list on `/manage`.
 - **Fixed: Escape did not close a scene's menu.** The editor's own Escape let the scene go first; the redraw took the menu's listener away before its turn. Menus take Escape first now, and dialogs keep one listener.
-- **Fixed: the Design panel jumped back to its Text section** after a change that draws the picture anew (Blend). It waits that moment out.
+- **Fixed: the Design panel jumped back to its Text section** after a change that draws the picture anew (Blend). HyperFrames names an element by its classes and place as well as its id, and a redraw alters those:
+  its panel started over as for another element. Our id is the whole name now, and the panel stays as it was until the part is back. (An earlier fix, waiting four seconds, was not enough.)
+- **Fixed: a "Planning the scenes" cover came up over the plan when a small change took longer than 0.4 s to save,** and took the keyboard from someone already typing the next one: the text was not saved.
 - **Fixed: an unexpected answer to the "Updated" notice took the whole page down.** The notice shows nothing instead.
 - **Fixed: white words on light pink in the plan's cards in the dark theme**, and a purple box on New video.
 

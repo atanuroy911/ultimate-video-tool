@@ -12,7 +12,8 @@ export type ShotChange = { kind: "move"; dx: number; dy: number } | { kind: "sca
 
 const OPTIONS = { activeCompositionPath: null, isMasterView: true, skipSourceProbe: true, exactTarget: true } as const;
 const ours = (s: DomEditSelection | null): DomEditSelection | null =>
-  s && { ...s, capabilities: { ...s.capabilities, canCrop: false, canApplyManualOffset: true, canApplyManualSize: true, canApplyManualRotation: true } };
+  s && { ...s, selector: `[data-hf-id="${s.element.getAttribute("data-hf-id")}"]`, selectorIndex: 0,        // its id is its whole name (HfCanvas.tsx)
+    capabilities: { ...s.capabilities, canCrop: false, canApplyManualOffset: true, canApplyManualSize: true, canApplyManualRotation: true } };
 
 /** The shot element under a point (client coordinates) of the still copy. */
 function hit(frame: HTMLIFrameElement | null, x: number, y: number): HTMLElement | null {

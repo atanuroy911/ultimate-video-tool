@@ -103,8 +103,14 @@ console.log("Plan review");
   await sheet.getByTestId(`moment-${pick}`).getByRole("radio", { name: /Word card/ }).click();
   const p3 = await planWhen((x) => x.moments.find((m) => m.id === pick).medium === "card" && x.estimate.made === asked.estimate.made - 1);
   check("choosing a word card changes the medium and takes the time away", p3.moments.find((m) => m.id === pick).medium === "card" && p3.estimate.made === asked.estimate.made - 1);
+  // on a slow server the answer takes a while: no "please wait" cover over the sheet, or it takes the keyboard from someone typing
+  const slowly = (r) => setTimeout(() => r.continue().catch(() => {}), 1500);
+  await page.route(/\/plan\/edit$/, slowly);
   await sheet.getByTestId("lock-s3").click();
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(900);
+  check("a slow small change puts no cover over the plan", !(await page.locator(".busy-layer").isVisible()));
+  await planWhen((x) => x.moments[2].locked);
+  await page.unroute(/\/plan\/edit$/, slowly);
   check("locking a moment protects it", (await api("/api/projects/reference/plan")).plan.moments[2].locked === true && await sheet.getByTestId("moment-s3").getByRole("radio", { name: /Made for you/ }).isDisabled());
   const draw = sheet.getByTestId("draw-s1");
   await draw.fill("a dragon of pure Atlantis gold");

@@ -42,13 +42,17 @@ try {
   check("the card's five tabs fit inside it", tabs && cardBox && tabs.x + tabs.width <= cardBox.x + cardBox.width + 1, JSON.stringify({ tabs, cardBox }).slice(0, 120));
   check("its technical header (element tag, copy, clear) is not shown", !(await panel.getByRole("button", { name: "Clear selection" }).isVisible().catch(() => false)));
 
+  // the picture is drawn anew after a change, and on a slow computer the part is off it for seconds: the new data comes late and the part later still.
+  // The panel must find it again, still in Style.
+  const late = (r) => setTimeout(() => r.continue().catch(() => {}), 6000);
+  await page.route(/\/composition\/.*data\.json/, late);
+  await el.evaluate((n) => { const p = n.parentNode, next = n.nextSibling, fresh = n.cloneNode(true); n.remove(); setTimeout(() => p.insertBefore(fresh, next), 7000); });
   await panel.locator('select[aria-label="Blend"]').selectOption("screen");
   await page.waitForTimeout(2500);
   check("Blend sets the element's own blend", (await elOf()).transform?.blend === "screen", JSON.stringify((await elOf()).transform));
 
-  // the picture is drawn anew after a change, and on a slow computer the part is off it for seconds: the panel must find it again, still in Style
-  await el.evaluate((n) => { const p = n.parentNode, next = n.nextSibling, fresh = n.cloneNode(true); n.remove(); setTimeout(() => p.insertBefore(fresh, next), 5000); });
-  await page.waitForTimeout(6000);
+  await page.waitForTimeout(8000);
+  await page.unroute(/\/composition\/.*data\.json/, late);
   check("the panel is still on its part and section after a slow redraw", await panel.locator('select[aria-label="Shadow"]').isVisible().catch(() => false), (await panel.locator("div").first().innerText().catch(() => "")).slice(0, 120).replace(/\s+/g, " "));
 
   const radius = panel.locator("input").nth(1);                 // the corner radius ("All")

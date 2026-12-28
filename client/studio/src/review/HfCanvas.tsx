@@ -35,9 +35,10 @@ function named(el: HTMLElement, p: Picked): HTMLElement {
   return el;
 }
 
-/** What our elements allow: move, resize, turn and crop (each becomes our own gesture, saved to the element's fields). */
+/** What our elements allow: move, resize, turn and crop (each becomes our own gesture, saved to the element's fields). Its id is its whole name: the
+ *  selector HyperFrames makes comes from classes and places on the page, which a change can alter, and its panel then starts over as for another element. */
 function ours(s: DomEditSelection | null): DomEditSelection | null {
-  return s && { ...s, capabilities: { ...s.capabilities, canCrop: true, canApplyManualOffset: true, canApplyManualSize: true, canApplyManualRotation: true } };
+  return s && { ...s, selector: `[data-hf-id="${s.element.getAttribute("data-hf-id")}"]`, selectorIndex: 0, capabilities: { ...s.capabilities, canCrop: true, canApplyManualOffset: true, canApplyManualSize: true, canApplyManualRotation: true } };
 }
 
 /** HyperFrames' crop, `inset(top right bottom left [round r])` in pixels of the element's own box, as our crop: fractions of that box. "" or none: no crop. */

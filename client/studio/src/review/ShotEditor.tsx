@@ -264,7 +264,7 @@ export default function ShotEditor({ projectId, shotId, onClose }: { projectId: 
               )}
               {still && hfSel && idOfSel(hfSel) === sel ? (
                 <Suspense fallback={<p className="small muted" role="status">Opening the design panel…</p>}>
-                  <HfPanel selection={hfSel} empty="" onStyle={(prop, value) => {
+                  <HfPanel key={sel} selection={hfSel} empty="" onStyle={(prop, value) => {
                     const fs = parseFloat(getComputedStyle(hfSel.element).fontSize) || 16, st = E.shotStyle(prop, value, fs);
                     if (!st) { toast(`A shot part cannot keep ${prop.replace(/-/g, " ")} (only plain values: no pictures or links)`, "err"); return; }
                     change(E.editElement(hist.now, sel, { style: { [st.name]: st.value ?? undefined } }));

@@ -489,6 +489,19 @@ def list_media(project: str) -> list[dict]:
 
 
 @tool
+def look_at_media(project: str, media_id: str, times: Optional[list[float]] = None) -> list[Image]:
+    """See a picture, or a recording at up to 6 of its seconds (left out: six spread over it), with rulers from 0 to 1 along its edges and a faint grid every 0.1.
+    Read from it what is on the screen when, and where: `area` [left, top, right, bottom] of st.lift and st.card and the place of st.tap are these numbers."""
+    from ..director.media import ruled_frames
+
+    p = _proj(project)
+    item = next((m for m in p.meta().media if m.id == media_id), None)
+    if item is None or item.kind == "audio":
+        raise ValueError(f"no picture or recording '{media_id}' in the media bin; list_media names them")
+    return [Image(path=str(f)) for f in ruled_frames(p, item, times)]
+
+
+@tool
 def prepare_upload(filename: str, size_bytes: int) -> dict:
     """Send a file from YOUR computer to the Video Tool server (needed when you run on another computer than the server; harmless otherwise).
     Run the returned `command` in your shell (it sends the file with a one-time ticket; no key needed), then pass `ref` ('upload:<id>') as

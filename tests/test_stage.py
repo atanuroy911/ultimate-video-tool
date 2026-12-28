@@ -274,7 +274,8 @@ def test_the_example_scene_the_director_learns_from_is_a_good_one(video, aspect,
     assert "[[" not in html and all(x in html for x in ("st.show(", "st.tap(", "st.lift(", "st.words(")), "it shows every part at work"
     assert shots.problems("s", html, aspect_size=size) == []
     got = shots.facts(_write(video, html))
-    assert got["shapes"] == ["disc", "phone", "total"] and got["faults"] == []
+    said = [f["says"] for f in got["faults"] if "almost nothing" not in f["says"]]           # the recording of this test is one plain colour: there is nothing on it to lift
+    assert got["shapes"] == ["disc", "phone", "total"] and said == []
 
 
 def test_a_lifted_part_whose_edge_cuts_through_words_is_told_where_to_cut(video):
@@ -357,6 +358,43 @@ def test_a_computer_app_too_small_to_read_is_said(video):
     assert said("close", 960, 2300) == [], "so close that it fills the frame"
     cut = said("sliver", 1400, 1000)
     assert any("narrow strip" in s and "right edge" in s for s in cut), f"a little of it cut off by the edge looks like a mistake: {cut}"
+
+
+def test_the_director_can_look_at_a_recording_and_read_places_off_it(video, monkeypatch):
+    """It was asked for the `area` of a part it had never seen: captions say what and when, not where (2026-12-29)."""
+    from PIL import Image
+
+    from vt.direction.server_agent import PLAN_TOOLS
+    from vt.director_review import DRAWN_TOOLS
+    from vt.mcp import scope
+    from vt.mcp import server as M
+
+    _computer_app(video)
+    monkeypatch.setattr(M, "_proj", lambda _: video)
+    red, green = (Image.open(i.path).convert("RGB").getpixel((60, 60)) for i in M.look_at_media("film", "rec", [0.3, 1.7]))
+    assert red[0] > 200 and red[1] < 60 and green[1] > 90 and green[0] < 60, "the seconds that were asked for"
+    assert len(M.look_at_media("film", "rec")) == 6, "spread over it when no seconds are named"
+    page = Image.open(M.look_at_media("film", "app")[0].path).convert("RGB")
+    w, h = page.width - 34, page.height - 34
+    inside, beside = page.getpixel((34 + int(w * 0.52), 34 + int(h * 0.25))), page.getpixel((34 + int(w * 0.48), 34 + int(h * 0.25)))
+    assert inside[1] < 60 and beside[1] > 200, "0.5 on the ruler is where the red part begins"
+    with pytest.raises(ValueError):
+        M.look_at_media("film", "nothing")
+    assert "look_at_media" in PLAN_TOOLS and "look_at_media" in DRAWN_TOOLS and "look_at_media" in scope._PROJECT_TOOLS
+
+
+def test_a_lifted_part_that_shows_nothing_or_runs_off_the_frame_is_said(video):
+    """A box went blank when the recording moved on, and a strip with only the word "Text" was lifted as the headline (2026-12-29)."""
+    _computer_app(video)
+
+    def said(name, area, x):
+        lift = f"st.lift(tl, pc, {{ id: 'part', area: {area}, at: 0.4, x: {x}, y: 400, w: 800 }});"
+        return [f["says"] for f in shots.facts(_write(video, LAPTOP % (1300, 900, lift), name))["faults"] if '"part"' in f["says"]]
+
+    assert said("good", [0.45, 0.15, 0.8, 0.55], 700) == []
+    empty = said("empty", [0.05, 0.6, 0.45, 0.9], 700)
+    assert len(empty) == 1 and "almost nothing" in empty[0]
+    assert any("off the left edge" in x for x in said("off", [0.45, 0.15, 0.8, 0.55], 300))
 
 
 def test_lines_of_a_tall_face_are_measured_by_their_letters(video):

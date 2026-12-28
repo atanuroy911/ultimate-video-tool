@@ -419,3 +419,42 @@ def text_layout(item: MediaItem, aspect: str) -> str:
     low = [f for f in faces_in_frame(item, aspect) if f[1] + f[3] / 2 > 0.52]
     high = [f for f in faces_in_frame(item, aspect) if f[1] + f[3] / 2 <= 0.52]
     return "upper" if low and not high or (low and sum(f[2] * f[3] for f in low) > sum(f[2] * f[3] for f in high)) else "lower"
+
+
+def ruled_frames(project, item: MediaItem, times: Optional[list[float]] = None, side: int = 1280) -> list[Path]:
+    """A picture, or moments of a recording, with rulers from 0 to 1 and a faint grid: what a director reads places off. Without it the director of the first film from a
+    real app's recording (2026-12-29) knew what happened when, but not where, and lifted nothing."""
+    from PIL import Image, ImageDraw, ImageFont
+
+    from ..util import find_tool, run
+
+    src, out = project.dir / item.file, project.dir / "snapshots" / "media"
+    out.mkdir(parents=True, exist_ok=True)
+    moving = item.kind in ("video", "gif") and (item.duration or 0) > 0
+    last = max(0.0, (item.duration or 0) - 0.05)
+    at = [min(max(0.0, float(t)), last) for t in (times or [last * k / 5 for k in range(6)])[:6]] if moving else [None]
+    done = []
+    for t in at:
+        file = out / (f"{item.id}.png" if t is None else f"{item.id}-{t:.2f}.png")
+        if t is None:
+            frame = src
+        else:
+            frame = file
+            run([find_tool("ffmpeg"), "-y", "-v", "error", "-threads", "2", "-ss", f"{t:.3f}", "-i", str(src), "-frames:v", "1", str(file)])
+        with Image.open(frame) as im:
+            im = im.convert("RGB")
+            im.thumbnail((side, side))
+        edge, (w, h) = 34, im.size
+        page = Image.new("RGB", (w + edge, h + edge), "#101010")
+        lines = Image.new("RGBA", im.size)
+        d, pen, font = ImageDraw.Draw(lines), ImageDraw.Draw(page), ImageFont.load_default(15)
+        for k in range(1, 10):
+            d.line([(w * k / 10, 0), (w * k / 10, h)], fill=(255, 0, 160, 90))
+            d.line([(0, h * k / 10), (w, h * k / 10)], fill=(255, 0, 160, 90))
+        page.paste(Image.alpha_composite(im.convert("RGBA"), lines).convert("RGB"), (edge, edge))
+        for k in range(10):
+            pen.text((edge + w * k / 10, edge / 2), f"{k / 10:.1f}", font=font, fill="#fff", anchor="mm" if k else "lm")
+            pen.text((edge / 2, edge + h * k / 10), f"{k / 10:.1f}", font=font, fill="#fff", anchor="mm")
+        page.save(file)
+        done.append(file)
+    return done

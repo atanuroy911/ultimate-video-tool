@@ -20,7 +20,7 @@ _READ_SHARED = {"module_catalog", "module_describe", "house_rules", "search_icon
                 "list_themes", "get_theme", "list_projects", "list_pending_requests", "job_status", "ask_local"}
 _PROJECT_TOOLS = set("""
 module_call get_planning_task submit_scenes get_reel_plan check_reel_plan run_pipeline project_status get_transcript
-fix_word add_glossary_term get_scenes update_scene list_media list_scene_types show_scene_as request_regenerate
+fix_word add_glossary_term get_scenes update_scene list_media look_at_media list_scene_types show_scene_as request_regenerate
 get_preview_frame render get_script_task submit_script get_story_task submit_story get_current_script
 get_director_notes frame_facts preview_frames
 list_shots get_shot write_shot set_scene_shot set_shot_edits get_shot_frame get_shape_task make_picture speak

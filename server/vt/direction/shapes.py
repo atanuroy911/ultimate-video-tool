@@ -12,7 +12,7 @@ from typing import Any, Callable, Optional
 
 from .. import directors, shots as SH
 
-SHAPE_TOOLS = ("get_shape_task", "write_shot", "get_shot", "get_shot_frame")
+SHAPE_TOOLS = ("get_shape_task", "write_shot", "get_shot", "get_shot_frame", "look_at_media")
 SECONDS_A_SCENE = 300.0            # a scene takes about a minute to write and look at; the rest is room to correct it
 TICK = 2.0
 

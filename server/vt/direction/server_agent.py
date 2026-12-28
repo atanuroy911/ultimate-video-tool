@@ -18,7 +18,7 @@ from typing import Any, Callable, Optional
 
 OFF = "VT_DIRECTOR_AGENT"          # "0": no agent session is started (tests, and everything an agent session itself starts: a session never starts another)
 PLAN_SECONDS = 1800.0              # a session that is working reads, writes, corrects and submits again; it is stopped only when it is stuck
-PLAN_TOOLS = ("get_script_task", "submit_script", "get_current_script", "get_director_notes", "get_transcript", "list_media", "search_icons", "module_call")
+PLAN_TOOLS = ("get_script_task", "submit_script", "get_current_script", "get_director_notes", "get_transcript", "list_media", "look_at_media", "search_icons", "module_call")
 
 
 def enabled() -> bool:

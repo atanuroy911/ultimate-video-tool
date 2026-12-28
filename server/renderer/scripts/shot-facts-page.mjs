@@ -136,7 +136,22 @@ export function shotFacts() {
     for (const [side, v] of [["left", l], ["right", r]]) if (v > 0.004 && v < 0.996 && tight(X(v), side === "left" ? 1 : -1, upright)) out.push([side, v, near(X(v), WIDE, upright, Math.round(WIDE * 0.12), side === "left" ? 1 : -1)]);
     return out;
   };
+  // A lifted box went blank when the recording under it moved on to the next page, and a strip with nothing but the word "Text" was lifted as "the headline" (2026-12-29).
+  const nearlyEmpty = (im, part) => { const w = 320, h = Math.max(8, Math.min(640, Math.round((w * (part[3] - part[1]) * im.naturalHeight) / ((part[2] - part[0]) * im.naturalWidth)))), c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, part[0] * im.naturalWidth, part[1] * im.naturalHeight, (part[2] - part[0]) * im.naturalWidth, (part[3] - part[1]) * im.naturalHeight, 0, 0, w, h);
+    const px = g.getImageData(0, 0, w, h).data, seen = new Map(); let ground = 0, most = 0;
+    for (let i = 0; i < px.length; i += 4) { const k = ((px[i] >> 4) << 8) | ((px[i + 1] >> 4) << 4) | (px[i + 2] >> 4), n = (seen.get(k) || 0) + 1; seen.set(k, n); if (n > most) { most = n; ground = i; } }
+    const [r, gr, b] = [px[ground], px[ground + 1], px[ground + 2]]; let ink = 0, x0 = w, x1 = 0; const mx = w * 0.03, my = h * 0.08;
+    for (let y = Math.ceil(my); y < h - my; y++) for (let x = Math.ceil(mx); x < w - mx; x++) { const i = (y * w + x) * 4; if (Math.abs(px[i] - r) + Math.abs(px[i + 1] - gr) + Math.abs(px[i + 2] - b) > 90) { ink++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); } }
+    return ink < w * h * 0.002 || x1 - x0 < w * 0.2; };
   for (const p of (window.VTStage && window.VTStage.lifts) || []) {
+    try {
+      const settled = Math.min(p.at + 0.6, p.end), look = [0, 0.33, 0.66, 1].map((k) => settled + (p.end - settled) * k);
+      const blank = look.find((t) => { const im = p.picture(t); return im && im.naturalWidth && nearlyEmpty(im, p.area); });
+      if (blank !== undefined) say(blank, "bare" + p.id, `the lifted part "${p.id}" shows almost nothing at ${blank.toFixed(1)} s: its area misses what the sentence is about, or the recording has moved on to another page by then. Look at the recording at that second and take the area of the words or picture themselves, and hold the recording on that moment (st.show with a piece that ends before the page changes)`);
+      tl.time(p.end); const b = named.find((e) => id(e) === p.id)?.getBoundingClientRect();
+      if (b && b.width > 1) for (const [side, by] of [["left", -b.left], ["right", b.right - W], ["top", -b.top], ["bottom", b.bottom - H]]) if (by > 24) say(p.end, "out" + p.id, `the lifted part "${p.id}" runs ${Math.round(by)} px off the ${side} edge of the frame: what is lifted to be read stays wholly inside`);
+    } catch { /* a picture that may not be read is not measured */ }
     try {
       const from = Math.min(p.at + 0.6, p.end), all = [0, 0.5, 1].map((k) => { const t = from + (p.end - from) * k, im = p.picture(t); return im && im.naturalWidth ? cutsOf(im, p.area) : []; });
       for (const side of ["top", "bottom", "left", "right"]) {             // a recording may scroll past an edge for a moment: only what stays is said
@@ -155,7 +170,7 @@ export function shotFacts() {
         if (im && im.naturalWidth > im.naturalHeight * 1.2) { wide = true; if (at === null) at = t; widest = Math.max(widest, w); }
         if (k >= 0.7) over.push([["left", -b.left], ["right", b.right - W]].map(([side, by]) => [side, by / Math.max(1, b.width)]));
       }
-      if (wide && !s.lifted() && widest < W * 0.72 && D >= 1.2) say(at, "far" + s.id, `the app on "${s.id}" is ${Math.round(widest)} px wide, so what is written in it is a few pixels high and nobody can read it: lift off the part the sentence is about (st.lift), or come so close that this part fills the frame. Only a scene that just introduces the app may stay like this`);
+      if (wide && !s.lifted() && widest < W * 0.72 && D >= 1.2) say(at, "far" + s.id, `the app on "${s.id}" is ${Math.round(widest)} px wide, so what is written in it is a few pixels high and nobody can read it: lift off the part the sentence is about, st.lift(tl, ${s.id}, { id, area, at, x, y, w: ${Math.round(W * 0.45)} }), with its area read off the recording itself. A somewhat larger ${s.kind} does not help. Only a scene that just introduces the app may stay like this`);
       for (const side of [0, 1]) if (over.length && over.every((o) => o[side][1] > 0.015 && o[side][1] < 0.2)) say(D * 0.7, "sliver" + s.id, `a narrow strip of "${s.id}" is cut off by the ${over[0][side][0]} edge of the frame, which looks like a mistake: bring it wholly inside, or go clearly closer`);
     } catch { /* a scene that is not on the stage yet at that moment */ }
   }

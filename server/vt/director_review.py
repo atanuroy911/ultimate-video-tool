@@ -596,7 +596,7 @@ def client_review_prompt(project_id: str, scenes: list[str], drawn: Optional[dic
         "3. Look again to see what your change did. Go on until the scene is right.\n"
         + ("Scenes you drew yourself are fixed in their own page, not with scene.act: " + ", ".join(f"{s} is shot {d}" for s, d in drawn.items()) + ". What is measured wrong inside one "
            "starts with \"Drawn scene\". get_shot gives its HTML; write_shot puts the whole corrected page back under the same id and answers with what is still wrong in it (to_fix); "
-           "get_shot_frame shows a moment of it. Change what is wrong and keep the rest, its data-duration and its timing on the words. Go on until to_fix is empty.\n" if drawn else "") +
+           "get_shot_frame shows a moment of it; look_at_media shows a recording or picture itself with a ruler, to read off where the part to lift or tap is. Change what is wrong and keep the rest, its data-duration and its timing on the words. Go on until to_fix is empty.\n" if drawn else "") +
         "The goal for every scene: the frame is clear and shows what the narrator is saying; every word can be read; nothing covers a face; "
         "nothing runs off the frame; the picture shows the right thing; it is attractive enough to keep watching. A measured problem you judge "
         'right as it is: the keep action with the fact and why. Leave correct parts alone.\n\n'
@@ -655,7 +655,7 @@ def _agent_report(p: Project, who: str, result: dict) -> dict:
 
 
 SERVER_TOOLS = ("module_call", "preview_frames", "frame_facts")      # what Claude Code on the server may call in a review, all limited to its project
-DRAWN_TOOLS = ("get_shot", "write_shot", "get_shot_frame")             # and in a film with scenes it drew itself
+DRAWN_TOOLS = ("get_shot", "write_shot", "get_shot_frame", "look_at_media")             # and in a film with scenes it drew itself
 
 
 def server_review(p: Project, progress: Callable[[float, str], None] = lambda f, m: None, *, timeout: Optional[float] = None, run=None) -> dict:
